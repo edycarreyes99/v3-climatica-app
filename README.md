@@ -34,4 +34,3 @@ Centralizar el código fuente de la **aplicación móvil v3**, incluyendo:
 - **API v3-climatica-api**
 - **Servicios de autenticación**
 - **Microservicios climáticos (forecast, score, descriptor, etc.)**
-- **Firebase (Crashlytics / Analytics) — si aplica**
