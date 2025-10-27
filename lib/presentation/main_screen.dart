@@ -7,7 +7,7 @@ class MainScreen extends StatefulWidget {
   _MainScreenState createState() => _MainScreenState();
 }
 
-enum DrawerSelection { home, shifts }
+enum DrawerSelection { home }
 
 class _MainScreenState extends State<MainScreen> {
   DrawerSelection _selected = DrawerSelection.home;
@@ -40,7 +40,7 @@ class _MainScreenState extends State<MainScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _selected == DrawerSelection.shifts ? 'Shifts' : 'Point of sale',
+          _selected == DrawerSelection.home ? 'Climatica' : 'Climatica',
         ),
         actions: [],
       ),
@@ -66,17 +66,7 @@ class _MainScreenState extends State<MainScreen> {
                 _safePop();
               },
             ),
-            ListTile(
-              leading: Icon(Icons.schedule),
-              title: Text('Shifts'),
-              selected: _selected == DrawerSelection.shifts,
-              onTap: () {
-                setState(() { 
-                  _selected = DrawerSelection.shifts;
-                });
-                _safePop();
-              },
-            ),
+            
             ListTile(
               leading: Icon(Icons.sync),
               title: Text('Sync'),

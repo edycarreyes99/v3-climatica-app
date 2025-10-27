@@ -36,6 +36,6 @@ class _RootPageState extends State<RootPage> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    return _isLoggedIn == true ? MainScreen() : const LoginScreen();
+    return _isLoggedIn == false ? MainScreen() : const LoginScreen();
   }
 }
