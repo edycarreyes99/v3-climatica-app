@@ -44,13 +44,13 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(
-                  height: 100,
-                  child: Image.asset(
-                    'assets/icon/logo.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
+                // SizedBox(
+                //   height: 100,
+                //   child: Image.asset(
+                //     'assets/icon/logo.png',
+                //     fit: BoxFit.contain,
+                //   ),
+                // ),
                 const SizedBox(height: 24),
                 TextField(
                   controller: _userNameController,

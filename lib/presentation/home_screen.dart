@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/presentation/profile_screen.dart';
+import 'package:v3_climatica_app/presentation/start_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(int)? onTabChanged;
@@ -12,8 +14,8 @@ class HomeScreen extends StatefulWidget {
 class HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  final TextEditingController _searchController = TextEditingController();
-
+  final GlobalKey<ProfileScreenState> _itemScreenKey =
+      GlobalKey<ProfileScreenState>();
   @override
   void initState() {
     super.initState();
@@ -21,23 +23,13 @@ class HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _searchController.dispose();
     super.dispose();
   }
 
   List<Widget> _buildPages() {
     final pages = <Widget>[
-      // ItemScreen(key: _itemScreenKey, scannedData: _scannedData),
-      // OrderScreen(
-      //   key: _orderScreenKey,
-      //   onTabChanged: (index) {
-      //     setState(() {
-      //       _currentIndex = _isRestaurant ? 1 : 0;
-      //       widget.onTabChanged?.call(_currentIndex);
-      //     });
-      //   },
-      // ),
-      // CashFlowScreen(key: _cashFlowScreenKey),
+      StartScreen(key: _itemScreenKey),
+      ProfileScreen(key: _itemScreenKey),
     ];
 
     return pages.map((e) => Center(child: e)).toList();
@@ -51,14 +43,10 @@ class HomeScreenState extends State<HomeScreen> {
       ),
       const BottomNavigationBarItem(
         icon: Icon(Icons.shopping_bag_outlined),
-        label: 'Orders',
-      ),
-      const BottomNavigationBarItem(
-        icon: Icon(Icons.paid_outlined),
-        label: 'Cash Flow',
+        label: 'Profile',
       ),
     ];
- 
+
     return items;
   }
 
