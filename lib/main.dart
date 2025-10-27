@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/locator.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await setupLocator();
   runApp(const MyApp());
 }
 
