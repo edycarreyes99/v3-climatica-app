@@ -5,7 +5,7 @@ import 'package:v3_climatica_app/data/api/services/category_service.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
 import 'package:v3_climatica_app/data/db/dao/category_dao.dart';
 import 'package:v3_climatica_app/data/db/repositories/category_repository.dart';
-import 'package:v3_climatica_app/providers/category_provider.dart';
+import 'package:v3_climatica_app/domain/providers/category_provider.dart';
 import 'package:v3_climatica_app/shared_preferences.dart'; 
 
 // IMPORTANTE

@@ -1,7 +1,7 @@
  
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/screens/login_screen.dart';
-import 'package:v3_climatica_app/screens/main_screen.dart'; 
+import 'package:v3_climatica_app/presentation/login_screen.dart';
+import 'package:v3_climatica_app/presentation/main_screen.dart'; 
 import 'package:v3_climatica_app/shared_preferences.dart';
 
 class RootPage extends StatefulWidget {

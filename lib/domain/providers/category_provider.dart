@@ -1,7 +1,7 @@
  
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/data/db/repositories/category_repository.dart';
-import 'package:v3_climatica_app/models/category/category_model.dart';
+import 'package:v3_climatica_app/domain/models/category/category_model.dart';
 
 class CategoryProvider extends ChangeNotifier {
   final CategoryRepository repository;

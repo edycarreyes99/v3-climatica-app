@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/constants.dart';
-import 'package:v3_climatica_app/screens/home_screen.dart';
+import 'package:v3_climatica_app/presentation/home_screen.dart';
 
 class MainScreen extends StatefulWidget {
   @override
