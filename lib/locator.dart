@@ -11,7 +11,6 @@ import 'package:v3_climatica_app/shared_preferences.dart';
 // IMPORTANTE
 final GetIt locator = GetIt.instance;
 const baseUrl = 'http://10.115.212.191:3000';
-const s3Url = 'https://bucket-cempos.s3.us-east-2.amazonaws.com';
 
 Future<void> setupLocator() async {
   // Base de datos Floor (async)

@@ -1,14 +1,4 @@
 {
-  "@@locale": "en",
-  "shiftErrorCodeActive": "There is already a turn that is open, you cannot start another one.",
-  "shiftErrorCodeClosed": "Shift is already closed.",
-  "shiftErrorCodeInvalidUser": "The user cannot close the selected shift.",
-  "recordSavedSuccessfully": "The changes have been saved successfully.",
-  "confirmLogout": "Are you sure you want to logout?",
-  "orderLoaded": "The order has been loaded successfully.",
-  "authenticationErrorCodeInvalidUser": "Invalid user.",
-  "authenticationErrorCodeUserSuspended": "User has been deactivated, can't login",
-  "authenticationErrorCodeUserPasswordIncorrect": "Username or password are incorrect.",
-  "orderErrorCodePeriodClosed": "The accounting period is closed, this action cannot be executed.", 
-  "orderErrorCodeShiftClosed": "Shift is closed."
+  "@@locale": "en", 
+  "confirmLogout": "Are you sure you want to logout?"
 }
