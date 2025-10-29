@@ -62,8 +62,7 @@ import 'app_localizations_es.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,55 +82,24 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('es'),
+    Locale('es')
   ];
-
-  /// No description provided for @shiftErrorCodeActive.
-  ///
-  /// In en, this message translates to:
-  /// **'There is already a turn that is open, you cannot start another one.'**
-  String get shiftErrorCodeActive;
-
-  /// No description provided for @shiftErrorCodeClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Shift is already closed.'**
-  String get shiftErrorCodeClosed;
-
-  /// No description provided for @shiftErrorCodeInvalidUser.
-  ///
-  /// In en, this message translates to:
-  /// **'The user cannot close the selected shift.'**
-  String get shiftErrorCodeInvalidUser;
 
   /// No description provided for @recordSavedSuccessfully.
   ///
   /// In en, this message translates to:
   /// **'The changes have been saved successfully.'**
   String get recordSavedSuccessfully;
-
-  /// No description provided for @confirmLogout.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to logout?'**
-  String get confirmLogout;
-
-  /// No description provided for @orderLoaded.
-  ///
-  /// In en, this message translates to:
-  /// **'The order has been loaded successfully.'**
-  String get orderLoaded;
 
   /// No description provided for @authenticationErrorCodeInvalidUser.
   ///
@@ -143,7 +110,7 @@ abstract class AppLocalizations {
   /// No description provided for @authenticationErrorCodeUserSuspended.
   ///
   /// In en, this message translates to:
-  /// **'User has been deactivated, can\'t login'**
+  /// **'User has been deactivated, can\'t login.'**
   String get authenticationErrorCodeUserSuspended;
 
   /// No description provided for @authenticationErrorCodeUserPasswordIncorrect.
@@ -152,21 +119,20 @@ abstract class AppLocalizations {
   /// **'Username or password are incorrect.'**
   String get authenticationErrorCodeUserPasswordIncorrect;
 
-  /// No description provided for @orderErrorCodePeriodClosed.
+  /// No description provided for @confirmLogout.
   ///
   /// In en, this message translates to:
-  /// **'The accounting period is closed, this action cannot be executed.'**
-  String get orderErrorCodePeriodClosed;
+  /// **'Are you sure you want to logout?'**
+  String get confirmLogout;
 
-  /// No description provided for @orderErrorCodeShiftClosed.
+  /// No description provided for @splashScreenStartingApp.
   ///
   /// In en, this message translates to:
-  /// **'Shift is closed.'**
-  String get orderErrorCodeShiftClosed;
+  /// **'Initializing the application…'**
+  String get splashScreenStartingApp;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -175,26 +141,25 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'es'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'es'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en':
-      return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

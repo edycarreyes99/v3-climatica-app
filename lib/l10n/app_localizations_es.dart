@@ -9,41 +9,20 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get shiftErrorCodeActive =>
-      'There is already a turn that is open, you cannot start another one.';
+  String get recordSavedSuccessfully => 'Los cambios se han guardado correctamente.';
 
   @override
-  String get shiftErrorCodeClosed => 'Shift is already closed.';
+  String get authenticationErrorCodeInvalidUser => 'Usuario inválido.';
 
   @override
-  String get shiftErrorCodeInvalidUser =>
-      'The user cannot close the selected shift.';
+  String get authenticationErrorCodeUserSuspended => 'La usuario ha sido desactivada, no puede iniciar sesión.';
 
   @override
-  String get recordSavedSuccessfully =>
-      'The changes have been saved successfully.';
+  String get authenticationErrorCodeUserPasswordIncorrect => 'El nombre de usuario o la contraseña son incorrectos.';
 
   @override
-  String get confirmLogout => 'Are you sure you want to logout?';
+  String get confirmLogout => '¿Estás segura de que quieres cerrar sesión?';
 
   @override
-  String get orderLoaded => 'The order has been loaded successfully.';
-
-  @override
-  String get authenticationErrorCodeInvalidUser => 'Invalid user.';
-
-  @override
-  String get authenticationErrorCodeUserSuspended =>
-      'User has been deactivated, can\'t login';
-
-  @override
-  String get authenticationErrorCodeUserPasswordIncorrect =>
-      'Username or password are incorrect.';
-
-  @override
-  String get orderErrorCodePeriodClosed =>
-      'The accounting period is closed, this action cannot be executed.';
-
-  @override
-  String get orderErrorCodeShiftClosed => 'Shift is closed.';
+  String get splashScreenStartingApp => 'Iniciando la aplicación...';
 }
