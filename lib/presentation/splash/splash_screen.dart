@@ -74,7 +74,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   height: 90,
                   width: double.infinity,
                   child: Image.asset(
-                    'assets/images/sponsor_guatemala.png',
+                    'assets/images/sponsor_gt.png',
                     fit: BoxFit.contain,
                   ),
                 ),
