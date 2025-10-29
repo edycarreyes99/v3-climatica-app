@@ -22,24 +22,30 @@ class AuthPreferences {
     return AuthPreferences._(prefs);
   }
 
-  Future<void> saveSession() async {
-    await _prefs.setString(_keyToken, "");
+  Future<void> saveSession(String token, {DateTime? expiresAt}) async {
+    await _prefs.setString(_keyToken, token);
+
   }
 
-  // Limpiar sesión (logout)
+  // remove session info
   Future<void> clearSession() async {
     await _prefs.remove(_keyToken);
   }
 
-  // Obtener sesión
+  // get session info
   UserSession? getSession() {
     final token = _prefs.getString(_keyToken);
 
-    if (token == null) {
-      return null;
-    }
+    if (token == null || token.isEmpty) return null;
 
     return UserSession(token: token);
+  }
+
+  bool isSessionValid() {
+    final session = getSession();
+    if (session == null) return false;
+
+    return session.token.isNotEmpty;
   }
 
   /// Sets the value of isGlobalAPP
