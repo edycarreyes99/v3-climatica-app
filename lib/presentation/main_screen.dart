@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/constants.dart';
 import 'package:v3_climatica_app/presentation/home_screen.dart';
+import 'package:v3_climatica_app/shared_preferences.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
 class MainScreen extends StatefulWidget {
@@ -105,6 +106,18 @@ class _MainScreenState extends State<MainScreen> {
                   ),
                 );
  
+                if (confirmed == true) {
+                  final prefs = await AuthPreferences.getInstance();
+                  await prefs.clearSession();
+
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    Navigator.of(
+                      context,
+                    ).pushNamedAndRemoveUntil('/login', (route) => false);
+                  });
+                }
+
               },
             ),
           ],

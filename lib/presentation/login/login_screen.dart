@@ -1,6 +1,9 @@
 import 'package:async/async.dart';
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/data/api/services/auth_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/presentation/main_screen.dart';
+import 'package:v3_climatica_app/shared_preferences.dart'; // your AuthPreferences class
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -12,6 +15,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _userNameController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _isVerifying = false;
 
   CancelableOperation? _operation;
   final _formKey = GlobalKey<FormState>();
@@ -19,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    // Pre-fill default credentials (for testing)
     _userNameController.text = 'dml@agroclimatica.com';
     _passwordController.text = 'utBrGVrYY1';
   }
@@ -30,11 +35,39 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  /// 🔹 Simulated login verification using OTP-like logic
+  Future<void> _verifyOtp() async {
+    setState(() => _isVerifying = true);
+
+    // Simulate authentication (replace with real API call if needed)
+    final token = await AuthService.verifyOtp("+505", "88888888", "444444");
+
+    setState(() => _isVerifying = false);
+
+    if (!mounted) return;
+    Navigator.pop(context); // Close loading dialog
+
+    if (token != null) {
+      // 🔹 Save session in SharedPreferences
+      final prefs = await AuthPreferences.getInstance();
+      await prefs.saveSession(token);
+
+      // 🔹 Redirect to main screen
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => MainScreen()),
+        (_) => false,
+      );
+    } else {
+      // 🔹 Show error if token is null
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid code or login failed')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // final authProvider = context.watch<AuthenticationProvider>();
-    // final orderProvider = context.watch<OrderProvider>();
-
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -44,14 +77,9 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // SizedBox(
-                //   height: 100,
-                //   child: Image.asset(
-                //     'assets/icon/logo.png',
-                //     fit: BoxFit.contain,
-                //   ),
-                // ),
                 const SizedBox(height: 24),
+
+                // Username input
                 TextField(
                   controller: _userNameController,
                   decoration: const InputDecoration(
@@ -59,7 +87,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     border: OutlineInputBorder(),
                   ),
                 ),
+
                 const SizedBox(height: 16),
+
+                // Password input
                 TextField(
                   controller: _passwordController,
                   decoration: const InputDecoration(
@@ -68,64 +99,48 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   obscureText: true,
                 ),
+
                 const SizedBox(height: 16),
+
+                // 🔹 LOGIN button
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      minimumSize: Size(
-                        double.infinity,
-                        48,
-                      ), // ancho máximo, altura 48
+                      minimumSize: const Size(double.infinity, 48),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          6,
-                        ), // Borde redondeado menor
+                        borderRadius: BorderRadius.circular(6),
                       ),
                     ),
                     onPressed: () async {
-                      if (_formKey.currentState?.validate() ?? false) {
+                      if (_formKey.currentState?.validate() ?? true) {
+                        // 🔹 Show loading dialog
                         showDialog(
                           context: context,
                           barrierDismissible: false,
-                          builder: (context) => PopScope(
-                            canPop: true,
-                            child: const Dialog(
-                              backgroundColor: Colors.transparent,
-                              elevation: 0,
-                              child: Center(child: CircularProgressIndicator()),
-                            ),
+                          builder: (context) => const Dialog(
+                            backgroundColor: Colors.transparent,
+                            elevation: 0,
+                            child: Center(child: CircularProgressIndicator()),
                           ),
-                        ).then((value) {
-                          // Aquí detectas que el diálogo se cerró, sea con back o pop programado
-                          _operation?.cancel();
-                        });
+                        );
 
-                        // _operation = CancelableOperation.fromFuture(() async {
-                        //   final user = _userNameController.text.trim();
-                        //   final pass = _passwordController.text.trim();
-
-                        //   final result = authProvider.login(user, pass);
-
-                        //   return result;
-                        // }());
-
-                        // final result = await _operation!.value;
-
-                        if (!context.mounted) return;
+                        // 🔹 Simulate login verification
+                        await _verifyOtp();
                       }
                     },
                     child: const Text('LOGIN'),
                   ),
                 ),
+
                 const SizedBox(height: 12),
+
+                // Forgot password link
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0),
                   child: Align(
                     alignment: Alignment.center,
                     child: GestureDetector(
-                      // onTap: () =>
-                      //     _launchURL('https://cempos.com/forgot-password'),
                       child: const Text(
                         'Did you forget your password?',
                         style: TextStyle(decoration: TextDecoration.none),
@@ -133,12 +148,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
+
+                // Create account link
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0),
                   child: Align(
                     alignment: Alignment.center,
                     child: GestureDetector(
-                      // onTap: () => _launchURL('https://cempos.com/signup'),
                       child: const Text(
                         'Create account',
                         style: TextStyle(decoration: TextDecoration.none),
@@ -154,6 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// Returns localized error message based on code
   String getErrorMessage(BuildContext context, int? errorCode) {
     final loc = AppLocalizations.of(context)!;
 
