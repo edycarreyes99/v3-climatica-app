@@ -37,10 +37,10 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.foreground,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: AppTextStyles.titleLarge(AppColors.background),
+          )
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -90,6 +90,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryDark,
+          foregroundColor: AppColors.textDark,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

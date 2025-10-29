@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/presentation/login/login_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
@@ -23,12 +24,10 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     _loadSponsorVisibility();
 
-    Timer(const Duration(seconds: 3), () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => MainScreen()),
-      );
+    Future.delayed(const Duration(seconds: 3), () {
+      _validateSession();
     });
+    
   }
 
   Future<void> _loadSponsorVisibility() async {
@@ -37,6 +36,25 @@ class _SplashScreenState extends State<SplashScreen> {
     setState(() {
       _showSponsor = value;
     });
+  }
+
+  Future<void> _validateSession() async {
+
+   final prefs = await AuthPreferences.getInstance();
+
+    if (!mounted) return;
+
+    final isValid = prefs.isSessionValid();
+
+    if (isValid) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => MainScreen()),
+      );
+    } else {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => LoginScreen()),
+      );
+    }
   }
 
   @override
