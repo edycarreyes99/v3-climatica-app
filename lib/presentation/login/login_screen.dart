@@ -137,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 // Forgot password link
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  padding: EdgeInsets.symmetric(vertical: 8.0),
                   child: Align(
                     alignment: Alignment.center,
                     child: GestureDetector(
@@ -151,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 // Create account link
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  padding: EdgeInsets.symmetric(vertical: 8.0),
                   child: Align(
                     alignment: Alignment.center,
                     child: GestureDetector(
