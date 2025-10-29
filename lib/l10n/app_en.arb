@@ -1,0 +1,10 @@
+{
+  "@@locale": "en", 
+  "recordSavedSuccessfully": "The changes have been saved successfully.",
+  "authenticationErrorCodeInvalidUser": "Invalid user.",
+  "authenticationErrorCodeUserSuspended": "User has been deactivated, can't login.",
+  "authenticationErrorCodeUserPasswordIncorrect": "Username or password are incorrect.",
+  "confirmLogout": "Are you sure you want to logout?",
+
+  "splashScreenStartingApp": "Initializing the application…"
+}

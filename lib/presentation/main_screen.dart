@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/constants.dart';
 import 'package:v3_climatica_app/presentation/home_screen.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 
 class MainScreen extends StatefulWidget {
   @override
@@ -49,7 +50,7 @@ class _MainScreenState extends State<MainScreen> {
           padding: EdgeInsets.zero,
           children: [
             DrawerHeader(
-              decoration: BoxDecoration(color: kPrimaryColor),
+              decoration: BoxDecoration(color: AppColors.primary),
               child: Text(
                 'Menu',
                 style: TextStyle(color: Colors.white, fontSize: 24),
