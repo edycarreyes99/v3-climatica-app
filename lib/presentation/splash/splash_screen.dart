@@ -87,7 +87,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
               const Spacer(),
 
-              if (_showSponsor)
+              if (!_showSponsor)
                 SizedBox(
                   height: 90,
                   width: double.infinity,

@@ -23,6 +23,7 @@ class AppInitializer {
       // Determine if the app should run in global mode
       bool isGlobal = countryCode.toUpperCase() != CountryCodeEnum.GT.value;
 
+      print('AppInitializer: Locale=$locale, CountryCode=$countryCode, isGlobal=$isGlobal');
       // Save the value in SharedPreferences
       await authPrefs.setIsGlobalAPP(isGlobal);
       
