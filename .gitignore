@@ -130,3 +130,4 @@ GoogleService-Info.plist
 *.DS_Store
 Thumbs.db
 deskt
+lib/data/db/app_database.g.dart
