@@ -15,8 +15,6 @@ class CountryRepository {
     // 1️⃣ Call the API to fetch country data
     final CountrySyncResponse response = await _api.syncCountry();
 
-    print("Countrys fetched from API:");
-    print(response);
     // 2️⃣ Map DTOs to CountryEntity objects
     final List<CountryEntity> countries = response.data.map((dto) {
       return CountryEntity(
