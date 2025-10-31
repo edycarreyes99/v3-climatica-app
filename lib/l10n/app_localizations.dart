@@ -125,11 +125,95 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to logout?'**
   String get confirmLogout;
 
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exit;
+
+  /// No description provided for @connectionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Error'**
+  String get connectionError;
+
+  /// No description provided for @noInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Internet'**
+  String get noInternet;
+
+  /// No description provided for @noInternetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection detected. Please connect and restart the app.'**
+  String get noInternetMessage;
+
+  /// No description provided for @serverErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'There was a problem connecting to the server. Would you like to retry or exit the app?'**
+  String get serverErrorMessage;
+
   /// No description provided for @splashScreenStartingApp.
   ///
   /// In en, this message translates to:
-  /// **'Initializing the application…'**
+  /// **'Starting application...'**
   String get splashScreenStartingApp;
+
+  /// No description provided for @splashScreenCheckingConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking internet connection...'**
+  String get splashScreenCheckingConnection;
+
+  /// No description provided for @splashScreenNoInternetConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection.'**
+  String get splashScreenNoInternetConnection;
+
+  /// No description provided for @splashScreenPreparingSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing synchronization...'**
+  String get splashScreenPreparingSync;
+
+  /// No description provided for @splashScreenSyncingCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading countries...'**
+  String get splashScreenSyncingCountries;
+
+  /// No description provided for @splashScreenCountriesLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries loaded successfully!'**
+  String get splashScreenCountriesLoaded;
+
+  /// No description provided for @splashScreenSyncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error connecting to server.'**
+  String get splashScreenSyncError;
+
+  /// No description provided for @splashScreenAllSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All catalogs synchronized successfully!'**
+  String get splashScreenAllSynced;
+
+  /// No description provided for @splashScreenValidatingSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Validating session...'**
+  String get splashScreenValidatingSession;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

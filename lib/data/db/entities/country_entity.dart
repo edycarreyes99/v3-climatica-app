@@ -6,7 +6,7 @@ import 'package:floor/floor.dart';
 class CountryEntity {
   /// Unique identifier for the country.
   @primaryKey
-  final int countryID;
+  final int countryId;
 
   /// Full name of the country (e.g., "Nicaragua").
   final String name;
@@ -17,10 +17,14 @@ class CountryEntity {
   /// ISO Alpha-2 code for the country (e.g., "NI").
   final String isoAlpha2Code;
 
+  /// Status of row.
+  final bool status;
+
   CountryEntity({
-    required this.countryID,
+    required this.countryId,
     required this.name,
     required this.entryNumber,
     required this.isoAlpha2Code,
+    required this.status,
   });
 }

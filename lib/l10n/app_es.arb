@@ -2,9 +2,24 @@
   "@@locale": "es",
   "recordSavedSuccessfully": "Los cambios se han guardado correctamente.",
   "authenticationErrorCodeInvalidUser": "Usuario inválido.",
-  "authenticationErrorCodeUserSuspended": "La usuario ha sido desactivada, no puede iniciar sesión.",
+  "authenticationErrorCodeUserSuspended": "El usuario ha sido desactivado, no puede iniciar sesión.",
   "authenticationErrorCodeUserPasswordIncorrect": "El nombre de usuario o la contraseña son incorrectos.",
   "confirmLogout": "¿Estás segura de que quieres cerrar sesión?",
 
-  "splashScreenStartingApp": "Iniciando la aplicación..."
+  "retry": "Reintentar",
+  "exit": "Salir",
+  "connectionError": "Error de conexión",
+  "noInternet": "Sin conexión a internet",
+  "noInternetMessage": "No se ha detectado conexión a internet. Conéctate y reinicia la aplicación.",
+  "serverErrorMessage": "Hubo un problema al conectar con el servidor. ¿Quieres reintentar o salir de la aplicación?",
+
+  "splashScreenStartingApp": "Iniciando aplicación...",
+  "splashScreenCheckingConnection": "Verificando conexión a internet...",
+  "splashScreenNoInternetConnection": "Sin conexión a internet.",
+  "splashScreenPreparingSync": "Preparando sincronización...",
+  "splashScreenSyncingCountries": "Cargando países...",
+  "splashScreenCountriesLoaded": "¡Países cargados correctamente!",
+  "splashScreenSyncError": "Error al conectar con el servidor.",
+  "splashScreenAllSynced": "¡Todos los catálogos se sincronizaron correctamente!",
+  "splashScreenValidatingSession": "Validando sesión..."
 }

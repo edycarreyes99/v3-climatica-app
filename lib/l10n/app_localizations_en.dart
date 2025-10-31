@@ -24,5 +24,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmLogout => 'Are you sure you want to logout?';
 
   @override
-  String get splashScreenStartingApp => 'Initializing the application…';
+  String get retry => 'Retry';
+
+  @override
+  String get exit => 'Exit';
+
+  @override
+  String get connectionError => 'Connection Error';
+
+  @override
+  String get noInternet => 'No Internet';
+
+  @override
+  String get noInternetMessage => 'No internet connection detected. Please connect and restart the app.';
+
+  @override
+  String get serverErrorMessage => 'There was a problem connecting to the server. Would you like to retry or exit the app?';
+
+  @override
+  String get splashScreenStartingApp => 'Starting application...';
+
+  @override
+  String get splashScreenCheckingConnection => 'Checking internet connection...';
+
+  @override
+  String get splashScreenNoInternetConnection => 'No internet connection.';
+
+  @override
+  String get splashScreenPreparingSync => 'Preparing synchronization...';
+
+  @override
+  String get splashScreenSyncingCountries => 'Loading countries...';
+
+  @override
+  String get splashScreenCountriesLoaded => 'Countries loaded successfully!';
+
+  @override
+  String get splashScreenSyncError => 'Error connecting to server.';
+
+  @override
+  String get splashScreenAllSynced => 'All catalogs synchronized successfully!';
+
+  @override
+  String get splashScreenValidatingSession => 'Validating session...';
 }

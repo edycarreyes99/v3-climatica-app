@@ -1,7 +1,5 @@
  
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
-import 'package:v3_climatica_app/domain/providers/category_provider.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
  
 
@@ -21,13 +19,11 @@ class _SyncScreenState extends State<SyncScreen> {
     try {
       // Obtener el provider desde GetIt
 
-      final categoryProvider = GetIt.I<CategoryProvider>(); 
       // final syncProvider = GetIt.I<SyncProvider>();
 
       // await syncProvider.startSync();
 
       // Cargar las estaciones desde Room
-      await categoryProvider.loadOptions();
     
 
       // Redirigir al MainScreen

@@ -1,45 +1,132 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
-migrate_working_dir/
+# =========================================
+# FLUTTER / DART
+# =========================================
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+build/
+coverage/
+devtools_options.yaml
+flutter_*.png
+.flutter-plugins
+.flutter-plugins-dependencies
+# =========================================
+# PLATFORM GENERATED FILES (IGNORE ALL)
+# =========================================
 
-# IntelliJ related
+# --- Android ---
+**/android/.gradle/
+**/android/.idea/
+**/android/captures/
+**/android/local.properties
+**/android/.cxx/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/android/key.properties
+**/android/gradlew*
+**/android/gradle/
+**/android/gradle-wrapper.jar
+**/android/gradle-wrapper.properties
+**/android/gradle.properties
+**/android/build/
+**/android/**/*.generated.*
+
+# --- iOS / macOS ---
+**/ios/Flutter/
+**/ios/.symlinks/
+**/ios/Pods/
+**/ios/Podfile.lock
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/ios/ServiceDefinitions.json
+**/ios/build/
+**/ios/.generated/
+**/macos/Flutter/
+**/macos/Pods/
+**/macos/Podfile.lock
+**/macos/Runner/GeneratedPluginRegistrant.*
+**/macos/build/
+
+
+# --- Windows ---
+**/windows/flutter/
+**/windows/build/
+**/windows/GeneratedPluginRegistrant.*
+
+# --- Linux ---
+**/linux/flutter/
+**/linux/build/
+**/linux/GeneratedPluginRegistrant.*
+**/linux/**/*.generated.*
+
+# --- Web ---
+**/web/.dart_tool/
+**/web/build/
+**/web/generated/
+**/web/flutter.js
+**/web/assets/
+
+# =========================================
+# GENERATED PLUGIN FILES
+# =========================================
+**/Flutter/ephemeral/
+**/flutter/ephemeral/
+**/flutter/generated_*
+**/Flutter/GeneratedPluginRegistrant.*
+**/GeneratedPluginRegistrant.*
+**/GeneratedPluginRegistrant.java
+**/GeneratedPluginRegistrant.m
+**/GeneratedPluginRegistrant.cc
+**/GeneratedPluginRegistrant.cmake
+**/Generated.xcconfig
+**/GeneratedPluginRegistrant.swift
+
+# =========================================
+# IDEs / TOOLS
+# =========================================
+# --- Android Studio / IntelliJ ---
+.idea/
+.gradle/
 *.iml
 *.ipr
 *.iws
-.idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# --- VS Code ---
+.vscode/
+.history/
+*.code-workspace
 
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
-.dart_tool/
-.flutter-plugins-dependencies
-.pub-cache/
-.pub/
-/build/
-/coverage/
+# --- Xcode ---
+*.xcuserstate
+*.xcscmblueprint
+**/xcuserdata/
+DerivedData/
+*.xcworkspace/
 
-# Symbolication related
-app.*.symbols
+# =========================================
+# ENVIRONMENTS / LOCAL CONFIG
+# =========================================
+.env
+.env.*
+.migrate_working_dir/
+local.properties
+firebase_app_id_file.json
+google-services.json
+GoogleService-Info.plist
+.firebase/
 
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
+# =========================================
+# MISC FILES
+# =========================================
+*.log
+*.tmp
+*.swp
+*.bak
+*.orig
+*.rej
+*.lock
+*.class
+*.DS_Store
+Thumbs.db
+deskt
