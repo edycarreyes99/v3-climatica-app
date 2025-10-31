@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/constants.dart';
 import 'package:v3_climatica_app/presentation/home_screen.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:flutter/foundation.dart';
 
 class MainScreen extends StatefulWidget {
   @override
@@ -16,7 +16,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final GlobalKey<HomeScreenState> _homeScreenKey =
       GlobalKey<HomeScreenState>();
- 
+
   int _homeTabIndex = 0;
 
   void _safePop() {
@@ -33,7 +33,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   @override
-  void dispose() { 
+  void dispose() {
     super.dispose();
   }
 
@@ -62,13 +62,13 @@ class _MainScreenState extends State<MainScreen> {
               title: Text('Home'),
               selected: _selected == DrawerSelection.home,
               onTap: () {
-                setState(() { 
+                setState(() {
                   _selected = DrawerSelection.home;
                 });
                 _safePop();
               },
             ),
-            
+
             ListTile(
               leading: Icon(Icons.sync),
               title: Text('Sync'),
@@ -81,6 +81,20 @@ class _MainScreenState extends State<MainScreen> {
                     context,
                   ).pushNamedAndRemoveUntil('/sync', (route) => false);
                 });
+              },
+            ),
+            if (kDebugMode)
+            ListTile(
+              leading: Icon(Icons.data_object),
+              title: Text('Database Viewer'),
+              onTap: () {
+                _safePop();
+
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  Navigator.of(context).pushNamed('/databaseviewer');
+                });
+
               },
             ),
             Divider(),
@@ -105,7 +119,7 @@ class _MainScreenState extends State<MainScreen> {
                     ],
                   ),
                 );
- 
+
                 if (confirmed == true) {
                   final prefs = await AuthPreferences.getInstance();
                   await prefs.clearSession();
@@ -117,7 +131,6 @@ class _MainScreenState extends State<MainScreen> {
                     ).pushNamedAndRemoveUntil('/login', (route) => false);
                   });
                 }
-
               },
             ),
           ],

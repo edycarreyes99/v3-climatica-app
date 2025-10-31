@@ -1,62 +1,85 @@
  
+import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/data/api/controllers/category_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
+import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/api/services/category_service.dart';
+import 'package:v3_climatica_app/data/api/services/country_service.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
-import 'package:v3_climatica_app/data/db/dao/category_dao.dart';
-import 'package:v3_climatica_app/data/db/repositories/category_repository.dart';
-import 'package:v3_climatica_app/domain/providers/category_provider.dart';
+import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
+import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
+import 'package:v3_climatica_app/domain/providers/country_provider.dart';
+import 'package:v3_climatica_app/domain/providers/sync_provider.dart';
 import 'package:v3_climatica_app/shared_preferences.dart'; 
 
-// IMPORTANTE
+// Service Locator
 final GetIt locator = GetIt.instance;
-const baseUrl = 'http://10.115.212.191:3000';
 
 Future<void> setupLocator() async {
-  // Base de datos Floor (async)
+
+  await dotenv.load(fileName: ".env");
+  final baseUrl = dotenv.env['BASE_URL'] ?? 'http://localhost:3000';
+
+  // database instance async
   final database = await $FloorAppDatabase
       .databaseBuilder('app_database.db')
       .build();
- 
+
+
   locator.registerSingletonAsync<AuthPreferences>(() async {
     return await AuthPreferences.getInstance();
   });
 
-  // Esperar que AuthPreferences esté listo antes de registrar el servicio
+  // wait until AuthPreferences is ready
   await locator.isReady<AuthPreferences>();
+  final authPrefs = locator<AuthPreferences>();
+
+ // ==============================
+  // DIO CLIENT CONFIGURATION
+  // ==============================
+  final dioClient = DioClient(authPrefs, baseUrl);
+  locator.registerLazySingleton<Dio>(() => dioClient.dio);
 
   // ******************************************************************
   // ***************************** DAO ********************************
   // ****************************************************************** 
-  locator.registerLazySingleton<CategoryDao>(() => database.categoryDao);
+  locator.registerLazySingleton<CountryDao>(() => database.countryDao);
    
   // ******************************************************************
   // *************************** SERVICE ******************************
   // ****************************************************************** 
    
-  locator.registerLazySingleton(
-     () => CategoryService(dio: locator()),
-  ); 
+  locator.registerLazySingleton(() => CategoryService(dio: locator())); 
+  locator.registerLazySingleton(() => CountryService(dio: locator())); 
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
   // ****************************************************************** 
-  locator.registerLazySingleton(() => CategoryRepository(locator())); 
+  locator.registerLazySingleton(() => CountryRepository(locator(),locator())); 
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
   // ****************************************************************** 
   locator.registerLazySingleton(() => CategoryController(api: locator()));
+  locator.registerLazySingleton(() => CountryController(api: locator()));
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************
   // ******************************************************************
  
-  locator.registerSingletonAsync<CategoryProvider>(() async {
-    final provider = CategoryProvider(repository: locator());
+  locator.registerSingletonAsync<CountryProvider>(() async {
+    final provider = CountryProvider(repository: locator());
     return provider;
   });
-   
-  // Esperar a que todos los singletons async estén listos
+
+  locator.registerSingletonAsync<SyncProvider>(() async {
+    final provider = SyncProvider();
+    return provider;
+  });
+
+
+  // Wait for all async singletons to be ready
   await locator.allReady();
 }

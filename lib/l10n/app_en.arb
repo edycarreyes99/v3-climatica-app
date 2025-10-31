@@ -6,5 +6,20 @@
   "authenticationErrorCodeUserPasswordIncorrect": "Username or password are incorrect.",
   "confirmLogout": "Are you sure you want to logout?",
 
-  "splashScreenStartingApp": "Initializing the application…"
+  "retry": "Retry",
+  "exit": "Exit",
+  "connectionError": "Connection Error",
+  "noInternet": "No Internet",
+  "noInternetMessage": "No internet connection detected. Please connect and restart the app.",
+  "serverErrorMessage": "There was a problem connecting to the server. Would you like to retry or exit the app?",
+
+  "splashScreenStartingApp": "Starting application...",
+  "splashScreenCheckingConnection": "Checking internet connection...",
+  "splashScreenNoInternetConnection": "No internet connection.",
+  "splashScreenPreparingSync": "Preparing synchronization...",
+  "splashScreenSyncingCountries": "Loading countries...",
+  "splashScreenCountriesLoaded": "Countries loaded successfully!",
+  "splashScreenSyncError": "Error connecting to server.",
+  "splashScreenAllSynced": "All catalogs synchronized successfully!",
+  "splashScreenValidatingSession": "Validating session..."
 }

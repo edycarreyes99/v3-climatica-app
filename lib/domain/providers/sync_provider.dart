@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
+import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/domain/providers/country_provider.dart';
+import 'package:v3_climatica_app/core/utils/network_helper.dart';
+
+class SyncProvider extends ChangeNotifier {
+  SyncStatusEnum _status = SyncStatusEnum.idle;
+  SyncStatusEnum get status => _status;
+
+  bool _isSyncing = false;
+  bool get isSyncing => _isSyncing;
+
+
+  SyncProvider();
+
+  /// Synchronizes base catalogs
+  Future<SyncErrorEnum> syncInitialCatalogs() async {
+    if (_isSyncing) return SyncErrorEnum.none;
+    _isSyncing = true;
+    notifyListeners();
+
+    try {
+      // 1️⃣ Check for internet connection
+      _setStatus(SyncStatusEnum.checkingConnection);
+
+      final hasNet = await NetworkHelper.hasConnection();
+      
+      if (!hasNet) {
+        _setStatus(SyncStatusEnum.noInternet);
+        return SyncErrorEnum.noInternet;
+      }
+
+      // 2️⃣ Prepare synchronization
+      _setStatus(SyncStatusEnum.preparingSync);
+
+      // 3️⃣ Execute synchronization tasks
+      final tasks = <Future<void> Function()>[
+        _syncCountries,
+      ];
+
+      for (final task in tasks) {
+        await task();
+      }
+      _setStatus(SyncStatusEnum.success);
+
+      return SyncErrorEnum.none;
+    } catch (_) {
+      _setStatus(SyncStatusEnum.errorServer);
+      return SyncErrorEnum.serverError;
+    } finally {
+      _isSyncing = false;
+      notifyListeners();
+    }
+  }
+
+  /// Synchronize countries catalog
+  Future<void> _syncCountries() async {
+    _setStatus(SyncStatusEnum.syncingCountries);
+
+    final countryProvider = locator<CountryProvider>();
+    try {
+      await countryProvider.syncCountries();
+    } catch (_) {
+      _setStatus(SyncStatusEnum.errorServer);
+      rethrow;
+    }
+  }
+
+  /// Displays validating session status
+  void showValidatingSession() {
+    _setStatus(SyncStatusEnum.validatingSession);
+  }
+
+  void _setStatus(SyncStatusEnum newStatus) {
+    _status = newStatus;
+    notifyListeners();
+  }
+}
