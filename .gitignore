@@ -131,3 +131,4 @@ GoogleService-Info.plist
 Thumbs.db
 deskt
 lib/data/db/app_database.g.dart
+pubspec.lock

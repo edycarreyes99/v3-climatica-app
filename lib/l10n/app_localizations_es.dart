@@ -15,7 +15,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authenticationErrorCodeInvalidUser => 'Usuario inválido.';
 
   @override
-  String get authenticationErrorCodeUserSuspended => 'La usuaria ha sido desactivada, no puede iniciar sesión.';
+  String get authenticationErrorCodeUserSuspended => 'El usuario ha sido desactivado, no puede iniciar sesión.';
 
   @override
   String get authenticationErrorCodeUserPasswordIncorrect => 'El nombre de usuario o la contraseña son incorrectos.';
