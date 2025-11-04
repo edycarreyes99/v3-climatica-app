@@ -21,5 +21,27 @@
   "splashScreenCountriesLoaded": "Countries loaded successfully!",
   "splashScreenSyncError": "Error connecting to server.",
   "splashScreenAllSynced": "All catalogs synchronized successfully!",
-  "splashScreenValidatingSession": "Validating session..."
+  "splashScreenValidatingSession": "Validating session...",
+
+
+
+  "phoneRegistrationTitle": "Register your phone number",
+  "phoneRegistrationNoCountries": "No countries available",
+
+  "phoneRegistrationCountryLabel": "Select a country",
+  "phoneRegistrationCountryPlaceholder": "Please select a country",
+  "phoneRegistrationCountryErrorEmpty": "You must select a country",
+
+  "phoneRegistrationPhoneLabel": "Phone number",
+  "phoneRegistrationPhonePlaceholder": "Enter your phone number",
+  "phoneRegistrationPhoneErrorEmpty": "Phone number cannot be empty",
+  "phoneRegistrationPhoneErrorMinLength": "The number must have at least @MinLength digits",
+  "phoneRegistrationPhoneErrorInvalid": "Only numeric characters are allowed",
+
+  "phoneRegistrationContinue": "Continue",
+  "phoneRegistrationErrorVerify": "Error verifying phone number",
+  "phoneRegistrationErrorConnection": "Connection error",
+  "phoneRegistrationTermsText": "By logging in or registering, you accept the ",
+  "phoneRegistrationTermsHighlight": "terms and conditions ",
+  "phoneRegistrationTermsEnd": "of use and legal policies"
 }

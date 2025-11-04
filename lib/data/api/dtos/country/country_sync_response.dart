@@ -26,6 +26,7 @@ class CountrySyncDataResponse {
   final String name;
   final int entryNumber;
   final String isoAlpha2Code;
+  final int phoneDigits;
   final bool status;
 
   CountrySyncDataResponse({
@@ -33,6 +34,7 @@ class CountrySyncDataResponse {
     required this.name,
     required this.entryNumber,
     required this.isoAlpha2Code,
+    required this.phoneDigits,
     required this.status,
   });
 
@@ -42,6 +44,7 @@ class CountrySyncDataResponse {
         name: json['name'],
         entryNumber: json['entryNumber'],
         isoAlpha2Code: json['isoAlpha2Code'],
+        phoneDigits: json['phoneDigits'],
         status: json['status'],
       );
 
@@ -50,6 +53,7 @@ class CountrySyncDataResponse {
         'name': name,
         'entryNumber': entryNumber,
         'isoAlpha2Code': isoAlpha2Code,
+        'phoneDigits': phoneDigits,
         'status': status,
       };
 }

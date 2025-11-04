@@ -21,5 +21,26 @@
   "splashScreenCountriesLoaded": "¡Países cargados correctamente!",
   "splashScreenSyncError": "Error al conectar con el servidor.",
   "splashScreenAllSynced": "¡Todos los catálogos se sincronizaron correctamente!",
-  "splashScreenValidatingSession": "Validando sesión..."
+  "splashScreenValidatingSession": "Validando sesión...",
+
+  "phoneRegistrationTitle": "Registra tu número de teléfono",
+
+  "phoneRegistrationNoCountries": "No hay países disponibles",
+  "phoneRegistrationCountryLabel": "Selecciona un país",
+  "phoneRegistrationCountryPlaceholder": "Por favor, selecciona un país",
+  "phoneRegistrationCountryErrorEmpty": "Debes seleccionar un país",
+
+  "phoneRegistrationPhoneLabel": "Número de teléfono",
+  "phoneRegistrationPhonePlaceholder": "Ingresa tu número de teléfono",
+  "phoneRegistrationPhoneErrorEmpty": "El número de teléfono no puede estar vacío",
+  "phoneRegistrationPhoneErrorMinLength": "El número debe tener al menos @MinLength dígitos",
+  "phoneRegistrationPhoneErrorInvalid": "Solo se permiten caracteres numéricos",
+
+  "phoneRegistrationContinue": "Continuar",
+  "phoneRegistrationErrorVerify": "Error al verificar el número de teléfono",
+  "phoneRegistrationErrorConnection": "Error de conexión",
+  "phoneRegistrationTermsText": "Al iniciar sesión o registrarte, aceptas los ",
+  "phoneRegistrationTermsHighlight": "términos y condiciones ",
+  "phoneRegistrationTermsEnd": "de uso y las políticas legales"
+  
 }
