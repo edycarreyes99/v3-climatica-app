@@ -19,4 +19,7 @@ abstract class CountryDao {
     await insertAll(categories);
   }
 
+  @Query('SELECT * FROM Country ORDER BY name ASC')
+  Future<List<CountryEntity>> getAll();
+
 }

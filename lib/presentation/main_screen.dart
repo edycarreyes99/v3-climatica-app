@@ -128,7 +128,7 @@ class _MainScreenState extends State<MainScreen> {
                     if (!mounted) return;
                     Navigator.of(
                       context,
-                    ).pushNamedAndRemoveUntil('/login', (route) => false);
+                    ).pushNamedAndRemoveUntil('/phoneregistration', (route) => false);
                   });
                 }
               },

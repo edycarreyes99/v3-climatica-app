@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/widget/database_viewer_screen.dart';
+import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'theme/app_theme.dart';
 import 'presentation/splash/splash_screen.dart';
 import 'locator.dart';
 import 'l10n/app_localizations.dart';
-import 'presentation/login/login_screen.dart';
 import 'presentation/main_screen.dart';
 import 'presentation/root_page.dart';
 import 'presentation/sync_screen.dart';
@@ -37,7 +36,7 @@ class _MyAppState extends State<MyApp> {
     themeMode: ThemeMode.system,
     home: const SplashScreen(),
     routes: {
-      '/login': (context) => const LoginScreen(),
+      '/phoneregistration': (context) => const PhoneRegistrationScreen(),
       '/sync': (context) => SyncScreen(),
       '/main': (context) => MainScreen(),
       '/root': (context) => const RootPage(),

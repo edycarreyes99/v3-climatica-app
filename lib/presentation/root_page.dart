@@ -1,6 +1,6 @@
  
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/presentation/login/login_screen.dart';
+import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart'; 
 import 'package:v3_climatica_app/shared_preferences.dart';
 
@@ -36,6 +36,6 @@ class _RootPageState extends State<RootPage> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    return _isLoggedIn == false ? MainScreen() : const LoginScreen();
+    return _isLoggedIn == false ? MainScreen() : const PhoneRegistrationScreen();
   }
 }
