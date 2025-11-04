@@ -12,6 +12,7 @@
   "noInternet": "No Internet",
   "noInternetMessage": "No internet connection detected. Please connect and restart the app.",
   "serverErrorMessage": "There was a problem connecting to the server. Would you like to retry or exit the app?",
+  "unexpectedErrorOccurredTryAgainLater": "An unexpected error occurred. Please try again later.",
 
   "splashScreenStartingApp": "Starting application...",
   "splashScreenCheckingConnection": "Checking internet connection...",
@@ -23,25 +24,25 @@
   "splashScreenAllSynced": "All catalogs synchronized successfully!",
   "splashScreenValidatingSession": "Validating session...",
 
-
-
   "phoneRegistrationTitle": "Register your phone number",
   "phoneRegistrationNoCountries": "No countries available",
-
   "phoneRegistrationCountryLabel": "Select a country",
   "phoneRegistrationCountryPlaceholder": "Please select a country",
   "phoneRegistrationCountryErrorEmpty": "You must select a country",
-
   "phoneRegistrationPhoneLabel": "Phone number",
   "phoneRegistrationPhonePlaceholder": "Enter your phone number",
   "phoneRegistrationPhoneErrorEmpty": "Phone number cannot be empty",
   "phoneRegistrationPhoneErrorMinLength": "The number must have at least @MinLength digits",
+  "phoneRegistrationPhoneErrorMaxLength": "The number cannot be longer than @MaxLength digits",
   "phoneRegistrationPhoneErrorInvalid": "Only numeric characters are allowed",
-
   "phoneRegistrationContinue": "Continue",
   "phoneRegistrationErrorVerify": "Error verifying phone number",
   "phoneRegistrationErrorConnection": "Connection error",
   "phoneRegistrationTermsText": "By logging in or registering, you accept the ",
   "phoneRegistrationTermsHighlight": "terms and conditions ",
-  "phoneRegistrationTermsEnd": "of use and legal policies"
+  "phoneRegistrationTermsEnd": "of use and legal policies",
+  "phoneRegistrationPhoneErrorVerification": "Error generating the code. Please try again.",
+  "phoneRegistrationOtpSentTitle": "Message sent",
+  "phoneRegistrationOtpSentMessage": "Your code was generated successfully. Check your WhatsApp."
+
 }

@@ -6,7 +6,15 @@ import 'package:v3_climatica_app/domain/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
 
-enum PhoneRegistrationStatus { idle, invalidForm, loading, success, error }
+enum PhoneRegistrationStatus {
+  idle,
+  invalidForm,
+  loading,
+  success,
+  errorValidation,
+  errorRequest,  
+  errorUnexpected,
+}
 
 class PhoneRegistrationProvider extends ChangeNotifier {
   final formKey = GlobalKey<FormState>();
@@ -18,25 +26,23 @@ class PhoneRegistrationProvider extends ChangeNotifier {
   PhoneRegistrationStatus _status = PhoneRegistrationStatus.idle;
   PhoneRegistrationStatus get status => _status;
 
-  String? countryError;
-  String? requestError;
-
   bool get isLoading => _status == PhoneRegistrationStatus.loading;
 
   PhoneRegistrationProvider({
     required String phoneEmptyMessage,
-    required String phoneShortMessage,
+    required String phoneMinLengthMessage,
+    required String phoneMaxLengthMessage,
     required String phoneInvalidMessage,
   }) {
     phoneValidator = TextFieldValidator(
       emptyMessage: phoneEmptyMessage,
-      shortMessage: phoneShortMessage,
+      shortMessage: phoneMinLengthMessage,
+      longMessage: phoneMaxLengthMessage,
       invalidMessage: phoneInvalidMessage,
-      pattern: RegExp(r'^[0-9]+$'), // Only digits
-      minLength: 8, // default min length
-      maxLength: 8, // default max length
+      pattern: RegExp(r'^[0-9]+$'),
+      minLength: 8,
+      maxLength: 8,
     );
-
     _loadInitialData();
   }
 
@@ -47,13 +53,6 @@ class PhoneRegistrationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void clearErrors() {
-    phoneValidator.error = null;
-    countryError = null;
-    requestError = null;
-    notifyListeners();
-  }
-
   void changeCountry(CountryModel? value) {
     selectedCountry = value;
     phoneValidator.controller.clear();
@@ -61,58 +60,52 @@ class PhoneRegistrationProvider extends ChangeNotifier {
       newMinLength: value?.phoneDigits,
       newMaxLength: value?.phoneDigits,
     );
-    clearErrors();
+    _status = PhoneRegistrationStatus.idle;
     notifyListeners();
   }
 
-  /// validate the entire form
-  bool validateForm(String countryErrorMessage) {
-    clearErrors();
+  bool validateForm() {
     bool isValid = true;
+    formKey.currentState!.validate();// trigger validators
 
-    // if no country selected
-    if (selectedCountry == null) {
-      countryError = countryErrorMessage;
-      isValid = false;
-    }
-
-    // if phone is invalid
     phoneValidator.validateField();
     if (!phoneValidator.isValid) {
       isValid = false;
     }
 
-    if (!isValid) {
-      _status = PhoneRegistrationStatus.invalidForm;
+    if (selectedCountry == null) {
+      isValid = false;
     }
 
-    notifyListeners();
+    if (!isValid) {
+      _status = PhoneRegistrationStatus.errorValidation;
+      notifyListeners();
+    }
+
     return isValid;
   }
 
-  Future<void> submit({required String countryErrorMessage}) async {
-    if (!validateForm(countryErrorMessage)) return;
+  Future<void> submit() async {
+    if (!validateForm()) return;
 
     _status = PhoneRegistrationStatus.loading;
-    requestError = null;
     notifyListeners();
 
     try {
       final phoneCode = selectedCountry!.phoneCode;
       final number = phoneValidator.controller.text.trim();
-      final token = await AuthService.verifyOtp(phoneCode, number, "444444");
+      final token = await AuthService.verifyOtp(phoneCode, number, "444444"); // temporail hardcoded OTP
 
-      if (token != null) {
+      // simulate success
+      if (token != null || true) {
         final prefs = await AuthPreferences.getInstance();
-        await prefs.saveSession(token);
+        await prefs.saveSession("token");
         _status = PhoneRegistrationStatus.success;
       } else {
-        requestError = 'Error al verificar el número.';
-        _status = PhoneRegistrationStatus.error;
+        _status = PhoneRegistrationStatus.errorRequest;
       }
-    } catch (e) {
-      requestError = 'Error de conexión: $e';
-      _status = PhoneRegistrationStatus.error;
+    } catch (_) {
+      _status = PhoneRegistrationStatus.errorUnexpected;
     }
 
     notifyListeners();

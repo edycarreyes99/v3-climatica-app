@@ -15,29 +15,43 @@ class PhoneRegistrationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
     return ChangeNotifierProvider(
       create: (_) => PhoneRegistrationProvider(
         phoneEmptyMessage: l10n.phoneRegistrationPhoneErrorEmpty,
-        phoneShortMessage: l10n.phoneRegistrationPhoneErrorMinLength,
+        phoneMinLengthMessage: l10n.phoneRegistrationPhoneErrorMinLength,
+        phoneMaxLengthMessage: l10n.phoneRegistrationPhoneErrorMaxLength,
         phoneInvalidMessage: l10n.phoneRegistrationPhoneErrorInvalid,
       ),
       builder: (context, _) {
         final provider = context.watch<PhoneRegistrationProvider>();
 
-        // Navigate to MainScreen on success
-        if (provider.status == PhoneRegistrationStatus.success) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => MainScreen()),
-              (_) => false,
-            );
-          });
-        }
+        // Handle status changes
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          switch (provider.status) {
+            case PhoneRegistrationStatus.success:
+              _showSuccessDialog(context, l10n);
+              break;
+
+            case PhoneRegistrationStatus.errorRequest:
+              _showSnackBar(
+                context,
+                l10n.phoneRegistrationPhoneErrorVerification,
+              );
+              break;
+
+            case PhoneRegistrationStatus.errorUnexpected:
+              _showSnackBar(context, l10n.unexpectedErrorOccurredTryAgainLater);
+              break;
+
+            default:
+              break;
+          }
+        });
 
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: theme.scaffoldBackgroundColor,
           body: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -48,42 +62,38 @@ class PhoneRegistrationScreen extends StatelessWidget {
                   children: [
                     SvgPicture.asset(AppSvg.bannerApp, width: 240),
                     const SizedBox(height: 32),
+
                     SvgPicture.asset(AppSvg.phoneRegistration, height: 100),
                     const SizedBox(height: 16),
 
                     Text(
                       l10n.phoneRegistrationTitle,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(
-                            color: Colors.teal.shade900,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.primary,
+                      ),
                     ),
                     const SizedBox(height: 24),
 
-                    // Country (Select)
                     DropdownButtonFormField<CountryModel>(
-                      value: provider.selectedCountry,
                       decoration: InputDecoration(
                         labelText: l10n.phoneRegistrationCountryLabel,
                         hintText: l10n.phoneRegistrationCountryPlaceholder,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        errorText: provider.countryError,
                       ),
                       items: provider.countries.map((country) {
-                        final flagPath =
-                            AppFlags.getFlag(country.isoAlpha2Code);
+                        final flagPath = AppFlags.getFlag(
+                          country.isoAlpha2Code,
+                        );
                         return DropdownMenuItem<CountryModel>(
                           value: country,
                           child: Row(
                             children: [
                               if (flagPath != null)
-                                SvgPicture.asset(flagPath,
-                                    height: 20, width: 28),
+                                SvgPicture.asset(
+                                  flagPath,
+                                  height: 20,
+                                  width: 28,
+                                ),
                               const SizedBox(width: 8),
                               Text('${country.name} (${country.phoneCode})'),
                             ],
@@ -91,10 +101,15 @@ class PhoneRegistrationScreen extends StatelessWidget {
                         );
                       }).toList(),
                       onChanged: provider.changeCountry,
+                      validator: (value) {
+                        if (value == null) {
+                          return l10n.phoneRegistrationCountryErrorEmpty;
+                        }
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 16),
 
-                    // Phone
                     TextFormField(
                       controller: provider.phoneValidator.controller,
                       keyboardType: TextInputType.number,
@@ -102,24 +117,10 @@ class PhoneRegistrationScreen extends StatelessWidget {
                       decoration: InputDecoration(
                         labelText: l10n.phoneRegistrationPhoneLabel,
                         hintText: l10n.phoneRegistrationPhonePlaceholder,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
                         errorText: provider.phoneValidator.error,
                       ),
                       onChanged: (_) => provider.phoneValidator.clearIfValid(),
                     ),
-                    const SizedBox(height: 8),
-
-                    // Error de request (si hay)
-                    if (provider.requestError != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          provider.requestError!,
-                          style: const TextStyle(color: Colors.red, fontSize: 13),
-                        ),
-                      ),
 
                     const SizedBox(height: 24),
 
@@ -128,20 +129,27 @@ class PhoneRegistrationScreen extends StatelessWidget {
                       child: ElevatedButton(
                         onPressed: provider.isLoading
                             ? null
-                            : () async => await provider.submit(
-                                countryErrorMessage:
-                                    l10n.phoneRegistrationCountryErrorEmpty),
+                            : () async => await provider.submit(),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.teal.shade700,
+                          backgroundColor: theme.colorScheme.primary,
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
                         ),
                         child: provider.isLoading
-                            ? const CircularProgressIndicator(
-                                color: Colors.white)
-                            : Text(l10n.phoneRegistrationContinue),
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(
+                                l10n.phoneRegistrationContinue,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: theme.colorScheme.onPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                       ),
                     ),
                   ],
@@ -151,6 +159,62 @@ class PhoneRegistrationScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  void _showSnackBar(BuildContext context, String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _showSuccessDialog(BuildContext context, AppLocalizations l10n) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Text(
+                l10n.phoneRegistrationOtpSentTitle,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.phoneRegistrationOtpSentMessage,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (_) => MainScreen()),
+                    (_) => false,
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  minimumSize: const Size(double.infinity, 45),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
