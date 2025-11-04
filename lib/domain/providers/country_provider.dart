@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
+import 'package:v3_climatica_app/domain/models/country_model.dart';
 
 class CountryProvider extends ChangeNotifier {
   final CountryRepository repository;
 
   CountryProvider({required this.repository});
+
+  List<CountryModel> _countries = [];
+  List<CountryModel> get countries => _countries;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -29,7 +33,32 @@ class CountryProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> loadCountries() async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final entities = await repository.getAllCountries();
+
+      _countries = entities
+          .map(
+            (e) => CountryModel(
+              name: e.name,
+              isoAlpha2Code: e.isoAlpha2Code,
+              phoneCode: e.entryNumber.toString(),
+              phoneDigits: e.phoneDigits,
+            ),
+          )
+          .toList();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+
   void clear() {
+    _countries = []; //clear stored data
     notifyListeners();
   }
 }

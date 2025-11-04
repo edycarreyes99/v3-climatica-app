@@ -18,6 +18,7 @@ class AppTheme {
         surface: AppColors.surface,
         onBackground: AppColors.text,
         onSurface: AppColors.text,
+        error: AppColors.error,
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primary,

@@ -22,6 +22,7 @@ class CountryRepository {
         name: dto.name,
         entryNumber: dto.entryNumber,
         isoAlpha2Code: dto.isoAlpha2Code,
+        phoneDigits: dto.phoneDigits,
         status: dto.status,
       );
     }).toList();
@@ -32,6 +33,11 @@ class CountryRepository {
 
     // 4️⃣ return the list of synchronized countries
     return countries;
+  }
+
+  /// gets all local countries from the database
+  Future<List<CountryEntity>> getAllCountries() async {
+    return await _dao.getAll();
   }
 
 }

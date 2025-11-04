@@ -17,6 +17,9 @@ class CountryEntity {
   /// ISO Alpha-2 code for the country (e.g., "NI").
   final String isoAlpha2Code;
 
+  /// Number of digits in phone numbers for the country.
+  final int phoneDigits;
+
   /// Status of row.
   final bool status;
 
@@ -25,6 +28,7 @@ class CountryEntity {
     required this.name,
     required this.entryNumber,
     required this.isoAlpha2Code,
+    required this.phoneDigits,
     required this.status,
   });
 }
