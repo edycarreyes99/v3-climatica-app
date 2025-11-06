@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
+import 'package:v3_climatica_app/domain/repositories/country_repository.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 
 class CountryProvider extends ChangeNotifier {

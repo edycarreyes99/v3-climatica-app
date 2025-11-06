@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Light theme
-  static const Color primary = Color(0xFF1A89C6);      // Primary Light (your main blue)
+  static const Color primary = Color(0xFF21535E);         // Primary Light (your main blue)
   static const Color primaryLight = Color(0xFF27A9E1); // Gradient / accent
   static const Color secondary = Color(0xFF1A89C6);    // same blue as secondary for now
   static const Color background = Color(0xFFFFFFFF);

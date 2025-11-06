@@ -5,13 +5,16 @@ import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/data/api/controllers/category_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
+import 'package:v3_climatica_app/data/api/services/auth_service.dart';
 import 'package:v3_climatica_app/data/api/services/category_service.dart';
 import 'package:v3_climatica_app/data/api/services/country_service.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
-import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
+import 'package:v3_climatica_app/domain/repositories/auth_repository.dart';
+import 'package:v3_climatica_app/domain/repositories/country_repository.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/domain/providers/sync_provider.dart';
+import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/shared_preferences.dart'; 
 
 // Service Locator
@@ -53,11 +56,13 @@ Future<void> setupLocator() async {
    
   locator.registerLazySingleton(() => CategoryService(dio: locator())); 
   locator.registerLazySingleton(() => CountryService(dio: locator())); 
+  locator.registerLazySingleton(() => AuthService(dio: locator())); 
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
   // ****************************************************************** 
   locator.registerLazySingleton(() => CountryRepository(locator(),locator())); 
+  locator.registerLazySingleton(() => AuthRepository(locator())); 
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -79,6 +84,10 @@ Future<void> setupLocator() async {
     return provider;
   });
 
+  locator.registerSingletonAsync<CodeVerificationProvider>(() async {
+    final provider = CodeVerificationProvider();
+    return provider;
+  });
 
   // Wait for all async singletons to be ready
   await locator.allReady();

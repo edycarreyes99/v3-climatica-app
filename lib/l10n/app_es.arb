@@ -6,6 +6,10 @@
   "authenticationErrorCodeUserPasswordIncorrect": "El nombre de usuario o la contraseña son incorrectos.",
   "confirmLogout": "¿Estás segura de que quieres cerrar sesión?",
 
+  "accept" : "ok",
+  "btnContinue" : "Continuar",
+  "btnCancel" : "Cancelar",
+
   "retry": "Reintentar",
   "exit": "Salir",
   "connectionError": "Error de conexión",
@@ -35,7 +39,6 @@
   "phoneRegistrationPhoneErrorMinLength": "El número debe tener al menos @MinLength dígitos",
   "phoneRegistrationPhoneErrorMaxLength": "El número no puede ser mayor a @MaxLength dígitos",
   "phoneRegistrationPhoneErrorInvalid": "Solo se permiten caracteres numéricos",
-  "phoneRegistrationContinue": "Continuar",
   "phoneRegistrationErrorVerify": "Error al verificar el número de teléfono",
   "phoneRegistrationErrorConnection": "Error de conexión",
   "phoneRegistrationTermsText": "Al iniciar sesión o registrarte, aceptas los ",
@@ -43,5 +46,17 @@
   "phoneRegistrationTermsEnd": "de uso y las políticas legales",
   "phoneRegistrationPhoneErrorVerification": "Error al generar el código. Inténtalo nuevamente.",
   "phoneRegistrationOtpSentTitle": "Mensaje enviado",
-  "phoneRegistrationOtpSentMessage": "Tu código fue generado correctamente. Revisa tu WhatsApp."
+  "phoneRegistrationOtpSentMessage": "Tu código fue generado correctamente. Revisa tu WhatsApp.",
+
+  "codeVerificationTitle": "Verifica tu número de celular",
+  "codeVerificationSubtitle": "Te enviamos un código de verificación al número de celular que registraste. Revisa tus mensajes.",
+  "codeVerificationNoCode": "¿No recibiste el código?",
+  "codeVerificationResend": "Reenviar",
+  "codeVerificationTerms": "Al ingresar o registrarte aceptas las políticas y condiciones de uso y legal.",
+  "codeVerificationDialogSuccessTitle": "Verificación exitosa",
+  "codeVerificationDialogSuccessMessage": "Tu código de verificación se validó correctamente. ¡Bienvenido a Climatica!",
+  "codeVerificationDialogErrorTitle": "Código inválido",
+  "codeVerificationDialogErrorMessage": "El código de verificación ingresado es incorrecto o ha expirado. Intenta nuevamente.",
+  "codeVerificationErrorEmpty": "Por favor ingresa el código de verificación"
+
 }

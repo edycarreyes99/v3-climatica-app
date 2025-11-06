@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/data/api/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
+import 'package:v3_climatica_app/domain/repositories/auth_repository.dart';
 import 'package:v3_climatica_app/domain/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
@@ -27,6 +28,8 @@ class PhoneRegistrationProvider extends ChangeNotifier {
   PhoneRegistrationStatus get status => _status;
 
   bool get isLoading => _status == PhoneRegistrationStatus.loading;
+
+  final _authRepository = locator<AuthRepository>();
 
   PhoneRegistrationProvider({
     required String phoneEmptyMessage,
@@ -92,14 +95,17 @@ class PhoneRegistrationProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final phoneCode = selectedCountry!.phoneCode;
-      final number = phoneValidator.controller.text.trim();
-      final token = await AuthService.verifyOtp(phoneCode, number, "444444"); // temporail hardcoded OTP
+
+      final countryCode = selectedCountry!.phoneCode;
+      final phone = phoneValidator.controller.text.trim();
+
+      final success = await _authRepository.sendOtp(
+        countryCode: countryCode,
+        phone: phone,
+      );
 
       // simulate success
-      if (token != null || true) {
-        final prefs = await AuthPreferences.getInstance();
-        await prefs.saveSession("token");
+      if (success) {
         _status = PhoneRegistrationStatus.success;
       } else {
         _status = PhoneRegistrationStatus.errorRequest;
