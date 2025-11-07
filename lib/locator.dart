@@ -2,16 +2,15 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
-import 'package:v3_climatica_app/data/api/controllers/category_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/api/services/auth_service.dart';
-import 'package:v3_climatica_app/data/api/services/category_service.dart';
 import 'package:v3_climatica_app/data/api/services/country_service.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
-import 'package:v3_climatica_app/domain/repositories/auth_repository.dart';
-import 'package:v3_climatica_app/domain/repositories/country_repository.dart';
+import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
+import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
+import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/domain/providers/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
@@ -54,33 +53,36 @@ Future<void> setupLocator() async {
   // *************************** SERVICE ******************************
   // ****************************************************************** 
    
-  locator.registerLazySingleton(() => CategoryService(dio: locator())); 
   locator.registerLazySingleton(() => CountryService(dio: locator())); 
   locator.registerLazySingleton(() => AuthService(dio: locator())); 
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
   // ****************************************************************** 
-  locator.registerLazySingleton(() => CountryRepository(locator(),locator())); 
-  locator.registerLazySingleton(() => AuthRepository(locator())); 
+  locator.registerLazySingleton(() => CountryRepository(locator())); 
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
   // ****************************************************************** 
-  locator.registerLazySingleton(() => CategoryController(api: locator()));
   locator.registerLazySingleton(() => CountryController(api: locator()));
+  locator.registerLazySingleton(() => AuthController(api: locator()));
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************
   // ******************************************************************
  
   locator.registerSingletonAsync<CountryProvider>(() async {
-    final provider = CountryProvider(repository: locator());
+    final provider = CountryProvider(repository: locator(),controller:  locator());
     return provider;
   });
 
   locator.registerSingletonAsync<SyncProvider>(() async {
     final provider = SyncProvider();
+    return provider;
+  });
+
+  locator.registerSingletonAsync<AuthProvider>(() async {
+    final provider = AuthProvider( controller: locator());
     return provider;
   });
 

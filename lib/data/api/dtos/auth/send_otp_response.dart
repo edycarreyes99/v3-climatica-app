@@ -1,44 +1,27 @@
-class CategorySyncResponse {
+class SendOtpResponse {
   final bool success;
-  final List<CategorySyncDataResponse> data;
+  final bool data;
+  final int? errorCode;
 
-  CategorySyncResponse({required this.success, required this.data});
-
-  factory CategorySyncResponse.fromJson(Map<String, dynamic> json) =>
-      CategorySyncResponse(
-        success: json['success'],
-        data: (json['data'] as List)
-            .map((e) => CategorySyncDataResponse.fromJson(e))
-            .toList(),
-      );
-
-  Map<String, dynamic> toJson() => {
-    'success': success,
-    'data': data.map((e) => e.toJson()).toList(),
-  };
-}
-
-class CategorySyncDataResponse {
-  final int categoryId;
-  final String name;
-  final bool disabled;
-
-  CategorySyncDataResponse({
-    required this.categoryId,
-    required this.name,
-    required this.disabled,
+  SendOtpResponse({
+    required this.success,
+    required this.data,
+    this.errorCode,
   });
 
-  factory CategorySyncDataResponse.fromJson(Map<String, dynamic> json) =>
-      CategorySyncDataResponse(
-        categoryId: json['categoryId'],
-        name: json['name'],
-        disabled: json['disabled'],
-      );
+  factory SendOtpResponse.fromJson(Map<String, dynamic> json) {
+    return SendOtpResponse(
+      success: json['success'] ?? false,
+      data: json['data'] ?? false,
+      errorCode: json['errorCode'], // Puede ser null
+    );
+  }
 
-  Map<String, dynamic> toJson() => {
-    'categoryId': categoryId,
-    'name': name,
-    'disabled': disabled,
-  };
+  Map<String, dynamic> toJson() {
+    return {
+      'success': success,
+      'data': data,
+      'errorCode': errorCode,
+    };
+  }
 }
