@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_response.dart';
-import 'package:v3_climatica_app/domain/models/session_model.dart';
 
 class AuthService {
   final Dio dio;

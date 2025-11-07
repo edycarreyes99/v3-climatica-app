@@ -171,7 +171,6 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
 
   Future<void> _submitCode(CodeVerificationProvider provider) async {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     final code = _controllers.map((c) => c.text).join().trim();
 
