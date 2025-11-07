@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_response.dart';
+import 'package:v3_climatica_app/domain/models/session_model.dart';
 
 class AuthService {
   final Dio dio;
@@ -26,7 +28,6 @@ class AuthService {
 
       final json = response.data as Map<String, dynamic>;
       return SendOtpResponse.fromJson(json);
-      
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       throw Exception('Sync failed (HTTP $status): ${e.message}');
@@ -35,13 +36,36 @@ class AuthService {
     }
   }
 
-  static Future<String?> verifyOtp(
+  Future<VerifyOtpResponse> verifyOtp(
     String countryCode,
-    String phone,
-    String otp,
+    String phoneNumber,
+    String codeOtp,
   ) async {
-    await Future.delayed(const Duration(seconds: 1));
-    if (otp == '444444') return 'FAKE_TOKEN_444444'; // simulate valid token
-    return null;
+    try {
+      final data = {
+        'countryCode': countryCode,
+        'phoneNumber': phoneNumber,
+        'codeOtp': codeOtp,
+      };
+
+      final response = await dio.post(
+        '/authentication/verifyOtp',
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      final json = response.data as Map<String, dynamic>;
+      return VerifyOtpResponse.fromJson(json);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      throw Exception('Sync failed (HTTP $status): ${e.message}');
+    } catch (e) {
+      throw Exception('Parsing failed: $e');
+    }
   }
 }

@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/constants/app_flags.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 
 class PhoneRegistrationScreen extends StatelessWidget {
@@ -195,7 +196,19 @@ class PhoneRegistrationScreen extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  Navigator.pushNamed(context, '/codeverification');
+
+                  final provider = context.read<PhoneRegistrationProvider>();
+                  
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CodeVerificationScreen(
+                        countryCode: provider.selectedCountry?.phoneCode ?? '',
+                        phone: provider.phoneValidator.controller.text,
+                      ),
+                    ),
+                  );
+
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.primary,

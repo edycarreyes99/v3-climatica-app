@@ -38,7 +38,7 @@ class _MyAppState extends State<MyApp> {
     home: const SplashScreen(),
     routes: {
       '/phoneregistration': (context) => const PhoneRegistrationScreen(),
-      '/codeverification': (context) => const CodeVerificationScreen(),
+      '/codeverification': (context) => const CodeVerificationScreen(countryCode: "", phone: ""),
       '/sync': (context) => SyncScreen(),
       '/main': (context) => MainScreen(),
       '/root': (context) => const RootPage(),

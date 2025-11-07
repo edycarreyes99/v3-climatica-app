@@ -8,21 +8,140 @@ import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class CodeVerificationScreen extends StatefulWidget {
-  const CodeVerificationScreen({super.key});
+  final String countryCode;
+  final String phone;
+
+  const CodeVerificationScreen({
+    super.key,
+    required this.countryCode,
+    required this.phone,
+  });
 
   @override
   State<CodeVerificationScreen> createState() => _CodeVerificationScreenState();
 }
 
 class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
-  final List<TextEditingController> _controllers =
-      List.generate(4, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    4,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
-
   String? _errorText; // Only for UI-level validation (not from provider)
 
+  @override
+  void initState() {
+    super.initState();
+
+    final provider = locator<CodeVerificationProvider>();
+    // wait context is ready
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      locator<CodeVerificationProvider>().startResendCountdown();
+    });
+    // 👇 Escuchar cambios en el status automáticamente
+    provider.addListener(() async {
+      if (!mounted) return;
+      await _handleAuthStatus(context, provider);
+    });
+  }
+
+  Future<void> _handleAuthStatus(
+    BuildContext context,
+    CodeVerificationProvider provider,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+
+    switch (provider.status) {
+      case CodeVerificationStatus.verifysuccess:
+        await showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => AlertDialog(
+            title: Text(l10n.codeVerificationDialogSuccessTitle),
+            content: Text(l10n.codeVerificationDialogSuccessMessage),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/main',
+                    (route) => false,
+                  );
+                },
+                child: Text(l10n.btnContinue),
+              ),
+            ],
+          ),
+        );
+        break;
+
+      case CodeVerificationStatus.verifyerror:
+        await showDialog(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: Text(l10n.codeVerificationDialogErrorTitle),
+            content: Text(l10n.codeVerificationDialogErrorMessage),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.accept),
+              ),
+            ],
+          ),
+        );
+        break;
+
+      case CodeVerificationStatus.resendSuccess:
+        await showDialog(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: Text(l10n.codeVerificationDialogResentTitle),
+            content: Text(l10n.codeVerificationDialogResentMessage),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.accept),
+              ),
+            ],
+          ),
+        );
+        break;
+      case CodeVerificationStatus.resendError:
+        await showDialog(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: Text(l10n.codeVerificationDialogResentTitle),
+            content: Text(l10n.codeVerificationResendError),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.accept),
+              ),
+            ],
+          ),
+        );
+        break;
+      case CodeVerificationStatus.error:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.unexpectedErrorOccurredTryAgainLater),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+
+        break;
+
+      default:
+        break;
+    }
+  }
+
   void _onChanged(
-      String value, int index, CodeVerificationProvider provider) async {
+    String value,
+    int index,
+    CodeVerificationProvider provider,
+  ) async {
     // Clear inline error when typing again
     if (_errorText != null) {
       setState(() => _errorText = null);
@@ -62,73 +181,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
       return;
     }
 
-    await provider.verifyCode(code);
-
-    if (!mounted) return;
-
-    // Successful verification
-    if (provider.status == CodeVerificationStatus.success) {
-      await showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text(
-            l10n.codeVerificationDialogSuccessTitle,
-            style: theme.textTheme.titleLarge,
-          ),
-          content: Text(
-            l10n.codeVerificationDialogSuccessMessage,
-            style: theme.textTheme.bodyMedium,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.pushReplacementNamed(context, '/main');
-              },
-              child: Text(
-                l10n.btnContinue,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // OTP verification failed (invalid or expired)
-    else if (provider.status == CodeVerificationStatus.error) {
-      showDialog(
-        context: context,
-        builder: (_) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text(
-            l10n.codeVerificationDialogErrorTitle,
-            style: theme.textTheme.titleLarge,
-          ),
-          content: Text(
-            l10n.codeVerificationDialogErrorMessage,
-            style: theme.textTheme.bodyMedium,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                l10n.accept,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.error,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    await provider.verifyCode(widget.countryCode, widget.phone, code);
   }
 
   @override
@@ -147,7 +200,6 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final provider = locator<CodeVerificationProvider>();
-
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
@@ -194,6 +246,8 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                       textAlign: TextAlign.center,
                       keyboardType: TextInputType.number,
                       maxLength: 1,
+                      autofillHints: const [AutofillHints.oneTimeCode],
+                      enableInteractiveSelection: true,
                       style: AppTextStyles.displayMedium(AppColors.text),
                       decoration: InputDecoration(
                         counterText: '',
@@ -209,6 +263,58 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                       onChanged: (value) => _onChanged(value, index, provider),
                     ),
                   ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                child: ValueListenableBuilder<int>(
+                  valueListenable: provider.resendCountdown,
+                  builder: (_, secondsLeft, __) {
+                    final canResend = secondsLeft == 0;
+
+                    String mmss(int t) {
+                      final m = (t ~/ 60).toString().padLeft(2, '0');
+                      final s = (t % 60).toString().padLeft(2, '0');
+                      return '$m:$s';
+                    }
+
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          l10n.codeVerificationNoCode,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: AppColors.muted,
+                          ),
+                        ),
+                        //timer "MM:SS"
+                        GestureDetector(
+                          onTap: canResend
+                              ? () async {
+                                  await provider.resendCode(
+                                    widget.countryCode,
+                                    widget.phone,
+                                  );
+                                }
+                              : null,
+                          child: Text(
+                            canResend
+                                ? l10n.codeVerificationResend
+                                : mmss(secondsLeft), // "05:00", "04:59", ...
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: canResend
+                                  ? AppColors.primary
+                                  : AppColors.muted.withValues(alpha: 0.6),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
 

@@ -56,6 +56,9 @@
   "codeVerificationDialogSuccessMessage": "Your verification code has been successfully validated. Welcome to Climatica!",
   "codeVerificationDialogErrorTitle": "Invalid Code",
   "codeVerificationDialogErrorMessage": "The verification code you entered is incorrect or expired. Please try again.",
-  "codeVerificationErrorEmpty": "Please enter the verification code"
+  "codeVerificationErrorEmpty": "Please enter the verification code",
+  "codeVerificationDialogResentTitle": "Code Resent",
+  "codeVerificationDialogResentMessage": "A new verification code has been sent to your phone number.",
+  "codeVerificationResendError": "Could not resend the code. Please try again later."
 
 }

@@ -1,4 +1,3 @@
- 
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
@@ -14,13 +13,13 @@ import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/domain/providers/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
-import 'package:v3_climatica_app/shared_preferences.dart'; 
+import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
+import 'package:v3_climatica_app/shared_preferences.dart';
 
 // Service Locator
 final GetIt locator = GetIt.instance;
 
 Future<void> setupLocator() async {
-
   await dotenv.load(fileName: ".env");
   final baseUrl = dotenv.env['BASE_URL'] ?? 'http://localhost:3000';
 
@@ -28,7 +27,6 @@ Future<void> setupLocator() async {
   final database = await $FloorAppDatabase
       .databaseBuilder('app_database.db')
       .build();
-
 
   locator.registerSingletonAsync<AuthPreferences>(() async {
     return await AuthPreferences.getInstance();
@@ -38,7 +36,7 @@ Future<void> setupLocator() async {
   await locator.isReady<AuthPreferences>();
   final authPrefs = locator<AuthPreferences>();
 
- // ==============================
+  // ==============================
   // DIO CLIENT CONFIGURATION
   // ==============================
   final dioClient = DioClient(authPrefs, baseUrl);
@@ -46,33 +44,36 @@ Future<void> setupLocator() async {
 
   // ******************************************************************
   // ***************************** DAO ********************************
-  // ****************************************************************** 
+  // ******************************************************************
   locator.registerLazySingleton<CountryDao>(() => database.countryDao);
-   
+
   // ******************************************************************
   // *************************** SERVICE ******************************
-  // ****************************************************************** 
-   
-  locator.registerLazySingleton(() => CountryService(dio: locator())); 
-  locator.registerLazySingleton(() => AuthService(dio: locator())); 
+  // ******************************************************************
+
+  locator.registerLazySingleton(() => CountryService(dio: locator()));
+  locator.registerLazySingleton(() => AuthService(dio: locator()));
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
-  // ****************************************************************** 
-  locator.registerLazySingleton(() => CountryRepository(locator())); 
+  // ******************************************************************
+  locator.registerLazySingleton(() => CountryRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
-  // ****************************************************************** 
+  // ******************************************************************
   locator.registerLazySingleton(() => CountryController(api: locator()));
   locator.registerLazySingleton(() => AuthController(api: locator()));
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************
   // ******************************************************************
- 
+
   locator.registerSingletonAsync<CountryProvider>(() async {
-    final provider = CountryProvider(repository: locator(),controller:  locator());
+    final provider = CountryProvider(
+      repository: locator(),
+      controller: locator(),
+    );
     return provider;
   });
 
@@ -81,10 +82,9 @@ Future<void> setupLocator() async {
     return provider;
   });
 
-  locator.registerSingletonAsync<AuthProvider>(() async {
-    final provider = AuthProvider( controller: locator());
-    return provider;
-  });
+  locator.registerLazySingleton<AuthProvider>(
+    () => AuthProvider(controller: locator()),
+  );
 
   locator.registerSingletonAsync<CodeVerificationProvider>(() async {
     final provider = CodeVerificationProvider();
