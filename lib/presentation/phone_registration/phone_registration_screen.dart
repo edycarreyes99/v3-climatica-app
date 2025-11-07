@@ -165,7 +165,7 @@ class PhoneRegistrationScreen extends StatelessWidget {
   void _showSnackBar(BuildContext context, String message) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(SnackBar(content: Text(message),backgroundColor: Theme.of(context).colorScheme.error ));
   }
 
   void _showSuccessDialog(BuildContext context, AppLocalizations l10n) {

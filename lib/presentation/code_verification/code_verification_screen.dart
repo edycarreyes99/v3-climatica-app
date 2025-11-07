@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -248,6 +249,9 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                       autofillHints: const [AutofillHints.oneTimeCode],
                       enableInteractiveSelection: true,
                       style: AppTextStyles.displayMedium(AppColors.text),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
+                      ],
                       decoration: InputDecoration(
                         counterText: '',
                         filled: true,
