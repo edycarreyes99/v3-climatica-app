@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/widget/database_viewer_screen.dart';
+import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'theme/app_theme.dart';
 import 'presentation/splash/splash_screen.dart';
@@ -37,6 +38,7 @@ class _MyAppState extends State<MyApp> {
     home: const SplashScreen(),
     routes: {
       '/phoneregistration': (context) => const PhoneRegistrationScreen(),
+      '/codeverification': (context) => const CodeVerificationScreen(countryCode: "", phone: ""),
       '/sync': (context) => SyncScreen(),
       '/main': (context) => MainScreen(),
       '/root': (context) => const RootPage(),

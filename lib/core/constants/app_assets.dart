@@ -10,4 +10,5 @@ class AppImages {
 class AppSvg {
   static const bannerApp = 'assets/svg/banner_app.svg';
   static const phoneRegistration = 'assets/svg/phone_registration.svg';
+  static const smsCodeVerification = 'assets/svg/sms.svg';
 }
