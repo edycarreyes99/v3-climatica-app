@@ -6,7 +6,7 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/constants/app_flags.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
-import 'package:v3_climatica_app/presentation/main_screen.dart';
+import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 
 class PhoneRegistrationScreen extends StatelessWidget {
@@ -144,7 +144,7 @@ class PhoneRegistrationScreen extends StatelessWidget {
                                 ),
                               )
                             : Text(
-                                l10n.phoneRegistrationContinue,
+                                l10n.btnContinue,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: theme.colorScheme.onPrimary,
                                   fontWeight: FontWeight.w600,
@@ -165,7 +165,7 @@ class PhoneRegistrationScreen extends StatelessWidget {
   void _showSnackBar(BuildContext context, String message) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(SnackBar(content: Text(message),backgroundColor: Theme.of(context).colorScheme.error ));
   }
 
   void _showSuccessDialog(BuildContext context, AppLocalizations l10n) {
@@ -196,11 +196,19 @@ class PhoneRegistrationScreen extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  Navigator.pushAndRemoveUntil(
+
+                  final provider = context.read<PhoneRegistrationProvider>();
+                  
+                  Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => MainScreen()),
-                    (_) => false,
+                    MaterialPageRoute(
+                      builder: (_) => CodeVerificationScreen(
+                        countryCode: provider.selectedCountry?.phoneCode ?? '',
+                        phone: provider.phoneValidator.controller.text,
+                      ),
+                    ),
                   );
+
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.primary,
@@ -209,7 +217,7 @@ class PhoneRegistrationScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text("OK"),
+                child: Text(l10n.accept),
               ),
             ],
           ),

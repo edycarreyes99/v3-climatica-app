@@ -1,0 +1,95 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/shared_preferences.dart';
+
+/// Defines possible states for the OTP validation process.
+enum CodeVerificationStatus {
+  idle,
+  loading,
+  error,
+  verifysuccess,
+  verifyerror,
+  resendError,
+  resendSuccess,
+}
+
+class CodeVerificationProvider extends ChangeNotifier {
+  CodeVerificationStatus _status = CodeVerificationStatus.idle;
+  CodeVerificationStatus get status => _status;
+  final resendCountdown = ValueNotifier<int>(0);
+  Timer? _timer;
+
+  final authProvider = locator<AuthProvider>();
+
+  bool get isLoading => _status == CodeVerificationStatus.loading;
+
+  Future<void> verifyCode(String countryCode, phone, String codeOtp) async {
+    _status = CodeVerificationStatus.loading;
+    notifyListeners();
+
+    try {
+      final session = await authProvider.verifyOtp(
+        countryCode: countryCode,
+        phone: phone,
+        code: codeOtp,
+      );
+
+      if (session != null) {
+        final prefs = await AuthPreferences.getInstance();
+        await prefs.saveSession(session.token);
+
+        _status = CodeVerificationStatus.verifysuccess;
+      } else {
+        _status = CodeVerificationStatus.verifyerror;
+      }
+    } catch (_) {
+      _status = CodeVerificationStatus.error;
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> resendCode(String countryCode, String phone) async {
+    try {
+      final success = await authProvider.sendOtp(countryCode, phone);
+
+      if (success) {
+        _status = CodeVerificationStatus.resendSuccess;
+        startResendCountdown();
+      } else {
+        _status = CodeVerificationStatus.resendError;
+      }
+    } catch (e) {
+      _status = CodeVerificationStatus.error;
+    }
+
+    notifyListeners();
+  }
+
+  void startResendCountdown({int initialSeconds = 300}) {
+    if (resendCountdown.value > 0) return;
+    resendCountdown.value = initialSeconds;
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (resendCountdown.value > 0) {
+        resendCountdown.value--;
+      } else {
+        _timer?.cancel();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    resendCountdown.dispose();
+    super.dispose();
+  }
+
+  void reset() {
+    _status = CodeVerificationStatus.idle;
+    notifyListeners();
+  }
+}

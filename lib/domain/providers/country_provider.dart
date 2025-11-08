@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
+import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
+import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 
 class CountryProvider extends ChangeNotifier {
   final CountryRepository repository;
+  final CountryController controller;
 
-  CountryProvider({required this.repository});
+  CountryProvider({required this.repository,required this.controller});
 
   List<CountryModel> _countries = [];
   List<CountryModel> get countries => _countries;
@@ -23,7 +27,23 @@ class CountryProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await repository.syncCountry();
+      final CountrySyncResponse response = await controller.syncCountry();
+
+      // Map DTOs to CountryEntity objects
+      final List<CountryEntity> countries = response.data.map((dto) {
+        return CountryEntity(
+          countryId: dto.countryId,
+          name: dto.name,
+          entryNumber: dto.entryNumber,
+          isoAlpha2Code: dto.isoAlpha2Code,
+          phoneDigits: dto.phoneDigits,
+          status: dto.status,
+        );
+      }).toList();
+
+      //replace local database data with the fetched data
+      await repository.syncCountry(countries);
+
     } catch (e) {
       _errorMessage = '$e';
       rethrow;
@@ -38,7 +58,7 @@ class CountryProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final entities = await repository.getAllCountries();
+      final entities =await repository.getAll();
 
       _countries = entities
           .map(
@@ -55,7 +75,6 @@ class CountryProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   void clear() {
     _countries = []; //clear stored data

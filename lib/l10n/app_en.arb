@@ -6,6 +6,9 @@
   "authenticationErrorCodeUserPasswordIncorrect": "Username or password are incorrect.",
   "confirmLogout": "Are you sure you want to logout?",
 
+  "accept" : "ok",
+  "btnContinue" : "Continue",
+  "btnCancel" : "Cancel",
   "retry": "Retry",
   "exit": "Exit",
   "connectionError": "Connection Error",
@@ -35,7 +38,6 @@
   "phoneRegistrationPhoneErrorMinLength": "The number must have at least @MinLength digits",
   "phoneRegistrationPhoneErrorMaxLength": "The number cannot be longer than @MaxLength digits",
   "phoneRegistrationPhoneErrorInvalid": "Only numeric characters are allowed",
-  "phoneRegistrationContinue": "Continue",
   "phoneRegistrationErrorVerify": "Error verifying phone number",
   "phoneRegistrationErrorConnection": "Connection error",
   "phoneRegistrationTermsText": "By logging in or registering, you accept the ",
@@ -43,6 +45,20 @@
   "phoneRegistrationTermsEnd": "of use and legal policies",
   "phoneRegistrationPhoneErrorVerification": "Error generating the code. Please try again.",
   "phoneRegistrationOtpSentTitle": "Message sent",
-  "phoneRegistrationOtpSentMessage": "Your code was generated successfully. Check your WhatsApp."
+  "phoneRegistrationOtpSentMessage": "Your code was generated successfully. Check your WhatsApp.",
+
+  "codeVerificationTitle": "Verify your phone number",
+  "codeVerificationSubtitle": "We sent a verification code to the phone number you registered. Please check your messages.",
+  "codeVerificationNoCode": "Didn't receive the code?",
+  "codeVerificationResend": "Resend",
+  "codeVerificationTerms": "By logging in or registering, you accept the policies and terms of use.",
+ "codeVerificationDialogSuccessTitle": "Verification Successful",
+  "codeVerificationDialogSuccessMessage": "Your verification code has been successfully validated. Welcome to Climatica!",
+  "codeVerificationDialogErrorTitle": "Invalid Code",
+  "codeVerificationDialogErrorMessage": "The verification code you entered is incorrect or expired. Please try again.",
+  "codeVerificationErrorEmpty": "Please enter the verification code",
+  "codeVerificationDialogResentTitle": "Code Resent",
+  "codeVerificationDialogResentMessage": "A new verification code has been sent to your phone number.",
+  "codeVerificationResendError": "Could not resend the code. Please try again later."
 
 }

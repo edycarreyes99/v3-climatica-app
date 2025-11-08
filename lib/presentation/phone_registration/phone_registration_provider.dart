@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/data/api/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
+import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/domain/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/shared_preferences.dart';
 
 enum PhoneRegistrationStatus {
   idle,
@@ -12,7 +11,7 @@ enum PhoneRegistrationStatus {
   loading,
   success,
   errorValidation,
-  errorRequest,  
+  errorRequest,
   errorUnexpected,
 }
 
@@ -27,6 +26,9 @@ class PhoneRegistrationProvider extends ChangeNotifier {
   PhoneRegistrationStatus get status => _status;
 
   bool get isLoading => _status == PhoneRegistrationStatus.loading;
+
+  final countryProvider = locator<CountryProvider>();
+  final auhtProvider = locator<AuthProvider>();
 
   PhoneRegistrationProvider({
     required String phoneEmptyMessage,
@@ -47,7 +49,6 @@ class PhoneRegistrationProvider extends ChangeNotifier {
   }
 
   Future<void> _loadInitialData() async {
-    final countryProvider = locator<CountryProvider>();
     await countryProvider.loadCountries();
     countries = countryProvider.countries;
     notifyListeners();
@@ -66,7 +67,7 @@ class PhoneRegistrationProvider extends ChangeNotifier {
 
   bool validateForm() {
     bool isValid = true;
-    formKey.currentState!.validate();// trigger validators
+    formKey.currentState!.validate(); // trigger validators
 
     phoneValidator.validateField();
     if (!phoneValidator.isValid) {
@@ -92,14 +93,13 @@ class PhoneRegistrationProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final phoneCode = selectedCountry!.phoneCode;
-      final number = phoneValidator.controller.text.trim();
-      final token = await AuthService.verifyOtp(phoneCode, number, "444444"); // temporail hardcoded OTP
+      final countryCode = selectedCountry!.phoneCode;
+      final phone = phoneValidator.controller.text.trim();
+
+      final success = await auhtProvider.sendOtp(countryCode, phone);
 
       // simulate success
-      if (token != null || true) {
-        final prefs = await AuthPreferences.getInstance();
-        await prefs.saveSession("token");
+      if (success) {
         _status = PhoneRegistrationStatus.success;
       } else {
         _status = PhoneRegistrationStatus.errorRequest;
