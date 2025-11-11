@@ -1,20 +1,21 @@
-// Modelo UserSession similar a Kotlin data class
 import 'package:shared_preferences/shared_preferences.dart';
 
+// UserSession Model
 class UserSession {
   final String token;
 
   UserSession({required this.token});
 }
 
-// Clase para manejar SharedPreferences (AuthPreferences)
+// Class for managing SharedPreferences (AuthPreferences)
 class AuthPreferences {
   static const String _keyToken = 'token';
   static const String _keyIsGlobalAPP = 'isGlobalAPP';
+  static const String _keyOmitOnboarding = 'omitOnboarding';
 
   final SharedPreferences _prefs;
 
-  // Constructor privado para usar instancia ya creada
+  // Private constructor to use an already created instance
   AuthPreferences._(this._prefs);
 
   static Future<AuthPreferences> getInstance() async {
@@ -24,12 +25,12 @@ class AuthPreferences {
 
   Future<void> saveSession(String token, {DateTime? expiresAt}) async {
     await _prefs.setString(_keyToken, token);
-
   }
 
   // remove session info
   Future<void> clearSession() async {
-    await _prefs.remove(_keyToken);
+    await clearOmitBoarding(); //remove omit info
+    await _prefs.remove(_keyToken); //Remove session info
   }
 
   // get session info
@@ -62,4 +63,20 @@ class AuthPreferences {
   Future<void> clearIsGlobalAPP() async {
     await _prefs.remove(_keyIsGlobalAPP);
   }
+
+  /// Sets the value of omitOboarding
+  Future<void> setOmitOnboarding(bool value) async {
+    await _prefs.setBool(_keyOmitOnboarding, value);
+  }
+
+  /// get omitOnboarding value
+  bool getOmitOnboarding() {
+    return _prefs.getBool(_keyOmitOnboarding) ?? false;
+  }
+
+   /// Delete the value of isGlobalAPP
+  Future<void> clearOmitBoarding() async {
+    await _prefs.remove(_keyOmitOnboarding);
+  }
+
 }
