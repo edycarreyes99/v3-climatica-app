@@ -66,7 +66,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                   Navigator.pop(context);
                   Navigator.pushNamedAndRemoveUntil(
                     context,
-                    '/main',
+                    '/onboarding',
                     (route) => false,
                   );
                 },
