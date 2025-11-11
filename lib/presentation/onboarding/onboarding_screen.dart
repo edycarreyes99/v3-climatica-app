@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen_provider.dart';
@@ -21,7 +22,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void initState() {
     super.initState();
     onboardingProvider.fetchOnboardingData();
-    
+
     onboardingProvider.addListener(() {
       if (onboardingProvider.status == OnboardingStatus.skipped) {
         Navigator.pushReplacementNamed(context, '/main');
@@ -74,7 +75,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 const SizedBox(height: AppSpacing.xxl),
                 SvgPicture.asset(
-                  'assets/svg/banner_app.svg',
+                  AppSvg.bannerApp,
                   width: MediaQuery.of(context).size.width * 0.6,
                 ),
 
