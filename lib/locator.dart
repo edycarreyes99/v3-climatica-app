@@ -17,6 +17,7 @@ import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/domain/providers/onboarding_provider.dart';
 import 'package:v3_climatica_app/domain/providers/sync_provider.dart';
+import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen_provider.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
@@ -110,6 +111,12 @@ Future<void> setupLocator() async {
     final provider = OnboardingScreenProvider();
     return provider;
   });
+
+  locator.registerSingletonAsync<ChooseUserTypeProvider>(() async {
+    final provider = ChooseUserTypeProvider();
+    return provider;
+  });
+
 
   // Wait for all async singletons to be ready
   await locator.allReady();
