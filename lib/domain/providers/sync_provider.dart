@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
+import 'package:v3_climatica_app/domain/providers/onboarding_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/core/utils/network_helper.dart';
@@ -12,7 +13,6 @@ class SyncProvider extends ChangeNotifier {
   bool _isSyncing = false;
   bool get isSyncing => _isSyncing;
 
-
   SyncProvider();
 
   /// Synchronizes base catalogs
@@ -22,22 +22,23 @@ class SyncProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // 1️⃣ Check for internet connection
+      // Check for internet connection
       _setStatus(SyncStatusEnum.checkingConnection);
 
       final hasNet = await NetworkHelper.hasConnection();
-      
+
       if (!hasNet) {
         _setStatus(SyncStatusEnum.noInternet);
         return SyncErrorEnum.noInternet;
       }
 
-      // 2️⃣ Prepare synchronization
+      // Prepare synchronization
       _setStatus(SyncStatusEnum.preparingSync);
 
-      // 3️⃣ Execute synchronization tasks
+      // Execute synchronization tasks
       final tasks = <Future<void> Function()>[
         _syncCountries,
+        _syncOnboarding
       ];
 
       for (final task in tasks) {
@@ -62,6 +63,18 @@ class SyncProvider extends ChangeNotifier {
     final countryProvider = locator<CountryProvider>();
     try {
       await countryProvider.syncCountries();
+    } catch (_) {
+      _setStatus(SyncStatusEnum.errorServer);
+      rethrow;
+    }
+  }
+
+  Future<void> _syncOnboarding() async {
+    _setStatus(SyncStatusEnum.syncingOnboarding);
+
+    final onboardingProvider = locator<OnboardingProvider>();
+    try {
+      await onboardingProvider.syncOnboarding();
     } catch (_) {
       _setStatus(SyncStatusEnum.errorServer);
       rethrow;
