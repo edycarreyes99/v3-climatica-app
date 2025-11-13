@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
+import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
@@ -108,7 +109,7 @@ class _SplashScreenState extends State<SplashScreen> {
       if (prefs.getOmitOnboarding()) {
         Navigator.of(
           context,
-        ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
+        ).pushReplacement(MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()));
       } else {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => const OnboardingScreen()),
