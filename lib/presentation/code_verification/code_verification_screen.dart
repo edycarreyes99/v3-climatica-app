@@ -65,7 +65,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
               TextButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  Navigator.push(
+                  Navigator.pushNamedAndRemoveUntil(
                     context,
                     '/onboarding',
                     (route) => false,
