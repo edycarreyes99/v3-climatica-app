@@ -2,19 +2,24 @@ import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/onboarding_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/api/services/auth_service.dart';
 import 'package:v3_climatica_app/data/api/services/country_service.dart';
+import 'package:v3_climatica_app/data/api/services/onboarding_service.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
 import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
+import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
 import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
+import 'package:v3_climatica_app/domain/providers/onboarding_provider.dart';
 import 'package:v3_climatica_app/domain/providers/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
-import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
+import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen_provider.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
 
 // Service Locator
@@ -47,6 +52,7 @@ Future<void> setupLocator() async {
   // ***************************** DAO ********************************
   // ******************************************************************
   locator.registerLazySingleton<CountryDao>(() => database.countryDao);
+  locator.registerLazySingleton<OnboardingDao>(() => database.onboardingDao);
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -54,17 +60,22 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton(() => CountryService(dio: locator()));
   locator.registerLazySingleton(() => AuthService(dio: locator()));
+  locator.registerLazySingleton(
+    () => OnboardingService(dio: locator(), authPreferences: authPrefs),
+  );
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
   // ******************************************************************
   locator.registerLazySingleton(() => CountryRepository(locator()));
+  locator.registerLazySingleton(() => OnboardingRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
   // ******************************************************************
   locator.registerLazySingleton(() => CountryController(api: locator()));
   locator.registerLazySingleton(() => AuthController(api: locator()));
+  locator.registerLazySingleton(() => OnboardingController(api: locator()));
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************
@@ -89,6 +100,15 @@ Future<void> setupLocator() async {
 
   locator.registerSingletonAsync<CodeVerificationProvider>(() async {
     final provider = CodeVerificationProvider();
+    return provider;
+  });
+
+  locator.registerLazySingleton<OnboardingProvider>(
+    () => OnboardingProvider(repository: locator(), controller: locator()),
+  );
+
+  locator.registerSingletonAsync<OnboardingScreenProvider>(() async {
+    final provider = OnboardingScreenProvider();
     return provider;
   });
 

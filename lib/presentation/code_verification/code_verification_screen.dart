@@ -67,9 +67,8 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => ChooseUserTypeScreen(),
-                    ),
+                    '/onboarding',
+                    (route) => false,
                   );
                 },
                 child: Text(l10n.btnContinue),

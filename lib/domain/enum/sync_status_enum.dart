@@ -5,6 +5,7 @@ enum SyncStatusEnum {
   noInternet,
   preparingSync,
   syncingCountries,
+  syncingOnboarding,
   success,
   errorServer,
   validatingSession,

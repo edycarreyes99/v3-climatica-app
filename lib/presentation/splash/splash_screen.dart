@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
+import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
@@ -45,12 +46,11 @@ class _SplashScreenState extends State<SplashScreen> {
 
   /// Starts the initialization and synchronization process
   Future<void> _startAppInitialization() async {
-
     final l10n = AppLocalizations.of(context)!;
     final prefs = await AuthPreferences.getInstance();
     final syncProvider = locator<SyncProvider>();
 
-    // ✅ If user already has a valid token → skip sync
+    //  If user already has a valid token → skip sync
     if (prefs.isSessionValid()) {
       syncProvider.showValidatingSession();
       await Future.delayed(const Duration(seconds: 1));
@@ -58,10 +58,10 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    // ✅ Try synchronization
+    // Try synchronization
     SyncErrorEnum result = await syncProvider.syncInitialCatalogs();
 
-    // 🔁 Handle errors
+    // Handle errors
     while (result != SyncErrorEnum.none) {
       if (!mounted) return;
 
@@ -105,9 +105,15 @@ class _SplashScreenState extends State<SplashScreen> {
     final isValid = prefs.isSessionValid();
 
     if (isValid) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => MainScreen()),
-      );
+      if (prefs.getOmitOnboarding()) {
+        Navigator.of(
+          context,
+        ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
+      } else {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+        );
+      }
     } else {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const PhoneRegistrationScreen()),
