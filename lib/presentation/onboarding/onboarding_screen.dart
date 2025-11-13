@@ -25,7 +25,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     onboardingProvider.addListener(() {
       if (onboardingProvider.status == OnboardingStatus.skipped) {
-        Navigator.pushReplacementNamed(context, '/main');
+        Navigator.pushReplacementNamed(context, '/chooseUserType');
       }
     });
   }
