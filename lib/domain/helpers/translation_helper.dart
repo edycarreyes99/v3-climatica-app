@@ -1,4 +1,4 @@
-import 'package:v3_climatica_app/data/api/dtos/traslation/translation_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/translation/translation_item_response.dart';
 
 List<Map<String, dynamic>> applyTranslationToData({
   required int tableId,

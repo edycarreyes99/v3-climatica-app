@@ -1,4 +1,4 @@
-import 'package:v3_climatica_app/data/api/dtos/traslation/translation_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/translation/translation_item_response.dart';
 
 class OnboardingResponse {
   final bool success;
@@ -29,11 +29,11 @@ class OnboardingResponse {
 
 class OnboardingDataResponse {
   final List<OnboardingItemResponse> onboardingList;
-  final List<TranslationItemResponse> traslationList;
+  final List<TranslationItemResponse> translationList;
 
   OnboardingDataResponse({
     required this.onboardingList,
-    required this.traslationList,
+    required this.translationList,
   });
 
   factory OnboardingDataResponse.fromJson(Map<String, dynamic> json) =>
@@ -42,7 +42,7 @@ class OnboardingDataResponse {
                 ?.map((e) => OnboardingItemResponse.fromJson(e))
                 .toList() ??
             [],
-        traslationList: (json['traslationList'] as List?)
+        translationList: (json['translationList'] as List?)
                 ?.map((e) => TranslationItemResponse.fromJson(e))
                 .toList() ??
             [],
@@ -50,7 +50,7 @@ class OnboardingDataResponse {
 
   Map<String, dynamic> toJson() => {
         'onboardingList': onboardingList.map((e) => e.toJson()).toList(),
-        'traslationList': traslationList.map((e) => e.toJson()).toList(),
+        'translationList': translationList.map((e) => e.toJson()).toList(),
       };
 }
 

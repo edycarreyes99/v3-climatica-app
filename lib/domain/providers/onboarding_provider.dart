@@ -34,7 +34,7 @@ class OnboardingProvider extends ChangeNotifier {
       }
 
       final onboardingItems = response.data!.onboardingList;
-      final translations = response.data!.traslationList;
+      final translations = response.data!.translationList;
 
       final onboardingItemsJson = onboardingItems
           .map((e) => e.toJson())
