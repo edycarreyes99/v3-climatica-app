@@ -12,13 +12,15 @@ class ChooseUserTypeProvider extends ChangeNotifier {
   ChooseUserTypeProvider({required this.l10n, required BuildContext context}) {
     userTypes = [
       UserTypeModel(
-        type: this.l10n.chooseUserTypeProducer,
-        description: l10n.chooseUserTypeProducerDescription,
+        type: 'Productor',
+        description:
+            'Si eres un agricultor o te dedicas a la siembra y quieres mejorar tus cultivos',
         imageUrl: 'assets/images/choose_user_type/producer_user_type.png',
       ),
       UserTypeModel(
-        type: l10n.chooseUserTypeAdvisorOrPromoter,
-        description: l10n.chooseUserTypeAdvisorOrPromoterDescription,
+        type: 'Asesor o Promotor',
+        description:
+            'Si perteneces a una institución o brindas asesoramiento y recomendaciones a agriculotres',
         imageUrl:
             'assets/images/choose_user_type/advisor_or_promoter_user_type.png',
       ),
