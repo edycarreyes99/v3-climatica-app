@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:v3_climatica_app/core/utils/modals.dart';
 import 'package:v3_climatica_app/core/utils/webview.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -32,7 +33,7 @@ class PrivacyPolicyText extends StatelessWidget {
             ),
             recognizer: TapGestureRecognizer()
               ..onTap = () {
-                openWebView('https://docs.flutter.dev', context);
+                openWebView(dotenv.env['PRIVACY_POLICY_URL'] ?? '', context);
               },
           ),
         ],
