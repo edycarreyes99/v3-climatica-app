@@ -8,7 +8,13 @@ Future<void> openWebView(String urlString, BuildContext context) async {
   final url = Uri.parse(urlString);
   final l10n = AppLocalizations.of(context)!;
 
-  if (!await launchUrl(url, mode: LaunchMode.inAppBrowserView)) {
+  if (!await launchUrl(
+    url,
+    mode: LaunchMode.inAppBrowserView,
+    webViewConfiguration: WebViewConfiguration(headers: {
+      'XApiKey': '2147483647'
+    }),
+  )) {
     showAlertModal(
       context: context,
       title: l10n.webViewErrorModalTitle,
