@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
+import 'package:v3_climatica_app/presentation/main_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
@@ -21,11 +22,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
-    final provider = ChooseUserTypeProvider(
-      l10n: l10n,
-      context: context,
-    );
-
+    final provider = ChooseUserTypeProvider(l10n: l10n, context: context);
 
     return ChangeNotifierProvider(
       create: (_) => ChooseUserTypeProvider(l10n: l10n, context: context),
@@ -62,67 +59,75 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               ),
 
               for (var userType in provider.userTypes) ...{
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: colorScheme.primary, width: 2),
-                  ),
-                  padding: EdgeInsets.all(15),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Image.asset(
-                          userType.imageUrl,
-                          fit: BoxFit.fitWidth,
-                          height: 160,
+                InkWell(
+                  onTap: () {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (context) => MainScreen()),
+                      (Route<dynamic> route) => false,
+                    );
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: colorScheme.primary, width: 2),
+                    ),
+                    padding: EdgeInsets.all(15),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Image.asset(
+                            userType.imageUrl,
+                            fit: BoxFit.fitWidth,
+                            height: 160,
+                          ),
                         ),
-                      ),
 
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(left: 8.0),
-                          child: Container(
-                            padding: EdgeInsets.only(
-                              left: 8,
-                              top: 10,
-                              bottom: 20,
-                            ),
-                            decoration: BoxDecoration(
-                              border: Border(
-                                left: BorderSide(
-                                  color: colorScheme.primary,
-                                  width: 5,
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(left: 8.0),
+                            child: Container(
+                              padding: EdgeInsets.only(
+                                left: 8,
+                                top: 10,
+                                bottom: 20,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  left: BorderSide(
+                                    color: colorScheme.primary,
+                                    width: 5,
+                                  ),
                                 ),
                               ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  userType.type,
-                                  textAlign: TextAlign.start,
-                                  style: textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: colorScheme.primary,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    userType.type,
+                                    textAlign: TextAlign.start,
+                                    style: textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.primary,
+                                    ),
                                   ),
-                                ),
 
-                                Text(
-                                  userType.description,
-                                  textAlign: TextAlign.start,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.grey[500],
+                                  Text(
+                                    userType.description,
+                                    textAlign: TextAlign.start,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.grey[500],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 SizedBox(height: 10),
