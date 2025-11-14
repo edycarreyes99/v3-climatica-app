@@ -2,11 +2,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
+import 'package:v3_climatica_app/presentation/sync_screen.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -99,24 +101,37 @@ class _SplashScreenState extends State<SplashScreen> {
   /// Validates user session
   Future<void> _validateSession() async {
     final prefs = await AuthPreferences.getInstance();
-
     if (!mounted) return;
 
-    final isValid = prefs.isSessionValid();
+    final sessionValid = prefs.isSessionValid();
+    final initialSyncDone = prefs.getInitialSyncCompleted();
+    final omitOnboarding = prefs.getOmitOnboarding();
 
-    if (isValid) {
-      if (prefs.getOmitOnboarding()) {
-        Navigator.of(
-          context,
-        ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
-      } else {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-        );
-      }
-    } else {
-      Navigator.of(context).pushReplacement(
+    if (!sessionValid) {
+      Navigator.pushReplacement(
+        context,
         MaterialPageRoute(builder: (_) => const PhoneRegistrationScreen()),
+      );
+      return;
+    }
+
+    if (!initialSyncDone) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const SyncScreen(forceSync: true)),
+      );
+      return;
+    }
+
+    if (!omitOnboarding) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+      );
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => MainScreen()),
       );
     }
   }
@@ -213,12 +228,12 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: AppSpacing.xxl),
-                    SvgPicture.asset('assets/svg/banner_app.svg', width: 240),
+                    SvgPicture.asset(AppSvg.bannerApp, width: 240),
                     const SizedBox(height: AppSpacing.lg),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                       child: Image.asset(
-                        'assets/images/splash_banner_onboarding.png',
+                        AppImages.splashBannerOnboarding,
                         width: double.infinity,
                         fit: BoxFit.contain,
                       ),
@@ -229,7 +244,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         height: 90,
                         width: double.infinity,
                         child: Image.asset(
-                          'assets/images/sponsor_gt.png',
+                          AppImages.sponsorGT,
                           fit: BoxFit.contain,
                         ),
                       ),

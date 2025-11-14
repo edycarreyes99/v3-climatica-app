@@ -1,9 +1,17 @@
- 
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
+import 'package:v3_climatica_app/domain/providers/sync_provider.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
- 
+import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
+import 'package:v3_climatica_app/shared_preferences.dart';
 
 class SyncScreen extends StatefulWidget {
+  final bool forceSync;
+
+  const SyncScreen({super.key, required this.forceSync});
+
   @override
   State<SyncScreen> createState() => _SyncScreenState();
 }
@@ -12,42 +20,69 @@ class _SyncScreenState extends State<SyncScreen> {
   @override
   void initState() {
     super.initState();
-    _startSync();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startSync();
+    });
   }
 
   Future<void> _startSync() async {
+    final l10n = AppLocalizations.of(context)!;
     try {
-      // Obtener el provider desde GetIt
+      final syncProvider = locator<SyncProvider>();
+      SyncErrorEnum result = await syncProvider.syncCatalogs();
 
-      // final syncProvider = GetIt.I<SyncProvider>();
+      if (result != SyncErrorEnum.none) {
+        if (!mounted) return;
 
-      // await syncProvider.startSync();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.unexpectedErrorOccurredTryAgainLater),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
 
-      // Cargar las estaciones desde Room
-    
+      final prefs = await AuthPreferences.getInstance();
+      await prefs.setInitialSyncCompleted(true);
 
-      // Redirigir al MainScreen
-      Navigator.pushReplacement(
+      if (!mounted) return;
+
+      final omit = prefs.getOmitOnboarding();
+
+      Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => MainScreen()),
+        MaterialPageRoute(
+          builder: (_) => omit ? MainScreen() : const OnboardingScreen(),
+        ),
+        (route) => false,
       );
     } catch (e) {
-      print('Error durante la sincronización: $e');
-      // Aquí podrías mostrar un diálogo de error si lo deseas
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.unexpectedErrorOccurredTryAgainLater),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 20),
-            Text('Data synchronization...'),
-          ],
+    return PopScope(
+      canPop: !widget.forceSync,
+      child: const Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 20),
+              Text('Data synchronization...'),
+            ],
+          ),
         ),
       ),
     );
