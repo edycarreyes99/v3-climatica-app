@@ -71,5 +71,7 @@
   "chooseUserTypeKeepSafeCrops": "Keep your crops safe and healthy with our app!",
   "chooseUserTypeChooseIdentificationUserType": "Select the option that best suits your needs:",
   "chooseUserTypeIfYouHaveAnyProblem": "If you have any problems or need help, please contact us through the help section in your app profile after registering.",
-  "chooseUserTypePrivacyPolicy": "By logging in or registering, you agree to the privacy policy and terms of use."
+  "chooseUserTypePrivacyPolicy": "By logging in or registering, you agree to the privacy policy and terms of use.",
+
+  "syncScreenDataSynchronization": "Data synchronization..."
 }
