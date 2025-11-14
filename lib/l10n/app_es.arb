@@ -12,6 +12,8 @@
 
   "retry": "Reintentar",
   "exit": "Salir",
+  "back": "Regresar",
+  "pressHere": "presiona aquí",
   "connectionError": "Error de conexión",
   "noInternet": "Sin conexión a internet",
   "noInternetMessage": "No se ha detectado conexión a internet. Conéctate y reinicia la aplicación.",
@@ -64,5 +66,10 @@
 
   "onboardingContinue": "Cotinuar >",
   "onboardingStart": "Comenzar",
-  "onboardingOmit": "Omitir"
+  "onboardingOmit": "Omitir",
+
+  "chooseUserTypeKeepSafeCrops": "¡Mantén tus cultivos seguros y saludables con nuestra aplicación!",
+  "chooseUserTypeChooseIdentificationUserType": "Selecciona la opcion con la cual te identificas:",
+  "chooseUserTypeIfYouHaveAnyProblem": "Si tienes algún problema o necesitas ayuda, ponte en contacto con nosotros a través de la sección de ayuda dentro del perfil de la aplicación despues de registrarte.",
+  "chooseUserTypePrivacyPolicy": "Al ingresar o registrarte aceptas las políticas y condiciones de uso y legal."
 }

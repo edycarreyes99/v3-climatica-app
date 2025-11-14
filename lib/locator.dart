@@ -112,11 +112,6 @@ Future<void> setupLocator() async {
     return provider;
   });
 
-  locator.registerSingletonAsync<ChooseUserTypeProvider>(() async {
-    final provider = ChooseUserTypeProvider();
-    return provider;
-  });
-
 
   // Wait for all async singletons to be ready
   await locator.allReady();
