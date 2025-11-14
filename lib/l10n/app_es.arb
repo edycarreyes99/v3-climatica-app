@@ -66,14 +66,5 @@
 
   "onboardingContinue": "Cotinuar >",
   "onboardingStart": "Comenzar",
-  "onboardingOmit": "Omitir",
-
-  "chooseUserTypeKeepSafeCrops": "¡Mantén tus cultivos seguros y saludables con nuestra aplicación!",
-  "chooseUserTypeChooseIdentificationUserType": "Selecciona la opcion con la cual te identificas:",
-  "chooseUserTypeProducer": "Productor",
-  "chooseUserTypeAdvisorOrPromoter": "Asesor o Promotor",
-  "chooseUserTypeProducerDescription": "Si eres un agricultor o te dedicas a la siembra y quieres mejorar tus cultivos",
-  "chooseUserTypeAdvisorOrPromoterDescription": "Si perteneces a una institución o brindas asesoramiento y recomendaciones a agriculotres",
-  "chooseUserTypeIfYouHaveAnyProblem": "Si tienes algún problema o necesitas ayuda, ponte en contacto con nosotros a través de la sección de ayuda dentro del perfil de la aplicación despues de registrarte.",
-  "chooseUserTypePrivacyPolicy": "Al ingresar o registrarte aceptas las políticas y condiciones de uso y legal."
+  "onboardingOmit": "Omitir"
 }
