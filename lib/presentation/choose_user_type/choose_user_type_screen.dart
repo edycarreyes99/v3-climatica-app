@@ -51,7 +51,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                 child: Text(
                   l10n.chooseUserTypeChooseIdentificationUserType,
                   textAlign: TextAlign.start,
-                  style: textTheme.titleLarge?.copyWith(
+                  style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colorScheme.primary,
                   ),
@@ -138,33 +138,14 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               Text(
                 l10n.chooseUserTypeIfYouHaveAnyProblem,
                 textAlign: TextAlign.center,
-                style: textTheme.titleLarge?.copyWith(
+                style: textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.blueGrey,
                 ),
               ),
 
-              SizedBox(height: 20),
-
-              TextButton(
-                onPressed: () {
-                  SystemNavigator.pop();
-                },
-                child: Text(
-                  l10n.back,
-                  textAlign: TextAlign.center,
-                  style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    decoration: TextDecoration.underline,
-                    color: Colors.orange,
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 20),
-
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: const EdgeInsets.only(top: 100.0),
                 child: RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
