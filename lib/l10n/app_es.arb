@@ -6,9 +6,11 @@
   "authenticationErrorCodeUserPasswordIncorrect": "El nombre de usuario o la contraseña son incorrectos.",
   "confirmLogout": "¿Estás segura de que quieres cerrar sesión?",
 
-  "accept" : "ok",
+  "accept" : "Ok",
   "btnContinue" : "Continuar",
   "btnCancel" : "Cancelar",
+  "close": "Cerrar",
+  "acceptText": "Aceptar",
 
   "retry": "Reintentar",
   "exit": "Salir",
@@ -54,7 +56,8 @@
   "codeVerificationSubtitle": "Te enviamos un código de verificación al número de celular que registraste. Revisa tus mensajes.",
   "codeVerificationNoCode": "¿No recibiste el código?",
   "codeVerificationResend": "Reenviar",
-  "codeVerificationTerms": "Al ingresar o registrarte aceptas las políticas y condiciones de uso y legal.",
+  "codeVerificationTermsPart1": "Al ingresar o registrarte aceptas las ",
+  "codeVerificationTermsPart2": "políticas y condiciones de uso y legal.",
   "codeVerificationDialogSuccessTitle": "Verificación exitosa",
   "codeVerificationDialogSuccessMessage": "Tu código de verificación se validó correctamente. ¡Bienvenido a Climatica!",
   "codeVerificationDialogErrorTitle": "Código inválido",
@@ -73,5 +76,8 @@
   "chooseUserTypeIfYouHaveAnyProblem": "Si tienes algún problema o necesitas ayuda, ponte en contacto con nosotros a través de la sección de ayuda dentro del perfil de la aplicación despues de registrarte.",
   "chooseUserTypePrivacyPolicy": "Al ingresar o registrarte aceptas las políticas y condiciones de uso y legal.",
 
-  "syncScreenDataSynchronization": "Sincronizando información..."
+  "syncScreenDataSynchronization": "Sincronizando información...",
+
+  "webViewErrorModalTitle": "Ocurrió un error",
+  "webViewErrorModalMessage": "No se pudo cargar la página WEB solicitada. Inténtalo de nuevo más tarde."
 }

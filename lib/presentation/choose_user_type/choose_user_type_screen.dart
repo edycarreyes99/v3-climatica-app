@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/widget/privacy_policy_text_component.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
-import 'package:v3_climatica_app/theme/app_colors.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
   const ChooseUserTypeScreen({super.key});
@@ -146,18 +146,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
 
               Padding(
                 padding: const EdgeInsets.only(top: 100.0),
-                child: RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.normal,
-                      color: AppColors.muted,
-                    ),
-                    children: [
-                      TextSpan(text: l10n.chooseUserTypePrivacyPolicy),
-                    ],
-                  ),
-                ),
+                child: PrivacyPolicyText(),
               ),
             ],
           ),
