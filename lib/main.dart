@@ -42,7 +42,7 @@ class _MyAppState extends State<MyApp> {
       '/onboarding': (context) => const OnboardingScreen(),
       '/phoneregistration': (context) => const PhoneRegistrationScreen(),
       '/codeverification': (context) => const CodeVerificationScreen(countryCode: "", phone: ""),
-      '/sync': (context) => SyncScreen(),
+      '/sync': (context) => SyncScreen(forceSync: false),
       '/chooseUserType': (context) => ChooseUserTypeScreen(),
       '/main': (context) => MainScreen(),
       '/root': (context) => const RootPage(),

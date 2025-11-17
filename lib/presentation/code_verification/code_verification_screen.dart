@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/core/widget/privacy_policy_text_component.dart'
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
+import 'package:v3_climatica_app/presentation/sync_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
@@ -40,7 +41,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       locator<CodeVerificationProvider>().startResendCountdown();
     });
-    // 👇 Escuchar cambios en el status automáticamente
+    // Listen for changes in state automatically
     provider.addListener(() async {
       if (!mounted) return;
       await _handleAuthStatus(context, provider);
@@ -65,9 +66,12 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
               TextButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  Navigator.pushNamedAndRemoveUntil(
+                  Navigator.pushAndRemoveUntil(
                     context,
-                    '/onboarding',
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          SyncScreen(forceSync: true),
+                    ),
                     (route) => false,
                   );
                 },
