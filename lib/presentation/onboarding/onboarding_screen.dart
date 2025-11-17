@@ -47,7 +47,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
-    _pageController.dispose();
     onboardingProvider.removeListener(() {});
     super.dispose();
   }
@@ -103,6 +102,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(height: AppSpacing.xxl),
                   CarouselWidget<Map<String, String>>(
+                    controller: _pageController,
                     items: viewData,
                     onPageChanged: (i) {
                       setState(() => _currentPage = i);
