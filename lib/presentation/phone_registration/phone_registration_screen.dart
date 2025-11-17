@@ -4,10 +4,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/constants/app_flags.dart';
+import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class PhoneRegistrationScreen extends StatelessWidget {
   const PhoneRegistrationScreen({super.key});
@@ -152,6 +154,8 @@ class PhoneRegistrationScreen extends StatelessWidget {
                               ),
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    PrivacyPolicyWidget(),
                   ],
                 ),
               ),

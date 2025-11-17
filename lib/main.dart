@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/app_initializer.dart';
-import 'package:v3_climatica_app/core/widget/database_viewer_screen.dart';
+import 'package:v3_climatica_app/core/widgets/database_viewer_widget.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
@@ -46,7 +46,7 @@ class _MyAppState extends State<MyApp> {
       '/chooseUserType': (context) => ChooseUserTypeScreen(),
       '/main': (context) => MainScreen(),
       '/root': (context) => const RootPage(),
-      '/databaseviewer': (context) => const DatabaseViewerScreen(),
+      '/databaseviewer': (context) => const DatabaseViewerWidget(),
     },
   );
 }
