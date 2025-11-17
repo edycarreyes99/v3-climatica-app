@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/core/widget/privacy_policy_text_component.dart';
+import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/presentation/sync_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class CodeVerificationScreen extends StatefulWidget {
@@ -385,9 +386,9 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.xxl),
 
-              PrivacyPolicyText(),
+              PrivacyPolicyWidget(),
             ],
           ),
         ),
