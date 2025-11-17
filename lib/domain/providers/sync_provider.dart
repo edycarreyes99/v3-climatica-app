@@ -37,7 +37,45 @@ class SyncProvider extends ChangeNotifier {
 
       // Execute synchronization tasks
       final tasks = <Future<void> Function()>[
-        _syncCountries,
+        _syncCountries
+      ];
+
+      for (final task in tasks) {
+        await task();
+      }
+      _setStatus(SyncStatusEnum.success);
+
+      return SyncErrorEnum.none;
+    } catch (_) {
+      _setStatus(SyncStatusEnum.errorServer);
+      return SyncErrorEnum.serverError;
+    } finally {
+      _isSyncing = false;
+      notifyListeners();
+    }
+  }
+
+  Future<SyncErrorEnum> syncCatalogs() async {
+    if (_isSyncing) return SyncErrorEnum.none;
+    _isSyncing = true;
+    notifyListeners();
+
+    try {
+      // Check for internet connection
+      _setStatus(SyncStatusEnum.checkingConnection);
+
+      final hasNet = await NetworkHelper.hasConnection();
+
+      if (!hasNet) {
+        _setStatus(SyncStatusEnum.noInternet);
+        return SyncErrorEnum.noInternet;
+      }
+
+      // Prepare synchronization
+      _setStatus(SyncStatusEnum.preparingSync);
+
+      // Execute synchronization tasks
+      final tasks = <Future<void> Function()>[
         _syncOnboarding
       ];
 

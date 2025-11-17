@@ -12,6 +12,7 @@ class AuthPreferences {
   static const String _keyToken = 'token';
   static const String _keyIsGlobalAPP = 'isGlobalAPP';
   static const String _keyOmitOnboarding = 'omitOnboarding';
+  static const String _keyinitialSyncCompleted = 'initialSyncCompleted';
 
   final SharedPreferences _prefs;
 
@@ -30,6 +31,7 @@ class AuthPreferences {
   // remove session info
   Future<void> clearSession() async {
     await clearOmitBoarding(); //remove omit info
+    await clearInitialSyncCompleted(); //remove
     await _prefs.remove(_keyToken); //Remove session info
   }
 
@@ -74,9 +76,23 @@ class AuthPreferences {
     return _prefs.getBool(_keyOmitOnboarding) ?? false;
   }
 
-   /// Delete the value of isGlobalAPP
+  /// Delete the value of isGlobalAPP
   Future<void> clearOmitBoarding() async {
     await _prefs.remove(_keyOmitOnboarding);
   }
 
+  /// Sets the value of omitOboarding
+  Future<void> setInitialSyncCompleted(bool value) async {
+    await _prefs.setBool(_keyinitialSyncCompleted, value);
+  }
+
+  /// get omitOnboarding value
+  bool getInitialSyncCompleted() {
+    return _prefs.getBool(_keyinitialSyncCompleted) ?? false;
+  }
+
+  /// Delete the value of isGlobalAPP
+  Future<void> clearInitialSyncCompleted() async {
+    await _prefs.remove(_keyinitialSyncCompleted);
+  }
 }

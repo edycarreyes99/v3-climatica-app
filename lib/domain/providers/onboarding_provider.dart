@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/table_info_enum.dart';
 import 'package:v3_climatica_app/data/api/controllers/onboarding_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/onboarding/onboarding_response.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
+import 'package:v3_climatica_app/domain/helpers/translation_helper.dart';
 import 'package:v3_climatica_app/domain/models/onboarding_model.dart';
 
 class OnboardingProvider extends ChangeNotifier {
@@ -25,14 +27,33 @@ class OnboardingProvider extends ChangeNotifier {
     try {
       final OnboardingResponse response = await controller.syncOnboarding();
 
-      if (response.data == null || response.data!.isEmpty) {
+      if (response.data == null) {
         _isLoading = false;
         notifyListeners();
         return;
       }
 
-      final List<OnboardingEntity> entities = response.data!.map((dto) {
+      final onboardingItems = response.data!.onboardingList;
+      final translations = response.data!.translationList;
+
+      final onboardingItemsJson = onboardingItems
+          .map((e) => e.toJson())
+          .toList();
+
+      final translationList = applyTranslationToData(
+        tableId: TableInfoEnum.onboarding.value,
+        primaryKey: 'onboardingId',
+        data: onboardingItemsJson,
+        translations: translations,
+      );
+
+      final translatedItems = translationList
+          .map((e) => OnboardingItemResponse.fromJson(e))
+          .toList();
+
+      final entities = translatedItems.map((dto) {
         return OnboardingEntity(
+          onboardingId: dto.onboardingId,
           title: dto.title,
           description: dto.description,
           image: dto.image,
