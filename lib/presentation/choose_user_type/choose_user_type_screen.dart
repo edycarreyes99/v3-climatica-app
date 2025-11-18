@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/loading_status_enum.dart';
 import 'package:v3_climatica_app/core/utils/modals.dart';
-import 'package:v3_climatica_app/core/widget/privacy_policy_text_component.dart';
+import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen_provider.dart';
@@ -164,7 +163,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
 
           Padding(
             padding: const EdgeInsets.only(top: 100.0),
-            child: PrivacyPolicyText(),
+            child: PrivacyPolicyWidget(),
           ),
         ],
       ),

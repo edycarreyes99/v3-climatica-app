@@ -1,13 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:v3_climatica_app/core/utils/modals.dart';
 import 'package:v3_climatica_app/core/utils/webview.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
-class PrivacyPolicyText extends StatelessWidget {
-  const PrivacyPolicyText({super.key});
+class PrivacyPolicyWidget extends StatelessWidget {
+  const PrivacyPolicyWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
