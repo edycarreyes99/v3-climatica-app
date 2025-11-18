@@ -21,6 +21,7 @@
   "noInternetMessage": "No se ha detectado conexión a internet. Conéctate y reinicia la aplicación.",
   "serverErrorMessage": "Hubo un problema al conectar con el servidor. ¿Quieres reintentar o salir de la aplicación?",
   "unexpectedErrorOccurredTryAgainLater": "Ocurrió un error inesperado. Intenta más tarde.",
+  "loadingMessage": "Cargando, espere por favor...",
 
   "splashScreenStartingApp": "Iniciando aplicación...",
   "splashScreenCheckingConnection": "Verificando conexión a internet...",
