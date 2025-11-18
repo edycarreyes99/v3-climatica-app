@@ -79,5 +79,13 @@
   "syncScreenDataSynchronization": "Data synchronization...",
 
   "webViewErrorModalTitle": "An error occurred",
-  "webViewErrorModalMessage": "The requested webpage could not be loaded. Please try again later."
+  "webViewErrorModalMessage": "The requested webpage could not be loaded. Please try again later.",
+
+  "interestScreenTitle": "Mark your interests",
+  "interestScreenCrops": "Crops",
+  "interestScreenCattleBreed": "Cattle breeds",
+  "interestScreenPasture": "Pastures",
+  "interestScreenSearchCrops": "Search crops...",
+  "interestScreenSearchBreeds": "Search breeds...",
+  "interestScreenSearchPastures": "Search pastures..."
 }

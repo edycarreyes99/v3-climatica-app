@@ -79,5 +79,13 @@
   "syncScreenDataSynchronization": "Sincronizando información...",
 
   "webViewErrorModalTitle": "Ocurrió un error",
-  "webViewErrorModalMessage": "No se pudo cargar la página WEB solicitada. Inténtalo de nuevo más tarde."
+  "webViewErrorModalMessage": "No se pudo cargar la página WEB solicitada. Inténtalo de nuevo más tarde.",
+
+  "interestScreenTitle": "Marca tus intereses",
+  "interestScreenCrops": "Cultivos",
+  "interestScreenCattleBreed": "Razas de ganado",
+  "interestScreenPasture": "Pastos",
+  "interestScreenSearchCrops": "Buscar cultivos...",
+  "interestScreenSearchBreeds": "Buscar razas...",
+  "interestScreenSearchPastures": "Buscar pastos..."
 }

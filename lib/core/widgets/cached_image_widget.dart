@@ -1,6 +1,7 @@
 import 'dart:io';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 
 class CachedImageWidget extends StatelessWidget {
@@ -19,13 +20,14 @@ class CachedImageWidget extends StatelessWidget {
     this.borderRadius,
   });
 
+  bool get isSvg => path.toLowerCase().endsWith(".svg");
   bool get isUrl => path.startsWith("http");
   bool get isAsset => path.startsWith("assets/");
   bool get isFile => File(path).existsSync();
 
   @override
   Widget build(BuildContext context) {
-    Widget shimmer = Shimmer.fromColors(
+    final shimmer = Shimmer.fromColors(
       baseColor: Colors.grey.shade300,
       highlightColor: Colors.grey.shade100,
       child: Container(
@@ -35,7 +37,7 @@ class CachedImageWidget extends StatelessWidget {
       ),
     );
 
-    Widget error = Container(
+    final error = Container(
       width: width,
       height: height,
       color: Colors.grey.shade200,
@@ -45,7 +47,19 @@ class CachedImageWidget extends StatelessWidget {
 
     Widget image;
 
-    if (isUrl) {
+    /// SVG desde URL
+    if (isSvg && isUrl) {
+      image = SvgPicture.network(
+        path,
+        width: width,
+        height: height,
+        fit: fit,
+        placeholderBuilder: (_) => shimmer,
+      );
+    }
+
+    /// Imagen URL normal
+    else if (isUrl) {
       image = CachedNetworkImage(
         imageUrl: path,
         width: width,
@@ -54,21 +68,30 @@ class CachedImageWidget extends StatelessWidget {
         placeholder: (_, __) => shimmer,
         errorWidget: (_, __, ___) => error,
       );
-    } else if (isAsset) {
-      image = Image.asset(
+    }
+
+    /// SVG asset
+    else if (isSvg && isAsset) {
+      image = SvgPicture.asset(
         path,
         width: width,
         height: height,
         fit: fit,
+        placeholderBuilder: (_) => shimmer,
       );
-    } else if (isFile) {
-      image = Image.file(
-        File(path),
-        width: width,
-        height: height,
-        fit: fit,
-      );
-    } else {
+    }
+
+    /// File
+    else if (isFile) {
+      image = Image.file(File(path), width: width, height: height, fit: fit);
+    }
+
+    /// Asset PNG/JPG
+    else if (isAsset) {
+      image = Image.asset(path, width: width, height: height, fit: fit);
+    }
+
+    else {
       image = error;
     }
 

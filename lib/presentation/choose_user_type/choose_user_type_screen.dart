@@ -5,6 +5,7 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
@@ -60,9 +61,11 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               for (var userType in provider.userTypes) ...{
                 InkWell(
                   onTap: () {
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (context) => MainScreen()),
-                      (Route<dynamic> route) => false,
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const InterestScreen(),
+                      ),
                     );
                   },
                   child: Container(
