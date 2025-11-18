@@ -42,12 +42,70 @@ void showAlertModal({
                 ),
                 onPressed: () {
                   Navigator.pop(context);
-                  onAccept?.call;
+                  onAccept?.call();
                 },
                 child: Text(acceptText ?? l10n.close),
               ),
             ]
           : [],
+    ),
+  );
+}
+
+void showLoadingModal({required BuildContext context, String? message}) {
+  final l10n = AppLocalizations.of(context)!;
+
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => AlertDialog(
+      title: Text(
+        message ?? l10n.loadingMessage,
+        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+      ),
+      content: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [CircularProgressIndicator(padding: EdgeInsets.all(20))],
+      ),
+    ),
+  );
+}
+
+void hideLoadingModal({required BuildContext context}) {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  if (navigator.canPop()) {
+    navigator.pop();
+  }
+}
+
+void showErrorModal({
+  required BuildContext context,
+  String? title,
+  String? message,
+  VoidCallback? onAccept,
+  String? acceptText,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  final theme = Theme.of(context);
+
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => AlertDialog(
+      title: Text(title ?? l10n.unexpectedErrorOccurredTryAgainLater),
+      content: Text(message ?? l10n.unexpectedErrorOccurredTryAgainLater),
+      actions: [
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: theme.primaryColor),
+          onPressed: () {
+            Navigator.pop(context);
+            onAccept?.call();
+          },
+          child: Text(acceptText ?? l10n.close),
+        ),
+      ],
     ),
   );
 }
