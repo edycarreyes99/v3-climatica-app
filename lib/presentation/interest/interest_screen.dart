@@ -51,20 +51,14 @@ class _InterestScreenState extends State<InterestScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: AppSpacing.xxl),
-            SvgPicture.asset(
-              AppSvg.bannerApp,
-              width: MediaQuery.of(context).size.width * 0.6,
-            ),
-            const SizedBox(height: 12),
             Text(
-              l10n.phoneRegistrationTitle,
+              l10n.interestScreenTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.primary,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
