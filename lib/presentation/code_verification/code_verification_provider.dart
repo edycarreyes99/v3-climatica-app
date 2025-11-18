@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -17,6 +18,7 @@ enum CodeVerificationStatus {
 
 class CodeVerificationProvider extends ChangeNotifier {
   CodeVerificationStatus _status = CodeVerificationStatus.idle;
+
   CodeVerificationStatus get status => _status;
   final resendCountdown = ValueNotifier<int>(0);
   Timer? _timer;
@@ -39,6 +41,7 @@ class CodeVerificationProvider extends ChangeNotifier {
       if (session != null) {
         final prefs = await AuthPreferences.getInstance();
         await prefs.saveSession(session.token);
+        await prefs.setUserId(session.userId);
 
         _status = CodeVerificationStatus.verifysuccess;
       } else {
