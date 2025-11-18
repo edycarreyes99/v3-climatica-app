@@ -10,6 +10,9 @@ class CarouselWidget<T> extends StatefulWidget {
   /// Callback for update _currentPage
   final Function(int index)? onPageChanged;
 
+  /// Controller for ui
+  final PageController? controller;
+
   final bool autoPlay;
   final Duration autoPlayInterval;
   final bool showDots;
@@ -20,6 +23,7 @@ class CarouselWidget<T> extends StatefulWidget {
     required this.items,
     required this.itemBuilder,
     this.onPageChanged,
+    this.controller,
     this.autoPlay = false,
     this.autoPlayInterval = const Duration(seconds: 10),
     this.showDots = true,
@@ -31,7 +35,7 @@ class CarouselWidget<T> extends StatefulWidget {
 }
 
 class _CarouselWidgetState<T> extends State<CarouselWidget<T>> {
-  final PageController _pageController = PageController();
+  late PageController _pageController = PageController();
   final GlobalKey _sizeKey = GlobalKey();
 
   double? _dynamicHeight;
@@ -41,6 +45,8 @@ class _CarouselWidgetState<T> extends State<CarouselWidget<T>> {
   @override
   void initState() {
     super.initState();
+
+    _pageController = widget.controller ?? PageController();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _calculateHeight();
@@ -72,7 +78,9 @@ class _CarouselWidgetState<T> extends State<CarouselWidget<T>> {
 
   @override
   void dispose() {
-    _pageController.dispose();
+    if (widget.controller == null) {
+      _pageController.dispose();
+    }
     _timer?.cancel();
     super.dispose();
   }
