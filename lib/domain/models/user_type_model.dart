@@ -12,4 +12,13 @@ class UserTypeModel {
     required this.imageUrl,
     required this.value,
   });
+
+  factory UserTypeModel.fromJson(Map<String, dynamic> json) => UserTypeModel(
+    type: json["Name"] ?? "",
+    description: json["Description"] ?? "",
+    imageUrl: json["ImageUrl"] ?? "",
+    value: UserTypeEnum.fromValue(
+      json["UserTypeID"] ?? UserTypeEnum.unassigned,
+    ),
+  );
 }

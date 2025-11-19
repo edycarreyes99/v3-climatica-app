@@ -3,12 +3,12 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/onboarding_controller.dart';
-import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/user_type_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/api/services/auth_service.dart';
 import 'package:v3_climatica_app/data/api/services/country_service.dart';
 import 'package:v3_climatica_app/data/api/services/onboarding_service.dart';
-import 'package:v3_climatica_app/data/api/services/user_service.dart';
+import 'package:v3_climatica_app/data/api/services/user_type_service.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
 import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
@@ -17,6 +17,7 @@ import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
@@ -69,7 +70,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => OnboardingService(dio: locator(), authPreferences: authPrefs),
   );
-  locator.registerLazySingleton(() => UserService(dio: locator()));
+  locator.registerLazySingleton(() => UserTypeService(dio: locator()));
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -77,6 +78,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => CountryRepository(locator()));
   locator.registerLazySingleton(() => OnboardingRepository(locator()));
   locator.registerLazySingleton(() => UserRepository(locator()));
+  locator.registerLazySingleton(() => UserTypeRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -122,7 +124,10 @@ Future<void> setupLocator() async {
   });
 
   locator.registerLazySingleton<UserProvider>(
-    () => UserProvider(userController: locator(), userRepository: locator()),
+        () =>
+        UserProvider(userController: locator(),
+            userRepository: locator(),
+            userTypeRepository: locator()),
   );
 
   locator.registerLazySingleton<ChooseUserTypeScreenProvider>(

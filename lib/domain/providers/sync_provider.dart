@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
 import 'package:v3_climatica_app/domain/providers/onboarding_provider.dart';
+import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/core/utils/network_helper.dart';
@@ -76,7 +77,8 @@ class SyncProvider extends ChangeNotifier {
 
       // Execute synchronization tasks
       final tasks = <Future<void> Function()>[
-        _syncOnboarding
+        _syncOnboarding,
+        _syncUserTypes
       ];
 
       for (final task in tasks) {
@@ -116,6 +118,17 @@ class SyncProvider extends ChangeNotifier {
     } catch (_) {
       _setStatus(SyncStatusEnum.errorServer);
       rethrow;
+    }
+  }
+
+  Future<void> _syncUserTypes() async {
+    _setStatus(SyncStatusEnum.syncingUserTypes);
+    final usersProvider = locator<UserProvider>();
+
+    try {
+      await usersProvider.syncUserTypes();
+    } catch (_) {
+      _setStatus(SyncStatusEnum.errorServer);
     }
   }
 
