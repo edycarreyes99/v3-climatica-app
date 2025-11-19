@@ -1,0 +1,16 @@
+import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
+
+class PastureRepository {
+  final PastureDao _dao;
+
+  PastureRepository(this._dao);
+
+  Future<List<PastureEntity>> getAll() {
+    return _dao.getAll();
+  }
+
+  Future<void> syncPasture(List<PastureEntity> listPasture) {
+    return _dao.syncPasture(listPasture);
+  }
+}

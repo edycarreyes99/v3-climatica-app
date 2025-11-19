@@ -2,9 +2,15 @@ import 'dart:async';
 import 'package:floor/floor.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 
 // Import the generated part (without the .dart extension)
 part 'app_database.g.dart'; // It's not an import, it's a 'part'
@@ -14,10 +20,16 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
   entities: [
     CountryEntity,
     OnboardingEntity,
+    CropEntity,
+    LivestockEntity,
+    PastureEntity
   ],
   views: [],
 )
 abstract class AppDatabase extends FloorDatabase {
   CountryDao get countryDao;
   OnboardingDao get onboardingDao;
+  CropDao get cropDao;
+  LivestockDao get livestockDao;
+  PastureDao get pastureDao;
 }
