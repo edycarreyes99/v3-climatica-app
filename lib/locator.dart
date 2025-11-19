@@ -37,6 +37,7 @@ import 'package:v3_climatica_app/domain/providers/pasture_provider.dart';
 import 'package:v3_climatica_app/domain/providers/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen_provider.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
 
@@ -163,6 +164,13 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<PastureProvider>(
     () => PastureProvider(repository: locator(), controller: locator()),
   );
+
+  locator.registerLazySingleton<InterestScreenProvider>(
+    () => InterestScreenProvider(),
+  );
+
+
+  
   
   // Wait for all async singletons to be ready
   await locator.allReady();

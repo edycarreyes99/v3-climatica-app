@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/utils/modals.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
+import 'package:v3_climatica_app/domain/models/livestock_model.dart';
+import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen_provider.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
-import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class InterestScreen extends StatefulWidget {
@@ -24,87 +26,90 @@ class _InterestScreenState extends State<InterestScreen> {
   String pastureQuery = "";
 
   List<CropModel> selectedCrops = [];
-  List<CropModel> selectedBreeds = [];
-  List<CropModel> selectedPastures = [];
+  List<LivestockModel> selectedBreeds = [];
+  List<PastureModel> selectedPastures = [];
 
-  //Data Value for example
-  final List<CropModel> crops = [
-    CropModel(cropId: 8, name: "Arroz", imageUrl: "https://farm.agroclimatica.com/vectors/ARROZ.svg"),
-    CropModel(cropId: 21, name: "Ajo", imageUrl: "https://farm.agroclimatica.com/vectors/AJO.svg"),
-    CropModel(cropId: 28, name: "Aguacate", imageUrl: "https://farm.agroclimatica.com/vectors/AGUACATE.svg"),
-    CropModel(cropId: 61, name: "Apio", imageUrl: "https://farm.agroclimatica.com/vectors/APIO.svg"),
-    CropModel(cropId: 17, name: "Maracuyá", imageUrl: "https://farm.agroclimatica.com/vectors/MARACUYA.svg"),
-    CropModel(cropId: 18, name: "Melón", imageUrl: "https://farm.agroclimatica.com/vectors/MELON.svg"),
-    CropModel(cropId: 66, name: "Frijol rojo", imageUrl: "https://farm.agroclimatica.com/vectors/FRIJOL ROJO.svg"),
-    CropModel(cropId: 6, name: "Tomate", imageUrl: "https://farm.agroclimatica.com/vectors/icons8-tomato.svg"),
-    CropModel(cropId: 9, name: "Banano", imageUrl: "https://farm.agroclimatica.com/vectors/BANANO.svg"),
-  ];
+  late InterestScreenProvider provider;
+
+  @override
+  void initState() {
+    super.initState();
+    provider = locator<InterestScreenProvider>();
+    provider.loadData();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-
-      body: SafeArea(
-        child: Column(
-          children: [
-            Text(
-              l10n.interestScreenTitle,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  _tabButton(l10n.interestScreenCrops, 0),
-                  const SizedBox(width: 8),
-                  _tabButton(l10n.interestScreenCattleBreed, 1),
-                  const SizedBox(width: 8),
-                  _tabButton(l10n.interestScreenPasture, 2),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: AppSpacing.md),
-
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                child: _buildSection(currentIndex, l10n),
-              ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 55),
-                  backgroundColor: AppColors.primary,
+    return AnimatedBuilder(
+      animation: provider,
+      builder: (_, __) {
+        if (provider.isLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return Scaffold(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          body: SafeArea(
+            child: Column(
+              children: [
+                Text(
+                  l10n.interestScreenTitle,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => MainScreen()),
-                  );
-                },
-                child: Text(l10n.btnContinue),
-              ),
+
+                const SizedBox(height: AppSpacing.sm),
+
+                _tabs(l10n),
+
+                const SizedBox(height: AppSpacing.sm),
+
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    switchInCurve: Curves.easeIn,
+                    switchOutCurve: Curves.easeOut,
+                    transitionBuilder: (child, animation) =>
+                        FadeTransition(opacity: animation, child: child),
+                    layoutBuilder: (currentChild, previousChildren) =>
+                        currentChild!,
+                    child: KeyedSubtree(
+                      key: ValueKey(currentIndex),
+                      child: _buildSection(currentIndex, l10n),
+                    ),
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 55),
+                    ),
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => MainScreen()),
+                      );
+                    },
+                    child: Text(l10n.btnContinue),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _tabButton(String title, int index) {
     final bool active = currentIndex == index;
+    final theme = Theme.of(context);
 
     return Expanded(
       child: GestureDetector(
@@ -112,14 +117,18 @@ class _InterestScreenState extends State<InterestScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: active ? AppColors.primary : Colors.grey.shade200,
+            color: active
+                ? theme.colorScheme.primary
+                : theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
           ),
           alignment: Alignment.center,
           child: Text(
             title,
             style: TextStyle(
-              color: active ? Colors.white : AppColors.muted,
+              color: active
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.7),
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -128,53 +137,74 @@ class _InterestScreenState extends State<InterestScreen> {
     );
   }
 
+  Widget _tabs(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          _tabButton(l10n.interestScreenCrops, 0),
+          const SizedBox(width: 8),
+          _tabButton(l10n.interestScreenCattleBreed, 1),
+          const SizedBox(width: 8),
+          _tabButton(l10n.interestScreenPasture, 2),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSection(int index, AppLocalizations l10n) {
     switch (index) {
       case 0:
-        return _buildTab(
+        return _buildTab<CropModel>(
           key: const ValueKey("crops"),
           hint: l10n.interestScreenSearchCrops,
           query: cropQuery,
           onQueryChanged: (v) => setState(() => cropQuery = v),
-          list: crops,
+          list: provider.crops,
           selected: selectedCrops,
           onChanged: (v) => setState(() => selectedCrops = v),
+          emptyMessage: l10n.interestScreennoCropFound,
         );
 
       case 1:
-        return _buildTab(
+        return _buildTab<LivestockModel>(
           key: const ValueKey("breeds"),
           hint: l10n.interestScreenSearchBreeds,
           query: breedQuery,
           onQueryChanged: (v) => setState(() => breedQuery = v),
-          list: crops,
+          list: provider.livestock,
           selected: selectedBreeds,
           onChanged: (v) => setState(() => selectedBreeds = v),
+          emptyMessage: l10n.interestScreenNoLivestockFound,
         );
 
       case 2:
       default:
-        return _buildTab(
+        return _buildTab<PastureModel>(
           key: const ValueKey("pastures"),
           hint: l10n.interestScreenSearchPastures,
           query: pastureQuery,
           onQueryChanged: (v) => setState(() => pastureQuery = v),
-          list: crops,
+          list: provider.pastures,
           selected: selectedPastures,
           onChanged: (v) => setState(() => selectedPastures = v),
+          emptyMessage: l10n.interestScreenNoPastureFound,
         );
     }
   }
 
-  Widget _buildTab({
+  Widget _buildTab<T>({
     required Key key,
     required String hint,
     required String query,
+    required List<T> list,
+    required List<T> selected,
+    required Function(List<T>) onChanged,
     required Function(String) onQueryChanged,
-    required List<CropModel> list,
-    required List<CropModel> selected,
-    required Function(List<CropModel>) onChanged,
+    required String emptyMessage,
   }) {
+    final theme = Theme.of(context);
+
     return Container(
       key: key,
       child: Column(
@@ -184,9 +214,6 @@ class _InterestScreenState extends State<InterestScreen> {
             child: TextField(
               decoration: InputDecoration(
                 hintText: hint,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
                 prefixIcon: const Icon(Icons.search),
               ),
               onChanged: onQueryChanged,
@@ -195,20 +222,50 @@ class _InterestScreenState extends State<InterestScreen> {
 
           Expanded(
             child: SingleChildScrollView(
-              child: GroupedSelectorWidget<CropModel>(
+              child: GroupedSelectorWidget<T>(
                 items: list,
                 searchText: query,
                 multiSelect: true,
                 initialSelected: selected,
-                getId: (i) => i.cropId.toString(),
-                getName: (i) => i.name,
-                getImage: (i) => CachedImageWidget(
-                  path: i.imageUrl,
-                  width: 60,
-                  height: 60,
-                  borderRadius: BorderRadius.circular(40),
-                ),
+                emptyMessage: emptyMessage,
+                getId: (i) {
+                  if (i is CropModel) return i.cropId.toString();
+                  if (i is LivestockModel) return i.livestockId.toString();
+                  if (i is PastureModel) return i.pastureId.toString();
+                  return "0";
+                },
+                getName: (i) {
+                  if (i is CropModel) return i.name;
+                  if (i is LivestockModel) return i.name;
+                  if (i is PastureModel) return i.name;
+                  return "";
+                },
+                getImage: (i) {
+                  final url = (i is CropModel)
+                      ? i.imageUrl
+                      : (i is LivestockModel)
+                      ? i.imageUrl
+                      : (i as PastureModel).imageUrl;
+
+                  return CachedImageWidget(
+                    path: url,
+                    width: 60,
+                    height: 60,
+                    borderRadius: BorderRadius.circular(40),
+                  );
+                },
                 onSelectionChanged: onChanged,
+                groupSeparator: (_) => Padding(
+                  padding: const EdgeInsets.only(
+                    left: 16,
+                    right: 16,
+                    bottom: 8,
+                  ),
+                  child: Divider(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+                    thickness: 1,
+                  ),
+                ),
               ),
             ),
           ),

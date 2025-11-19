@@ -88,5 +88,9 @@
   "interestScreenPasture": "Pastures",
   "interestScreenSearchCrops": "Search crops...",
   "interestScreenSearchBreeds": "Search breeds...",
-  "interestScreenSearchPastures": "Search pastures..."
+  "interestScreenSearchPastures": "Search pastures...",
+  "interestScreennoCropFound": "No crops found",
+  "interestScreenNoLivestockFound": "No breeds found",
+  "interestScreenNoPastureFound": "No pastures found"
+
 }

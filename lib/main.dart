@@ -48,6 +48,7 @@ class _MyAppState extends State<MyApp> {
       '/main': (context) => MainScreen(),
       '/root': (context) => const RootPage(),
       '/databaseviewer': (context) => const DatabaseViewerWidget(),
+      '/interest': (context) => const InterestScreen(),
     },
   );
 }
