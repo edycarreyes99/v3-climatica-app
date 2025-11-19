@@ -7,6 +7,7 @@ import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
   const ChooseUserTypeScreen({super.key});
@@ -37,6 +38,10 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
       } else if (chooseUserTypeScreenProvider.status ==
           LoadingStatusEnum.loaded) {
         hideLoadingModal(context: context);
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const InterestScreen()),
+        );
       } else if (chooseUserTypeScreenProvider.status ==
           LoadingStatusEnum.error) {
         hideLoadingModal(context: context);
