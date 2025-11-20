@@ -32,7 +32,16 @@ class PrivacyPolicyWidget extends StatelessWidget {
             ),
             recognizer: TapGestureRecognizer()
               ..onTap = () {
-                openWebView(dotenv.env['PRIVACY_POLICY_URL'] ?? '', context);
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ClimaticaWebviewView(
+                      url: dotenv.env["PRIVACY_POLICY_URL"] ?? "",
+                      headers: {
+                        "XApiKey": dotenv.env["PRIVACY_POLICY_API_KEY"] ?? "",
+                      },
+                    ),
+                  ),
+                );
               },
           ),
         ],
