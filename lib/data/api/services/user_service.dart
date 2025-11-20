@@ -1,6 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
-import 'package:v3_climatica_app/data/api/dtos/user/update_my_user_type_request_payload.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_my_user_type_response.dart';
 
 class UserService {
@@ -9,14 +7,20 @@ class UserService {
   UserService({required this.dio});
 
   Future<UpdateMyUserTypeResponse> updateMyUserType(
-    UserTypeEnum newUserType,
+    int newUserType,
   ) async {
     try {
-      final UpdateMyUserTypeRequestPayload userTypePayload =
-          UpdateMyUserTypeRequestPayload(userType: newUserType);
+      final data = {'userTypeId': newUserType};
+
       final response = await dio.put(
-        '/users/updateMyUserType',
-        data: userTypePayload.toJson(),
+        '/user/updateMyUserType',
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
       );
 
       return UpdateMyUserTypeResponse.fromJson(response.data);
