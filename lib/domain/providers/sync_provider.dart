@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/utils/network_helper.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
-import 'package:v3_climatica_app/domain/providers/onboarding_provider.dart';
-import 'package:v3_climatica_app/domain/providers/user_provider.dart';
-import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
-import 'package:v3_climatica_app/core/utils/network_helper.dart';
+import 'package:v3_climatica_app/domain/providers/onboarding_provider.dart';
+import 'package:v3_climatica_app/domain/providers/user_type_provider.dart';
+import 'package:v3_climatica_app/locator.dart';
 
 class SyncProvider extends ChangeNotifier {
   SyncStatusEnum _status = SyncStatusEnum.idle;
@@ -37,9 +37,7 @@ class SyncProvider extends ChangeNotifier {
       _setStatus(SyncStatusEnum.preparingSync);
 
       // Execute synchronization tasks
-      final tasks = <Future<void> Function()>[
-        _syncCountries
-      ];
+      final tasks = <Future<void> Function()>[_syncCountries];
 
       for (final task in tasks) {
         await task();
@@ -76,10 +74,7 @@ class SyncProvider extends ChangeNotifier {
       _setStatus(SyncStatusEnum.preparingSync);
 
       // Execute synchronization tasks
-      final tasks = <Future<void> Function()>[
-        _syncOnboarding,
-        _syncUserTypes
-      ];
+      final tasks = <Future<void> Function()>[_syncOnboarding, _syncUserTypes];
 
       for (final task in tasks) {
         await task();
@@ -123,10 +118,10 @@ class SyncProvider extends ChangeNotifier {
 
   Future<void> _syncUserTypes() async {
     _setStatus(SyncStatusEnum.syncingUserTypes);
-    final usersProvider = locator<UserProvider>();
+    final userTypesProvider = locator<UserTypeProvider>();
 
     try {
-      await usersProvider.syncUserTypes();
+      await userTypesProvider.syncUserTypes();
     } catch (_) {
       _setStatus(SyncStatusEnum.errorServer);
     }

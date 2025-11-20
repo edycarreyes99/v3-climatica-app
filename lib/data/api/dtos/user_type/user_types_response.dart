@@ -1,3 +1,4 @@
+import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/data/api/dtos/translation/translation_item_response.dart';
 import 'package:v3_climatica_app/domain/models/user_type_model.dart';
 
@@ -40,4 +41,35 @@ class UserTypesDataResponse {
                 .toList() ??
             [],
       );
+}
+
+class UserTypeItemResponse {
+  final String type;
+  final String description;
+  final String imageUrl;
+  final UserTypeEnum value;
+
+  UserTypeItemResponse({
+    required this.type,
+    required this.description,
+    required this.imageUrl,
+    required this.value,
+  });
+
+  factory UserTypeItemResponse.fromJson(Map<String, dynamic> json) =>
+      UserTypeItemResponse(
+        type: json["Name"] ?? "",
+        description: json["Description"] ?? "",
+        imageUrl: json["ImageUrl"] ?? "",
+        value: UserTypeEnum.fromValue(
+          json["UserTypeID"] ?? UserTypeEnum.unassigned,
+        ),
+      );
+
+  Map<String, dynamic> toJson() => {
+    "Name": type,
+    "Description": description,
+    "ImageUrl": imageUrl,
+    "UserTypeID": value.value,
+  };
 }

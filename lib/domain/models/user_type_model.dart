@@ -21,4 +21,11 @@ class UserTypeModel {
       json["UserTypeID"] ?? UserTypeEnum.unassigned,
     ),
   );
+
+  Map<String, dynamic> toJson() => {
+    "Name": type,
+    "Description": description,
+    "ImageUrl": imageUrl,
+    "UserTypeID": value.value,
+  };
 }

@@ -18,12 +18,48 @@ class ChooseUserTypeScreen extends StatefulWidget {
 }
 
 class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
-  final chooseUserTypeScreenProvider = locator
-      .get<ChooseUserTypeScreenProvider>();
+  late final ChooseUserTypeScreenProvider chooseUserTypeScreenProvider;
 
   @override
   void initState() {
     super.initState();
+    chooseUserTypeScreenProvider = locator<ChooseUserTypeScreenProvider>();
+    chooseUserTypeScreenProvider.addListener(_providerListener);
+    chooseUserTypeScreenProvider.fetchUserTypeData();
+  }
+
+  void _providerListener() {
+    if (!mounted) return;
+
+    final status = chooseUserTypeScreenProvider.status;
+
+    if (status == LoadingStatusEnum.loading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        showLoadingModal(context: context);
+      });
+    } else if (status == LoadingStatusEnum.loaded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        hideLoadingModal(context: context);
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const InterestScreen()),
+        );
+      });
+    } else if (status == LoadingStatusEnum.error) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        hideLoadingModal(context: context);
+        showErrorModal(context: context);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    chooseUserTypeScreenProvider.removeListener(_providerListener);
+    super.dispose();
   }
 
   @override
@@ -32,23 +68,6 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
-
-    chooseUserTypeScreenProvider.addListener(() {
-      if (chooseUserTypeScreenProvider.status == LoadingStatusEnum.loading) {
-        showLoadingModal(context: context);
-      } else if (chooseUserTypeScreenProvider.status ==
-          LoadingStatusEnum.loaded) {
-        hideLoadingModal(context: context);
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const InterestScreen()),
-        );
-      } else if (chooseUserTypeScreenProvider.status ==
-          LoadingStatusEnum.error) {
-        hideLoadingModal(context: context);
-        showErrorModal(context: context);
-      }
-    });
 
     return Scaffold(
       body: ListView(

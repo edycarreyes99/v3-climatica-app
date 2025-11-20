@@ -3,10 +3,10 @@ import 'package:v3_climatica_app/data/api/dtos/user_type/update_my_user_type_res
 import 'package:v3_climatica_app/data/api/dtos/user_type/user_types_response.dart';
 import 'package:v3_climatica_app/data/api/services/user_type_service.dart';
 
-class UserController {
+class UserTypeController {
   final UserTypeService _userService;
 
-  UserController({required UserTypeService userService})
+  UserTypeController({required UserTypeService userService})
     : _userService = userService;
 
   Future<UpdateMyUserTypeResponse> updateMyUserType({

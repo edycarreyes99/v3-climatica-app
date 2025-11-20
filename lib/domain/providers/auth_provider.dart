@@ -55,7 +55,6 @@ class AuthProvider extends ChangeNotifier {
         );
 
         if (userFound == null) {
-          print('user not found insertint new one');
           final UserEntity newUser = UserEntity(
             userId: response.data!.userId,
             phoneNumber: phone,
