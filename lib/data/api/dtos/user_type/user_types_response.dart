@@ -1,4 +1,3 @@
-import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/data/api/dtos/translation/translation_item_response.dart';
 import 'package:v3_climatica_app/domain/models/user_type_model.dart';
 

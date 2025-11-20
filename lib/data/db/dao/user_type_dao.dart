@@ -1,5 +1,4 @@
 import 'package:floor/floor.dart';
-import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 
 @dao

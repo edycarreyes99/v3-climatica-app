@@ -17,41 +17,42 @@ class ChooseUserTypeScreen extends StatefulWidget {
 }
 
 class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
-  late final ChooseUserTypeScreenProvider chooseUserTypeScreenProvider;
+  late final ChooseUserTypeScreenProvider provider;
 
   @override
   void initState() {
     super.initState();
-    chooseUserTypeScreenProvider = locator<ChooseUserTypeScreenProvider>();
-    chooseUserTypeScreenProvider.addListener(_providerListener);
-    chooseUserTypeScreenProvider.fetchUserTypeData();
+    provider = locator<ChooseUserTypeScreenProvider>();
+
+    provider.addListener(_providerListener);
+    provider.fetchUserTypeData();
   }
 
   void _providerListener() {
     if (!mounted) return;
 
-    final status = chooseUserTypeScreenProvider.status;
+    final status = provider.status;
 
     if (status == LoadingStatusEnum.loading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
         showLoadingModal(context: context);
       });
-    } else if (status == LoadingStatusEnum.loaded) {
+    } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         hideLoadingModal(context: context);
       });
-    } else if (status == LoadingStatusEnum.error) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        hideLoadingModal(context: context);
-        showErrorModal(context: context);
-      });
+
+      if (status == LoadingStatusEnum.error) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          showErrorModal(context: context);
+        });
+      }
     }
   }
 
   @override
   void dispose() {
-    chooseUserTypeScreenProvider.removeListener(_providerListener);
+    provider.removeListener(_providerListener);
     super.dispose();
   }
 
@@ -62,124 +63,141 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(15, 60, 15, 0),
-        children: [
-          SvgPicture.asset(AppSvg.bannerApp, width: 240),
-          const SizedBox(height: 20),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 45.0),
-            child: Text(
-              l10n.chooseUserTypeKeepSafeCrops,
-              textAlign: TextAlign.center,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.primary,
-              ),
+    return AnimatedBuilder(
+      animation: provider,
+      builder: (context, _) {
+        if (provider.isLoading && provider.userList.isEmpty) {
+          return Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(color: colorScheme.primary),
             ),
-          ),
+          );
+        }
 
-          Padding(
-            padding: const EdgeInsets.only(top: 25, bottom: 8),
-            child: Text(
-              l10n.chooseUserTypeChooseIdentificationUserType,
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.primary,
-              ),
-            ),
-          ),
+        final userTypes = provider.userList;
 
-          for (var userType in chooseUserTypeScreenProvider.viewData) ...{
-            InkWell(
-              onTap: () async {
-                final result = await chooseUserTypeScreenProvider
-                    .updateMyUserType(userType['value'] as int);
+        return Scaffold(
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(15, 60, 15, 0),
+            children: [
+              SvgPicture.asset(AppSvg.bannerApp, width: 240),
+              const SizedBox(height: 20),
 
-                if (result && mounted) {
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => MainScreen()),
-                    (_) => false,
-                  );
-                }
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                      color: colorScheme.primary,
-                      width: 2
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 45.0),
+                child: Text(
+                  l10n.chooseUserTypeKeepSafeCrops,
+                  textAlign: TextAlign.center,
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.primary,
                   ),
                 ),
-                padding: const EdgeInsets.all(15),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Image.asset(
-                        userType['imageUrl'] as String,
-                        height: 160,
-                        fit: BoxFit.fitWidth,
-                      ),
+              ),
+
+              Padding(
+                padding: const EdgeInsets.only(top: 25, bottom: 8),
+                child: Text(
+                  l10n.chooseUserTypeChooseIdentificationUserType,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.primary,
+                  ),
+                ),
+              ),
+
+              for (var userType in userTypes) ...{
+                InkWell(
+                  onTap: () async {
+                    final ok = await provider.updateMyUserType(
+                      userType.userTypeId,
+                    );
+
+                    if (ok && mounted) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (_) => MainScreen()),
+                        (_) => false,
+                      );
+                    }
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: colorScheme.primary, width: 2),
                     ),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.only(left: 12, top: 10, bottom: 20),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            left: BorderSide(
-                              color: colorScheme.primary,
-                              width: 5,
+                    padding: const EdgeInsets.all(15),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Image.asset(
+                            userType.imageUrl,
+                            height: 160,
+                            fit: BoxFit.fitWidth,
+                          ),
+                        ),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.only(
+                              left: 12,
+                              top: 10,
+                              bottom: 20,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                left: BorderSide(
+                                  color: colorScheme.primary,
+                                  width: 5,
+                                ),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  userType.name,
+                                  style: textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  userType.description,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              userType['name'] as String,
-                              style: textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: colorScheme.primary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              userType['description'] as String,
-                              style: textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              },
+
+              const SizedBox(height: 20),
+              Text(
+                l10n.chooseUserTypeIfYouHaveAnyProblem,
+                textAlign: TextAlign.center,
+                style: textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blueGrey,
                 ),
               ),
-            ),
-            const SizedBox(height: 10),
-          },
 
-          const SizedBox(height: 20),
-          Text(
-            l10n.chooseUserTypeIfYouHaveAnyProblem,
-            textAlign: TextAlign.center,
-            style: textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Colors.blueGrey,
-            ),
+              const Padding(
+                padding: EdgeInsets.only(top: 100.0),
+                child: PrivacyPolicyWidget(),
+              ),
+            ],
           ),
-
-          const Padding(
-            padding: EdgeInsets.only(top: 100.0),
-            child: PrivacyPolicyWidget(),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

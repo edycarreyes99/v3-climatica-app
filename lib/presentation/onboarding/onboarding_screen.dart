@@ -34,8 +34,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void onClickContinue() {
-    final viewData = onboardingProvider.viewData;
-    if (_currentPage == viewData.length - 1) {
+    final onboardingData = onboardingProvider.onboardingData;
+    if (_currentPage == onboardingData.length - 1) {
       onboardingProvider.skipOnboarding();
     } else {
       _pageController.nextPage(
@@ -62,13 +62,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       animation: onboardingProvider,
       builder: (context, _) {
         if (onboardingProvider.isLoading &&
-            onboardingProvider.viewData.isEmpty) {
+            onboardingProvider.onboardingData.isEmpty) {
           return Center(
             child: CircularProgressIndicator(color: colorScheme.primary),
           );
         }
 
-        final viewData = onboardingProvider.viewData;
+        final onboardingData = onboardingProvider.onboardingData;
 
         return Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
@@ -85,7 +85,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     alignment: Alignment.centerRight,
                     child: Padding(
                       padding: const EdgeInsets.only(right: 20, top: 8),
-                      child: _currentPage != viewData.length - 1
+                      child: _currentPage != onboardingData.length - 1
                           ? TextButton(
                               onPressed: () =>
                                   onboardingProvider.skipOnboarding(),
@@ -103,7 +103,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: AppSpacing.xxl),
                   CarouselWidget<Map<String, String>>(
                     controller: _pageController,
-                    items: viewData,
+                    items: onboardingData,
                     onPageChanged: (i) {
                       setState(() => _currentPage = i);
                     },
@@ -150,7 +150,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: ElevatedButton(
                         onPressed: onClickContinue,
                         child: Text(
-                          _currentPage == viewData.length - 1
+                          _currentPage == onboardingData.length - 1
                               ? l10n.onboardingStart
                               : l10n.onboardingContinue,
                           style: textTheme.titleLarge?.copyWith(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/utils/network_helper.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
@@ -26,32 +27,33 @@ class UserProvider extends ChangeNotifier {
       isLoading = true;
       notifyListeners();
 
-      final response = await controller.updateMyUserType(
-        userTypeId: userTypeId,
-      );
+      final userId = authPrefs.getUserId()!;
 
-      if (response.data == null) {
-        isLoading = false;
-        notifyListeners();
-        return false;
-      }
+      //always update
+      await repository.updateMyUserType(userTypeId: userTypeId, userId: userId);
 
-      if (response.errorCode != null) {
-        isLoading = false;
-        notifyListeners();
-        return false;
-      }
-
-      if (response.data == true) {
-        final userId = authPrefs.getUserId()!;
-
-        await repository.updateMyUserType(
+      //if has connection internet
+      if (await NetworkHelper.hasConnection()) {
+        final response = await controller.updateMyUserType(
           userTypeId: userTypeId,
-          userId: userId,
         );
+
+        if (response.data == null) {
+          isLoading = false;
+          notifyListeners();
+          return false;
+        }
+
+        if (response.errorCode != null) {
+          isLoading = false;
+          notifyListeners();
+          return false;
+        }
+
+        return response.data ?? false;
       }
 
-      return response.data ?? false;
+      return true;
     } catch (e) {
       rethrow;
     } finally {

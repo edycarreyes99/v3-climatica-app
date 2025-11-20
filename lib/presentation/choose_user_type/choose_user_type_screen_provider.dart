@@ -7,55 +7,57 @@ import 'package:v3_climatica_app/domain/providers/user_type_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 class ChooseUserTypeScreenProvider extends ChangeNotifier {
-  final formKey = GlobalKey<FormState>();
-  List<UserTypeModel> userTypes = [];
+  LoadingStatusEnum _status = LoadingStatusEnum.idle;
+  LoadingStatusEnum get status => _status;
 
-  LoadingStatusEnum status = LoadingStatusEnum.idle;
+  bool get isLoading => _status == LoadingStatusEnum.loading;
+
+  List<UserTypeModel> userList = [];
   List<Map<String, Object>> viewData = [];
 
   final userTypeProvider = locator<UserTypeProvider>();
   final userProvider = locator<UserProvider>();
 
   Future<void> fetchUserTypeData() async {
-    try {
-      await userTypeProvider.loadUserTypes();
-
-      userTypes = userTypeProvider.userTypeList
-          .where((item) => item.userTypeId != UserTypeEnum.unassigned.value)
-          .toList();
-
-      viewData = userTypes.map((item) {
-        return {
-          'name': item.name,
-          'description': item.description,
-          'imageUrl': item.imageUrl,
-          'value': item.userTypeId,
-        };
-      }).toList();
-
-      //print(  viewData);
-      status = LoadingStatusEnum.loaded;
-      notifyListeners();
-    } catch (e) {
-      status = LoadingStatusEnum.error;
-      notifyListeners();
-    }
-  }
-
-  Future<bool> updateMyUserType(int userType) async {
-    status = LoadingStatusEnum.loading;
+    _status = LoadingStatusEnum.loading;
     notifyListeners();
 
     try {
-      print(userType);
-      await userProvider.updateMyUserType(userTypeId: userType);
-      status = LoadingStatusEnum.loaded;
+      await userTypeProvider.loadUserTypes();
+
+      userList = userTypeProvider.userTypeList
+          .where((item) => item.userTypeId != UserTypeEnum.unassigned.value)
+          .toList();
+
+      _status = LoadingStatusEnum.loaded;
+    } catch (_) {
+      _status = LoadingStatusEnum.error;
+    }
+
+    notifyListeners();
+  }
+
+  Future<bool> updateMyUserType(int userType) async {
+    _status = LoadingStatusEnum.loading;
+    notifyListeners();
+
+    try {
+
+      final result = await userProvider.updateMyUserType(userTypeId: userType);
+
+      _status = LoadingStatusEnum.loaded;
       notifyListeners();
-      return true;
+
+      return result;
     } catch (e) {
-      status = LoadingStatusEnum.error;
+      _status = LoadingStatusEnum.error;
       notifyListeners();
       return false;
     }
+  }
+
+  void reset() {
+    _status = LoadingStatusEnum.idle;
+    notifyListeners();
   }
 }
