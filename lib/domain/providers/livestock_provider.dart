@@ -30,15 +30,14 @@ class LivestockProvider extends ChangeNotifier {
       final LivestockSyncResponse response = await controller.syncLivestock();
 
       final List<LivestockEntity> entities =
-          response.data?.livestockList.map((dto) {
+          response.data.map((dto) {
             return LivestockEntity(
               livestockId: dto.livestockId,
               name: dto.name,
               imageUrl: dto.imageUrl,
               status: dto.status,
             );
-          }).toList() ??
-          [];
+          }).toList();
 
       await repository.syncLivestock(entities);
     } catch (e) {

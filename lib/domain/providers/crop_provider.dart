@@ -30,15 +30,14 @@ class CropProvider extends ChangeNotifier {
       final CropSyncResponse response = await controller.syncCrop();
 
       final List<CropEntity> entities =
-          response.data?.cropList.map((dto) {
+          response.data.map((dto) {
             return CropEntity(
               cropId: dto.cropId,
               name: dto.name,
               imageUrl: dto.imageUrl,
               status: dto.status,
             );
-          }).toList() ??
-          [];
+          }).toList();
 
       await repository.syncCrop(entities);
     } catch (e) {

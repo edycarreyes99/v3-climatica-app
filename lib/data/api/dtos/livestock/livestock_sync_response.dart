@@ -1,47 +1,28 @@
 class LivestockSyncResponse {
   final bool success;
-  final LivestockSyncDataResponse? data;
+  final List<LivestockSyncItemResponse> data;
   final int? errorCode;
 
   LivestockSyncResponse({
     required this.success,
-    this.data,
+    required this.data,
     this.errorCode,
   });
 
   factory LivestockSyncResponse.fromJson(Map<String, dynamic> json) =>
       LivestockSyncResponse(
         success: json['success'] ?? false,
-        data: json['data'] != null
-            ? LivestockSyncDataResponse.fromJson(json['data'])
-            : null,
+        data: (json['data'] as List?)
+                ?.map((e) => LivestockSyncItemResponse.fromJson(e))
+                .toList() ??
+            [],
         errorCode: json['errorCode'],
       );
 
   Map<String, dynamic> toJson() => {
         'success': success,
-        'data': data?.toJson(),
+        'data': data.map((e) => e.toJson()).toList(),
         'errorCode': errorCode,
-      };
-}
-
-class LivestockSyncDataResponse {
-  final List<LivestockSyncItemResponse> livestockList;
-
-  LivestockSyncDataResponse({
-    required this.livestockList,
-  });
-
-  factory LivestockSyncDataResponse.fromJson(Map<String, dynamic> json) =>
-      LivestockSyncDataResponse(
-        livestockList: (json['livestockList'] as List?)
-                ?.map((e) => LivestockSyncItemResponse.fromJson(e))
-                .toList() ??
-            [],
-      );
-
-  Map<String, dynamic> toJson() => {
-        'livestockList': livestockList.map((e) => e.toJson()).toList(),
       };
 }
 

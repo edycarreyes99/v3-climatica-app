@@ -1,47 +1,28 @@
 class PastureSyncResponse {
   final bool success;
-  final PastureSyncDataResponse? data;
+  final List<PastureSyncItemResponse> data;
   final int? errorCode;
 
   PastureSyncResponse({
     required this.success,
-    this.data,
+    required this.data,
     this.errorCode,
   });
 
   factory PastureSyncResponse.fromJson(Map<String, dynamic> json) =>
       PastureSyncResponse(
         success: json['success'] ?? false,
-        data: json['data'] != null
-            ? PastureSyncDataResponse.fromJson(json['data'])
-            : null,
+        data: (json['data'] as List?)
+                ?.map((e) => PastureSyncItemResponse.fromJson(e))
+                .toList() ??
+            [],
         errorCode: json['errorCode'],
       );
 
   Map<String, dynamic> toJson() => {
         'success': success,
-        'data': data?.toJson(),
+        'data': data.map((e) => e.toJson()).toList(),
         'errorCode': errorCode,
-      };
-}
-
-class PastureSyncDataResponse {
-  final List<PastureSyncItemResponse> pastureList;
-
-  PastureSyncDataResponse({
-    required this.pastureList,
-  });
-
-  factory PastureSyncDataResponse.fromJson(Map<String, dynamic> json) =>
-      PastureSyncDataResponse(
-        pastureList: (json['pastureList'] as List?)
-                ?.map((e) => PastureSyncItemResponse.fromJson(e))
-                .toList() ??
-            [],
-      );
-
-  Map<String, dynamic> toJson() => {
-        'pastureList': pastureList.map((e) => e.toJson()).toList(),
       };
 }
 

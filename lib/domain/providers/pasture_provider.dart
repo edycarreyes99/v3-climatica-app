@@ -30,15 +30,14 @@ class PastureProvider extends ChangeNotifier {
       final PastureSyncResponse response = await controller.syncPasture();
 
       final List<PastureEntity> entities =
-          response.data?.pastureList.map((dto) {
+          response.data.map((dto) {
             return PastureEntity(
               pastureId: dto.pastureId,
               name: dto.name,
               imageUrl: dto.imageUrl,
               status: dto.status,
             );
-          }).toList() ??
-          [];
+          }).toList();
 
       await repository.syncPasture(entities);
     } catch (e) {
