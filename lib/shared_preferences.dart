@@ -15,7 +15,6 @@ class AuthPreferences {
   static const String _keyOmitOnboarding = 'omitOnboarding';
   static const String _keyinitialSyncCompleted = 'initialSyncCompleted';
   static const String _keyUserId = 'userId';
-  static const String _keyUserType = 'userType';
 
   final SharedPreferences _prefs;
 
