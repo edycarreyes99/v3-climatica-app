@@ -37,7 +37,9 @@ class SyncProvider extends ChangeNotifier {
       _setStatus(SyncStatusEnum.preparingSync);
 
       // Execute synchronization tasks
-      final tasks = <Future<void> Function()>[_syncCountries];
+      final tasks = <Future<void> Function()>[
+        _syncCountries
+      ];
 
       for (final task in tasks) {
         await task();
@@ -74,7 +76,10 @@ class SyncProvider extends ChangeNotifier {
       _setStatus(SyncStatusEnum.preparingSync);
 
       // Execute synchronization tasks
-      final tasks = <Future<void> Function()>[_syncOnboarding, _syncUserTypes];
+      final tasks = <Future<void> Function()>[
+        _syncOnboarding, 
+        _syncUserTypes
+      ];
 
       for (final task in tasks) {
         await task();

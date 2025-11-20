@@ -1,19 +1,18 @@
 import 'package:floor/floor.dart';
-import 'package:v3_climatica_app/core/enums/user_status_enum.dart';
-import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 
 @Entity(tableName: "User")
 class UserEntity {
-  @PrimaryKey(autoGenerate: true)
-  final int? userId;
 
-  final String? countryCode;
+  @primaryKey
+  final int userId;
 
-  final String? phoneNumber;
+  final String countryCode;
 
-  final UserTypeEnum? userType;
+  final String phoneNumber;
 
-  final UserStatusEnum? userStateId;
+  final int userTypeId;
+
+  final int userStateId;
 
   final bool status;
 
@@ -21,7 +20,7 @@ class UserEntity {
     required this.userId,
     required this.countryCode,
     required this.phoneNumber,
-    required this.userType,
+    required this.userTypeId,
     required this.userStateId,
     required this.status,
   });

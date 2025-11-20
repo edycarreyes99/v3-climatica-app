@@ -59,8 +59,8 @@ class AuthProvider extends ChangeNotifier {
             userId: response.data!.userId,
             phoneNumber: phone,
             countryCode: countryCode,
-            userType: UserTypeEnum.unassigned,
-            userStateId: UserStatusEnum.verification,
+            userTypeId: UserTypeEnum.unassigned.value,
+            userStateId: UserStatusEnum.verification.value,
             status: true,
           );
 

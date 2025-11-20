@@ -1,48 +1,54 @@
-import 'dart:math';
-
 import 'package:flutter/cupertino.dart';
 import 'package:v3_climatica_app/core/enums/loading_status_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/domain/models/user_type_model.dart';
+import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/domain/providers/user_type_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 class ChooseUserTypeScreenProvider extends ChangeNotifier {
   final formKey = GlobalKey<FormState>();
   List<UserTypeModel> userTypes = [];
-  final UserTypeProvider userTypeProvider;
-
-  ChooseUserTypeScreenProvider({required this.userTypeProvider});
-
 
   LoadingStatusEnum status = LoadingStatusEnum.idle;
   List<Map<String, Object>> viewData = [];
 
+  final userTypeProvider = locator<UserTypeProvider>();
+  final userProvider = locator<UserProvider>();
+
   Future<void> fetchUserTypeData() async {
     try {
       await userTypeProvider.loadUserTypes();
-      userTypes = userTypeProvider.userTypes;
+
+      userTypes = userTypeProvider.userTypeList
+          .where((item) => item.userTypeId != UserTypeEnum.unassigned.value)
+          .toList();
 
       viewData = userTypes.map((item) {
         return {
-          'title': item.type,
+          'name': item.name,
           'description': item.description,
-          'image': item.imageUrl,
-          'value': item.value
+          'imageUrl': item.imageUrl,
+          'value': item.userTypeId,
         };
       }).toList();
+
+      //print(  viewData);
       status = LoadingStatusEnum.loaded;
-    }catch(e){
+      notifyListeners();
+    } catch (e) {
       status = LoadingStatusEnum.error;
       notifyListeners();
     }
   }
 
-  Future<bool> updateMyUserType(UserTypeEnum userType) async {
+  Future<bool> updateMyUserType(int userType) async {
     status = LoadingStatusEnum.loading;
     notifyListeners();
+
     try {
-      await userTypeProvider.updateMyUserType(userType: userType);
+      print(userType);
+      await userProvider.updateMyUserType(userTypeId: userType);
       status = LoadingStatusEnum.loaded;
       notifyListeners();
       return true;

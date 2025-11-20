@@ -1,31 +1,31 @@
-import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
-
 class UserTypeModel {
-  final String type;
+  final int userTypeId;
+  final String name;
   final String description;
   final String imageUrl;
-  final UserTypeEnum value;
+  final bool status;
 
   UserTypeModel({
-    required this.type,
+    required this.userTypeId,
+    required this.name,
     required this.description,
     required this.imageUrl,
-    required this.value,
+    required this.status,
   });
 
   factory UserTypeModel.fromJson(Map<String, dynamic> json) => UserTypeModel(
-    type: json["Name"] ?? "",
+    userTypeId: json["UserTypeId"] ?? 0,
+    name: json["Name"] ?? "",
     description: json["Description"] ?? "",
     imageUrl: json["ImageUrl"] ?? "",
-    value: UserTypeEnum.fromValue(
-      json["UserTypeID"] ?? UserTypeEnum.unassigned,
-    ),
+    status: json["Status"] ?? false,
   );
 
   Map<String, dynamic> toJson() => {
-    "Name": type,
+    "UserTypeId": userTypeId,
+    "Name": name,
     "Description": description,
     "ImageUrl": imageUrl,
-    "UserTypeID": value.value,
+    "Status": status,
   };
 }

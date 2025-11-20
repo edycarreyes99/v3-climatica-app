@@ -13,24 +13,24 @@ class UserTypesResponse {
       UserTypesResponse(
         success: json['success'] ?? false,
         data: json['data'] != null
-            ? UserTypesDataResponse.fromJson(json['userTypeList'])
+            ? UserTypesDataResponse.fromJson(json['data'])
             : null,
         errorCode: json['errorCode'],
       );
 }
 
 class UserTypesDataResponse {
-  final List<UserTypeModel> userTypesList;
+  final List<UserTypeModel> userTypeList;
   final List<TranslationItemResponse> translationList;
 
   UserTypesDataResponse({
-    required this.userTypesList,
+    required this.userTypeList,
     required this.translationList,
   });
 
   factory UserTypesDataResponse.fromJson(Map<String, dynamic> json) =>
       UserTypesDataResponse(
-        userTypesList:
+        userTypeList:
             (json['userTypeList'] as List?)
                 ?.map((userType) => UserTypeModel.fromJson(userType))
                 .toList() ??
@@ -44,32 +44,34 @@ class UserTypesDataResponse {
 }
 
 class UserTypeItemResponse {
-  final String type;
+  final int userTypeId;
+  final String name;
   final String description;
   final String imageUrl;
-  final UserTypeEnum value;
+  final bool status;
 
   UserTypeItemResponse({
-    required this.type,
+    required this.userTypeId,
+    required this.name,
     required this.description,
     required this.imageUrl,
-    required this.value,
+    required this.status,
   });
 
   factory UserTypeItemResponse.fromJson(Map<String, dynamic> json) =>
       UserTypeItemResponse(
-        type: json["Name"] ?? "",
+        userTypeId: json["UserTypeId"] ?? 0,
+        name: json["Name"] ?? "",
         description: json["Description"] ?? "",
         imageUrl: json["ImageUrl"] ?? "",
-        value: UserTypeEnum.fromValue(
-          json["UserTypeID"] ?? UserTypeEnum.unassigned,
-        ),
+        status: json["Status"] ?? false,
       );
 
   Map<String, dynamic> toJson() => {
-    "Name": type,
+    "UserTypeId": userTypeId,
+    "Name": name,
     "Description": description,
     "ImageUrl": imageUrl,
-    "UserTypeID": value.value,
+    "Status": status,
   };
 }

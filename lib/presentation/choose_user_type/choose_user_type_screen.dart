@@ -8,7 +8,6 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen_provider.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
-import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
   const ChooseUserTypeScreen({super.key});
@@ -40,16 +39,10 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
       });
     } else if (status == LoadingStatusEnum.loaded) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
         hideLoadingModal(context: context);
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const InterestScreen()),
-        );
       });
     } else if (status == LoadingStatusEnum.error) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
         hideLoadingModal(context: context);
         showErrorModal(context: context);
       });
@@ -71,14 +64,13 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
 
     return Scaffold(
       body: ListView(
-        padding: EdgeInsets.fromLTRB(15, 60, 15, 0),
+        padding: const EdgeInsets.fromLTRB(15, 60, 15, 0),
         children: [
           SvgPicture.asset(AppSvg.bannerApp, width: 240),
-
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
 
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 45.0),
+            padding: const EdgeInsets.symmetric(horizontal: 45.0),
             child: Text(
               l10n.chooseUserTypeKeepSafeCrops,
               textAlign: TextAlign.center,
@@ -88,11 +80,11 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               ),
             ),
           ),
+
           Padding(
-            padding: EdgeInsets.only(top: 25, bottom: 8),
+            padding: const EdgeInsets.only(top: 25, bottom: 8),
             child: Text(
               l10n.chooseUserTypeChooseIdentificationUserType,
-              textAlign: TextAlign.start,
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: colorScheme.primary,
@@ -100,15 +92,16 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
             ),
           ),
 
-          for (var userType in chooseUserTypeScreenProvider.userTypes) ...{
+          for (var userType in chooseUserTypeScreenProvider.viewData) ...{
             InkWell(
               onTap: () async {
                 final result = await chooseUserTypeScreenProvider
-                    .updateMyUserType(userType.value);
-                if (result) {
+                    .updateMyUserType(userType['value'] as int);
+
+                if (result && mounted) {
                   Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (context) => MainScreen()),
-                    (Route<dynamic> route) => false,
+                    MaterialPageRoute(builder: (_) => MainScreen()),
+                    (_) => false,
                   );
                 }
               },
@@ -116,59 +109,51 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                 decoration: BoxDecoration(
                   color: Colors.grey[100],
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colorScheme.primary, width: 2),
+                  border: Border.all(
+                      color: colorScheme.primary,
+                      width: 2
+                  ),
                 ),
-                padding: EdgeInsets.all(15),
+                padding: const EdgeInsets.all(15),
                 child: Row(
                   children: [
                     Expanded(
                       child: Image.asset(
-                        userType.imageUrl,
-                        fit: BoxFit.fitWidth,
+                        userType['imageUrl'] as String,
                         height: 160,
+                        fit: BoxFit.fitWidth,
                       ),
                     ),
-
                     Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 8.0),
-                        child: Container(
-                          padding: EdgeInsets.only(
-                            left: 8,
-                            top: 10,
-                            bottom: 20,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border(
-                              left: BorderSide(
-                                color: colorScheme.primary,
-                                width: 5,
-                              ),
+                      child: Container(
+                        padding: const EdgeInsets.only(left: 12, top: 10, bottom: 20),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            left: BorderSide(
+                              color: colorScheme.primary,
+                              width: 5,
                             ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                userType.type,
-                                textAlign: TextAlign.start,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: colorScheme.primary,
-                                ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              userType['name'] as String,
+                              style: textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.primary,
                               ),
-
-                              Text(
-                                userType.description,
-                                textAlign: TextAlign.start,
-                                style: textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.grey[500],
-                                ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              userType['description'] as String,
+                              style: textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey[600],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -176,11 +161,10 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                 ),
               ),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
           },
 
-          SizedBox(height: 20),
-
+          const SizedBox(height: 20),
           Text(
             l10n.chooseUserTypeIfYouHaveAnyProblem,
             textAlign: TextAlign.center,
@@ -190,8 +174,8 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
             ),
           ),
 
-          Padding(
-            padding: const EdgeInsets.only(top: 100.0),
+          const Padding(
+            padding: EdgeInsets.only(top: 100.0),
             child: PrivacyPolicyWidget(),
           ),
         ],

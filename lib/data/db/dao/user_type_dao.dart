@@ -7,13 +7,10 @@ abstract class UserTypeDao {
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertAll(List<UserTypeEntity> list);
 
-  @Query('DELETE FROM User')
+  @Query('DELETE FROM UserType')
   Future<void> clear();
 
-  @Query("UPDATE User SET userType = :userType WHERE userId = :userId")
-  Future<void> updateMyUserType(int userType, int userId);
-
-  Future<void> syncUserTypes(List<UserTypeEntity> userTypesList) async {
+  Future<void> syncUserType(List<UserTypeEntity> userTypesList) async {
     await clear();
     await insertAll(userTypesList);
   }
