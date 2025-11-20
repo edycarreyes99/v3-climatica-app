@@ -5,8 +5,6 @@ import 'package:v3_climatica_app/core/utils/snackbar.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import 'text.dart';
-
 class ClimaticaWebviewView extends StatefulWidget {
   final String url;
   final Map<String, String> headers;
@@ -99,7 +97,7 @@ class _ClimaticaWebviewViewState extends State<ClimaticaWebviewView> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text(capitalize(l10n.privacyPolicyTitle)),
+        title: Text(l10n.privacyPolicyTitle),
         backgroundColor: theme.primaryColor,
         foregroundColor: Colors.white,
         actions: [
