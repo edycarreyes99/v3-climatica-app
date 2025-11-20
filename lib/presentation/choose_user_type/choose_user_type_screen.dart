@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/loading_status_enum.dart';
 import 'package:v3_climatica_app/core/utils/modals.dart';
+import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -130,10 +131,11 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Image.asset(
-                            userType.imageUrl,
+                          child: CachedImageWidget(
+                            path: userType.imageUrl,
                             height: 160,
                             fit: BoxFit.fitWidth,
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         Expanded(
