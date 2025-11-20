@@ -22,7 +22,7 @@
   "serverErrorMessage": "Hubo un problema al conectar con el servidor. ¿Quieres reintentar o salir de la aplicación?",
   "unexpectedErrorOccurredTryAgainLater": "Ocurrió un error inesperado. Intenta más tarde.",
   "loadingMessage": "Cargando, espere por favor...",
-  "privacyPolicyTitle": "Políticas y términos de uso"
+  "privacyPolicyTitle": "Políticas y términos de uso",
 
   "splashScreenStartingApp": "Iniciando aplicación...",
   "splashScreenCheckingConnection": "Verificando conexión a internet...",
