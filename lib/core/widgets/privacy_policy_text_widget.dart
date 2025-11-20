@@ -36,6 +36,9 @@ class PrivacyPolicyWidget extends StatelessWidget {
                   MaterialPageRoute(
                     builder: (_) => ClimaticaWebviewView(
                       url: dotenv.env["PRIVACY_POLICY_URL"] ?? "",
+                      headers: {
+                        "XApiKey": dotenv.env["PRIVACY_POLICY_API_KEY"] ?? "",
+                      },
                     ),
                   ),
                 );

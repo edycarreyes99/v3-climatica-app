@@ -1,7 +1,6 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:v3_climatica_app/core/utils/network_helper.dart';
 import 'package:v3_climatica_app/core/utils/snackbar.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -10,9 +9,13 @@ import 'text.dart';
 
 class ClimaticaWebviewView extends StatefulWidget {
   final String url;
-  final Map<String, String>? headers;
+  final Map<String, String> headers;
 
-  const ClimaticaWebviewView({super.key, required this.url, this.headers});
+  const ClimaticaWebviewView({
+    super.key,
+    required this.url,
+    required this.headers,
+  });
 
   @override
   State<ClimaticaWebviewView> createState() => _ClimaticaWebviewViewState();
@@ -25,9 +28,6 @@ class _ClimaticaWebviewViewState extends State<ClimaticaWebviewView> {
   bool isLoading = true;
   bool hasError = false;
   String? errorMessage;
-
-  Map<String, String> get effectiveHeaders =>
-      widget.headers ?? {"XApiKey": dotenv.env["PRIVACY_POLICY_API_KEY"] ?? ""};
 
   @override
   void initState() {
@@ -52,39 +52,22 @@ class _ClimaticaWebviewViewState extends State<ClimaticaWebviewView> {
               hasError = true;
               errorMessage = error.description;
             });
-
-            SchedulerBinding.instance.addPostFrameCallback((_) {
-              final l10n = AppLocalizations.of(context)!;
-              showSnackBar(
-                isErrorSnackBar: true,
-                context: context,
-                message: l10n.unexpectedErrorOccurredTryAgainLater,
-              );
-
-              Navigator.of(context).pop();
-            });
           },
         ),
       );
 
-    _checkInternetAndLoad();
+    _checkInternetAndLoad(context);
   }
 
-  Future<void> _checkInternetAndLoad() async {
-    final connectivity = await Connectivity().checkConnectivity();
-
-    if (connectivity == ConnectivityResult.none) {
-      setState(() {
-        hasError = true;
-        errorMessage = "No hay conexión a internet.";
-      });
-      return;
+  Future<void> _checkInternetAndLoad(BuildContext context) async {
+    if (await NetworkHelper.hasConnection()) {
+      await _controller.loadRequest(
+        Uri.parse(widget.url),
+        headers: widget.headers,
+      );
+    } else {
+      _handleError(context);
     }
-
-    await _controller.loadRequest(
-      Uri.parse(widget.url),
-      headers: effectiveHeaders,
-    );
   }
 
   Future<void> _reload() async {
@@ -92,7 +75,20 @@ class _ClimaticaWebviewViewState extends State<ClimaticaWebviewView> {
       isLoading = true;
       hasError = false;
     });
-    await _checkInternetAndLoad();
+    await _checkInternetAndLoad(context);
+  }
+
+  void _handleError(BuildContext context) {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      final l10n = AppLocalizations.of(context)!;
+
+      showSnackBar(
+        isErrorSnackBar: true,
+        context: context,
+        message: l10n.noInternetMessage,
+      );
+      Navigator.of(context).pop();
+    });
   }
 
   @override
@@ -102,7 +98,8 @@ class _ClimaticaWebviewViewState extends State<ClimaticaWebviewView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(capitalize(l10n.codeVerificationTermsPart2)),
+        centerTitle: true,
+        title: Text(capitalize(l10n.privacyPolicyTitle)),
         backgroundColor: theme.primaryColor,
         foregroundColor: Colors.white,
         actions: [

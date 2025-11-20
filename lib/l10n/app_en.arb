@@ -88,5 +88,7 @@
   "interestScreenPasture": "Pastures",
   "interestScreenSearchCrops": "Search crops...",
   "interestScreenSearchBreeds": "Search breeds...",
-  "interestScreenSearchPastures": "Search pastures..."
+  "interestScreenSearchPastures": "Search pastures...",
+
+  "privacyPolicyTitle": "Policies and terms of use"
 }
