@@ -7,7 +7,7 @@ import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen_provider.dart';
-import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
+import 'package:v3_climatica_app/presentation/main_screen.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
   const ChooseUserTypeScreen({super.key});
@@ -17,12 +17,43 @@ class ChooseUserTypeScreen extends StatefulWidget {
 }
 
 class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
-  final chooseUserTypeScreenProvider = locator
-      .get<ChooseUserTypeScreenProvider>();
+  late final ChooseUserTypeScreenProvider provider;
 
   @override
   void initState() {
     super.initState();
+    provider = locator<ChooseUserTypeScreenProvider>();
+
+    provider.addListener(_providerListener);
+    provider.fetchUserTypeData();
+  }
+
+  void _providerListener() {
+    if (!mounted) return;
+
+    final status = provider.status;
+
+    if (status == LoadingStatusEnum.loading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        showLoadingModal(context: context);
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        hideLoadingModal(context: context);
+      });
+
+      if (status == LoadingStatusEnum.error) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          showErrorModal(context: context);
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    provider.removeListener(_providerListener);
+    super.dispose();
   }
 
   @override
@@ -32,146 +63,141 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    chooseUserTypeScreenProvider.addListener(() {
-      if (chooseUserTypeScreenProvider.status == LoadingStatusEnum.loading) {
-        showLoadingModal(context: context);
-      } else if (chooseUserTypeScreenProvider.status ==
-          LoadingStatusEnum.loaded) {
-        hideLoadingModal(context: context);
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const InterestScreen()),
-        );
-      } else if (chooseUserTypeScreenProvider.status ==
-          LoadingStatusEnum.error) {
-        hideLoadingModal(context: context);
-        showErrorModal(context: context);
-      }
-    });
-
-    return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(15, 60, 15, 0),
-        children: [
-          SvgPicture.asset(AppSvg.bannerApp, width: 240),
-
-          SizedBox(height: 20),
-
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 45.0),
-            child: Text(
-              l10n.chooseUserTypeKeepSafeCrops,
-              textAlign: TextAlign.center,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.primary,
-              ),
+    return AnimatedBuilder(
+      animation: provider,
+      builder: (context, _) {
+        if (provider.isLoading && provider.userList.isEmpty) {
+          return Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(color: colorScheme.primary),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(top: 25, bottom: 8),
-            child: Text(
-              l10n.chooseUserTypeChooseIdentificationUserType,
-              textAlign: TextAlign.start,
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colorScheme.primary,
-              ),
-            ),
-          ),
+          );
+        }
 
-          for (var userType
-              in chooseUserTypeScreenProvider
-                  .chooseUserTypeProvider
-                  .userTypes) ...{
-            InkWell(
-              onTap: () {
-                chooseUserTypeScreenProvider.updateMyUserType(userType.value);
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colorScheme.primary, width: 2),
+        final userTypes = provider.userList;
+
+        return Scaffold(
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(15, 60, 15, 0),
+            children: [
+              SvgPicture.asset(AppSvg.bannerApp, width: 240),
+              const SizedBox(height: 20),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 45.0),
+                child: Text(
+                  l10n.chooseUserTypeKeepSafeCrops,
+                  textAlign: TextAlign.center,
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.primary,
+                  ),
                 ),
-                padding: EdgeInsets.all(15),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Image.asset(
-                        userType.imageUrl,
-                        fit: BoxFit.fitWidth,
-                        height: 160,
-                      ),
+              ),
+
+              Padding(
+                padding: const EdgeInsets.only(top: 25, bottom: 8),
+                child: Text(
+                  l10n.chooseUserTypeChooseIdentificationUserType,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.primary,
+                  ),
+                ),
+              ),
+
+              for (var userType in userTypes) ...{
+                InkWell(
+                  onTap: () async {
+                    final ok = await provider.updateMyUserType(
+                      userType.userTypeId,
+                    );
+
+                    if (ok && mounted) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (_) => MainScreen()),
+                        (_) => false,
+                      );
+                    }
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: colorScheme.primary, width: 2),
                     ),
-
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 8.0),
-                        child: Container(
-                          padding: EdgeInsets.only(
-                            left: 8,
-                            top: 10,
-                            bottom: 20,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border(
-                              left: BorderSide(
-                                color: colorScheme.primary,
-                                width: 5,
-                              ),
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                userType.type,
-                                textAlign: TextAlign.start,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: colorScheme.primary,
-                                ),
-                              ),
-
-                              Text(
-                                userType.description,
-                                textAlign: TextAlign.start,
-                                style: textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.grey[500],
-                                ),
-                              ),
-                            ],
+                    padding: const EdgeInsets.all(15),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Image.asset(
+                            userType.imageUrl,
+                            height: 160,
+                            fit: BoxFit.fitWidth,
                           ),
                         ),
-                      ),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.only(
+                              left: 12,
+                              top: 10,
+                              bottom: 20,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                left: BorderSide(
+                                  color: colorScheme.primary,
+                                  width: 5,
+                                ),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  userType.name,
+                                  style: textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  userType.description,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              },
+
+              const SizedBox(height: 20),
+              Text(
+                l10n.chooseUserTypeIfYouHaveAnyProblem,
+                textAlign: TextAlign.center,
+                style: textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blueGrey,
                 ),
               ),
-            ),
-            SizedBox(height: 10),
-          },
 
-          SizedBox(height: 20),
-
-          Text(
-            l10n.chooseUserTypeIfYouHaveAnyProblem,
-            textAlign: TextAlign.center,
-            style: textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Colors.blueGrey,
-            ),
+              const Padding(
+                padding: EdgeInsets.only(top: 100.0),
+                child: PrivacyPolicyWidget(),
+              ),
+            ],
           ),
-
-          Padding(
-            padding: const EdgeInsets.only(top: 100.0),
-            child: PrivacyPolicyWidget(),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

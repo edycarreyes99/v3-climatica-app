@@ -9,4 +9,5 @@ enum SyncStatusEnum {
   success,
   errorServer,
   validatingSession,
+  syncingUserTypes,
 }

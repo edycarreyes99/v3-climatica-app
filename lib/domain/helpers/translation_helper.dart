@@ -28,7 +28,7 @@ List<Map<String, dynamic>> applyTranslationToData({
 
     // filter by table id
     final recordTranslations = translations.where(
-      (t) => t.tableId == tableId && t.recordId == recordId,
+      (t) => t.tableInfoId == tableId && t.recordId == recordId,
     );
 
     for (final t in recordTranslations) {

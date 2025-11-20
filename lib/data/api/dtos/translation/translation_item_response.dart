@@ -1,12 +1,12 @@
 class TranslationItemResponse {
-  final int tableId;
+  final int tableInfoId;
   final int recordId;
   final String columnName;
   final int languageId;
   final String translationText;
 
   TranslationItemResponse({
-    required this.tableId,
+    required this.tableInfoId,
     required this.recordId,
     required this.columnName,
     required this.languageId,
@@ -15,7 +15,7 @@ class TranslationItemResponse {
 
   factory TranslationItemResponse.fromJson(Map<String, dynamic> json) =>
       TranslationItemResponse(
-        tableId: json['tableId'] ?? 0,
+        tableInfoId: json['tableInfoId'] ?? 0,
         recordId: json['recordId'] ?? 0,
         columnName: json['columnName'] ?? '',
         languageId: json['languageId'] ?? 0,
@@ -23,7 +23,7 @@ class TranslationItemResponse {
       );
 
   Map<String, dynamic> toJson() => {
-        'tableId': tableId,
+        'tableInfoId': tableInfoId,
         'recordId': recordId,
         'columnName': columnName,
         'languageId': languageId,
