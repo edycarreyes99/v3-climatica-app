@@ -108,16 +108,4 @@ class AuthPreferences {
   int? getUserId() {
     return _prefs.getInt(_keyUserId);
   }
-
-  /// Sets the value of userType
-  Future<void> setUserType(UserTypeEnum userType) async {
-    await _prefs.setInt(_keyUserType, userType.value);
-  }
-
-  /// get userType value
-  UserTypeEnum? getUserType() {
-    final userTypeValue = _prefs.getInt(_keyUserType);
-    if (userTypeValue == null) return null;
-    return UserTypeEnum.fromValue(userTypeValue);
-  }
 }
