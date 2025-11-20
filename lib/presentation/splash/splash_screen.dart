@@ -8,7 +8,6 @@ import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
-import 'package:v3_climatica_app/presentation/main_screen.dart';
 import 'package:v3_climatica_app/presentation/sync_screen.dart';
 import 'package:v3_climatica_app/shared_preferences.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';

@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 
 // UserSession Model
 class UserSession {
@@ -13,6 +14,7 @@ class AuthPreferences {
   static const String _keyIsGlobalAPP = 'isGlobalAPP';
   static const String _keyOmitOnboarding = 'omitOnboarding';
   static const String _keyinitialSyncCompleted = 'initialSyncCompleted';
+  static const String _keyUserId = 'userId';
 
   final SharedPreferences _prefs;
 
@@ -94,5 +96,15 @@ class AuthPreferences {
   /// Delete the value of isGlobalAPP
   Future<void> clearInitialSyncCompleted() async {
     await _prefs.remove(_keyinitialSyncCompleted);
+  }
+
+  /// Sets the value of userId
+  Future<void> setUserId(int value) async {
+    await _prefs.setInt(_keyUserId, value);
+  }
+
+  /// get userId value
+  int? getUserId() {
+    return _prefs.getInt(_keyUserId);
   }
 }

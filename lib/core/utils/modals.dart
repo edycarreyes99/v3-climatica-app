@@ -90,22 +90,23 @@ void showErrorModal({
   final l10n = AppLocalizations.of(context)!;
   final theme = Theme.of(context);
 
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => AlertDialog(
-      title: Text(title ?? l10n.unexpectedErrorOccurredTryAgainLater),
-      content: Text(message ?? l10n.unexpectedErrorOccurredTryAgainLater),
-      actions: [
-        TextButton(
-          style: TextButton.styleFrom(foregroundColor: theme.primaryColor),
-          onPressed: () {
-            Navigator.pop(context);
-            onAccept?.call();
-          },
-          child: Text(acceptText ?? l10n.close),
-        ),
-      ],
+  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        message ?? title ?? l10n.unexpectedErrorOccurredTryAgainLater,
+        style: const TextStyle(color: Colors.white),
+      ),
+      backgroundColor: theme.colorScheme.error,
+      action: onAccept != null
+          ? SnackBarAction(
+              label: acceptText ?? l10n.close,
+              textColor: Colors.white,
+              onPressed: onAccept,
+            )
+          : null,
+      duration: const Duration(seconds: 4),
     ),
   );
 }

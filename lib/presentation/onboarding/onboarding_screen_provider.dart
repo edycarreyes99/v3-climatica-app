@@ -15,8 +15,8 @@ class OnboardingScreenProvider extends ChangeNotifier {
   List<OnboardingModel> onboardingList = [];
   final onboardingProvider = locator<OnboardingProvider>();
 
-  List<Map<String, String>> _viewData = [];
-  List<Map<String, String>> get viewData => _viewData;
+  List<Map<String, String>> _onboardingData = [];
+  List<Map<String, String>> get onboardingData => _onboardingData;
 
   Future<void> fetchOnboardingData() async {
     _status = OnboardingStatus.loading;
@@ -25,7 +25,7 @@ class OnboardingScreenProvider extends ChangeNotifier {
       await onboardingProvider.loadOnboarding();
       onboardingList = onboardingProvider.onboardingList;
 
-      _viewData = onboardingList.map((item) {
+      _onboardingData = onboardingList.map((item) {
         return {
           'title': item.title,
           'description': item.description,

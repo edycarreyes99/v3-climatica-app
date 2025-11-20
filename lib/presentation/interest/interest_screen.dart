@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/utils/modals.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';

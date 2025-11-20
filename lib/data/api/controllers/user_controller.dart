@@ -1,20 +1,20 @@
-import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_my_user_type_response.dart';
 import 'package:v3_climatica_app/data/api/services/user_service.dart';
 
 class UserController {
-  final UserService userService;
+  final UserService api;
 
-  UserController({required this.userService});
+  UserController({required this.api});
 
   Future<UpdateMyUserTypeResponse> updateMyUserType({
-    required UserTypeEnum userType,
+    required int userTypeId,
   }) async {
     try {
-      final result = await userService.updateMyUserType(userType);
+      final result = await api.updateMyUserType(userTypeId);
       return result;
-    } catch (error) {
+    } catch (e) {
       rethrow;
     }
   }
+
 }
