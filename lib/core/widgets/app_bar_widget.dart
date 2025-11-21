@@ -43,8 +43,12 @@ class _AppBarWidgetState extends State<AppBarWidget> {
         onPressed: widget.isPopView ? _safePop : _openDrawer,
         icon: Icon(widget.isPopView ? Icons.arrow_back : Icons.menu),
       ),
-      title: Text(widget.title),
-      actions: widget.actions,
+      title: Text(widget.title, style: TextStyle(fontWeight: FontWeight.bold)),
+      actions: [
+        IconButton(onPressed: () {}, icon: Icon(Icons.notifications_none)),
+        ...widget.actions ?? [],
+      ],
+      centerTitle: widget.isCenterTitle,
     );
   }
 }

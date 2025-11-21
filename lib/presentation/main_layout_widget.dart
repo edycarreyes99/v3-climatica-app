@@ -24,7 +24,7 @@ class _MainLayoutWidgetState extends State<MainLayoutWidget> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBarWidget(title: widget.title),
+      appBar: AppBarWidget(title: widget.title, isCenterTitle: true,),
       drawer: DrawerWidget(currentPath: widget.currentPath),
       body: widget.child,
     );
