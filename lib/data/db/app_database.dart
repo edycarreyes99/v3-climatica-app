@@ -1,19 +1,26 @@
 import 'dart:async';
 import 'package:floor/floor.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
+import 'package:v3_climatica_app/data/api/controllers/user_crop_controller.dart';
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 
 
@@ -28,8 +35,11 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     CropEntity,
     LivestockEntity,
     PastureEntity,
-    UserTypeEntity,
     UserEntity,
+    UserTypeEntity,
+    UserCropEntity,
+    UserLivestockEntity,
+    UserPastureEntity
   ],
   views: [],
 )
@@ -41,4 +51,7 @@ abstract class AppDatabase extends FloorDatabase {
   PastureDao get pastureDao;
   UserTypeDao get userTypeDao;
   UserDao get userDao;
+  UserCropDao get userCropDao;
+  UserLivestockDao get userLivestockDao;
+  UserPastureDao get userPastureDao;
 }

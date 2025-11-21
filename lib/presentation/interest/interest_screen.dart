@@ -37,6 +37,17 @@ class _InterestScreenState extends State<InterestScreen> {
   void initState() {
     super.initState();
     provider = locator<InterestScreenProvider>();
+
+    provider.addListener(() {
+      
+      if (provider.status == InterestStatus.loaded) {
+        setState(() {
+          selectedCrops = provider.selectedCrops;
+          selectedBreeds = provider.selectedBreeds;
+          selectedPastures = provider.selectedPastures;
+        });
+      }
+    });
     provider.loadData();
   }
 
