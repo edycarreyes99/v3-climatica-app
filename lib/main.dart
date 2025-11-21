@@ -3,6 +3,7 @@ import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/widgets/database_viewer_widget.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'theme/app_theme.dart';
@@ -47,6 +48,7 @@ class _MyAppState extends State<MyApp> {
       '/main': (context) => MainScreen(),
       '/root': (context) => const RootPage(),
       '/databaseviewer': (context) => const DatabaseViewerWidget(),
+      '/interest': (context) => const InterestScreen(),
     },
   );
 }

@@ -25,6 +25,8 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
   /// Callback triggered on selection change
   final Function(List<T>) onSelectionChanged;
 
+  final String emptyMessage;
+
   /// Show search bar placeholder inside widget (optional)
   final bool showSearchBar;
 
@@ -56,6 +58,7 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
     required this.getId,
     required this.getImage,
     required this.onSelectionChanged,
+    required this.emptyMessage, 
     this.searchText = "",
     this.multiSelect = true,
     this.initialSelected = const [],
@@ -115,12 +118,38 @@ class _GroupedSelectorState<T> extends State<GroupedSelectorWidget<T>> {
           .contains(widget.searchText.toLowerCase());
     }).toList();
 
+    if (filtered.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            widget.emptyMessage,
+            style: TextStyle(
+              fontSize: 16,
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.6),
+              fontWeight: FontWeight.w500,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
     /// Group items alphabetically by first letter
     final grouped = <String, List<T>>{};
     for (final item in filtered) {
       final letter = widget.getName(item)[0].toUpperCase();
       grouped.putIfAbsent(letter, () => []);
       grouped[letter]!.add(item);
+    }
+
+    // Sort items inside each group
+    for (final letter in grouped.keys) {
+      grouped[letter]!.sort(
+        (a, b) => widget.getName(a).compareTo(widget.getName(b)),
+      );
     }
 
     return Column(
@@ -130,93 +159,95 @@ class _GroupedSelectorState<T> extends State<GroupedSelectorWidget<T>> {
         if (widget.showSearchBar && widget.searchBarOnTop)
           _searchBarPlaceholder(),
 
-        /// Render groups
-        ...grouped.entries.map((entry) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// Group Header (custom or default)
-              widget.groupHeaderBuilder != null
-                  ? widget.groupHeaderBuilder!(entry.key)
-                  : Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      child: Text(
-                        entry.key,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
+        /// Render groups A–Z
+        ...(grouped.entries.toList()..sort((a, b) => a.key.compareTo(b.key)))
+            .map((entry) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  /// Group Header (custom or default)
+                  widget.groupHeaderBuilder != null
+                      ? widget.groupHeaderBuilder!(entry.key)
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 0,
+                          ),
+                          child: Text(
+                            entry.key,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
 
-              /// Custom separator between groups (optional)
-              if (widget.groupSeparator != null)
-                widget.groupSeparator!(entry.key),
+                  /// Custom separator between groups (optional)
+                  if (widget.groupSeparator != null)
+                    widget.groupSeparator!(entry.key),
 
-              /// Items inside each group
-              Wrap(
-                alignment: widget.itemsAlignment,
-                children: entry.value.map((item) {
-                  final selected = _isSelected(item);
+                  /// Items inside each group
+                  Wrap(
+                    alignment: widget.itemsAlignment,
+                    children: entry.value.map((item) {
+                      final selected = _isSelected(item);
 
-                  return GestureDetector(
-                    onTap: () => _toggle(item),
-                    child: Container(
-                      width: widget.itemSize + 40,
-                      padding: widget.itemPadding,
-                      child: Column(
-                        children: [
-                          Stack(
+                      return GestureDetector(
+                        onTap: () => _toggle(item),
+                        child: Container(
+                          width: widget.itemSize + 40,
+                          padding: widget.itemPadding,
+                          child: Column(
                             children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(80),
-                                child: SizedBox(
-                                  width: widget.itemSize,
-                                  height: widget.itemSize,
-                                  child: widget.getImage(item),
-                                ),
-                              ),
-
-                              /// Checkmark overlay
-                              if (selected)
-                                Positioned(
-                                  right: 0,
-                                  bottom: 0,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: widget.selectionColor,
-                                    ),
-                                    padding: const EdgeInsets.all(2),
-                                    child: const Icon(
-                                      Icons.check,
-                                      color: Colors.white,
-                                      size: 16,
+                              Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(80),
+                                    child: SizedBox(
+                                      width: widget.itemSize,
+                                      height: widget.itemSize,
+                                      child: widget.getImage(item),
                                     ),
                                   ),
-                                ),
+
+                                  /// Checkmark overlay
+                                  if (selected)
+                                    Positioned(
+                                      right: 0,
+                                      bottom: 0,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: widget.selectionColor,
+                                        ),
+                                        padding: const EdgeInsets.all(2),
+                                        child: const Icon(
+                                          Icons.check,
+                                          color: Colors.white,
+                                          size: 16,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 6),
+
+                              /// Item text
+                              Text(
+                                widget.getName(item),
+                                textAlign: TextAlign.center,
+                              ),
                             ],
                           ),
-
-                          const SizedBox(height: 6),
-
-                          /// Item text
-                          Text(
-                            widget.getName(item),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          );
-        }).toList(),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              );
+            })
+            .toList(),
 
         /// Search bar placeholder at the bottom
         if (widget.showSearchBar && !widget.searchBarOnTop)

@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/utils/network_helper.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
-import 'package:v3_climatica_app/domain/providers/country_provider.dart';
+import 'package:v3_climatica_app/domain/providers/crop_provider.dart';
+import 'package:v3_climatica_app/domain/providers/livestock_provider.dart';
 import 'package:v3_climatica_app/domain/providers/onboarding_provider.dart';
-import 'package:v3_climatica_app/domain/providers/user_type_provider.dart';
+import 'package:v3_climatica_app/domain/providers/pasture_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/domain/providers/country_provider.dart';
+import 'package:v3_climatica_app/domain/providers/user_type_provider.dart';
 
 class SyncProvider extends ChangeNotifier {
   SyncStatusEnum _status = SyncStatusEnum.idle;
@@ -37,9 +40,7 @@ class SyncProvider extends ChangeNotifier {
       _setStatus(SyncStatusEnum.preparingSync);
 
       // Execute synchronization tasks
-      final tasks = <Future<void> Function()>[
-        _syncCountries
-      ];
+      final tasks = <Future<void> Function()>[_syncCountries];
 
       for (final task in tasks) {
         await task();
@@ -77,8 +78,12 @@ class SyncProvider extends ChangeNotifier {
 
       // Execute synchronization tasks
       final tasks = <Future<void> Function()>[
-        _syncOnboarding, 
-        _syncUserTypes
+        _syncOnboarding,
+        _syncOnboarding,
+        _syncUserTypes,
+        _syncCrop,
+        _syncLivestock,
+        _syncPasture        
       ];
 
       for (final task in tasks) {
@@ -140,5 +145,41 @@ class SyncProvider extends ChangeNotifier {
   void _setStatus(SyncStatusEnum newStatus) {
     _status = newStatus;
     notifyListeners();
+  }
+
+  Future<void> _syncCrop() async {
+    _setStatus(SyncStatusEnum.syncingCrop);
+
+    final provider = locator<CropProvider>();
+    try {
+      await provider.syncCrops();
+    } catch (_) {
+      _setStatus(SyncStatusEnum.errorServer);
+      rethrow;
+    }
+  }
+
+  Future<void> _syncLivestock() async {
+    _setStatus(SyncStatusEnum.syncingPasture);
+
+    final provider = locator<LivestockProvider>();
+    try {
+      await provider.syncLivestock();
+    } catch (_) {
+      _setStatus(SyncStatusEnum.errorServer);
+      rethrow;
+    }
+  }
+
+  Future<void> _syncPasture() async {
+    _setStatus(SyncStatusEnum.syncingPasture);
+
+    final provider = locator<PastureProvider>();
+    try {
+      await provider.syncPasture();
+    } catch (_) {
+      _setStatus(SyncStatusEnum.errorServer);
+      rethrow;
+    }
   }
 }

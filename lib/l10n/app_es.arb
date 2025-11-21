@@ -22,6 +22,7 @@
   "serverErrorMessage": "Hubo un problema al conectar con el servidor. ¿Quieres reintentar o salir de la aplicación?",
   "unexpectedErrorOccurredTryAgainLater": "Ocurrió un error inesperado. Intenta más tarde.",
   "loadingMessage": "Cargando, espere por favor...",
+  "privacyPolicyTitle": "Políticas y términos de uso",
 
   "splashScreenStartingApp": "Iniciando aplicación...",
   "splashScreenCheckingConnection": "Verificando conexión a internet...",
@@ -89,6 +90,8 @@
   "interestScreenSearchCrops": "Buscar cultivos...",
   "interestScreenSearchBreeds": "Buscar razas...",
   "interestScreenSearchPastures": "Buscar pastos...",
+  "interestScreennoCropFound": "No se encontraron cultivos",
+  "interestScreenNoLivestockFound": "No se encontraron razas",
+  "interestScreenNoPastureFound": "No se encontraron pasturas"
 
-  "privacyPolicyTitle": "Políticas y términos de uso"
 }

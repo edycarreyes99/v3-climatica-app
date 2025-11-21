@@ -1,5 +1,4 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 
 // UserSession Model
 class UserSession {
