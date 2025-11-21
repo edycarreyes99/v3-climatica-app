@@ -121,6 +121,13 @@
   "choosePlotSuccessModalDescription": "You can now access information about crop and livestock management.",
   "choosePlotSuccessModalAddPlotButtonText": "Add plot",
   "choosePlotSuccessModalContinueWithoutPlotButtonText": "Continue without registering a plot",
+  "choosePlotCorrectPlotQuestionTitle": "Are you located on your plot?",
+  "choosePlotChooseNewPlotNameLabel": "Choose a name for your plot",
+  "choosePlotNewPlotAreaLabel": "Enter the area of your plot",
+  "choosePlotUnitOfMeasurementLabel": "Unit of measurement",
+  "choosePlotHectareTypeLabel": "Hectare",
+  "choosePlotBlockTypeLabel": "Block",
+  "choosePlotSavePlotButtonText": "Save plot",
 
   "alertScreenTitle": "Early warnings",
 

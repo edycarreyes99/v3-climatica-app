@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/widgets/main_layout_router_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/presentation/plot/add_plot_screen.dart';
 
 class ChoosePlotScreen extends StatefulWidget {
   final bool chooseSuccessModal;
@@ -75,7 +76,10 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      _showBottomSheet(context);
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.colorScheme.primary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -117,6 +121,18 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
             ],
           ),
         );
+      },
+    );
+  }
+
+  void _showBottomSheet(
+    BuildContext context
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      sheetAnimationStyle: AnimationStyle(),
+      builder: (BuildContext context) {
+        return AddPlotScreen();
       },
     );
   }
