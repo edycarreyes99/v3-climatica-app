@@ -3,31 +3,33 @@ class CropModel {
   final String name;
   final String imageUrl;
   final String? code;
+  final bool status;
 
   CropModel({
     required this.cropId,
     required this.name,
     required this.imageUrl,
     this.code,
+    required this.status,
   });
 
-  /// Factory para crear desde JSON
   factory CropModel.fromJson(Map<String, dynamic> json) {
     return CropModel(
-      cropId: json["CropID"] ?? 0,
+      cropId: json["cropId"] ?? 0,
       name: json["name"] ?? "",
-      imageUrl: json["image"] ?? "",
+      imageUrl: json["imageUrl"] ?? "",
       code: json["code"],
+      status: json["status"] ?? false,
     );
   }
 
-  /// Convertir a JSON
   Map<String, dynamic> toJson() {
     return {
-      "CropId": cropId,
+      "cropId": cropId,
       "name": name,
       "imageUrl": imageUrl,
       "code": code,
+      "status": status,
     };
   }
 }
