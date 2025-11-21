@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/widgets/main_layout_router_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
-import 'package:v3_climatica_app/locator.dart';
 
 class ChoosePlotScreen extends StatefulWidget {
   final bool chooseSuccessModal;
@@ -15,6 +15,7 @@ class ChoosePlotScreen extends StatefulWidget {
 
 class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
   bool _hasShownModal = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -24,7 +25,6 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
       final l10n = AppLocalizations.of(context)!;
       final theme = Theme.of(context);
       final textTheme = theme.textTheme;
-
 
       Future.microtask(() {
         if (!mounted) return;
@@ -95,7 +95,13 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
                 padding: EdgeInsetsGeometry.symmetric(horizontal: 0),
                 child: TextButton(
                   onPressed: () {
-                    Navigator.of(context).pop();
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => MainLayoutRouterWidget(),
+                      ),
+                      (route) => false,
+                    );
                   },
                   child: Text(
                     l10n.choosePlotSuccessModalContinueWithoutPlotButtonText,
@@ -117,6 +123,6 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: Text("Choose plot map"),);
+    return Center(child: Text("Choose plot map"));
   }
 }
