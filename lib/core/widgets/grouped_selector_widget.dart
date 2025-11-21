@@ -56,7 +56,7 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
     this.initialSelected = const [],
     this.searchText = "",
     this.multiSelect = true,
-    this.itemSize = 60, // opción C
+    this.itemSize = 60,
     this.selectionColor = Colors.black,
     this.checkColor = Colors.orange,
     this.groupSeparator,
@@ -71,6 +71,9 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
 
 class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
   late List<T> _selected;
+
+  /// Used to reproduce TouchableOpacity behavior
+  T? _pressedItem;
 
   @override
   void initState() {
@@ -101,12 +104,10 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
   Widget build(BuildContext context) {
     // filterted items según searchText
     final filtered = widget.items
-        .where(
-          (e) => widget
-              .getName(e)
-              .toLowerCase()
-              .contains(widget.searchText.toLowerCase()),
-        )
+        .where((e) => widget
+            .getName(e)
+            .toLowerCase()
+            .contains(widget.searchText.toLowerCase()))
         .toList();
 
     if (filtered.isEmpty) {
@@ -117,6 +118,8 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
         ),
       );
     }
+
+    // Group items by first letter
     final Map<String, List<T>> grouped = {};
     for (final item in filtered) {
       final letter = widget.getName(item)[0].toUpperCase();
@@ -141,17 +144,15 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                     padding: const EdgeInsets.only(left: 18, top: 6, bottom: 6),
                     child: Text(
                       entry.key,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style:
+                          const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ),
 
             if (widget.groupSeparator != null)
               widget.groupSeparator!(entry.key),
 
-            // GRID 4 columnas
+            // Grid layout (4 columns)
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -159,24 +160,43 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
               itemCount: entry.value.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 4,
-                mainAxisSpacing: 14, // space between rows
-                crossAxisSpacing: 10, // space between columns
-                childAspectRatio: 0.75, // width / height
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 10,
+                childAspectRatio: 0.75,
               ),
               itemBuilder: (_, itemIndex) {
                 final item = entry.value[itemIndex];
+
                 final selected = _isSelected(item);
+                final bool isPressed = _pressedItem == item;
+                final double opacity = isPressed ? 0.5 : 1.0; // TouchableOpacity effect
 
                 return GestureDetector(
-                  onTap: () => _toggle(item),
+                  onTapDown: (_) {
+                    setState(() => _pressedItem = item);
+                  },
+
+                  onTapUp: (_) {
+                    // keep opacity visible briefly (like RN)
+                    Future.delayed(const Duration(milliseconds: 250), () {
+                      if (mounted && _pressedItem == item) {
+                        setState(() => _pressedItem = null);
+                      }
+                    });
+                    _toggle(item);
+                  },
+
+                  onTapCancel: () {
+                    setState(() => _pressedItem = null);
+                  },
+
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Stack(
-                        clipBehavior: Clip.none,
                         alignment: Alignment.center,
+                        clipBehavior: Clip.none,
                         children: [
-                          // círculo gris
+                          // Grey circle container
                           Container(
                             width: widget.itemSize,
                             height: widget.itemSize,
@@ -191,25 +211,16 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                               ),
                             ),
                             child: ClipOval(
-                              child: LayoutBuilder(
-                                builder: (_, constraints) {
-                                  final bool isSvg =
-                                      widget.isSvg?.call(item) ?? false;
-
-                                  final double factor = isSvg ? 0.48 : 1.0;
-
-                                  return FittedBox(
-                                    fit: isSvg ? BoxFit.contain : BoxFit.cover,
-                                    child: SizedBox(
-                                      width: constraints.maxWidth * factor,
-                                      height: constraints.maxHeight * factor,
-                                      child: widget.getImage(item),
-                                    ),
-                                  );
-                                },
+                              child: AnimatedOpacity(
+                                duration:
+                                    const Duration(milliseconds: 120),
+                                opacity: opacity, // image fade
+                                child: widget.getImage(item),
                               ),
                             ),
                           ),
+
+                          // Check indicator
                           if (selected)
                             Positioned(
                               top: -4,
@@ -229,15 +240,23 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                             ),
                         ],
                       ),
+
                       const SizedBox(height: 4),
-                      SizedBox(
-                        width: widget.itemSize + 8,
-                        child: Text(
-                          widget.getName(item),
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, height: 1.1),
+
+                      // Text opacity
+                      AnimatedOpacity(
+                        duration: const Duration(milliseconds: 250),
+                        opacity: opacity,
+                        child: SizedBox(
+                          width: widget.itemSize + 8,
+                          child: Text(
+                            widget.getName(item),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                const TextStyle(fontSize: 12, height: 1.1),
+                          ),
                         ),
                       ),
                     ],
