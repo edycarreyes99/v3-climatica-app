@@ -9,7 +9,6 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen_provider.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
-import 'package:v3_climatica_app/presentation/main_screen.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
   const ChooseUserTypeScreen({super.key});
