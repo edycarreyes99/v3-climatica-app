@@ -119,7 +119,7 @@
 
   "choosePlotSuccessModalTitle": "Success!",
   "choosePlotSuccessModalDescription": "You can now access information about crop and livestock management.",
-  "choosePlotSuccessModalAddPlotButtonText": "Add Plot",
+  "choosePlotSuccessModalAddPlotButtonText": "Add plot",
   "choosePlotSuccessModalContinueWithoutPlotButtonText": "Continue without registering a plot",
 
   "alertScreenTitle": "Early warnings",
