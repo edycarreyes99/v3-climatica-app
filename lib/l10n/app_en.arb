@@ -117,6 +117,11 @@
   "mainScreenLibraryTab": "Library",
   "mainScreenProfileTab": "Profile",
 
+  "choosePlotSuccessModalTitle": "Success!",
+  "choosePlotSuccessModalDescription": "You can now access information about crop and livestock management.",
+  "choosePlotSuccessModalAddPlotButtonText": "Add Plot",
+  "choosePlotSuccessModalContinueWithoutPlotButtonText": "Continue without registering a plot",
+
   "alertScreenTitle": "Early warnings",
 
   "startScreenMyCropsLiveStockPastureTitle": "My livestock, pastures, and crops of interest",
