@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -19,6 +20,8 @@ class InterestScreen extends StatefulWidget {
 
 class _InterestScreenState extends State<InterestScreen> {
   int currentIndex = 0;
+
+  bool showSearch = false; // <-- NEW
 
   String cropQuery = "";
   String breedQuery = "";
@@ -48,18 +51,70 @@ class _InterestScreenState extends State<InterestScreen> {
         if (provider.isLoading) {
           return const Center(child: CircularProgressIndicator());
         }
+
         return Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
           body: SafeArea(
             child: Column(
               children: [
-                Text(
-                  l10n.interestScreenTitle,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
+                // ---------- TITLE + SEARCH BUTTON ----------
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.interestScreenTitle,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ),
+
+                      // Search icon (top-right)
+                      IconButton(
+                        icon: const Icon(Icons.search, size: 26),
+                        onPressed: () {
+                          setState(() => showSearch = !showSearch);
+                        },
+                      ),
+                    ],
                   ),
                 ),
+
+                // ---------- FLOATING SEARCH BAR ----------
+                if (showSearch)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: SearchBarFloatingWidget(
+                      hintText: currentIndex == 0
+                          ? l10n.interestScreenSearchCrops
+                          : currentIndex == 1
+                          ? l10n.interestScreenSearchBreeds
+                          : l10n.interestScreenSearchPastures,
+
+                      onChanged: (value) {
+                        setState(() {
+                          if (currentIndex == 0) cropQuery = value;
+                          if (currentIndex == 1) breedQuery = value;
+                          if (currentIndex == 2) pastureQuery = value;
+                        });
+                      },
+
+                      onClose: () {
+                        setState(() {
+                          showSearch = false;
+                          cropQuery = "";
+                          breedQuery = "";
+                          pastureQuery = "";
+                        });
+                      },
+                    ),
+                  ),
 
                 const SizedBox(height: AppSpacing.sm),
 
@@ -67,15 +122,10 @@ class _InterestScreenState extends State<InterestScreen> {
 
                 const SizedBox(height: AppSpacing.sm),
 
+                // ---------- CONTENT ----------
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
-                    switchInCurve: Curves.easeIn,
-                    switchOutCurve: Curves.easeOut,
-                    transitionBuilder: (child, animation) =>
-                        FadeTransition(opacity: animation, child: child),
-                    layoutBuilder: (currentChild, previousChildren) =>
-                        currentChild!,
                     child: KeyedSubtree(
                       key: ValueKey(currentIndex),
                       child: _buildSection(currentIndex, l10n),
@@ -83,6 +133,7 @@ class _InterestScreenState extends State<InterestScreen> {
                   ),
                 ),
 
+                // ---------- BUTTON CONTINUE ----------
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: ElevatedButton(
@@ -110,12 +161,17 @@ class _InterestScreenState extends State<InterestScreen> {
     final bool active = currentIndex == index;
     final theme = Theme.of(context);
 
-    // build final label: "Crops (3)"
-    final String finalTitle = count > 0 ? "$title ($count)" : title;
-
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => currentIndex = index),
+        onTap: () {
+          setState(() {
+            currentIndex = index;
+            cropQuery = "";
+            breedQuery = "";
+            pastureQuery = "";
+            showSearch = false;
+          });
+        },
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
@@ -126,7 +182,7 @@ class _InterestScreenState extends State<InterestScreen> {
           ),
           alignment: Alignment.center,
           child: Text(
-            finalTitle,
+            count > 0 ? "$title ($count)" : title,
             style: TextStyle(
               color: active
                   ? theme.colorScheme.onPrimary
@@ -180,7 +236,6 @@ class _InterestScreenState extends State<InterestScreen> {
           emptyMessage: l10n.interestScreenNoLivestockFound,
         );
 
-      case 2:
       default:
         return _buildTab<PastureModel>(
           key: const ValueKey("pastures"),
@@ -211,17 +266,6 @@ class _InterestScreenState extends State<InterestScreen> {
       key: key,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: hint,
-                prefixIcon: const Icon(Icons.search),
-              ),
-              onChanged: onQueryChanged,
-            ),
-          ),
-
           Expanded(
             child: GroupedSelectorWidget<T>(
               items: list,
