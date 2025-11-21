@@ -22,25 +22,16 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
   /// Image widget builder (can be SVG/PNG/custom widget)
   final Widget Function(T item) getImage;
 
+  /// is svg image
+  final bool Function(T item)? isSvg;
+
   /// Callback triggered on selection change
   final Function(List<T>) onSelectionChanged;
 
   final String emptyMessage;
 
-  /// Show search bar placeholder inside widget (optional)
-  final bool showSearchBar;
-
-  /// Whether search bar placeholder appears on top or bottom
-  final bool searchBarOnTop;
-
-  /// Alignment for items inside the wrap
-  final WrapAlignment itemsAlignment;
-
   /// Image size
   final double itemSize;
-
-  /// Padding between items
-  final EdgeInsets itemPadding;
 
   /// Optional separator between groups
   final Widget Function(String letter)? groupSeparator;
@@ -48,8 +39,11 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
   /// Custom group header builder (letter header)
   final Widget Function(String letter)? groupHeaderBuilder;
 
-  /// Color for selection check mark
+  /// Color for selected item border
   final Color selectionColor;
+
+  /// Color for checkmark
+  final Color checkColor;
 
   const GroupedSelectorWidget({
     super.key,
@@ -58,28 +52,28 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
     required this.getId,
     required this.getImage,
     required this.onSelectionChanged,
-    required this.emptyMessage, 
+    required this.emptyMessage,
+    this.initialSelected = const [],
     this.searchText = "",
     this.multiSelect = true,
-    this.initialSelected = const [],
-
-    /// Extra customization
-    this.showSearchBar = false,
-    this.searchBarOnTop = true,
-    this.itemsAlignment = WrapAlignment.center,
     this.itemSize = 60,
-    this.itemPadding = const EdgeInsets.all(8),
+    this.selectionColor = Colors.black,
+    this.checkColor = Colors.orange,
     this.groupSeparator,
     this.groupHeaderBuilder,
-    this.selectionColor = Colors.green,
+    this.isSvg,
   });
 
   @override
-  State<GroupedSelectorWidget<T>> createState() => _GroupedSelectorState<T>();
+  State<GroupedSelectorWidget<T>> createState() =>
+      _GroupedSelectorWidgetState<T>();
 }
 
-class _GroupedSelectorState<T> extends State<GroupedSelectorWidget<T>> {
+class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
   late List<T> _selected;
+
+  /// Used to reproduce TouchableOpacity behavior
+  T? _pressedItem;
 
   @override
   void initState() {
@@ -87,19 +81,17 @@ class _GroupedSelectorState<T> extends State<GroupedSelectorWidget<T>> {
     _selected = [...widget.initialSelected];
   }
 
-  /// Check if item is selected based on ID
   bool _isSelected(T item) =>
       _selected.any((e) => widget.getId(e) == widget.getId(item));
 
-  /// Toggle selection for multi/single select modes
   void _toggle(T item) {
     setState(() {
       if (widget.multiSelect) {
-        _isSelected(item)
-            ? _selected.removeWhere(
-                (e) => widget.getId(e) == widget.getId(item),
-              )
-            : _selected.add(item);
+        if (_isSelected(item)) {
+          _selected.removeWhere((e) => widget.getId(e) == widget.getId(item));
+        } else {
+          _selected.add(item);
+        }
       } else {
         _selected = [item];
       }
@@ -110,159 +102,173 @@ class _GroupedSelectorState<T> extends State<GroupedSelectorWidget<T>> {
 
   @override
   Widget build(BuildContext context) {
-    /// Filter items by search text
-    final filtered = widget.items.where((e) {
-      return widget
-          .getName(e)
-          .toLowerCase()
-          .contains(widget.searchText.toLowerCase());
-    }).toList();
+    // filterted items según searchText
+    final filtered = widget.items
+        .where((e) => widget
+            .getName(e)
+            .toLowerCase()
+            .contains(widget.searchText.toLowerCase()))
+        .toList();
 
     if (filtered.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            widget.emptyMessage,
-            style: TextStyle(
-              fontSize: 16,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.6),
-              fontWeight: FontWeight.w500,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          child: Text(widget.emptyMessage, textAlign: TextAlign.center),
         ),
       );
     }
 
-    /// Group items alphabetically by first letter
-    final grouped = <String, List<T>>{};
+    // Group items by first letter
+    final Map<String, List<T>> grouped = {};
     for (final item in filtered) {
       final letter = widget.getName(item)[0].toUpperCase();
       grouped.putIfAbsent(letter, () => []);
       grouped[letter]!.add(item);
     }
 
-    // Sort items inside each group
-    for (final letter in grouped.keys) {
-      grouped[letter]!.sort(
-        (a, b) => widget.getName(a).compareTo(widget.getName(b)),
-      );
-    }
+    final sortedGroups = grouped.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        /// Optional search bar placeholder (display only)
-        if (widget.showSearchBar && widget.searchBarOnTop)
-          _searchBarPlaceholder(),
+    return ListView.builder(
+      itemCount: sortedGroups.length,
+      itemBuilder: (_, groupIndex) {
+        final entry = sortedGroups[groupIndex];
 
-        /// Render groups A–Z
-        ...(grouped.entries.toList()..sort((a, b) => a.key.compareTo(b.key)))
-            .map((entry) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  /// Group Header (custom or default)
-                  widget.groupHeaderBuilder != null
-                      ? widget.groupHeaderBuilder!(entry.key)
-                      : Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 0,
-                          ),
-                          child: Text(
-                            entry.key,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            widget.groupHeaderBuilder != null
+                ? widget.groupHeaderBuilder!(entry.key)
+                : Padding(
+                    padding: const EdgeInsets.only(left: 18, top: 6, bottom: 6),
+                    child: Text(
+                      entry.key,
+                      style:
+                          const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+
+            if (widget.groupSeparator != null)
+              widget.groupSeparator!(entry.key),
+
+            // Grid layout (4 columns)
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: entry.value.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 10,
+                childAspectRatio: 0.75,
+              ),
+              itemBuilder: (_, itemIndex) {
+                final item = entry.value[itemIndex];
+
+                final selected = _isSelected(item);
+                final bool isPressed = _pressedItem == item;
+                final double opacity = isPressed ? 0.5 : 1.0; // TouchableOpacity effect
+
+                return GestureDetector(
+                  onTapDown: (_) {
+                    setState(() => _pressedItem = item);
+                  },
+
+                  onTapUp: (_) {
+                    // keep opacity visible briefly (like RN)
+                    Future.delayed(const Duration(milliseconds: 250), () {
+                      if (mounted && _pressedItem == item) {
+                        setState(() => _pressedItem = null);
+                      }
+                    });
+                    _toggle(item);
+                  },
+
+                  onTapCancel: () {
+                    setState(() => _pressedItem = null);
+                  },
+
+                  child: Column(
+                    children: [
+                      Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Grey circle container
+                          Container(
+                            width: widget.itemSize,
+                            height: widget.itemSize,
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade200,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: selected
+                                    ? widget.selectionColor
+                                    : Colors.transparent,
+                                width: 2,
+                              ),
+                            ),
+                            child: ClipOval(
+                              child: AnimatedOpacity(
+                                duration:
+                                    const Duration(milliseconds: 120),
+                                opacity: opacity, // image fade
+                                child: widget.getImage(item),
+                              ),
                             ),
                           ),
-                        ),
 
-                  /// Custom separator between groups (optional)
-                  if (widget.groupSeparator != null)
-                    widget.groupSeparator!(entry.key),
-
-                  /// Items inside each group
-                  Wrap(
-                    alignment: widget.itemsAlignment,
-                    children: entry.value.map((item) {
-                      final selected = _isSelected(item);
-
-                      return GestureDetector(
-                        onTap: () => _toggle(item),
-                        child: Container(
-                          width: widget.itemSize + 40,
-                          padding: widget.itemPadding,
-                          child: Column(
-                            children: [
-                              Stack(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(80),
-                                    child: SizedBox(
-                                      width: widget.itemSize,
-                                      height: widget.itemSize,
-                                      child: widget.getImage(item),
-                                    ),
-                                  ),
-
-                                  /// Checkmark overlay
-                                  if (selected)
-                                    Positioned(
-                                      right: 0,
-                                      bottom: 0,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: widget.selectionColor,
-                                        ),
-                                        padding: const EdgeInsets.all(2),
-                                        child: const Icon(
-                                          Icons.check,
-                                          color: Colors.white,
-                                          size: 16,
-                                        ),
-                                      ),
-                                    ),
-                                ],
+                          // Check indicator
+                          if (selected)
+                            Positioned(
+                              top: -4,
+                              right: -4,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: widget.checkColor,
+                                  shape: BoxShape.circle,
+                                ),
+                                padding: const EdgeInsets.all(4),
+                                child: const Icon(
+                                  Icons.check,
+                                  color: Colors.white,
+                                  size: 14,
+                                ),
                               ),
+                            ),
+                        ],
+                      ),
 
-                              const SizedBox(height: 6),
+                      const SizedBox(height: 4),
 
-                              /// Item text
-                              Text(
-                                widget.getName(item),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
+                      // Text opacity
+                      AnimatedOpacity(
+                        duration: const Duration(milliseconds: 250),
+                        opacity: opacity,
+                        child: SizedBox(
+                          width: widget.itemSize + 8,
+                          child: Text(
+                            widget.getName(item),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                const TextStyle(fontSize: 12, height: 1.1),
                           ),
                         ),
-                      );
-                    }).toList(),
+                      ),
+                    ],
                   ),
-                ],
-              );
-            })
-            .toList(),
+                );
+              },
+            ),
 
-        /// Search bar placeholder at the bottom
-        if (widget.showSearchBar && !widget.searchBarOnTop)
-          _searchBarPlaceholder(),
-      ],
-    );
-  }
-
-  /// Placeholder used only to indicate where search bar would be placed.
-  Widget _searchBarPlaceholder() {
-    return Container(
-      height: 45,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      alignment: Alignment.centerLeft,
-      child: const Text("", style: TextStyle(fontSize: 14, color: Colors.grey)),
+            const SizedBox(height: 10),
+          ],
+        );
+      },
     );
   }
 }

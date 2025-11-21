@@ -106,9 +106,12 @@ class _InterestScreenState extends State<InterestScreen> {
     );
   }
 
-  Widget _tabButton(String title, int index) {
+  Widget _tabButton(String title, int index, int count) {
     final bool active = currentIndex == index;
     final theme = Theme.of(context);
+
+    // build final label: "Crops (3)"
+    final String finalTitle = count > 0 ? "$title ($count)" : title;
 
     return Expanded(
       child: GestureDetector(
@@ -123,7 +126,7 @@ class _InterestScreenState extends State<InterestScreen> {
           ),
           alignment: Alignment.center,
           child: Text(
-            title,
+            finalTitle,
             style: TextStyle(
               color: active
                   ? theme.colorScheme.onPrimary
@@ -141,11 +144,11 @@ class _InterestScreenState extends State<InterestScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          _tabButton(l10n.interestScreenCrops, 0),
+          _tabButton(l10n.interestScreenCrops, 0, selectedCrops.length),
           const SizedBox(width: 8),
-          _tabButton(l10n.interestScreenCattleBreed, 1),
+          _tabButton(l10n.interestScreenCattleBreed, 1, selectedBreeds.length),
           const SizedBox(width: 8),
-          _tabButton(l10n.interestScreenPasture, 2),
+          _tabButton(l10n.interestScreenPasture, 2, selectedPastures.length),
         ],
       ),
     );
@@ -220,50 +223,56 @@ class _InterestScreenState extends State<InterestScreen> {
           ),
 
           Expanded(
-            child: SingleChildScrollView(
-              child: GroupedSelectorWidget<T>(
-                items: list,
-                searchText: query,
-                multiSelect: true,
-                initialSelected: selected,
-                emptyMessage: emptyMessage,
-                getId: (i) {
-                  if (i is CropModel) return i.cropId.toString();
-                  if (i is LivestockModel) return i.livestockId.toString();
-                  if (i is PastureModel) return i.pastureId.toString();
-                  return "0";
-                },
-                getName: (i) {
-                  if (i is CropModel) return i.name;
-                  if (i is LivestockModel) return i.name;
-                  if (i is PastureModel) return i.name;
-                  return "";
-                },
-                getImage: (i) {
-                  final url = (i is CropModel)
-                      ? i.imageUrl
-                      : (i is LivestockModel)
-                      ? i.imageUrl
-                      : (i as PastureModel).imageUrl;
+            child: GroupedSelectorWidget<T>(
+              items: list,
+              searchText: query,
+              multiSelect: true,
+              initialSelected: selected,
+              emptyMessage: emptyMessage,
+              getId: (i) {
+                if (i is CropModel) return i.cropId.toString();
+                if (i is LivestockModel) return i.livestockId.toString();
+                if (i is PastureModel) return i.pastureId.toString();
+                return "0";
+              },
+              getName: (i) {
+                if (i is CropModel) return i.name;
+                if (i is LivestockModel) return i.name;
+                if (i is PastureModel) return i.name;
+                return "";
+              },
+              isSvg: (i) {
+                final url = (i is CropModel)
+                    ? i.imageUrl
+                    : (i is LivestockModel)
+                    ? i.imageUrl
+                    : (i as PastureModel).imageUrl;
 
-                  return CachedImageWidget(
-                    path: url,
-                    width: 60,
-                    height: 60,
-                    borderRadius: BorderRadius.circular(40),
-                  );
-                },
-                onSelectionChanged: onChanged,
-                groupSeparator: (_) => Padding(
-                  padding: const EdgeInsets.only(
-                    left: 16,
-                    right: 16,
-                    bottom: 8,
-                  ),
-                  child: Divider(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
-                    thickness: 1,
-                  ),
+                return url.toLowerCase().endsWith(".svg");
+              },
+              getImage: (i) {
+                final url = (i is CropModel)
+                    ? i.imageUrl
+                    : (i is LivestockModel)
+                    ? i.imageUrl
+                    : (i as PastureModel).imageUrl;
+
+                final isSvg = url.toLowerCase().endsWith(".svg");
+
+                return CachedImageWidget(
+                  path: url,
+                  width: isSvg ? 32 : 50,
+                  height: isSvg ? 32 : 50,
+                  fit: isSvg ? BoxFit.contain : BoxFit.cover,
+                  svgScale: 0.55,
+                );
+              },
+              onSelectionChanged: onChanged,
+              groupSeparator: (_) => Padding(
+                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+                child: Divider(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+                  thickness: 1,
                 ),
               ),
             ),

@@ -10,6 +10,7 @@ class CachedImageWidget extends StatelessWidget {
   final double? height;
   final BoxFit fit;
   final BorderRadius? borderRadius;
+  final double svgScale;
 
   const CachedImageWidget({
     super.key,
@@ -18,6 +19,7 @@ class CachedImageWidget extends StatelessWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.borderRadius,
+    this.svgScale = 1,
   });
 
   bool get isSvg => path.toLowerCase().endsWith(".svg");
@@ -37,28 +39,19 @@ class CachedImageWidget extends StatelessWidget {
       ),
     );
 
-    final error = Container(
-      width: width,
-      height: height,
-      color: Colors.grey.shade200,
-      alignment: Alignment.center,
-      child: Icon(Icons.broken_image_outlined, size: 40, color: Colors.grey),
-    );
-
     Widget image;
-
-    /// SVG desde URL
     if (isSvg && isUrl) {
-      image = SvgPicture.network(
-        path,
-        width: width,
-        height: height,
-        fit: fit,
-        placeholderBuilder: (_) => shimmer,
+      image = Transform.scale(
+        scale: 0.55,  
+        child: SvgPicture.network(
+          path,
+          width: width,
+          height: height,
+          fit: BoxFit.contain,
+          placeholderBuilder: (_) => shimmer,
+        ),
       );
     }
-
-    /// Imagen URL normal
     else if (isUrl) {
       image = CachedNetworkImage(
         imageUrl: path,
@@ -66,35 +59,39 @@ class CachedImageWidget extends StatelessWidget {
         height: height,
         fit: fit,
         placeholder: (_, __) => shimmer,
-        errorWidget: (_, __, ___) => error,
+        errorWidget: (_, __, ___) => _errorWidget(),
       );
     }
-
-    /// SVG asset
     else if (isSvg && isAsset) {
-      image = SvgPicture.asset(
+      image = Transform.scale(
+        scale: svgScale,
+        child: SvgPicture.asset(
+          path,
+          width: width,
+          height: height,
+          fit: BoxFit.contain,
+        ),
+      );
+    }
+    else if (isFile) {
+      image = Image.file(
+        File(path),
+        width: width,
+        height: height,
+        fit: fit,
+      );
+    }
+    else if (isAsset) {
+      image = Image.asset(
         path,
         width: width,
         height: height,
         fit: fit,
-        placeholderBuilder: (_) => shimmer,
       );
     }
-
-    /// File
-    else if (isFile) {
-      image = Image.file(File(path), width: width, height: height, fit: fit);
-    }
-
-    /// Asset PNG/JPG
-    else if (isAsset) {
-      image = Image.asset(path, width: width, height: height, fit: fit);
-    }
-
     else {
-      image = error;
+      image = _errorWidget();
     }
-
     if (borderRadius != null) {
       return ClipRRect(
         borderRadius: borderRadius!,
@@ -104,4 +101,16 @@ class CachedImageWidget extends StatelessWidget {
 
     return image;
   }
+
+  Widget _errorWidget() {
+    return Container(
+      width: width,
+      height: height,
+      color: Colors.grey.shade200,
+      alignment: Alignment.center,
+      child: const Icon(Icons.broken_image, color: Colors.grey, size: 28),
+    );
+  }
+
+  
 }
