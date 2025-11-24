@@ -61,7 +61,7 @@ import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen_provider.dart';
-import 'package:v3_climatica_app/shared_preferences.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
 // Service Locator
 final GetIt locator = GetIt.instance;
@@ -133,9 +133,13 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => CropRepository(locator()));
   locator.registerLazySingleton(() => PastureRepository(locator()));
   locator.registerLazySingleton(() => LivestockRepository(locator()));
-  locator.registerLazySingleton(() => UserCropRepository(locator()));
-  locator.registerLazySingleton(() => UserLivestockRepository(locator()));
-  locator.registerLazySingleton(() => UserPastureRepository(locator()));
+  locator.registerLazySingleton(() => UserCropRepository(locator(), locator()));
+  locator.registerLazySingleton(
+    () => UserLivestockRepository(locator(), locator()),
+  );
+  locator.registerLazySingleton(
+    () => UserPastureRepository(locator(), locator()),
+  );
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -188,7 +192,13 @@ Future<void> setupLocator() async {
   });
 
   locator.registerLazySingleton<UserProvider>(
-    () => UserProvider(controller: locator(), repository: locator()),
+    () => UserProvider(
+      controller: locator(),
+      repository: locator(),
+      userCroprepository: locator(),
+      userLivestockRepository: locator(),
+      userPastureRepository: locator(),
+    ),
   );
 
   locator.registerLazySingleton<UserTypeProvider>(

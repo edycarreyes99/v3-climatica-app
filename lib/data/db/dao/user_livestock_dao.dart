@@ -18,4 +18,12 @@ abstract class UserLivestockDao {
 
   @Query('SELECT * FROM UserLivestock ORDER BY id ASC')
   Future<List<UserLivestockEntity>> getAll();
+
+  // Function to update user Livestocks based on a list of Livestock IDs and remove all
+  // temporarily when syncing this function change
+  @transaction
+  Future<void> updateUserLivestock(List<UserLivestockEntity> userLivestockList) async {
+    await clear();
+    await insertAll(userLivestockList);
+  }
 }

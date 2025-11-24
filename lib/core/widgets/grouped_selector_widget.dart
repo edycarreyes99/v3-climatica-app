@@ -22,9 +22,6 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
   /// Image widget builder (can be SVG/PNG/custom widget)
   final Widget Function(T item) getImage;
 
-  /// is svg image
-  final bool Function(T item)? isSvg;
-
   /// Callback triggered on selection change
   final Function(List<T>) onSelectionChanged;
 
@@ -61,7 +58,6 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
     this.checkColor = Colors.orange,
     this.groupSeparator,
     this.groupHeaderBuilder,
-    this.isSvg,
   });
 
   @override

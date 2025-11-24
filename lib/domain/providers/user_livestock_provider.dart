@@ -26,16 +26,16 @@ class UserLivestockProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final UserLivestockSyncResponse response = await controller.syncUserLivestock();
+      final UserLivestockSyncResponse response = await controller
+          .syncUserLivestock();
 
-      final List<UserLivestockEntity> entities =
-          response.data.map((dto) {
-            return UserLivestockEntity(
-              userId: dto.userId,
-              livestockId: dto.livestockId,
-              status: dto.status,
-            );
-          }).toList();
+      final List<UserLivestockEntity> entities = response.data.map((dto) {
+        return UserLivestockEntity(
+          userId: dto.userId,
+          livestockId: dto.livestockId,
+          status: dto.status,
+        );
+      }).toList();
 
       await repository.syncUserLivestock(entities);
     } catch (e) {
@@ -68,8 +68,20 @@ class UserLivestockProvider extends ChangeNotifier {
     }
   }
 
-  void clear() {
-    _items = [];
+  Future<bool> updateUserLivestocks(List<int> livestockIds) async {
+    _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
+
+    try {
+      await repository.updateUserLivestock(livestockIds);
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }

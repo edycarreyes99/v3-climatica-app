@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/shared_preferences.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
 /// Defines possible states for the OTP validation process.
 enum CodeVerificationStatus {

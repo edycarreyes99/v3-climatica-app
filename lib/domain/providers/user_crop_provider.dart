@@ -28,14 +28,13 @@ class UserCropProvider extends ChangeNotifier {
     try {
       final UserCropSyncResponse response = await controller.syncUserCrop();
 
-      final List<UserCropEntity> entities =
-          response.data.map((dto) {
-            return UserCropEntity(
-              userId: dto.userId,
-              cropId: dto.cropId,
-              status: dto.status,
-            );
-          }).toList();
+      final List<UserCropEntity> entities = response.data.map((dto) {
+        return UserCropEntity(
+          userId: dto.userId,
+          cropId: dto.cropId,
+          status: dto.status,
+        );
+      }).toList();
 
       await repository.syncUserCrop(entities);
     } catch (e) {
@@ -68,8 +67,20 @@ class UserCropProvider extends ChangeNotifier {
     }
   }
 
-  void clear() {
-    _items = [];
+  Future<bool> updateUserCrops(List<int> cropIds) async {
+    _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
+
+    try {
+       await repository.updateUserCrop(cropIds);
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }

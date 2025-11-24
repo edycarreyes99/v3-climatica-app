@@ -18,4 +18,12 @@ abstract class UserCropDao {
 
   @Query('SELECT * FROM UserCrop ORDER BY id ASC')
   Future<List<UserCropEntity>> getAll();
+
+  // Function to update user Crops based on a list of Crop IDs and remove all
+  // temporarily when syncing this function change
+  @transaction
+  Future<void> updateUserCrop(List<UserCropEntity> userCropList) async {
+    await clear();
+    await insertAll(userCropList);
+  }
 }

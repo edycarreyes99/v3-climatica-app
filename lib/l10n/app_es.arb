@@ -11,6 +11,7 @@
   "btnCancel" : "Cancelar",
   "close": "Cerrar",
   "acceptText": "Aceptar",
+  "warning": "Advertencia",
 
   "retry": "Reintentar",
   "exit": "Salir",
@@ -92,6 +93,7 @@
   "interestScreenSearchPastures": "Buscar pastos...",
   "interestScreennoCropFound": "No se encontraron cultivos",
   "interestScreenNoLivestockFound": "No se encontraron razas",
-  "interestScreenNoPastureFound": "No se encontraron pasturas"
+  "interestScreenNoPastureFound": "No se encontraron pasturas",
+  "interestScreenNoSelectionWarning": "No has seleccionado ningún interés. ¿Deseas continuar  ?"
 
 }

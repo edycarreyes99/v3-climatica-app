@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:v3_climatica_app/data/api/dtos/onboarding/onboarding_response.dart';
-import 'package:v3_climatica_app/shared_preferences.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
 class OnboardingService {
   final Dio dio;

@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart'; 
-import 'package:v3_climatica_app/shared_preferences.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
 class RootPage extends StatefulWidget {
   const RootPage({super.key});

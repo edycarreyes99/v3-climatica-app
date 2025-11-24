@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/models/onboarding_model.dart';
 import 'package:v3_climatica_app/domain/providers/onboarding_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/shared_preferences.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
 enum OnboardingStatus { idle, loading, loaded, skipped, error }
 

@@ -1,6 +1,6 @@
 import 'package:devicelocale/devicelocale.dart';
 import 'package:v3_climatica_app/core/enums/country_code_enum.dart';
-import 'package:v3_climatica_app/shared_preferences.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
 class AppInitializer {
   /// Executes the app’s initial configuration.

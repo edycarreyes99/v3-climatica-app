@@ -26,16 +26,16 @@ class UserPastureProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final UserPastureSyncResponse response = await controller.syncUserPasture();
+      final UserPastureSyncResponse response = await controller
+          .syncUserPasture();
 
-      final List<UserPastureEntity> entities =
-          response.data.map((dto) {
-            return UserPastureEntity(
-              userId: dto.userId,
-              pastureId: dto.pastureId,
-              status: dto.status,
-            );
-          }).toList();
+      final List<UserPastureEntity> entities = response.data.map((dto) {
+        return UserPastureEntity(
+          userId: dto.userId,
+          pastureId: dto.pastureId,
+          status: dto.status,
+        );
+      }).toList();
 
       await repository.syncUserPasture(entities);
     } catch (e) {
@@ -68,8 +68,19 @@ class UserPastureProvider extends ChangeNotifier {
     }
   }
 
-  void clear() {
-    _items = [];
+  Future<bool> updateUserPastures(List<int> pastureIds) async {
+    _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
+    try {
+      await repository.updateUserPasture(pastureIds);
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }

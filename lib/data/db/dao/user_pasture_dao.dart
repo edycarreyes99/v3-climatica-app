@@ -18,4 +18,12 @@ abstract class UserPastureDao {
 
   @Query('SELECT * FROM UserPasture ORDER BY id ASC')
   Future<List<UserPastureEntity>> getAll();
+
+  // Function to update user pastures based on a list of pasture IDs and remove all 
+  // temporarily when syncing this function change
+  @transaction
+  Future<void> updateUserPasture(List<UserPastureEntity> userPastureList) async {
+    await clear();
+    await insertAll(userPastureList);
+  }
 }
