@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:floor/floor.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/country_department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
@@ -12,6 +13,7 @@ import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
+import 'package:v3_climatica_app/data/db/entities/country_department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
@@ -37,6 +39,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     LivestockEntity,
     PastureEntity,
     UserEntity,
+    CountryDepartmentEntity
     UserTypeEntity,
     UserCropEntity,
     UserLivestockEntity,
@@ -53,6 +56,7 @@ abstract class AppDatabase extends FloorDatabase {
   PastureDao get pastureDao;
   UserTypeDao get userTypeDao;
   UserDao get userDao;
+  CountryDepartmentDao get countryDepartmentDao;
   UserCropDao get userCropDao;
   UserLivestockDao get userLivestockDao;
   UserPastureDao get userPastureDao;
