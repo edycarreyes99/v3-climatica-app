@@ -25,6 +25,7 @@
   "unexpectedErrorOccurredTryAgainLater": "Ocurrió un error inesperado. Intenta más tarde.",
   "loadingMessage": "Cargando, espere por favor...",
   "privacyPolicyTitle": "Políticas y términos de uso",
+  "gettingYourCurrentLocation": "Obteniendo tu ubicación actual...",
 
   "locationPermissionTitle": "Ubicación requerida",
   "locationPermissionMessage": "Necesitamos acceder a tu ubicación para continuar.",
@@ -132,6 +133,7 @@
   "alertScreenTitle": "Alertas tempranas",
 
   "startScreenMyCropsLiveStockPastureTitle": "Mis razas, pastos y cultivos de interés",
+  "choosePlotSelectedLocation": "Ubicación seleccionada:",
 
   "toolsSectionTitleWidget": "Herramientas para maximizar tu producción",
   "toolsForecastWidget": "Pronósticos",

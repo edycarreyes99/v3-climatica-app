@@ -35,11 +35,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
               padding: EdgeInsetsGeometry.symmetric(horizontal: 0),
               child: TextButton(
                 onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => MainLayoutRouterWidget()),
-                    (route) => false,
-                  );
+                  Navigator.of(context).pop();
                 },
                 child: Text(
                   l10n.back,

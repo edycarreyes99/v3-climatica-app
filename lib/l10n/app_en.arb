@@ -25,6 +25,7 @@
   "unexpectedErrorOccurredTryAgainLater": "An unexpected error occurred. Please try again later.",
   "loadingMessage": "Loading... please wait",
   "privacyPolicyTitle": "Policies and terms of use",
+  "gettingYourCurrentLocation": "Getting your current location...",
 
   "locationPermissionTitle": "Location required",
   "locationPermissionMessage": "We need access to your location to continue.",
@@ -129,6 +130,7 @@
   "choosePlotHectareTypeLabel": "Hectare",
   "choosePlotBlockTypeLabel": "Block",
   "choosePlotSavePlotButtonText": "Save plot",
+  "choosePlotSelectedLocation": "Selected location:",
 
   "alertScreenTitle": "Early warnings",
 
