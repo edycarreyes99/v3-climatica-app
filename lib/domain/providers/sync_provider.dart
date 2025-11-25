@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
 import 'package:v3_climatica_app/domain/providers/crop_provider.dart';
@@ -89,7 +90,8 @@ class SyncProvider extends ChangeNotifier {
         _syncPasture,
         _syncUserCrop,
         _syncUserLivestock,
-        _syncUserPasture
+        _syncUserPasture,
+        _validateInterest,
       ];
 
       for (final task in tasks) {
@@ -216,6 +218,30 @@ class SyncProvider extends ChangeNotifier {
     final provider = locator<PastureProvider>();
     try {
       await provider.syncPasture();
+    } catch (_) {
+      _setStatus(SyncStatusEnum.errorServer);
+      rethrow;
+    }
+  }
+
+  Future<void> _validateInterest() async {
+    _setStatus(SyncStatusEnum.validatingInterest);
+
+    final cropProvider = locator<UserCropProvider>();
+    final livestockProvider = locator<UserLivestockProvider>();
+    final pastureProvider = locator<UserPastureProvider>();
+    try {
+      await cropProvider.loadUserCrops();
+      await livestockProvider.loadUserLivestocks();
+      await pastureProvider.loadUserPastures();
+
+      if (cropProvider.userCrop.isNotEmpty ||
+          livestockProvider.userLivestock.isNotEmpty ||
+          pastureProvider.userPasture.isNotEmpty) {
+        final prefs = await AuthPreferences.getInstance();
+        
+        prefs.setCompleteInterest(true);
+      }
     } catch (_) {
       _setStatus(SyncStatusEnum.errorServer);
       rethrow;

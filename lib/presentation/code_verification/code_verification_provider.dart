@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
@@ -42,6 +43,11 @@ class CodeVerificationProvider extends ChangeNotifier {
         final prefs = await AuthPreferences.getInstance();
         await prefs.saveSession(session.token);
         await prefs.setUserId(session.userId);
+        
+        //if user type is already selected
+        if (session.userTypeId != UserTypeEnum.unassigned.value) {
+          await prefs.setCompleteUserType(true);
+        }
 
         _status = CodeVerificationStatus.verifysuccess;
       } else {

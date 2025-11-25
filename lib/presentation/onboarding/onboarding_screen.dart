@@ -3,8 +3,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/carousel_widget.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
+import 'package:v3_climatica_app/presentation/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
@@ -25,12 +29,40 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.initState();
     onboardingProvider.fetchOnboardingData();
 
-    onboardingProvider.addListener(() {
-      if (!mounted) return;
-      if (onboardingProvider.status == OnboardingStatus.skipped) {
-        Navigator.pushReplacementNamed(context, '/chooseUserType');
-      }
-    });
+    onboardingProvider.addListener(_providerListener);
+  }
+
+  void _providerListener() async {
+    if (!mounted) return;
+
+    if (onboardingProvider.status == OnboardingStatus.skipped) {
+      final prefs = await AuthPreferences.getInstance();
+      final isUserTypeComplete = prefs.getCompleteUserType();
+      final isCompleteInterest = prefs.getCompleteInterest();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+
+        if (!isUserTypeComplete) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const ChooseUserTypeScreen()),
+          );
+        } else {
+          if (isCompleteInterest) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => MainScreen()),
+            );
+          } else {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const InterestScreen()),
+            );
+          }
+        }
+      });
+    }
   }
 
   void onClickContinue() {
@@ -47,7 +79,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
-    onboardingProvider.removeListener(() {});
+    onboardingProvider.removeListener(_providerListener);
+    _pageController.dispose();
     super.dispose();
   }
 

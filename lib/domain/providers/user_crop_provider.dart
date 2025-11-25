@@ -11,8 +11,8 @@ class UserCropProvider extends ChangeNotifier {
 
   UserCropProvider({required this.repository, required this.controller});
 
-  List<UserCropModel> _items = [];
-  List<UserCropModel> get userCrop => _items;
+  List<UserCropModel> _userCrops = [];
+  List<UserCropModel> get userCrop => _userCrops;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -26,6 +26,8 @@ class UserCropProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+
+      
       final UserCropSyncResponse response = await controller.syncUserCrop();
 
       final List<UserCropEntity> entities = response.data.map((dto) {
@@ -52,7 +54,7 @@ class UserCropProvider extends ChangeNotifier {
 
     try {
       final entities = await repository.getAll();
-      _items = entities
+      _userCrops = entities
           .map(
             (e) => UserCropModel(
               userId: e.userId,

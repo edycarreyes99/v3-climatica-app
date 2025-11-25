@@ -14,6 +14,8 @@ class AuthPreferences {
   static const String _keyOmitOnboarding = 'omitOnboarding';
   static const String _keyinitialSyncCompleted = 'initialSyncCompleted';
   static const String _keyUserId = 'userId';
+  static const String _keyCompleteUserType = 'completeUserType';
+  static const String _keyCompleteInterest = 'completeInterest';
 
   final SharedPreferences _prefs;
 
@@ -34,6 +36,8 @@ class AuthPreferences {
     await clearOmitBoarding(); //remove omit info
     await clearInitialSyncCompleted(); //remove initial sync info
     await clearkeyUserId(); // remove userId info
+    await setCompleteUserType(false); // set complete user type to false
+    await setCompleteInterest(false); // set complete interest to false
     await _prefs.remove(_keyToken); //Remove session info
   }
 
@@ -110,6 +114,22 @@ class AuthPreferences {
 
   Future<void> clearkeyUserId() async {
     await _prefs.remove(_keyUserId);
+  }
+
+  setCompleteUserType(bool value) async {
+    await _prefs.setBool(_keyCompleteUserType, value);
+  }
+
+  getCompleteUserType() {
+    return _prefs.getBool(_keyCompleteUserType) ?? false;
+  }
+
+  setCompleteInterest(bool value) async {
+    await _prefs.setBool(_keyCompleteInterest, value);
+  }
+
+  getCompleteInterest() {
+    return _prefs.getBool(_keyCompleteInterest) ?? false;
   }
   
 }

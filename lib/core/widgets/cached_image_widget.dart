@@ -86,7 +86,6 @@ class CachedImageWidget extends StatelessWidget {
     } else if (isAsset) {
       image = Image.asset(path, width: width, height: height, fit: fit);
     }
-    // ===== Error
     else {
       image = _errorWidget();
     }
@@ -112,6 +111,7 @@ class CachedImageWidget extends StatelessWidget {
       if (file.existsSync()) {
         return file;
       }
+
       final httpClient = HttpClient();
       final req = await httpClient.getUrl(Uri.parse(url));
       final res = await req.close();

@@ -11,8 +11,8 @@ class UserLivestockProvider extends ChangeNotifier {
 
   UserLivestockProvider({required this.repository, required this.controller});
 
-  List<UserLivestockModel> _items = [];
-  List<UserLivestockModel> get userLivestock => _items;
+  List<UserLivestockModel> _userLivestocks = [];
+  List<UserLivestockModel> get userLivestock => _userLivestocks;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -53,7 +53,7 @@ class UserLivestockProvider extends ChangeNotifier {
 
     try {
       final entities = await repository.getAll();
-      _items = entities
+      _userLivestocks = entities
           .map(
             (e) => UserLivestockModel(
               userId: e.userId,

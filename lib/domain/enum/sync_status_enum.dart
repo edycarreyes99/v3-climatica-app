@@ -13,4 +13,5 @@ enum SyncStatusEnum {
   errorServer,
   validatingSession,
   syncingUserTypes,
+  validatingInterest,
 }

@@ -4,6 +4,9 @@ String repairSvgString(String rawSvg) {
   try {
     final doc = XmlDocument.parse(rawSvg);
 
+    doc.findAllElements('metadata').toList().forEach((m) {
+      m.parent?.children.remove(m);
+    });
     final Map<String, Map<String, String>> classStyles = {};
 
     for (final styleElement in doc.findAllElements('style')) {

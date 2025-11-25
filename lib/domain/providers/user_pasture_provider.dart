@@ -11,8 +11,8 @@ class UserPastureProvider extends ChangeNotifier {
 
   UserPastureProvider({required this.repository, required this.controller});
 
-  List<UserPastureModel> _items = [];
-  List<UserPastureModel> get userPasture => _items;
+  List<UserPastureModel> _userPastures = [];
+  List<UserPastureModel> get userPasture => _userPastures;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -53,7 +53,7 @@ class UserPastureProvider extends ChangeNotifier {
 
     try {
       final entities = await repository.getAll();
-      _items = entities
+      _userPastures = entities
           .map(
             (e) => UserPastureModel(
               userId: e.userId,

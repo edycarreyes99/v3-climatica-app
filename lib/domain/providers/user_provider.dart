@@ -98,6 +98,10 @@ class UserProvider extends ChangeNotifier {
           pastureIds: pastureIds,
         );
 
+        //Complete interest set to true
+        final prefs = await AuthPreferences.getInstance();
+        prefs.setCompleteInterest(true);
+
         return response.data ?? false;
       }
 

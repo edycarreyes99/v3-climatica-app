@@ -6,6 +6,8 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
+import 'package:v3_climatica_app/presentation/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'package:v3_climatica_app/presentation/sync_screen.dart';
@@ -106,6 +108,8 @@ class _SplashScreenState extends State<SplashScreen> {
     final sessionValid = prefs.isSessionValid();
     final initialSyncDone = prefs.getInitialSyncCompleted();
     final omitOnboarding = prefs.getOmitOnboarding();
+    final completUserType = prefs.getCompleteUserType();
+    final completUserInterest = prefs.getCompleteInterest();
 
     if (!sessionValid) {
       Navigator.pushReplacement(
@@ -129,9 +133,22 @@ class _SplashScreenState extends State<SplashScreen> {
         MaterialPageRoute(builder: (_) => const OnboardingScreen()),
       );
     } else {
-      Navigator.of(
-          context,
-        ).pushReplacement(MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()));
+      // User type selection completed → go to MainScreen
+      if (completUserType) {
+        if (completUserInterest) {
+          Navigator.of(
+            context,
+          ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
+        } else {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => InterestScreen()),
+          );
+        }
+      } else {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),
+        );
+      }
     }
   }
 
@@ -147,12 +164,7 @@ class _SplashScreenState extends State<SplashScreen> {
       builder: (_) => AlertDialog(
         title: Text(title),
         content: Text(message, textAlign: TextAlign.center),
-        actions: [
-          TextButton(
-            onPressed: () => exit(0),
-            child: Text(exitLabel),
-          ),
-        ],
+        actions: [TextButton(onPressed: () => exit(0), child: Text(exitLabel))],
       ),
     );
   }
@@ -175,10 +187,7 @@ class _SplashScreenState extends State<SplashScreen> {
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(retryLabel),
           ),
-          TextButton(
-            onPressed: () => exit(0),
-            child: Text(exitLabel),
-          ),
+          TextButton(onPressed: () => exit(0), child: Text(exitLabel)),
         ],
       ),
     );

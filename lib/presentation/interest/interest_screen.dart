@@ -56,6 +56,14 @@ class _InterestScreenState extends State<InterestScreen> {
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
       }
     }
+
+    if (provider.status == InterestStatus.loaded) {
+      setState(() {
+        selectedCrops = provider.selectedCrops;
+        selectedBreeds = provider.selectedBreeds;
+        selectedPastures = provider.selectedPastures;
+      });
+    }
   }
 
   @override
@@ -72,12 +80,6 @@ class _InterestScreenState extends State<InterestScreen> {
     return AnimatedBuilder(
       animation: provider,
       builder: (_, __) {
-        if (provider.status == InterestStatus.loaded) {
-          selectedCrops = provider.selectedCrops;
-          selectedBreeds = provider.selectedBreeds;
-          selectedPastures = provider.selectedPastures;
-        }
-
         return Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
           body: SafeArea(
@@ -468,9 +470,7 @@ class _InterestScreenState extends State<InterestScreen> {
                   l10n.interestNoSelectionDescription,
                   textAlign: TextAlign.center,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurface.withValues(
-                      alpha: 0.6,
-                    ),
+                    color: colors.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
               ],
