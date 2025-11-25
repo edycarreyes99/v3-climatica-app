@@ -406,6 +406,7 @@ class _InterestScreenState extends State<InterestScreen> {
       barrierDismissible: true,
       builder: (_) {
         return Dialog(
+          backgroundColor: colors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(32),
           ),
