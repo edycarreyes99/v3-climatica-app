@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/crop_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/livestock_controller.dart';
@@ -88,6 +89,8 @@ Future<void> setupLocator() async {
   // ==============================
   final dioClient = DioClient(authPrefs, baseUrl);
   locator.registerLazySingleton<Dio>(() => dioClient.dio);
+
+  locator.registerLazySingleton<NotificationService>(() => NotificationService());
 
   // ******************************************************************
   // ***************************** DAO ********************************

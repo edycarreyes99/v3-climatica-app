@@ -51,6 +51,7 @@
   "phoneRegistrationTermsText": "By logging in or registering, you accept the ",
   "phoneRegistrationTermsHighlight": "terms and conditions ",
   "phoneRegistrationTermsEnd": "of use and legal policies",
+  "phoneRegistrationPhoneErrorVerificationTitle": "Notification",
   "phoneRegistrationPhoneErrorVerification": "Error generating the code. Please try again.",
   "phoneRegistrationOtpSentTitle": "Message sent",
   "phoneRegistrationOtpSentMessage": "Your code was generated successfully. Check your WhatsApp.",

@@ -40,7 +40,7 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      elevation: 4,
+      elevation: 0,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         height: 46,

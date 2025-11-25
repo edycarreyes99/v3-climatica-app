@@ -32,7 +32,8 @@ class AuthPreferences {
   // remove session info
   Future<void> clearSession() async {
     await clearOmitBoarding(); //remove omit info
-    await clearInitialSyncCompleted(); //remove
+    await clearInitialSyncCompleted(); //remove initial sync info
+    await clearkeyUserId(); // remove userId info
     await _prefs.remove(_keyToken); //Remove session info
   }
 
@@ -106,4 +107,9 @@ class AuthPreferences {
   int? getUserId() {
     return _prefs.getInt(_keyUserId);
   }
+
+  Future<void> clearkeyUserId() async {
+    await _prefs.remove(_keyUserId);
+  }
+  
 }

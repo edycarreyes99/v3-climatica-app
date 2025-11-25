@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/loading_status_enum.dart';
-import 'package:v3_climatica_app/core/utils/modals.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -31,21 +31,19 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
   void _providerListener() {
     if (!mounted) return;
 
+    final notif = locator<NotificationService>();
+    final l10n = notif.l10n;
     final status = provider.status;
 
     if (status == LoadingStatusEnum.loading) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        showLoadingModal(context: context);
-      });
+      notif.showLoading();
     } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        hideLoadingModal(context: context);
-      });
+      if (status == LoadingStatusEnum.loaded) {
+        notif.hideLoading();
+      }
 
       if (status == LoadingStatusEnum.error) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          showErrorModal(context: context);
-        });
+        notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
       }
     }
   }
@@ -112,12 +110,18 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                     final ok = await provider.updateMyUserType(
                       userType.userTypeId,
                     );
-
                     if (ok && mounted) {
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (_) => InterestScreen()),
-                        (_) => false,
-                      );
+                      final notif = locator<NotificationService>();
+                      notif.hideLoading();
+                      
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (_) => const InterestScreen(),
+                          ),
+                          (_) => false,
+                        );
+                      });
                     }
                   },
                   child: Container(
