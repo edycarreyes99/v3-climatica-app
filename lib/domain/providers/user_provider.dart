@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/utils/network_helper.dart';
+import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
@@ -45,7 +45,7 @@ class UserProvider extends ChangeNotifier {
       await repository.updateMyUserType(userTypeId: userTypeId, userId: userId);
 
       //if has connection internet
-      if (await NetworkHelper.hasConnection()) {
+      if (await NetworkUtil.hasConnection()) {
         final response = await controller.updateMyUserType(
           userTypeId: userTypeId,
         );
@@ -79,7 +79,7 @@ class UserProvider extends ChangeNotifier {
       isLoading = true;
       notifyListeners();
 
-      if (await NetworkHelper.hasConnection()) {
+      if (await NetworkUtil.hasConnection()) {
         
         //get all ids from local db
         List<int> cropIds = await userCroprepository.getAll().then(

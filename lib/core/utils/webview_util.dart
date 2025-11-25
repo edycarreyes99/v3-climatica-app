@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:v3_climatica_app/core/utils/network_helper.dart';
-import 'package:v3_climatica_app/core/utils/snackbar.dart';
+import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-class ClimaticaWebviewView extends StatefulWidget {
+class WebViewUtil extends StatefulWidget {
   final String url;
   final Map<String, String> headers;
 
-  const ClimaticaWebviewView({
+  const WebViewUtil({
     super.key,
     required this.url,
     required this.headers,
   });
 
   @override
-  State<ClimaticaWebviewView> createState() => _ClimaticaWebviewViewState();
+  State<WebViewUtil> createState() => _WebViewUtilState();
 }
 
-class _ClimaticaWebviewViewState extends State<ClimaticaWebviewView> {
+class _WebViewUtilState extends State<WebViewUtil> {
   late final WebViewController _controller;
   final ValueNotifier<bool> canGoBackNotifier = ValueNotifier(false);
   final ValueNotifier<bool> canGoForwardNotifier = ValueNotifier(false);
@@ -58,7 +57,7 @@ class _ClimaticaWebviewViewState extends State<ClimaticaWebviewView> {
   }
 
   Future<void> _checkInternetAndLoad(BuildContext context) async {
-    if (await NetworkHelper.hasConnection()) {
+    if (await NetworkUtil.hasConnection()) {
       await _controller.loadRequest(
         Uri.parse(widget.url),
         headers: widget.headers,
@@ -112,4 +111,27 @@ class _ClimaticaWebviewViewState extends State<ClimaticaWebviewView> {
       ),
     );
   }
+}
+
+void showSnackBar({
+  required BuildContext context,
+  required String message,
+  bool isErrorSnackBar = false,
+  Color snackBarColor = Colors.black45,
+  bool showActionLabel = false,
+  String? actionLabel,
+  VoidCallback? onActionPressed,
+}) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      backgroundColor: isErrorSnackBar ? Colors.red : snackBarColor,
+      action: showActionLabel
+          ? SnackBarAction(
+              label: actionLabel ?? "",
+              onPressed: onActionPressed ?? () {},
+            )
+          : null,
+    ),
+  );
 }

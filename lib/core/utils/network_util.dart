@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
-class NetworkHelper {
+class NetworkUtil {
   /// Checks if there is an active internet connection.
   static Future<bool> hasConnection() async {
     try {

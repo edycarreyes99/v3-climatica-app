@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:v3_climatica_app/core/utils/webview.dart';
+import 'package:v3_climatica_app/core/utils/webview_util.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
@@ -34,7 +34,7 @@ class PrivacyPolicyWidget extends StatelessWidget {
               ..onTap = () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => ClimaticaWebviewView(
+                    builder: (_) => WebViewUtil(
                       url: dotenv.env["PRIVACY_POLICY_URL"] ?? "",
                       headers: {
                         "XApiKey": dotenv.env["PRIVACY_POLICY_API_KEY"] ?? "",

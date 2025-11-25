@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/utils/network_helper.dart';
+import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
 import 'package:v3_climatica_app/domain/providers/crop_provider.dart';
@@ -32,7 +32,7 @@ class SyncProvider extends ChangeNotifier {
       // Check for internet connection
       _setStatus(SyncStatusEnum.checkingConnection);
 
-      final hasNet = await NetworkHelper.hasConnection();
+      final hasNet = await NetworkUtil.hasConnection();
 
       if (!hasNet) {
         _setStatus(SyncStatusEnum.noInternet);
@@ -69,7 +69,7 @@ class SyncProvider extends ChangeNotifier {
       // Check for internet connection
       _setStatus(SyncStatusEnum.checkingConnection);
 
-      final hasNet = await NetworkHelper.hasConnection();
+      final hasNet = await NetworkUtil.hasConnection();
 
       if (!hasNet) {
         _setStatus(SyncStatusEnum.noInternet);

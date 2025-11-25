@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
  
-class DatabaseViewerWidget extends StatefulWidget {
-  const DatabaseViewerWidget({super.key});
+class DatabaseViewerScreen extends StatefulWidget {
+  const DatabaseViewerScreen({super.key});
  
   @override
-  State<DatabaseViewerWidget> createState() => _DatabaseViewerScreenState();
+  State<DatabaseViewerScreen> createState() => _DatabaseViewerScreenState();
 }
  
-class _DatabaseViewerScreenState extends State<DatabaseViewerWidget> {
+class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
   Database? _db;
   Map<String, List<Map<String, dynamic>>> _tablesData = {};
   bool _loading = true;
