@@ -198,14 +198,7 @@ class NotificationService {
               style: TextStyle(color: _colors.primary),
             ),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _colors.primary,
-              foregroundColor: _colors.onPrimary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
+          TextButton(
             onPressed: () {
               Navigator.pop(_context, true);
               onConfirm?.call();

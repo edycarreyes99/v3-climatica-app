@@ -5,8 +5,9 @@
   "authenticationErrorCodeUserSuspended": "User has been deactivated, can't login.",
   "authenticationErrorCodeUserPasswordIncorrect": "Username or password are incorrect.",
   "confirmLogout": "Are you sure you want to logout?",
+  "titlelogout": "Confirm",
 
-  "accept" : "ok",
+  "accept" : "Ok",
   "btnContinue" : "Continue",
   "btnCancel" : "Cancel",
   "close": "Close",
@@ -95,5 +96,8 @@
   "interestScreennoCropFound": "No crops found",
   "interestScreenNoLivestockFound": "No breeds found",
   "interestScreenNoPastureFound": "No pastures found",
-  "interestScreenNoSelectionWarning": "You haven’t selected any interests. Do you want to continue?"
+  "interestNoSelectionTitle": "You have no selection!",
+  "interestNoSelectionButton": "Select crops, breeds or pastures",
+  "interestNoSelectionDescription": "To continue, you must select at least one interest."
+
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
@@ -174,17 +175,8 @@ class _InterestScreenState extends State<InterestScreen> {
                           pastures.isNotEmpty;
 
                       if (!hasAnySelection) {
-                        final confirm = await notif.showConfirmDialog(
-                          title: l10n.warning,
-                          message: l10n.interestScreenNoSelectionWarning,
-                          cancelText: l10n.btnCancel,
-                          confirmText: l10n.accept,
-                          onConfirm: () {},
-                        );
-
-                        if (confirm != null && confirm == false) {
-                          return;
-                        }
+                        await _showNoSelectionModal();
+                        return;
                       }
 
                       final success = await provider.updateUserInterest();
@@ -400,6 +392,91 @@ class _InterestScreenState extends State<InterestScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _showNoSelectionModal() async {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
+    return showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(32),
+          ),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // ---- SVG ----
+                SvgPicture.asset(
+                  'assets/svg/interest_required.svg',
+                  width: 260,
+                  height: 160,
+                  fit: BoxFit.contain,
+                ),
+
+                const SizedBox(height: 24),
+
+                // ---- TITLE ----
+                Text(
+                  l10n.interestNoSelectionTitle,
+                  textAlign: TextAlign.center,
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colors.primary,
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                // ---- BUTTON ----
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(40),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(
+                      l10n.interestNoSelectionButton,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colors.onPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                // ---- DESCRIPTION ----
+                Text(
+                  l10n.interestNoSelectionDescription,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurface.withValues(
+                      alpha: 0.6,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

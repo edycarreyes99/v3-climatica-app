@@ -103,14 +103,13 @@ class _MainScreenState extends State<MainScreen> {
               leading: Icon(Icons.logout),
               title: Text('Logout'),
               onTap: () async {
-                
                 final notif = locator<NotificationService>();
-
+                final l10n = notif.l10n;
                 final confirmed = await notif.showConfirmDialog(
-                  title: 'Confirm',
-                  message: 'Are you sure you want to logout?',
-                  cancelText: 'Cancel',
-                  confirmText: 'Logout',
+                  title: l10n.titlelogout,
+                  message: l10n.confirmLogout,
+                  cancelText: l10n.btnCancel,
+                  confirmText: l10n.accept,
                   onConfirm: () {},
                 );
 

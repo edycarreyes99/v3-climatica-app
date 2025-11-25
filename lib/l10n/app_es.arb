@@ -5,6 +5,7 @@
   "authenticationErrorCodeUserSuspended": "El usuario ha sido desactivado, no puede iniciar sesión.",
   "authenticationErrorCodeUserPasswordIncorrect": "El nombre de usuario o la contraseña son incorrectos.",
   "confirmLogout": "¿Estás segura de que quieres cerrar sesión?",
+  "titlelogout": "Confirmar",
 
   "accept" : "Ok",
   "btnContinue" : "Continuar",
@@ -95,6 +96,8 @@
   "interestScreennoCropFound": "No se encontraron cultivos",
   "interestScreenNoLivestockFound": "No se encontraron razas",
   "interestScreenNoPastureFound": "No se encontraron pasturas",
-  "interestScreenNoSelectionWarning": "No has seleccionado ningún interés. ¿Deseas continuar  ?"
+  "interestNoSelectionTitle": "¡No tienes ninguna selección!",
+  "interestNoSelectionButton": "Seleccionar cultivos, razas o pastos",
+  "interestNoSelectionDescription": "Para continuar, debes seleccionar al menos 1 interés."
 
 }
