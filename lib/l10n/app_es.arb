@@ -117,6 +117,7 @@
   "mainScreenLibraryTab": "Biblioteca",
   "mainScreenProfileTab": "Perfil",
 
+  "myPlotsTitle": "Mi parcela",
   "choosePlotSuccessModalTitle": "¡Éxito!",
   "choosePlotSuccessModalDescription": "Ahora podrás consultar información sobre el manejo de cultivos y ganado.",
   "choosePlotSuccessModalAddPlotButtonText": "Agregar parcela",

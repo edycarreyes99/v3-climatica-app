@@ -117,6 +117,7 @@
   "mainScreenLibraryTab": "Library",
   "mainScreenProfileTab": "Profile",
 
+  "myPlotsTitle": "My plot",
   "choosePlotSuccessModalTitle": "Success!",
   "choosePlotSuccessModalDescription": "You can now access information about crop and livestock management.",
   "choosePlotSuccessModalAddPlotButtonText": "Add plot",
