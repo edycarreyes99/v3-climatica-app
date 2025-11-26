@@ -5,42 +5,33 @@ import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/providers/department_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum ChoosePlotLocationStatus {
-  idle,
-  loadingLocation,
-  loadingDepartments,
-  loaded,
-  error,
-}
-
 class ChoosePlotLocationScreenProvider extends ChangeNotifier {
-  ChoosePlotLocationStatus _status = ChoosePlotLocationStatus.idle;
+  bool _isLoadingLocation = false;
+  bool _isLoadingDepartments = false;
 
   List<DepartmentModel> _allDepartments = [];
   List<DepartmentModel> _filteredDepartmentList = [];
 
   LatLng? _currentLocation;
 
-  bool get isLoadingLocation =>
-      _status == ChoosePlotLocationStatus.loadingLocation;
+  bool get isLoadingLocation => _isLoadingLocation;
 
-  bool get isLoadingDepartments =>
-      _status == ChoosePlotLocationStatus.loadingDepartments;
-
-  LatLng? get currentLocation => _currentLocation;
+  bool get isLoadingDepartments => _isLoadingDepartments;
 
   List<DepartmentModel> get filteredDepartmentList => _filteredDepartmentList;
+
+  LatLng? get currentLocation => _currentLocation;
 
   DepartmentProvider departmentProvider = locator<DepartmentProvider>();
 
   Future<LatLng?> getUserLocation() async {
-    _status = ChoosePlotLocationStatus.loadingLocation;
+    _isLoadingLocation = true;
     notifyListeners();
 
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        _status = ChoosePlotLocationStatus.error;
+        _isLoadingLocation = false;
         notifyListeners();
         return null;
       }
@@ -49,14 +40,14 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          _status = ChoosePlotLocationStatus.error;
+          _isLoadingLocation = false;
           notifyListeners();
           return null;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        _status = ChoosePlotLocationStatus.error;
+        _isLoadingLocation = false;
         notifyListeners();
         return null;
       }
@@ -64,33 +55,32 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       Position position = await Geolocator.getCurrentPosition();
 
       _currentLocation = LatLng(position.latitude, position.longitude);
-      _status = ChoosePlotLocationStatus.loaded;
+
+      _isLoadingLocation = false;
       notifyListeners();
 
       return _currentLocation;
-
     } catch (error) {
-      _status = ChoosePlotLocationStatus.error;
+      _isLoadingLocation = false;
       notifyListeners();
       rethrow;
     }
   }
 
   Future<void> fetchDepartmentsData() async {
-    _status = ChoosePlotLocationStatus.loadingDepartments;
+    _isLoadingDepartments = true;
     notifyListeners();
 
     try {
       await departmentProvider.loadDepartment();
       _allDepartments = departmentProvider.departmentList;
       _filteredDepartmentList = List.from(_allDepartments);
-
-      _status = ChoosePlotLocationStatus.loaded;
     } catch (error) {
-      _status = ChoosePlotLocationStatus.error;
+      debugPrint("Error loading departments: $error");
+    } finally {
+      _isLoadingDepartments = false;
+      notifyListeners();
     }
-
-    notifyListeners();
   }
 
   void filterDepartments(String query) {
@@ -98,7 +88,9 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       _filteredDepartmentList = List.from(_allDepartments);
     } else {
       _filteredDepartmentList = _allDepartments
-          .where((dept) => dept.name.toLowerCase().contains(query.toLowerCase()))
+          .where(
+            (dept) => dept.name.toLowerCase().contains(query.toLowerCase()),
+          )
           .toList();
     }
     notifyListeners();

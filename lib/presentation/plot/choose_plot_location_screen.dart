@@ -88,6 +88,39 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
     FocusScope.of(context).unfocus();
   }
 
+  void _openAddPlotModal(LatLng point) async {
+    FocusScope.of(context).unfocus();
+
+    await Future.delayed(const Duration(milliseconds: 100));
+    if (!mounted) return;
+
+    setState(() {
+      _selectedPosition = point;
+    });
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.2,
+          minChildSize: 0.2,
+          maxChildSize: 0.8,
+          expand: false,
+          builder: (context, scrollController) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              ),
+              child: AddPlotScreen(scrollController: scrollController),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _showSuccessModal(
     BuildContext context,
     AppLocalizations l10n,
@@ -114,6 +147,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                   ),
                 ),
               ),
+
               Text(
                 l10n.choosePlotSuccessModalDescription,
                 textAlign: TextAlign.center,
@@ -179,6 +213,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
       animation: provider,
       builder: (context, child) {
         return Scaffold(
+          resizeToAvoidBottomInset: false,
           body: Stack(
             children: [
               FlutterMap(
@@ -192,31 +227,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                       InteractiveFlag.all & ~InteractiveFlag.rotate,
                   onTap: (tapPosition, point) {
                     if (provider.isLoadingLocation) return;
-                    FocusScope.of(context).unfocus();
-
-                    setState(() {
-                      _selectedPosition = point;
-                      showModalBottomSheet<void>(
-                        context: context,
-                        isScrollControlled: true,
-                        sheetAnimationStyle: AnimationStyle(),
-                        builder: (BuildContext context) {
-                          return DraggableScrollableSheet(
-                            initialChildSize: 0.2,
-                            minChildSize: 0.1,
-                            maxChildSize: 0.8,
-                            expand: false,
-                            builder:
-                                (
-                                  BuildContext context,
-                                  ScrollController scrollController,
-                                ) {
-                                  return const AddPlotScreen();
-                                },
-                          );
-                        },
-                      );
-                    });
+                    _openAddPlotModal(point);
                   },
                 ),
                 children: [
@@ -244,7 +255,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                           point: _selectedPosition!,
                           width: 50,
                           height: 50,
-                          anchorPos: AnchorPos.exactly(Anchor(25, 0)),
+                          anchorPos: AnchorPos.align(AnchorAlign.top),
                           builder: (context) =>
                               SvgPicture.asset(AppSvg.location),
                         ),
@@ -252,6 +263,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                   ),
                 ],
               ),
+
               Positioned(
                 top: 0,
                 left: 0,
