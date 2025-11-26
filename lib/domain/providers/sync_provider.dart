@@ -94,7 +94,6 @@ class SyncProvider extends ChangeNotifier {
         _syncUserCrop,
         _syncUserLivestock,
         _syncUserPasture,
-        _validateUserOboardingState,
       ];
 
       for (final task in tasks) {
@@ -226,43 +225,5 @@ class SyncProvider extends ChangeNotifier {
       rethrow;
     }
   }
-
-  Future<void> _validateUserOboardingState() async {
-    _setStatus(SyncStatusEnum.validatingInterest);
-
-    final userProvider = locator<UserProvider>();
-    final cropProvider = locator<UserCropProvider>();
-    final livestockProvider = locator<UserLivestockProvider>();
-    final pastureProvider = locator<UserPastureProvider>();
-    final prefs = await AuthPreferences.getInstance();
-
-    try {
-      final user = await userProvider.getUserById(userId: prefs.getUserId()!);
-
-      if (user?.userTypeId == UserTypeEnum.unassigned.value) {
-        userProvider.updateUserOnboardingState(
-          UserOnboardingStepEnum.chooseUserType.value,
-        );
-      } else {
-        await cropProvider.loadUserCrops();
-        await livestockProvider.loadUserLivestocks();
-        await pastureProvider.loadUserPastures();
-
-        if (cropProvider.userCrop.isEmpty &&
-            livestockProvider.userLivestock.isEmpty &&
-            pastureProvider.userPasture.isEmpty) {
-          userProvider.updateUserOnboardingState(
-            UserOnboardingStepEnum.interest.value,
-          );
-        } else {
-          userProvider.updateUserOnboardingState(
-            UserOnboardingStepEnum.completed.value,
-          );
-        }
-      }
-    } catch (_) {
-      _setStatus(SyncStatusEnum.errorServer);
-      rethrow;
-    }
-  }
+  
 }

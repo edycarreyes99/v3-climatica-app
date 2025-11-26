@@ -30,6 +30,7 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   bool _showSponsor = false;
+  int _userOnboardingState = 0;
 
   @override
   void initState() {
@@ -55,6 +56,8 @@ class _SplashScreenState extends State<SplashScreen> {
     final l10n = AppLocalizations.of(context)!;
     final prefs = await AuthPreferences.getInstance();
     final syncProvider = locator<SyncProvider>();
+    final userProvider = locator<UserProvider>();
+    _userOnboardingState = (await userProvider.getUserOboardingState())!;
 
     //  If user already has a valid token → skip sync
     if (prefs.isSessionValid()) {
@@ -133,12 +136,12 @@ class _SplashScreenState extends State<SplashScreen> {
         MaterialPageRoute(builder: (_) => const OnboardingScreen()),
       );
     } else {
-      final userProvider = locator<UserProvider>();
-      int userOnboardingState = (await userProvider.getUserOboardingState())!;
+      int userOnboardingState = _userOnboardingState;
 
       if (userOnboardingState == UserOnboardingStepEnum.loggedIn.value ||
           userOnboardingState == UserOnboardingStepEnum.chooseUserType.value) {
-        Navigator.of(context).pushReplacement(
+        Navigator.pushReplacement(
+          context,
           MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),
         );
       }
