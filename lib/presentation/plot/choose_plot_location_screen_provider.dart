@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
+import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/providers/department_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -23,6 +26,12 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
   LatLng? get currentLocation => _currentLocation;
 
   DepartmentProvider departmentProvider = locator<DepartmentProvider>();
+
+  final TextEditingController plotNameController = TextEditingController();
+  final TextEditingController plotPlantingAreaController =
+      TextEditingController();
+  PlotMeasurementUnitEnum plotMeasurementUnit = PlotMeasurementUnitEnum.hectare;
+  PlotTenureEnum plotTenure = PlotTenureEnum.owned;
 
   Future<LatLng?> getUserLocation() async {
     _isLoadingLocation = true;

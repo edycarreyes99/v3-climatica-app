@@ -98,22 +98,33 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
       _selectedPosition = point;
     });
 
-    showModalBottomSheet(
+    final DraggableScrollableController sheetController =
+        DraggableScrollableController();
+
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (context) {
+      backgroundColor: Colors.transparent,
+      enableDrag: false,
+      builder: (BuildContext context) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.18,
-          minChildSize: 0.18,
+          controller: sheetController,
+          initialChildSize: 0.15,
+          minChildSize: 0.15,
           maxChildSize: 0.8,
           expand: false,
-          builder: (context, scrollController) {
+          snap: true,
+          builder: (BuildContext context, ScrollController scrollController) {
             return Container(
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
               ),
-              child: AddPlotScreen(scrollController: scrollController),
+
+              child: AddPlotScreen(
+                scrollController: scrollController,
+                sheetController: sheetController,
+              ),
             );
           },
         );
