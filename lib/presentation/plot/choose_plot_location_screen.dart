@@ -230,7 +230,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                           anchorPos: AnchorPos.exactly(Anchor(40, 18)),
                           builder: (context) => const Icon(
                             Icons.location_on,
-                            color: Colors.red,
+                            color: Colors.orange,
                             size: 50,
                           ),
                         ),
