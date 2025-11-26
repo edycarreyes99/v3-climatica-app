@@ -21,6 +21,17 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
     return ListView(
       controller: widget.scrollController,
       children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 180.0, vertical: 15),
+          child: Container(
+            height: 5,
+            width: 5,
+            decoration: BoxDecoration(
+              color: Colors.grey,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ),
         Text(
           l10n.choosePlotCorrectPlotQuestionTitle,
           textAlign: TextAlign.center,
@@ -30,20 +41,17 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
           ),
         ),
 
-        Padding(
-          padding: EdgeInsetsGeometry.symmetric(horizontal: 0),
-          child: TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: Text(
-              l10n.back,
-              style: TextStyle(
-                color: Colors.orange,
-                decoration: TextDecoration.underline,
-                decorationColor: Colors.orange,
-                fontWeight: FontWeight.w600,
-              ),
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+          child: Text(
+            l10n.back,
+            style: TextStyle(
+              color: Colors.orange,
+              decoration: TextDecoration.underline,
+              decorationColor: Colors.orange,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

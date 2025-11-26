@@ -103,8 +103,8 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
       isScrollControlled: true,
       builder: (context) {
         return DraggableScrollableSheet(
-          initialChildSize: 0.2,
-          minChildSize: 0.2,
+          initialChildSize: 0.18,
+          minChildSize: 0.18,
           maxChildSize: 0.8,
           expand: false,
           builder: (context, scrollController) {
