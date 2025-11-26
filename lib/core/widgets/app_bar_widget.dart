@@ -6,6 +6,8 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final List<Widget>? actions;
   final bool isPopView;
   final bool showNotificationsIcon;
+  final bool showDrawer;
+  final Color? appBarColor;
 
   const AppBarWidget({
     super.key,
@@ -14,6 +16,8 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
     this.isCenterTitle = true,
     this.showNotificationsIcon = true,
     this.actions,
+    this.showDrawer = true,
+    this.appBarColor,
   });
 
   @override
@@ -39,13 +43,33 @@ class _AppBarWidgetState extends State<AppBarWidget> {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      leading: IconButton(
-        onPressed: widget.isPopView ? _safePop : _openDrawer,
-        icon: Icon(widget.isPopView ? Icons.arrow_back : Icons.menu),
+      backgroundColor: widget.appBarColor ?? Theme.of(context).primaryColor,
+      leading: widget.showDrawer
+          ? IconButton(
+              onPressed: widget.isPopView ? _safePop : _openDrawer,
+              icon: Icon(widget.isPopView ? Icons.arrow_back : Icons.menu),
+            )
+          : null,
+      title: Text(
+        widget.title,
+        style: TextStyle(
+          fontWeight: FontWeight.w900,
+          color: widget.appBarColor == Colors.white
+              ? Theme.of(context).primaryColor
+              : Colors.white,
+        ),
       ),
-      title: Text(widget.title, style: TextStyle(fontWeight: FontWeight.bold)),
       actions: [
-        IconButton(onPressed: () {}, icon: Icon(Icons.notifications_none)),
+        IconButton(
+          onPressed: () {},
+          icon: Icon(
+            Icons.notifications_none,
+            color: widget.appBarColor == Colors.white
+                ? Theme.of(context).primaryColor
+                : Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         ...widget.actions ?? [],
       ],
       centerTitle: widget.isCenterTitle,
