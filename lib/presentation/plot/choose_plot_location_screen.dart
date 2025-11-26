@@ -10,16 +10,17 @@ import 'package:v3_climatica_app/core/widgets/main_layout_router_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/plot/add_plot_screen.dart';
 
-class ChoosePlotScreen extends StatefulWidget {
+class ChoosePlotLocationScreen extends StatefulWidget {
   final bool chooseSuccessModal;
 
-  ChoosePlotScreen({super.key, required this.chooseSuccessModal});
+  const ChoosePlotLocationScreen({super.key, required this.chooseSuccessModal});
 
   @override
-  State<ChoosePlotScreen> createState() => _ChoosePlotScreenState();
+  State<ChoosePlotLocationScreen> createState() =>
+      _ChoosePlotLocationScreenState();
 }
 
-class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
+class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
   bool _hasShownModal = false;
   final MapController _mapController = MapController();
   LatLng? _selectedPosition;
@@ -29,7 +30,9 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
   @override
   void initState() {
     super.initState();
-    _getUserLocation();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _getUserLocation();
+    });
   }
 
   @override
@@ -89,7 +92,7 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
             children: [
               SvgPicture.asset(AppSvg.successIllustration),
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 15),
+                padding: const EdgeInsets.symmetric(vertical: 15),
                 child: Text(
                   l10n.choosePlotSuccessModalTitle,
                   style: theme.textTheme.titleLarge?.copyWith(
@@ -107,7 +110,7 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.only(top: 20),
+                padding: const EdgeInsets.only(top: 20),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -116,7 +119,7 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.colorScheme.primary,
-                      padding: EdgeInsets.symmetric(vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     child: Text(
                       l10n.choosePlotSuccessModalAddPlotButtonText,
@@ -132,13 +135,15 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
                 onPressed: () {
                   Navigator.pushAndRemoveUntil(
                     context,
-                    MaterialPageRoute(builder: (_) => MainLayoutRouterWidget()),
+                    MaterialPageRoute(
+                      builder: (_) => const MainLayoutRouterWidget(),
+                    ),
                     (route) => false,
                   );
                 },
                 child: Text(
                   l10n.choosePlotSuccessModalContinueWithoutPlotButtonText,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.orange,
                     decoration: TextDecoration.underline,
                     decorationColor: Colors.orange,
@@ -169,6 +174,8 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
               maxZoom: 18.0,
               interactiveFlags: InteractiveFlag.all & ~InteractiveFlag.rotate,
               onTap: (tapPosition, point) {
+                if (_isLoadingLocation) return;
+
                 setState(() {
                   _selectedPosition = point;
                   showModalBottomSheet<void>(
@@ -186,7 +193,7 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
                               BuildContext context,
                               ScrollController scrollController,
                             ) {
-                              return AddPlotScreen();
+                              return const AddPlotScreen();
                             },
                       );
                     },
@@ -207,53 +214,68 @@ class _ChoosePlotScreenState extends State<ChoosePlotScreen> {
                       width: 30,
                       height: 30,
                       anchorPos: AnchorPos.align(AnchorAlign.center),
-                      builder: (context) =>
-                          Icon(Icons.my_location, color: Colors.blue, size: 30),
+                      builder: (context) => const Icon(
+                        Icons.my_location,
+                        color: Colors.blue,
+                        size: 30,
+                      ),
                     ),
-
                   if (_selectedPosition != null)
                     Marker(
                       point: _selectedPosition!,
                       width: 80,
                       height: 80,
                       anchorPos: AnchorPos.exactly(Anchor(40, 18)),
-                      builder: (context) =>
-                          Icon(Icons.location_on, color: Colors.red, size: 50),
+                      builder: (context) => const Icon(
+                        Icons.location_on,
+                        color: Colors.red,
+                        size: 50,
+                      ),
                     ),
                 ],
               ),
             ],
           ),
+
+          Positioned(
+            bottom: 16,
+            right: 16,
+            child: FloatingActionButton(
+              heroTag: "btnLocation",
+              onPressed: _isLoadingLocation ? null : _getUserLocation,
+              backgroundColor: Colors.white,
+              foregroundColor: Theme.of(context).primaryColor,
+              child: const Icon(Icons.my_location),
+            ),
+          ),
           if (_isLoadingLocation)
-            Positioned(
-              top: 50,
-              left: 0,
-              right: 0,
+            Container(
+              width: double.infinity,
+              height: double.infinity,
+              decoration: BoxDecoration(color: Colors.black.withOpacity(0.5)),
               child: Center(
-                child: Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Text(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
                       l10n.gettingYourCurrentLocation,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).primaryColor,
+                      style: const TextStyle(
+                        color: Colors.white,
                         fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        decoration: TextDecoration.none,
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
         ],
-      ),
-
-      floatingActionButton: FloatingActionButton(
-        heroTag: "btnLocation",
-        onPressed: _getUserLocation,
-        backgroundColor: Colors.white,
-        foregroundColor: Theme.of(context).primaryColor,
-        child: Icon(Icons.my_location),
       ),
     );
   }
