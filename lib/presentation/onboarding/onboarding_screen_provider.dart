@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
 import 'package:v3_climatica_app/domain/models/onboarding_model.dart';
 import 'package:v3_climatica_app/domain/providers/onboarding_provider.dart';
+import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
@@ -14,9 +16,13 @@ class OnboardingScreenProvider extends ChangeNotifier {
 
   List<OnboardingModel> onboardingList = [];
   final onboardingProvider = locator<OnboardingProvider>();
+  final userProvider = locator<UserProvider>();
 
   List<Map<String, String>> _onboardingData = [];
   List<Map<String, String>> get onboardingData => _onboardingData;
+
+  int _userOnboardingState = UserOnboardingStepEnum.loggedIn.value;
+  int get userOnboardingState => _userOnboardingState;
 
   Future<void> fetchOnboardingData() async {
     _status = OnboardingStatus.loading;
@@ -32,6 +38,8 @@ class OnboardingScreenProvider extends ChangeNotifier {
           'image': item.image,
         };
       }).toList();
+
+      _userOnboardingState = (await userProvider.getUserOboardingState())!;
 
       _status = OnboardingStatus.loaded;
     } catch (e) {

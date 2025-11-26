@@ -44,11 +44,6 @@ class CodeVerificationProvider extends ChangeNotifier {
         await prefs.saveSession(session.token);
         await prefs.setUserId(session.userId);
         
-        //if user type is already selected
-        if (session.userTypeId != UserTypeEnum.unassigned.value) {
-          await prefs.setCompleteUserType(true);
-        }
-
         _status = CodeVerificationStatus.verifysuccess;
       } else {
         _status = CodeVerificationStatus.verifyerror;

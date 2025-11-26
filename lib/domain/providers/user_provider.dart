@@ -33,6 +33,18 @@ class UserProvider extends ChangeNotifier {
     return repository.insert(user: user);
   }
 
+  Future<void> updateUserOnboardingState(userOnboardingState) async {
+     final pref = await AuthPreferences.getInstance();
+    int userId = pref.getUserId()!;
+    return repository.updateUserOnboardingState(userId, userOnboardingState);
+  }
+
+  Future<int?> getUserOboardingState() async {
+    final pref = await AuthPreferences.getInstance();
+    int userId = pref.getUserId()!;
+    return repository.getUserOboardingState(userId);
+  }
+
   Future<bool> updateMyUserType({required int userTypeId}) async {
     final authPrefs = await AuthPreferences.getInstance();
     try {
@@ -80,7 +92,6 @@ class UserProvider extends ChangeNotifier {
       notifyListeners();
 
       if (await NetworkUtil.hasConnection()) {
-        
         //get all ids from local db
         List<int> cropIds = await userCroprepository.getAll().then(
           (crops) => crops.map((e) => e.cropId).toList(),
@@ -97,10 +108,6 @@ class UserProvider extends ChangeNotifier {
           livestockIds: livestockIds,
           pastureIds: pastureIds,
         );
-
-        //Complete interest set to true
-        final prefs = await AuthPreferences.getInstance();
-        prefs.setCompleteInterest(true);
 
         return response.data ?? false;
       }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/carousel_widget.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
@@ -36,30 +38,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!mounted) return;
 
     if (onboardingProvider.status == OnboardingStatus.skipped) {
-      final prefs = await AuthPreferences.getInstance();
-      final isUserTypeComplete = prefs.getCompleteUserType();
-      final isCompleteInterest = prefs.getCompleteInterest();
-
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
 
-        if (!isUserTypeComplete) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const ChooseUserTypeScreen()),
+        int userOnboardingState = onboardingProvider.userOnboardingState;
+
+        if (userOnboardingState == UserOnboardingStepEnum.loggedIn.value ||
+            userOnboardingState ==
+                UserOnboardingStepEnum.chooseUserType.value) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),
           );
-        } else {
-          if (isCompleteInterest) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => MainScreen()),
-            );
-          } else {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const InterestScreen()),
-            );
-          }
+        }
+
+        if (userOnboardingState == UserOnboardingStepEnum.interest.value) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => InterestScreen()),
+          );
+          return;
+        }
+
+        if (userOnboardingState == UserOnboardingStepEnum.completed.value) {
+          Navigator.of(
+            context,
+          ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
+          return;
         }
       });
     }

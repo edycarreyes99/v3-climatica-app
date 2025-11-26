@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
+import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
@@ -94,7 +96,7 @@ class _SplashScreenState extends State<SplashScreen> {
       }
     }
 
-    // ✅ Validate session after successful sync
+    // Validate session after successful sync
     syncProvider.showValidatingSession();
     await Future.delayed(const Duration(seconds: 1));
     await _validateSession();
@@ -108,8 +110,6 @@ class _SplashScreenState extends State<SplashScreen> {
     final sessionValid = prefs.isSessionValid();
     final initialSyncDone = prefs.getInitialSyncCompleted();
     final omitOnboarding = prefs.getOmitOnboarding();
-    final completUserType = prefs.getCompleteUserType();
-    final completUserInterest = prefs.getCompleteInterest();
 
     if (!sessionValid) {
       Navigator.pushReplacement(
@@ -133,21 +133,28 @@ class _SplashScreenState extends State<SplashScreen> {
         MaterialPageRoute(builder: (_) => const OnboardingScreen()),
       );
     } else {
-      // User type selection completed → go to MainScreen
-      if (completUserType) {
-        if (completUserInterest) {
-          Navigator.of(
-            context,
-          ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
-        } else {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => InterestScreen()),
-          );
-        }
-      } else {
+      final userProvider = locator<UserProvider>();
+      int userOnboardingState = (await userProvider.getUserOboardingState())!;
+
+      if (userOnboardingState == UserOnboardingStepEnum.loggedIn.value ||
+          userOnboardingState == UserOnboardingStepEnum.chooseUserType.value) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),
         );
+      }
+
+      if (userOnboardingState == UserOnboardingStepEnum.interest.value) {
+        Navigator.of(
+          context,
+        ).pushReplacement(MaterialPageRoute(builder: (_) => InterestScreen()));
+        return;
+      }
+
+      if (userOnboardingState == UserOnboardingStepEnum.completed.value) {
+        Navigator.of(
+          context,
+        ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
+        return;
       }
     }
   }

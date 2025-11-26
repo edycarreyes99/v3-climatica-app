@@ -20,4 +20,12 @@ class UserRepository {
   }) {
     return _dao.updateMyUserType(userTypeId, userId);
   }
+
+  Future<void> updateUserOnboardingState(int userId, int userOnboardingState) {
+    return _dao.updateUserOnboardingState(userId, userOnboardingState);
+  }
+
+  Future<int?> getUserOboardingState(userId) {
+    return _dao.getUserOboardingState(userId);
+  }
 }

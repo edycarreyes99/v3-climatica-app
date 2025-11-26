@@ -6,9 +6,4 @@ enum UserStatusEnum {
   final int value;
 
   const UserStatusEnum(this.value);
-
-  static UserStatusEnum fromValue(int v) => UserStatusEnum.values.firstWhere(
-    (e) => e.value == v,
-    orElse: () => UserStatusEnum.verification,
-  );
 }

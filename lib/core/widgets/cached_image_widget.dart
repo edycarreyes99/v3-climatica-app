@@ -8,7 +8,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:v3_climatica_app/core/utils/repair_svg_util.dart';
 
-class CachedImageWidget extends StatelessWidget {
+class CachedImageWidget extends StatefulWidget {
   final String path;
   final double? width;
   final double? height;
@@ -26,20 +26,35 @@ class CachedImageWidget extends StatelessWidget {
     this.svgScale = 1,
   });
 
-  bool get isSvg => path.toLowerCase().endsWith(".svg");
-  bool get isUrl => path.startsWith("http");
-  bool get isAsset => path.startsWith("assets/");
-  bool get isFile => File(path).existsSync();
+  @override
+  State<CachedImageWidget> createState() => _CachedImageWidgetState();
+}
+
+class _CachedImageWidgetState extends State<CachedImageWidget> {
+  late final Future<File?> _svgFuture;
+
+  bool get isSvg => widget.path.toLowerCase().endsWith(".svg");
+  bool get isUrl => widget.path.startsWith("http");
+  bool get isAsset => widget.path.startsWith("assets/");
+  bool get isFile => File(widget.path).existsSync();
+
+  @override
+  void initState() {
+    super.initState();
+    if (isSvg && isUrl) {
+      _svgFuture = _createFixedSvg(widget.path);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final shimmer = Shimmer.fromColors(
-      baseColor: Colors.grey.shade300,
-      highlightColor: Colors.grey.shade100,
-      child: Container(
-        width: width,
-        height: height,
-        color: Colors.grey.shade300,
+    final shimmer = SizedBox(
+      width: widget.width,
+      height: widget.height,
+      child: Shimmer.fromColors(
+        baseColor: Colors.grey.shade300,
+        highlightColor: Colors.grey.shade100,
+        child: Container(color: Colors.grey.shade300),
       ),
     );
 
@@ -47,16 +62,20 @@ class CachedImageWidget extends StatelessWidget {
 
     if (isSvg && isUrl) {
       image = FutureBuilder<File?>(
-        future: _createFixedSvg(path),
+        future: _svgFuture,
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return shimmer;
-          final file = snapshot.data!;
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return shimmer;
+          }
+          if (!snapshot.hasData || snapshot.data == null) {
+            return _errorWidget();
+          }
           return Transform.scale(
-            scale: 0.55,
+            scale: widget.svgScale,
             child: SvgPicture.file(
-              file,
-              width: width,
-              height: height,
+              snapshot.data!,
+              width: widget.width,
+              height: widget.height,
               fit: BoxFit.contain,
             ),
           );
@@ -64,34 +83,45 @@ class CachedImageWidget extends StatelessWidget {
       );
     } else if (isUrl) {
       image = CachedNetworkImage(
-        imageUrl: path,
-        width: width,
-        height: height,
-        fit: fit,
+        imageUrl: widget.path,
+        width: widget.width,
+        height: widget.height,
+        fit: widget.fit,
         placeholder: (_, __) => shimmer,
         errorWidget: (_, __, ___) => _errorWidget(),
+        useOldImageOnUrlChange: true,
       );
     } else if (isSvg && isAsset) {
       image = Transform.scale(
-        scale: svgScale,
+        scale: widget.svgScale,
         child: SvgPicture.asset(
-          path,
-          width: width,
-          height: height,
+          widget.path,
+          width: widget.width,
+          height: widget.height,
           fit: BoxFit.contain,
+          placeholderBuilder: (_) => shimmer,
         ),
       );
     } else if (isFile) {
-      image = Image.file(File(path), width: width, height: height, fit: fit);
+      image = Image.file(
+        File(widget.path),
+        width: widget.width,
+        height: widget.height,
+        fit: widget.fit,
+      );
     } else if (isAsset) {
-      image = Image.asset(path, width: width, height: height, fit: fit);
-    }
-    else {
+      image = Image.asset(
+        widget.path,
+        width: widget.width,
+        height: widget.height,
+        fit: widget.fit,
+      );
+    } else {
       image = _errorWidget();
     }
 
-    if (borderRadius != null) {
-      return ClipRRect(borderRadius: borderRadius!, child: image);
+    if (widget.borderRadius != null) {
+      return ClipRRect(borderRadius: widget.borderRadius!, child: image);
     }
 
     return image;
@@ -107,29 +137,34 @@ class CachedImageWidget extends StatelessWidget {
       final fileName = '${base64Url.encode(utf8.encode(url))}.svg';
       final file = File('${svgsDir.path}/$fileName');
 
-      //Get fixed SVG from cache or download and fix it
-      if (file.existsSync()) {
+      if (file.existsSync() && file.lengthSync() > 10) {
         return file;
       }
 
-      final httpClient = HttpClient();
+      final httpClient = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 5);
+
       final req = await httpClient.getUrl(Uri.parse(url));
       final res = await req.close();
-      final svgString = await res.transform(utf8.decoder).join();
 
-      // Fix SVG content
+      if (res.statusCode != 200) return null;
+
+      final svgString = await res.transform(utf8.decoder).join();
+      if (svgString.trim().isEmpty) return null;
+
       final fixedSvg = repairSvgString(svgString);
+
       await file.writeAsString(fixedSvg);
       return file;
-    } catch (e) {
+    } catch (_) {
       return null;
     }
   }
 
   Widget _errorWidget() {
     return Container(
-      width: width,
-      height: height,
+      width: widget.width,
+      height: widget.height,
       color: Colors.grey.shade200,
       alignment: Alignment.center,
       child: const Icon(Icons.broken_image, color: Colors.grey, size: 28),

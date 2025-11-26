@@ -3,7 +3,6 @@ import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
 
 @dao
 abstract class UserDao {
-
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insert(UserEntity entity);
 
@@ -13,4 +12,11 @@ abstract class UserDao {
   @Query("UPDATE User SET userTypeId = :userTypeId WHERE userId = :userId")
   Future<void> updateMyUserType(int userTypeId, int userId);
 
+  @Query(
+    "UPDATE User SET userOnboardingState = :userOnboardingState WHERE userId = :userId",
+  )
+  Future<void> updateUserOnboardingState(int userId, int userOnboardingState);
+
+  @Query("SELECT userOnboardingState FROM User WHERE userId = :id")
+  Future<int?> getUserOboardingState(int id);
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
+import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
@@ -10,6 +12,7 @@ import 'package:v3_climatica_app/domain/providers/pasture_provider.dart';
 import 'package:v3_climatica_app/domain/providers/user_crop_provider.dart';
 import 'package:v3_climatica_app/domain/providers/user_livestock_provider.dart';
 import 'package:v3_climatica_app/domain/providers/user_pasture_provider.dart';
+import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/domain/providers/user_type_provider.dart';
@@ -91,7 +94,7 @@ class SyncProvider extends ChangeNotifier {
         _syncUserCrop,
         _syncUserLivestock,
         _syncUserPasture,
-        _validateInterest,
+        _validateUserOboardingState,
       ];
 
       for (final task in tasks) {
@@ -224,23 +227,38 @@ class SyncProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _validateInterest() async {
+  Future<void> _validateUserOboardingState() async {
     _setStatus(SyncStatusEnum.validatingInterest);
 
+    final userProvider = locator<UserProvider>();
     final cropProvider = locator<UserCropProvider>();
     final livestockProvider = locator<UserLivestockProvider>();
     final pastureProvider = locator<UserPastureProvider>();
-    try {
-      await cropProvider.loadUserCrops();
-      await livestockProvider.loadUserLivestocks();
-      await pastureProvider.loadUserPastures();
+    final prefs = await AuthPreferences.getInstance();
 
-      if (cropProvider.userCrop.isNotEmpty ||
-          livestockProvider.userLivestock.isNotEmpty ||
-          pastureProvider.userPasture.isNotEmpty) {
-        final prefs = await AuthPreferences.getInstance();
-        
-        prefs.setCompleteInterest(true);
+    try {
+      final user = await userProvider.getUserById(userId: prefs.getUserId()!);
+
+      if (user?.userTypeId == UserTypeEnum.unassigned.value) {
+        userProvider.updateUserOnboardingState(
+          UserOnboardingStepEnum.chooseUserType.value,
+        );
+      } else {
+        await cropProvider.loadUserCrops();
+        await livestockProvider.loadUserLivestocks();
+        await pastureProvider.loadUserPastures();
+
+        if (cropProvider.userCrop.isEmpty &&
+            livestockProvider.userLivestock.isEmpty &&
+            pastureProvider.userPasture.isEmpty) {
+          userProvider.updateUserOnboardingState(
+            UserOnboardingStepEnum.interest.value,
+          );
+        } else {
+          userProvider.updateUserOnboardingState(
+            UserOnboardingStepEnum.completed.value,
+          );
+        }
       }
     } catch (_) {
       _setStatus(SyncStatusEnum.errorServer);

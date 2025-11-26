@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:v3_climatica_app/core/enums/loading_status_enum.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/domain/models/user_type_model.dart';
 import 'package:v3_climatica_app/domain/providers/user_provider.dart';
@@ -42,12 +43,16 @@ class ChooseUserTypeScreenProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      
+      //Update to interest screen
+      await userProvider.updateUserOnboardingState(
+        UserOnboardingStepEnum.interest.value,
+      );
 
       final result = await userProvider.updateMyUserType(userTypeId: userType);
 
       _status = LoadingStatusEnum.loaded;
       notifyListeners();
-
       return result;
     } catch (e) {
       _status = LoadingStatusEnum.error;

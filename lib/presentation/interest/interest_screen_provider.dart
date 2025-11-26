@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -84,13 +85,8 @@ class InterestScreenProvider extends ChangeNotifier {
 
   Future<bool> updateSelectedPastures(List<PastureModel> selected) async {
     try {
-      // Convertir modelos a IDs
       final ids = selected.map((e) => e.pastureId).toList();
-
-      // Llamar al provider real de dominio
       final result = await userPastureProvider.updateUserPastures(ids);
-
-      // Actualizar estado interno de la pantalla
       selectedPastures = selected;
       notifyListeners();
 
@@ -102,13 +98,8 @@ class InterestScreenProvider extends ChangeNotifier {
 
   Future<bool> updateSelectedCrops(List<CropModel> selected) async {
     try {
-      // Convertir modelos a IDs
       final ids = selected.map((e) => e.cropId).toList();
-
-      // Llamar al provider de dominio real
       final result = await userCropProvider.updateUserCrops(ids);
-
-      // Actualizar estado interno de pantalla
       selectedCrops = selected;
       notifyListeners();
 
@@ -120,13 +111,10 @@ class InterestScreenProvider extends ChangeNotifier {
 
   Future<bool> updateSelectedLivestock(List<LivestockModel> selected) async {
     try {
-      // Convertir modelos a IDs
       final ids = selected.map((e) => e.livestockId).toList();
 
-      // Llamar al provider de dominio real
       final result = await userLivestockProvider.updateUserLivestocks(ids);
 
-      // Actualizar estado interno de pantalla
       selectedBreeds = selected;
       notifyListeners();
 
@@ -140,6 +128,10 @@ class InterestScreenProvider extends ChangeNotifier {
     try {
       _status = InterestStatus.loading;
       notifyListeners();
+
+      await userProvider.updateUserOnboardingState(
+        UserOnboardingStepEnum.completed.value,
+      );
 
       final result = await userProvider.updateUserInterest();
 

@@ -16,6 +16,8 @@ class UserEntity {
 
   final bool status;
 
+  final int userOnboardingState;
+
   UserEntity({
     required this.userId,
     required this.countryCode,
@@ -23,5 +25,6 @@ class UserEntity {
     required this.userTypeId,
     required this.userStateId,
     required this.status,
+    required this.userOnboardingState,
   });
 }

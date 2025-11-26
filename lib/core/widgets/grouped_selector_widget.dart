@@ -188,7 +188,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                   },
 
                   onTapUp: (_) {
-                    // keep opacity visible briefly (like RN)
+                    // keep opacity visible
                     Future.delayed(const Duration(milliseconds: 250), () {
                       if (mounted && _pressedItem == item) {
                         setState(() => _pressedItem = null);

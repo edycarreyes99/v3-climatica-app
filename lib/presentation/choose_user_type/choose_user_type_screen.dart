@@ -116,25 +116,15 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                     if (ok && mounted) {
                       final notif = locator<NotificationService>();
                       notif.hideLoading();
-                      final prefs = await AuthPreferences.getInstance();
 
-                      if (prefs.getCompleteInterest()) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(builder: (_) => MainScreen()),
-                            (_) => false,
-                          );
-                        });
-                      } else {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(
-                              builder: (_) => const InterestScreen(),
-                            ),
-                            (_) => false,
-                          );
-                        });
-                      }
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (_) => const InterestScreen(),
+                          ),
+                          (_) => false,
+                        );
+                      });
                     }
                   },
                   child: Container(

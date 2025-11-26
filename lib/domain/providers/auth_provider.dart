@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_status_enum.dart';
-import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_response.dart';
@@ -50,22 +50,18 @@ class AuthProvider extends ChangeNotifier {
       );
 
       if (response.success) {
-        final UserEntity? userFound = await userProvider.getUserById(
+
+        final UserEntity newUser = UserEntity(
           userId: response.data!.userId,
+          phoneNumber: phone,
+          countryCode: countryCode,
+          userTypeId: response.data!.userTypeId,
+          userStateId: UserStatusEnum.verification.value,
+          status: true,
+          userOnboardingState: UserOnboardingStepEnum.loggedIn.value,
         );
 
-        if (userFound == null) {
-          final UserEntity newUser = UserEntity(
-            userId: response.data!.userId,
-            phoneNumber: phone,
-            countryCode: countryCode,
-            userTypeId: response.data!.userTypeId,
-            userStateId: UserStatusEnum.verification.value,
-            status: true,
-          );
-
-          await userProvider.insertUser(user: newUser);
-        }
+        await userProvider.insertUser(user: newUser);
 
         return response.data;
       }
