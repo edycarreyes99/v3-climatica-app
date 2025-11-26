@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/utils/snackbar.dart';
 import 'package:v3_climatica_app/core/widgets/main_layout_router_widget.dart';
+import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/plot/add_plot_screen.dart';
@@ -23,6 +24,8 @@ class ChoosePlotLocationScreen extends StatefulWidget {
 class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
   bool _hasShownModal = false;
   final MapController _mapController = MapController();
+  final TextEditingController _searchDepartmentController =
+      TextEditingController();
   LatLng? _selectedPosition;
 
   final provider = locator<ChoosePlotLocationScreenProvider>();
@@ -31,8 +34,15 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      provider.fetchDepartmentsData();
       _getUserLocation();
     });
+  }
+
+  @override
+  void dispose() {
+    _searchDepartmentController.dispose();
+    super.dispose();
   }
 
   @override
@@ -70,6 +80,12 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
         snackBarColor: Colors.red,
       );
     }
+  }
+
+  void _selectDepartment(DepartmentModel dept) {
+    final target = LatLng(dept.latitude, dept.longitude);
+    _mapController.move(target, 10.0);
+    FocusScope.of(context).unfocus();
   }
 
   void _showSuccessModal(
@@ -157,7 +173,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
+    final theme = Theme.of(context);
 
     return AnimatedBuilder(
       animation: provider,
@@ -176,6 +192,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                       InteractiveFlag.all & ~InteractiveFlag.rotate,
                   onTap: (tapPosition, point) {
                     if (provider.isLoadingLocation) return;
+                    FocusScope.of(context).unfocus();
 
                     setState(() {
                       _selectedPosition = point;
@@ -238,6 +255,121 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                   ),
                 ],
               ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 10,
+                                offset: const Offset(0, 5),
+                              ),
+                            ],
+                          ),
+                          child: TextField(
+                            controller: _searchDepartmentController,
+                            onChanged: (value) {
+                              provider.filterDepartments(value);
+                            },
+                            decoration: InputDecoration(
+                              hintText: l10n.searchDepartmentHintInputText,
+                              hintStyle: TextStyle(color: Colors.grey[400]),
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: theme.primaryColor,
+                              ),
+                              suffixIcon:
+                                  _searchDepartmentController.text.isNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(
+                                        Icons.clear,
+                                        color: Colors.grey,
+                                      ),
+                                      onPressed: () {
+                                        _searchDepartmentController.clear();
+                                        provider.filterDepartments('');
+                                        FocusScope.of(context).unfocus();
+                                      },
+                                    )
+                                  : null,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 15,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 10),
+
+                        if (!provider.isLoadingDepartments &&
+                            provider.filteredDepartmentList.isNotEmpty)
+                          SizedBox(
+                            height: 40,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: provider.filteredDepartmentList.length,
+                              separatorBuilder: (ctx, index) =>
+                                  const SizedBox(width: 8),
+                              itemBuilder: (context, index) {
+                                final department =
+                                    provider.filteredDepartmentList[index];
+                                return Material(
+                                  color: Colors.white,
+                                  elevation: 0,
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: InkWell(
+                                    onTap: () => _selectDepartment(department),
+                                    borderRadius: BorderRadius.circular(20),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: theme.primaryColor.withOpacity(
+                                            0.3,
+                                          ),
+                                        ),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          department.name,
+                                          style: TextStyle(
+                                            color: theme.primaryColor,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
 
               Positioned(
                 bottom: 16,
@@ -248,7 +380,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                       ? null
                       : _getUserLocation,
                   backgroundColor: Colors.white,
-                  foregroundColor: Theme.of(context).primaryColor,
+                  foregroundColor: theme.primaryColor,
                   child: const Icon(Icons.my_location),
                 ),
               ),

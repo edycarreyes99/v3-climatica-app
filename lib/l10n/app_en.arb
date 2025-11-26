@@ -131,6 +131,9 @@
   "choosePlotBlockTypeLabel": "Block",
   "choosePlotSavePlotButtonText": "Save plot",
   "choosePlotSelectedLocation": "Selected location:",
+  "choosePlotSelectedLocation": "Selected location:",
+
+  "searchDepartmentHintInputText": "Search department...",
 
   "alertScreenTitle": "Early warnings",
 

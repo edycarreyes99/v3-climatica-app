@@ -15,7 +15,9 @@ enum ChoosePlotLocationStatus {
 
 class ChoosePlotLocationScreenProvider extends ChangeNotifier {
   ChoosePlotLocationStatus _status = ChoosePlotLocationStatus.idle;
-  List<DepartmentModel> departmentList = [];
+
+  List<DepartmentModel> _allDepartments = [];
+  List<DepartmentModel> _filteredDepartmentList = [];
 
   LatLng? _currentLocation;
 
@@ -26,6 +28,8 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       _status == ChoosePlotLocationStatus.loadingDepartments;
 
   LatLng? get currentLocation => _currentLocation;
+
+  List<DepartmentModel> get filteredDepartmentList => _filteredDepartmentList;
 
   DepartmentProvider departmentProvider = locator<DepartmentProvider>();
 
@@ -78,12 +82,25 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
 
     try {
       await departmentProvider.loadDepartment();
-      departmentList = departmentProvider.departmentList;
+      _allDepartments = departmentProvider.departmentList;
+      _filteredDepartmentList = List.from(_allDepartments);
+
       _status = ChoosePlotLocationStatus.loaded;
     } catch (error) {
       _status = ChoosePlotLocationStatus.error;
     }
 
+    notifyListeners();
+  }
+
+  void filterDepartments(String query) {
+    if (query.isEmpty) {
+      _filteredDepartmentList = List.from(_allDepartments);
+    } else {
+      _filteredDepartmentList = _allDepartments
+          .where((dept) => dept.name.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    }
     notifyListeners();
   }
 }

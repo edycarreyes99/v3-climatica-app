@@ -130,10 +130,12 @@
   "choosePlotHectareTypeLabel": "Hectárea",
   "choosePlotBlockTypeLabel": "Manzana",
   "choosePlotSavePlotButtonText": "Guardar parcela",
+  "choosePlotSelectedLocation": "Ubicación seleccionada:",
+  "searchDepartmentHintInputText": "Buscar departamento...",
+
   "alertScreenTitle": "Alertas tempranas",
 
   "startScreenMyCropsLiveStockPastureTitle": "Mis razas, pastos y cultivos de interés",
-  "choosePlotSelectedLocation": "Ubicación seleccionada:",
 
   "toolsSectionTitleWidget": "Herramientas para maximizar tu producción",
   "toolsForecastWidget": "Pronósticos",
