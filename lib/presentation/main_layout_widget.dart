@@ -5,6 +5,7 @@ import 'package:v3_climatica_app/core/widgets/drawer_widget.dart';
 
 class MainLayoutWidget extends StatefulWidget {
   final String title;
+  final bool isCenterTitle;
   final Widget child;
   final bool showDrawer;
   final Color? appBarColor;
@@ -17,6 +18,7 @@ class MainLayoutWidget extends StatefulWidget {
     required this.child,
     required this.currentPath,
     this.showDrawer = true,
+    this.isCenterTitle = true,
     this.appBarColor,
   });
 
@@ -30,8 +32,8 @@ class _MainLayoutWidgetState extends State<MainLayoutWidget> {
     return Scaffold(
       appBar: AppBarWidget(
         title: widget.title,
-        isCenterTitle: true,
-        showDrawer: false,
+        isCenterTitle: widget.isCenterTitle,
+        showDrawer: widget.showDrawer,
         appBarColor: widget.appBarColor,
       ),
       drawer: widget.showDrawer
