@@ -193,25 +193,6 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-
-              if (!_showButtons)
-                Align(
-                  alignment: Alignment.center,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(
-                      l10n.back,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.orange,
-                        decoration: TextDecoration.underline,
-                        decorationColor: Colors.orange,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 40),
             ],
           ),
         ),
