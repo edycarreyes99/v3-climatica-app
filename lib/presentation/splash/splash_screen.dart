@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
 import 'package:v3_climatica_app/domain/providers/user_provider.dart';
@@ -22,7 +22,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({Key? key}) : super(key: key);
+  const SplashScreen({super.key});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -57,10 +57,10 @@ class _SplashScreenState extends State<SplashScreen> {
     final prefs = await AuthPreferences.getInstance();
     final syncProvider = locator<SyncProvider>();
     final userProvider = locator<UserProvider>();
-    _userOnboardingState = (await userProvider.getUserOboardingState())!;
 
     //  If user already has a valid token → skip sync
     if (prefs.isSessionValid()) {
+      _userOnboardingState = (await userProvider.getUserOboardingState())!;
       syncProvider.showValidatingSession();
       await Future.delayed(const Duration(seconds: 1));
       await _validateSession();
@@ -138,22 +138,22 @@ class _SplashScreenState extends State<SplashScreen> {
     } else {
       int userOnboardingState = _userOnboardingState;
 
-      if (userOnboardingState == UserOnboardingStepEnum.loggedIn.value ||
-          userOnboardingState == UserOnboardingStepEnum.chooseUserType.value) {
+      if (userOnboardingState == UserOnboardingStateEnum.resgister.value ||
+          userOnboardingState == UserOnboardingStateEnum.chooseUserType.value) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),
         );
       }
 
-      if (userOnboardingState == UserOnboardingStepEnum.interest.value) {
+      if (userOnboardingState == UserOnboardingStateEnum.interest.value) {
         Navigator.of(
           context,
         ).pushReplacement(MaterialPageRoute(builder: (_) => InterestScreen()));
         return;
       }
 
-      if (userOnboardingState == UserOnboardingStepEnum.completed.value) {
+      if (userOnboardingState == UserOnboardingStateEnum.completed.value) {
         Navigator.of(
           context,
         ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));

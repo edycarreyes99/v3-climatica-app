@@ -3,12 +3,16 @@ class SessionModel {
   final int userId;
   final int userTypeId;
   final String phoneNumber;
+  final int languageId;
+  final int userOnboardingState;
 
   SessionModel({
     required this.token,
     required this.userId,
     required this.phoneNumber,
-    required this.userTypeId
+    required this.userTypeId,
+    required this.languageId,
+    required this.userOnboardingState
   });
 
   factory SessionModel.fromJson(Map<String, dynamic> json) {
@@ -17,6 +21,8 @@ class SessionModel {
       userId: json['userId'] ?? 0,
       phoneNumber: json['phoneNumber'] ?? '',
       userTypeId: json['userTypeId'] ?? 0,
+      languageId: json['languageId'] ?? 0,
+      userOnboardingState: json['userOnboardingState'] ?? 0,
     );
   }
 
@@ -26,6 +32,8 @@ class SessionModel {
       'userId': userId,
       'phoneNumber': phoneNumber,
       'userTypeId': userTypeId,
+      'languageId': languageId,
+      'userOnboardingState': userOnboardingState,
     };
   }
 }

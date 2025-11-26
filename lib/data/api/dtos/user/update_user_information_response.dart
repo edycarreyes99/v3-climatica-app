@@ -1,12 +1,12 @@
-class UpdateMyUserTypeResponse {
+class UpdateInformationResponse {
   final bool success;
   final bool? data;
   final int? errorCode;
 
-  UpdateMyUserTypeResponse({required this.success, this.data, this.errorCode});
+  UpdateInformationResponse({required this.success, this.data, this.errorCode});
 
-  factory UpdateMyUserTypeResponse.fromJson(Map<String, dynamic> json) =>
-      UpdateMyUserTypeResponse(
+  factory UpdateInformationResponse.fromJson(Map<String, dynamic> json) =>
+      UpdateInformationResponse(
         success: json["success"] ?? false,
         data: json["data"] ?? false,
         errorCode: json["errorCode"],

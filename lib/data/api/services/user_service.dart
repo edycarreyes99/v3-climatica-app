@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:v3_climatica_app/data/api/dtos/user/update_my_user_type_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/user/update_user_information_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_interest_response.dart';
 
 class UserService {
@@ -7,12 +7,17 @@ class UserService {
 
   UserService({required this.dio});
 
-  Future<UpdateMyUserTypeResponse> updateMyUserType(int newUserType) async {
+  Future<UpdateInformationResponse> updateUserInformation(
+    int userTypeId,
+    int userOnboardingState,
+  ) async {
     try {
-      final data = {'userTypeId': newUserType};
-
+      final data = {
+        'userTypeId': userTypeId,
+        'userOnboardingState': userOnboardingState,
+      };
       final response = await dio.put(
-        '/user/updateMyUserType',
+        '/user/updateUserInformation',
         data: data,
         options: Options(
           headers: {
@@ -22,7 +27,7 @@ class UserService {
         ),
       );
 
-      return UpdateMyUserTypeResponse.fromJson(response.data);
+      return UpdateInformationResponse.fromJson(response.data);
     } on DioException catch (error) {
       final status = error.response?.statusCode;
       throw Exception("Failed to load data (HTTP $status): ${error.message}");

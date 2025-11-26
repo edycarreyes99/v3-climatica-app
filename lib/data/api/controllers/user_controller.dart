@@ -1,4 +1,4 @@
-import 'package:v3_climatica_app/data/api/dtos/user/update_my_user_type_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/user/update_user_information_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_interest_response.dart';
 import 'package:v3_climatica_app/data/api/services/user_service.dart';
 
@@ -7,11 +7,12 @@ class UserController {
 
   UserController({required this.api});
 
-  Future<UpdateMyUserTypeResponse> updateMyUserType({
+  Future<UpdateInformationResponse> updateUserInformation({
     required int userTypeId,
+    required int userOnboardingState,
   }) async {
     try {
-      final result = await api.updateMyUserType(userTypeId);
+      final result = await api.updateUserInformation(userTypeId,userOnboardingState);
       return result;
     } catch (e) {
       rethrow;

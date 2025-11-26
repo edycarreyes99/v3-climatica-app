@@ -4,12 +4,10 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/loading_status_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
-import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen_provider.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
-import 'package:v3_climatica_app/presentation/main_screen.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
   const ChooseUserTypeScreen({super.key});
@@ -110,7 +108,8 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               for (var userType in userTypes) ...{
                 InkWell(
                   onTap: () async {
-                    final ok = await provider.updateMyUserType(
+
+                    final ok = await provider.updateUserType(
                       userType.userTypeId,
                     );
                     if (ok && mounted) {

@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/data/api/controllers/user_pasture_controller.dart';
-import 'package:v3_climatica_app/data/api/dtos/user_pasture/user_pasture_sync_response.dart';
-import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
 import 'package:v3_climatica_app/domain/models/user_pasture_model.dart';
 
 class UserPastureProvider extends ChangeNotifier {
   final UserPastureRepository repository;
-  final UserPastureController controller;
 
-  UserPastureProvider({required this.repository, required this.controller});
+  UserPastureProvider({required this.repository});
 
   List<UserPastureModel> _userPastures = [];
   List<UserPastureModel> get userPasture => _userPastures;
@@ -26,18 +22,7 @@ class UserPastureProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final UserPastureSyncResponse response = await controller
-          .syncUserPasture();
-
-      final List<UserPastureEntity> entities = response.data.map((dto) {
-        return UserPastureEntity(
-          userId: dto.userId,
-          pastureId: dto.pastureId,
-          status: dto.status,
-        );
-      }).toList();
-
-      await repository.syncUserPasture(entities);
+      await repository.syncUserPastures();
     } catch (e) {
       _errorMessage = '$e';
       rethrow;

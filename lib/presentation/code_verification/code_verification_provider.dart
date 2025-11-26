@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
+import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
@@ -25,6 +25,8 @@ class CodeVerificationProvider extends ChangeNotifier {
   Timer? _timer;
 
   final authProvider = locator<AuthProvider>();
+  final userProvider = locator<UserProvider>();
+  
 
   bool get isLoading => _status == CodeVerificationStatus.loading;
 
@@ -43,7 +45,7 @@ class CodeVerificationProvider extends ChangeNotifier {
         final prefs = await AuthPreferences.getInstance();
         await prefs.saveSession(session.token);
         await prefs.setUserId(session.userId);
-        
+
         _status = CodeVerificationStatus.verifysuccess;
       } else {
         _status = CodeVerificationStatus.verifyerror;

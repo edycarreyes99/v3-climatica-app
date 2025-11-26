@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:v3_climatica_app/core/enums/loading_status_enum.dart';
-import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/domain/models/user_type_model.dart';
 import 'package:v3_climatica_app/domain/providers/user_provider.dart';
@@ -38,18 +38,25 @@ class ChooseUserTypeScreenProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> updateMyUserType(int userType) async {
+  Future<bool> updateUserType(int userType) async {
     _status = LoadingStatusEnum.loading;
     notifyListeners();
 
     try {
-      
       //Update to interest screen
-      await userProvider.updateUserOnboardingState(
-        UserOnboardingStepEnum.interest.value,
+      bool resultOnboardingState = await userProvider.updateUserOnboardingState(
+        UserOnboardingStateEnum.interest.value,
       );
 
-      final result = await userProvider.updateMyUserType(userTypeId: userType);
+      if (!resultOnboardingState) {
+        _status = LoadingStatusEnum.error;
+        notifyListeners();
+        return false;
+      }
+
+      final result = await userProvider.updateUserType(userType);
+
+      await userProvider.syncUserInformation();
 
       _status = LoadingStatusEnum.loaded;
       notifyListeners();

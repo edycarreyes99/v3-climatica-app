@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/enums/user_onboarding_enum.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -130,9 +130,11 @@ class InterestScreenProvider extends ChangeNotifier {
       notifyListeners();
 
       await userProvider.updateUserOnboardingState(
-        UserOnboardingStepEnum.completed.value,
+        UserOnboardingStateEnum.completed.value,
       );
 
+      await userProvider.syncUserInformation();
+      
       final result = await userProvider.updateUserInterest();
 
       _status = result ? InterestStatus.loaded : InterestStatus.error;
