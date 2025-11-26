@@ -3,7 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
-import 'package:v3_climatica_app/data/api/controllers/country_department_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/department_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/crop_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/livestock_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/onboarding_controller.dart';
@@ -12,7 +12,7 @@ import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/api/services/auth_service.dart';
-import 'package:v3_climatica_app/data/api/services/country_department_service.dart';
+import 'package:v3_climatica_app/data/api/services/department_service.dart';
 import 'package:v3_climatica_app/data/api/services/country_service.dart';
 import 'package:v3_climatica_app/data/api/services/crop_service.dart';
 import 'package:v3_climatica_app/data/api/services/livestock_service.dart';
@@ -34,7 +34,7 @@ import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
-import 'package:v3_climatica_app/data/db/repositories/country_department_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
@@ -47,7 +47,7 @@ import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.da
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
-import 'package:v3_climatica_app/domain/providers/country_department_provider.dart';
+import 'package:v3_climatica_app/domain/providers/department_provider.dart';
 import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/domain/providers/crop_provider.dart';
@@ -133,6 +133,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<CountryServiceDao>(
     () => database.countryServiceDao,
   );
+  locator.registerLazySingleton<DepartmentDao>(() =>
+  database.departmentDao);
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -148,7 +150,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserLivestockRepository(locator()));
   locator.registerLazySingleton(() => UserPastureRepository(locator()));
   locator.registerLazySingleton(() => CountryServiceRepository(locator()));
-  locator.registerLazySingleton(() => CountryDepartmentRepository(locator()));
+  locator.registerLazySingleton(() => DepartmentRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************

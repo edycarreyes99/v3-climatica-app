@@ -1,22 +1,14 @@
-
-import 'package:floor/floor.dart';
-
-@Entity(tableName: 'CountryDepartment')
-class CountryDepartmentEntity {
-  @PrimaryKey(autoGenerate: true)
-  final int? countryDepartmentId;
-
+class DepartmentModel {
+  final int departmentId;
   final int countryId;
-
   final int countryEntryNumber;
-
   final String name;
   final String code;
   final double latitude;
   final double longitude;
 
-  CountryDepartmentEntity({
-    this.countryDepartmentId,
+  DepartmentModel({
+    required this.departmentId,
     required this.countryId,
     required this.countryEntryNumber,
     required this.name,

@@ -1,19 +1,19 @@
 import 'package:dio/dio.dart';
-import 'package:v3_climatica_app/data/api/dtos/country_department/country_department_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/department/department_response.dart';
 
-class CountryDepartmentService {
+class DepartmentService {
   final Dio dio;
 
-  CountryDepartmentService({required this.dio});
+  DepartmentService({required this.dio});
 
-  Future<dynamic> syncCountryDepartment() async {
+  Future<dynamic> syncDepartment() async {
     try {
       final response = await dio.get(
-        '/countryDepartment/syncCountryDepartment',
+        '/department/syncDepartment',
         options: Options(headers: {'Accept': 'application/json'}),
       );
 
-      return CountryDepartmentResponse.fromJson(response.data);
+      return DepartmentResponse.fromJson(response.data);
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       throw Exception('Country department sync failed (HTTP $status): ${e.message}');

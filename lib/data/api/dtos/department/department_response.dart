@@ -1,16 +1,16 @@
-class CountryDepartmentResponse {
+class DepartmentResponse {
   final bool success;
-  final List<CountryDepartmentDataResponse>? data;
+  final List<DepartmentDataResponse>? data;
   final int? errorCode;
 
-  CountryDepartmentResponse({required this.success, this.data, this.errorCode});
+  DepartmentResponse({required this.success, this.data, this.errorCode});
 
-  factory CountryDepartmentResponse.fromJson(Map<String, dynamic> json) =>
-      CountryDepartmentResponse(
+  factory DepartmentResponse.fromJson(Map<String, dynamic> json) =>
+      DepartmentResponse(
         success: json['success'] ?? false,
         data: json['data'] != null
             ? (json['data'] as List)
-                  .map((e) => CountryDepartmentDataResponse.fromJson(e))
+                  .map((e) => DepartmentDataResponse.fromJson(e))
                   .toList()
             : [],
       );
@@ -22,8 +22,8 @@ class CountryDepartmentResponse {
   };
 }
 
-class CountryDepartmentDataResponse {
-  final int countryDepartmentId;
+class DepartmentDataResponse {
+  final int departmentId;
   final int countryId;
   final int countryEntryNumber;
   final String name;
@@ -31,8 +31,8 @@ class CountryDepartmentDataResponse {
   final double latitude;
   final double longitude;
 
-  CountryDepartmentDataResponse({
-    required this.countryDepartmentId,
+  DepartmentDataResponse({
+    required this.departmentId,
     required this.countryId,
     required this.countryEntryNumber,
     required this.name,
@@ -41,9 +41,9 @@ class CountryDepartmentDataResponse {
     required this.longitude,
   });
 
-  factory CountryDepartmentDataResponse.fromJson(Map<String, dynamic> json) =>
-      CountryDepartmentDataResponse(
-        countryDepartmentId: json['countryDepartmentId'],
+  factory DepartmentDataResponse.fromJson(Map<String, dynamic> json) =>
+      DepartmentDataResponse(
+        departmentId: json['departmentId'],
         countryId: json['countryId'],
         countryEntryNumber: json['countryEntryNumber'],
         name: json['name'],
@@ -53,7 +53,7 @@ class CountryDepartmentDataResponse {
       );
 
   Map<String, dynamic> toJson() => {
-    'countryDepartmentId': countryDepartmentId,
+    'departmentId': departmentId,
     'countryId': countryId,
     'countryEntryNumber': countryEntryNumber,
     'name': name,

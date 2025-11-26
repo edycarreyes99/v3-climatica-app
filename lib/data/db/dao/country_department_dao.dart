@@ -1,20 +1,20 @@
 import 'package:floor/floor.dart';
-import 'package:v3_climatica_app/data/db/entities/country_department_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 
 @dao
-abstract class CountryDepartmentDao {
+abstract class DepartmentDao {
   @Insert(onConflict: OnConflictStrategy.replace)
-  Future<void> insertAll(List<CountryDepartmentEntity> list);
+  Future<void> insertAll(List<DepartmentEntity> list);
 
-  @Query('DELETE FROM CountryDepartment')
+  @Query('DELETE FROM Department')
   Future<void> clear();
 
   @transaction
-  Future<void> syncOnboarding(List<CountryDepartmentEntity> list) async {
+  Future<void> syncDepartment(List<DepartmentEntity> list) async {
     await clear();
     await insertAll(list);
   }
 
-  @Query('SELECT * FROM CountryDepartment ORDER BY countryDepartmentId ASC')
-  Future<List<CountryDepartmentEntity>> getAll();
+  @Query('SELECT * FROM Department ORDER BY departmentId ASC')
+  Future<List<DepartmentEntity>> getAll();
 }

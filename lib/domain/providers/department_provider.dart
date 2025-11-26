@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/data/api/controllers/country_department_controller.dart';
-import 'package:v3_climatica_app/data/db/entities/country_department_entity.dart';
-import 'package:v3_climatica_app/data/db/repositories/country_department_repository.dart';
-import 'package:v3_climatica_app/domain/models/country_department_model.dart';
+import 'package:v3_climatica_app/data/api/controllers/department_controller.dart';
+import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
+import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
+import 'package:v3_climatica_app/domain/models/department_model.dart';
 
 class CountryDepartmentProvider extends ChangeNotifier {
-  final CountryDepartmentRepository repository;
-  final CountryDepartmentController controller;
+  final DepartmentRepository repository;
+  final DepartmentController controller;
 
   CountryDepartmentProvider({
     required this.repository,
     required this.controller,
   });
 
-  List<CountryDepartmentModel> countryDepartmentList = [];
+  List<DepartmentModel> countryDepartmentList = [];
   bool isLoading = false;
 
   Future<void> syncCountryDepartment() async {
@@ -32,8 +32,8 @@ class CountryDepartmentProvider extends ChangeNotifier {
       final countryDepartmentItems = response.data!;
 
       final entities = countryDepartmentItems.map((dto) {
-        return CountryDepartmentEntity(
-          countryDepartmentId: dto.countryDepartmentId,
+        return DepartmentEntity(
+          departmentId: dto.departmentId,
           countryId: dto.countryId,
           countryEntryNumber: dto.countryEntryNumber,
           name: dto.name,
@@ -43,12 +43,12 @@ class CountryDepartmentProvider extends ChangeNotifier {
         );
       }).toList();
 
-      await repository.syncCountryDepartment(entities);
+      await repository.syncDepartment(entities);
 
       countryDepartmentList = entities
           .map(
-            (e) => CountryDepartmentModel(
-              countryDepartmentId: e.countryDepartmentId ?? 0,
+            (e) => DepartmentModel(
+              departmentId: e.departmentId ?? 0,
               countryId: e.countryId,
               countryEntryNumber: e.countryEntryNumber,
               name: e.name,
@@ -74,8 +74,8 @@ class CountryDepartmentProvider extends ChangeNotifier {
       final entities = await repository.getAll();
       countryDepartmentList = entities
           .map(
-            (e) => CountryDepartmentModel(
-              countryDepartmentId: e.countryDepartmentId ?? 0,
+            (e) => DepartmentModel(
+              departmentId: e.departmentId ?? 0,
               countryId: e.countryId,
               countryEntryNumber: e.countryEntryNumber,
               name: e.name,
