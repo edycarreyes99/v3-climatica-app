@@ -11,8 +11,8 @@ class DepartmentRepository {
   }
 
   Future<void> syncDepartment(
-    List<DepartmentEntity> listCountryDepartment,
+    List<DepartmentEntity> listDepartment,
   ) {
-    return _dao.syncDepartment(listCountryDepartment);
+    return _dao.syncDepartment(listDepartment);
   }
 }

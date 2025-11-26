@@ -4,24 +4,24 @@ import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 
-class CountryDepartmentProvider extends ChangeNotifier {
+class DepartmentProvider extends ChangeNotifier {
   final DepartmentRepository repository;
   final DepartmentController controller;
 
-  CountryDepartmentProvider({
+  DepartmentProvider({
     required this.repository,
     required this.controller,
   });
 
-  List<DepartmentModel> countryDepartmentList = [];
+  List<DepartmentModel> departmentList = [];
   bool isLoading = false;
 
-  Future<void> syncCountryDepartment() async {
+  Future<void> syncDepartment() async {
     isLoading = true;
     notifyListeners();
 
     try {
-      final response = await controller.syncCountryDepartment();
+      final response = await controller.syncDepartment();
 
       if (response.data == null) {
         isLoading = false;
@@ -29,9 +29,9 @@ class CountryDepartmentProvider extends ChangeNotifier {
         return;
       }
 
-      final countryDepartmentItems = response.data!;
+      final departmentItems = response.data!;
 
-      final entities = countryDepartmentItems.map((dto) {
+      final entities = departmentItems.map((dto) {
         return DepartmentEntity(
           departmentId: dto.departmentId,
           countryId: dto.countryId,
@@ -45,7 +45,7 @@ class CountryDepartmentProvider extends ChangeNotifier {
 
       await repository.syncDepartment(entities);
 
-      countryDepartmentList = entities
+      departmentList = entities
           .map(
             (e) => DepartmentModel(
               departmentId: e.departmentId ?? 0,
@@ -66,13 +66,13 @@ class CountryDepartmentProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> loadCountryDepartment() async {
+  Future<void> loadDepartment() async {
     isLoading = true;
     notifyListeners();
 
     try {
       final entities = await repository.getAll();
-      countryDepartmentList = entities
+      departmentList = entities
           .map(
             (e) => DepartmentModel(
               departmentId: e.departmentId ?? 0,
@@ -94,7 +94,7 @@ class CountryDepartmentProvider extends ChangeNotifier {
   }
 
   void clear() {
-    countryDepartmentList = [];
+    departmentList = [];
     notifyListeners();
   }
 }

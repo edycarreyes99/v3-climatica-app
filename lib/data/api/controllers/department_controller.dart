@@ -6,7 +6,7 @@ class DepartmentController {
 
   DepartmentController({required this.api});
 
-  Future<DepartmentResponse> syncCountryDepartment() async {
+  Future<DepartmentResponse> syncDepartment() async {
     try {
       final result = await api.syncDepartment();
       return result;

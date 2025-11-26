@@ -73,6 +73,10 @@ import 'package:v3_climatica_app/domain/services/user_type_service.dart';
 import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen_provider.dart';
+import 'package:v3_climatica_app/shared_preferences.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
@@ -260,8 +264,11 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MainProvider>(() => MainProvider());
   locator.registerLazySingleton<MeteoblueProvider>(() => MeteoblueProvider());
 
-  locator.registerLazySingleton<CountryDepartmentProvider>(() =>
-      CountryDepartmentProvider(repository: locator(), controller: locator()),);
+  locator.registerLazySingleton<DepartmentProvider>(() =>
+      DepartmentProvider(repository: locator(), controller: locator()),);
+
+  locator.registerLazySingleton<ChoosePlotLocationScreenProvider>(() =>
+      ChoosePlotLocationScreenProvider(),);
 
   // Wait for all async singletons to be ready
   await locator.allReady();
