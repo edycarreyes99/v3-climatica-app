@@ -242,14 +242,11 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                       if (_selectedPosition != null)
                         Marker(
                           point: _selectedPosition!,
-                          width: 80,
-                          height: 80,
-                          anchorPos: AnchorPos.exactly(Anchor(40, 18)),
-                          builder: (context) => const Icon(
-                            Icons.location_on,
-                            color: Colors.orange,
-                            size: 50,
-                          ),
+                          width: 50,
+                          height: 50,
+                          anchorPos: AnchorPos.exactly(Anchor(25, 0)),
+                          builder: (context) =>
+                              SvgPicture.asset(AppSvg.location),
                         ),
                     ],
                   ),
