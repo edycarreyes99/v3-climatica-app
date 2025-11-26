@@ -6,6 +6,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/utils/modals.dart';
+import 'package:v3_climatica_app/core/utils/snackbar.dart';
 import 'package:v3_climatica_app/core/widgets/main_layout_router_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/plot/add_plot_screen.dart';
@@ -52,6 +54,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
   }
 
   Future<void> _getUserLocation() async {
+    final l10n = AppLocalizations.of(context)!;
     setState(() => _isLoadingLocation = true);
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -70,7 +73,11 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
       _mapController.move(LatLng(position.latitude, position.longitude), 15.0);
       _currentLocation = LatLng(position.latitude, position.longitude);
     } catch (e) {
-      debugPrint("Error GPS: $e");
+      showSnackBar(
+        context: context,
+        message: l10n.unexpectedErrorOccurredTryAgainLater,
+        snackBarColor: Colors.red,
+      );
     } finally {
       if (mounted) setState(() => _isLoadingLocation = false);
     }
