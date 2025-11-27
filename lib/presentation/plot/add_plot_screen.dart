@@ -31,18 +31,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 15),
       children: [
-        Align(
-          alignment: Alignment.center,
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 12),
-            width: 45,
-            height: 5,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade400,
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-        ),
+        const SizedBox(height: 20),
 
         ClimaticaTextFieldWidget(
           labelText: l10n.choosePlotChooseNewPlotNameLabel,
