@@ -86,6 +86,7 @@ class InterestProvider extends ChangeNotifier {
   Future<bool> updateSelectedPastures(List<PastureModel> selected) async {
     try {
       final ids = selected.map((e) => e.pastureId).toList();
+      _status = InterestStatus.idle;
       final result = await userPastureService.updateUserPasture(ids);
       selectedPastures = selected;
       notifyListeners();
@@ -99,6 +100,7 @@ class InterestProvider extends ChangeNotifier {
   Future<bool> updateSelectedCrops(List<CropModel> selected) async {
     try {
       final ids = selected.map((e) => e.cropId).toList();
+      _status = InterestStatus.idle;
       final result = await userCropService.updateUserCrop(ids);
       selectedCrops = selected;
       notifyListeners();
@@ -112,9 +114,8 @@ class InterestProvider extends ChangeNotifier {
   Future<bool> updateSelectedLivestock(List<LivestockModel> selected) async {
     try {
       final ids = selected.map((e) => e.livestockId).toList();
-
+      _status = InterestStatus.idle;
       final result = await userLivestockService.updateUserLivestock(ids);
-
       selectedBreeds = selected;
       notifyListeners();
 
@@ -134,7 +135,7 @@ class InterestProvider extends ChangeNotifier {
         notifyListeners();
         return false;
       }
-      
+
       UserModel userModel = await userService.getUser();
 
       bool result = await userService.updateUserInformation(

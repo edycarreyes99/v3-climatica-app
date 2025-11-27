@@ -74,7 +74,7 @@ class UserService {
       if (response.data == null) return false;
       if (response.errorCode != null) return false;
 
-      userRepository.updateUserInformation(
+      await userRepository.updateUserInformation(
         userId,
         userTypeId,
         userOnboardingState,

@@ -44,7 +44,8 @@ class ChooseUserTypeProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      if (!await NetworkUtil.hasConnection()) {
+      bool hasConnection = await NetworkUtil.hasConnection();
+      if (!hasConnection) {
         _status = ChoseUserStatusEnum.noInternet;
         notifyListeners();
         return false;

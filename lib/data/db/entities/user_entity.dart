@@ -19,8 +19,6 @@ class UserEntity {
 
   final bool status;
 
-  final bool modified;
-
   UserEntity({
     required this.userId,
     required this.countryCode,
@@ -29,7 +27,6 @@ class UserEntity {
     required this.userStateId,
     required this.userOnboardingState,
     required this.languageId,
-    required this.status,
-    required this.modified
+    required this.status
   });
 }

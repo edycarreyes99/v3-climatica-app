@@ -28,33 +28,41 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
     provider.fetchUserTypeData();
   }
 
-  void _providerListener() {
+  void _providerListener() async {
     if (!mounted) return;
 
     final notif = locator<NotificationService>();
     final l10n = notif.l10n;
     final status = provider.status;
 
-    if (status == ChoseUserStatusEnum.loading) {
-      notif.showLoading();
-    } else {
-      if (status == ChoseUserStatusEnum.loaded) {
-        notif.hideLoading();
-      }
+    switch (status) {
+      case ChoseUserStatusEnum.loading:
+        notif.showLoading();
+        break;
 
-      if (status == ChoseUserStatusEnum.error) {
+      case ChoseUserStatusEnum.loaded:
+        notif.hideLoading();
+        break;
+
+      case ChoseUserStatusEnum.error:
         notif.hideLoading();
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
-      }
-    }
-    if (status == ChoseUserStatusEnum.noInternet) {
-      notif.hideLoading();
-      notif.showValidationError(
-        title: l10n.noInternet,
-        message: l10n.noInternetMessage,
-        button: l10n.accept,
-        onConfirm: () => {},
-      );
+        break;
+
+      case ChoseUserStatusEnum.noInternet:
+        notif.hideLoading();
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          notif.showValidationError(
+            title: l10n.noInternet,
+            message: l10n.noInternetMessage,
+            button: l10n.accept,
+          );
+        });
+        break;
+
+      default:
+        break;
     }
   }
 

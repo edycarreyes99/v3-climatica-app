@@ -9,13 +9,14 @@ abstract class UserDao {
   @Query("SELECT * FROM User WHERE userId = :id")
   Future<UserEntity?> getById(int id);
 
-  @Query("UPDATE User SET modified = :modified WHERE userId = :userId")
-  Future<void> updateModified(int userId, bool modified);
-
   @Query(
-    "UPDATE User SET userTypeId = :userTypeId, userOnboardingState = :userOnboardingState, WHERE userId = :userId",
+    "UPDATE User SET userTypeId = :userTypeId, userOnboardingState = :userOnboardingState  WHERE userId = :userId"
   )
-  Future<void> updateUserInformation(int userId, int userTypeId, int userOnboardingState);
+  Future<void> updateUserInformation(
+    int userTypeId,
+    int userOnboardingState,
+    int userId,
+  );
 
   @Query("SELECT userOnboardingState FROM User WHERE userId = :id")
   Future<int?> getUserOboardingState(int id);

@@ -1,4 +1,3 @@
-import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_status_enum.dart';
 import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_response.dart';
@@ -51,7 +50,6 @@ class AuthService {
       userOnboardingState: response.data!.userOnboardingState,
       languageId: response.data!.languageId,
       status: true,
-      modified: false, // first login
     );
 
     // Save user locally

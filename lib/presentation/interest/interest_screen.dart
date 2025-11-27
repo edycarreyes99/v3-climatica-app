@@ -41,38 +41,47 @@ class _InterestScreenState extends State<InterestScreen> {
     provider.loadData();
   }
 
-  void _providerListener() {
+  void _providerListener() async {
     if (!mounted) return;
 
     final notif = locator<NotificationService>();
     final l10n = notif.l10n;
+    final status = provider.status;
 
-    if (provider.isLoading) {
-      notif.showLoading();
-    } else {
-      notif.hideLoading();
+    switch (status) {
+      case InterestStatus.loading:
+        notif.showLoading();
+        break;
 
-      if (provider.status == InterestStatus.error) {
+      case InterestStatus.loaded:
+        notif.hideLoading();
+
+        setState(() {
+          selectedCrops = provider.selectedCrops;
+          selectedBreeds = provider.selectedBreeds;
+          selectedPastures = provider.selectedPastures;
+        });
+        break;
+
+      case InterestStatus.error:
+        notif.hideLoading();
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
-      }
-    }
+        break;
 
-    if (provider.status == InterestStatus.loaded) {
-      setState(() {
-        selectedCrops = provider.selectedCrops;
-        selectedBreeds = provider.selectedBreeds;
-        selectedPastures = provider.selectedPastures;
-      });
-    }
+      case InterestStatus.noInternet:
+        notif.hideLoading();
 
-    if (provider.status == InterestStatus.noInternet) {
-      notif.hideLoading();
-      notif.showValidationError(
-        title: l10n.noInternet,
-        message: l10n.noInternetMessage,
-        button: l10n.accept,
-        onConfirm: () => {},
-      );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          notif.showValidationError(
+            title: l10n.noInternet,
+            message: l10n.noInternetMessage,
+            button: l10n.accept,
+          );
+        });
+        break;
+
+      default:
+        break;
     }
   }
 
