@@ -29,98 +29,93 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
-    return Stack(
+    return ListView(
+      controller: widget.scrollController,
+      padding: const EdgeInsets.symmetric(horizontal: 15),
       children: [
-        ListView(
-          controller: widget.scrollController,
-          padding: const EdgeInsets.symmetric(horizontal: 15),
+        Align(
+          alignment: Alignment.center,
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 12),
+            width: 45,
+            height: 5,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade400,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ),
+
+        ClimaticaTextFieldWidget(
+          labelText: l10n.choosePlotChooseNewPlotNameLabel,
+          controller: provider.plotNameController,
+        ),
+
+        const SizedBox(height: 20),
+
+        Row(
           children: [
-            Align(
-              alignment: Alignment.center,
-              child: Container(
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                width: 45,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade400,
-                  borderRadius: BorderRadius.circular(10),
-                ),
+            Expanded(
+              child: ClimaticaTextFieldWidget(
+                labelText: l10n.choosePlotNewPlotAreaLabel,
+                controller: provider.plotPlantingAreaController,
               ),
             ),
 
-            ClimaticaTextFieldWidget(
-              labelText: l10n.choosePlotChooseNewPlotNameLabel,
-              controller: provider.plotNameController,
-            ),
+            const SizedBox(width: 12),
 
-            const SizedBox(height: 20),
-
-            Row(
-              children: [
-                Expanded(
-                  child: ClimaticaTextFieldWidget(
-                    labelText: l10n.choosePlotNewPlotAreaLabel,
-                    controller: provider.plotPlantingAreaController,
+            Expanded(
+              child: TabGroupWidget<PlotMeasurementUnitEnum>(
+                label: l10n.choosePlotUnitOfMeasurementLabel,
+                initialSelectedValue: provider.plotMeasurementUnit,
+                onSelectionChange: (value) {
+                  setState(() {
+                    provider.plotMeasurementUnit = value;
+                  });
+                },
+                children: [
+                  TabGroupButtonWidget<PlotMeasurementUnitEnum>(
+                    label: l10n.choosePlotHectareTypeLabel,
+                    value: PlotMeasurementUnitEnum.hectare,
                   ),
-                ),
-
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: TabGroupWidget<PlotMeasurementUnitEnum>(
-                    label: l10n.choosePlotUnitOfMeasurementLabel,
-                    initialSelectedValue: provider.plotMeasurementUnit,
-                    onSelectionChange: (value) {
-                      setState(() {
-                        provider.plotMeasurementUnit = value;
-                      });
-                    },
-                    children: [
-                      TabGroupButtonWidget<PlotMeasurementUnitEnum>(
-                        label: l10n.choosePlotHectareTypeLabel,
-                        value: PlotMeasurementUnitEnum.hectare,
-                      ),
-                      TabGroupButtonWidget<PlotMeasurementUnitEnum>(
-                        label: l10n.choosePlotBlockTypeLabel,
-                        value: PlotMeasurementUnitEnum.block,
-                      ),
-                    ],
+                  TabGroupButtonWidget<PlotMeasurementUnitEnum>(
+                    label: l10n.choosePlotBlockTypeLabel,
+                    value: PlotMeasurementUnitEnum.block,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
-
-            TabGroupWidget<PlotTenureEnum>(
-              label: l10n.choosePlotLandTenure,
-              initialSelectedValue: PlotTenureEnum.owned,
-              onSelectionChange: (value) {
-                setState(() {
-                  provider.plotTenure = value;
-                });
-              },
-              children: [
-                TabGroupButtonWidget<PlotTenureEnum>(
-                  label: l10n.choosePlotLandTenureOwned,
-                  value: PlotTenureEnum.owned,
-                ),
-
-                TabGroupButtonWidget<PlotTenureEnum>(
-                  label: l10n.choosePlotLandTenureRented,
-                  value: PlotTenureEnum.rented,
-                ),
-
-                TabGroupButtonWidget<PlotTenureEnum>(
-                  label: l10n.choosePlotLandTenureBorrowed,
-                  value: PlotTenureEnum.borrowed,
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
           ],
         ),
+        const SizedBox(height: 20),
+
+        TabGroupWidget<PlotTenureEnum>(
+          label: l10n.choosePlotLandTenure,
+          initialSelectedValue: PlotTenureEnum.owned,
+          onSelectionChange: (value) {
+            setState(() {
+              provider.plotTenure = value;
+            });
+          },
+          children: [
+            TabGroupButtonWidget<PlotTenureEnum>(
+              label: l10n.choosePlotLandTenureOwned,
+              value: PlotTenureEnum.owned,
+            ),
+
+            TabGroupButtonWidget<PlotTenureEnum>(
+              label: l10n.choosePlotLandTenureRented,
+              value: PlotTenureEnum.rented,
+            ),
+
+            TabGroupButtonWidget<PlotTenureEnum>(
+              label: l10n.choosePlotLandTenureBorrowed,
+              value: PlotTenureEnum.borrowed,
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
       ],
     );
   }
