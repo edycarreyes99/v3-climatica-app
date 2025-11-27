@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
+import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-
-// Domain services
-import 'package:v3_climatica_app/domain/services/country_service.dart';
-
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 
 /// Sync stages enum
@@ -20,6 +18,8 @@ enum SyncStage {
 
 class SyncProvider extends ChangeNotifier {
   SyncStage stage = SyncStage.idle;
+  final userService = locator<UserService>();
+  int userOnboardingState = UserOnboardingStateEnum.resgister.value;
 
   /// Sets current sync stage.
   void _setStage(SyncStage newStage) {
@@ -35,6 +35,10 @@ class SyncProvider extends ChangeNotifier {
       _setStage(SyncStage.error);
       return false;
     }
+
+    userOnboardingState =
+        await userService.getUserOnboardingState() ??
+        UserOnboardingStateEnum.resgister.value;
 
     try {
       // Country

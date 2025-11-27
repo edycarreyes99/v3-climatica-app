@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
@@ -22,6 +25,40 @@ class _SyncScreenState extends State<SyncScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startSync();
     });
+  }
+
+  void _handleNavigation() {
+    final syncProvider = locator<SyncProvider>();
+    final state = syncProvider.userOnboardingState;
+
+    if (state == UserOnboardingStateEnum.resgister.value) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => OnboardingScreen()),
+      );
+      return;
+    }
+
+    if (state == UserOnboardingStateEnum.chooseUserType.value) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),
+      );
+      return;
+    }
+
+    if (state == UserOnboardingStateEnum.interest.value) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => InterestScreen()),
+      );
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => MainScreen()),
+    );
   }
 
   Future<void> _startSync() async {
@@ -47,15 +84,7 @@ class _SyncScreenState extends State<SyncScreen> {
 
       if (!mounted) return;
 
-      final omit = prefs.getOmitOnboarding();
-
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (_) => omit ? MainScreen() : const OnboardingScreen(),
-        ),
-        (route) => false,
-      );
+      _handleNavigation();
     } catch (e) {
       if (!mounted) return;
 

@@ -184,8 +184,6 @@ class _InterestScreenState extends State<InterestScreen> {
                       minimumSize: const Size(double.infinity, 55),
                     ),
                     onPressed: () async {
-                      final notif = locator<NotificationService>();
-
                       final crops = provider.selectedCrops;
                       final livestock = provider.selectedBreeds;
                       final pastures = provider.selectedPastures;
