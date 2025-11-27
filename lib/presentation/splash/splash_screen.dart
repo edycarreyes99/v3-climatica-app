@@ -9,6 +9,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
+import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
@@ -89,12 +90,20 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!provider.isSessionValid) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) =>  PhoneRegistrationScreen()),
+        MaterialPageRoute(builder: (_) => PhoneRegistrationScreen()),
       );
+      return;
     }
 
-    if (state == UserOnboardingStateEnum.resgister.value ||
-        state == UserOnboardingStateEnum.chooseUserType.value) {
+    if (state == UserOnboardingStateEnum.resgister.value) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => OnboardingScreen()),
+      );
+      return;
+    }
+
+    if (state == UserOnboardingStateEnum.chooseUserType.value) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),

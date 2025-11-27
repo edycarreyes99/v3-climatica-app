@@ -11,7 +11,6 @@ class UserSession {
 class AuthPreferences {
   static const String _keyToken = 'token';
   static const String _keyIsGlobalAPP = 'isGlobalAPP';
-  static const String _keyOmitOnboarding = 'omitOnboarding';
   static const String _keyinitialSyncCompleted = 'initialSyncCompleted';
   static const String _keyUserId = 'userId';
 
@@ -31,7 +30,6 @@ class AuthPreferences {
 
   // remove session info
   Future<void> clearSession() async {
-    await clearOmitBoarding(); //remove omit info
     await clearInitialSyncCompleted(); //remove initial sync info
     await clearkeyUserId(); // remove userId info
     await _prefs.remove(_keyToken); //Remove session info
@@ -69,21 +67,6 @@ class AuthPreferences {
   }
 
   /// Sets the value of omitOboarding
-  Future<void> setOmitOnboarding(bool value) async {
-    await _prefs.setBool(_keyOmitOnboarding, value);
-  }
-
-  /// get omitOnboarding value
-  bool getOmitOnboarding() {
-    return _prefs.getBool(_keyOmitOnboarding) ?? false;
-  }
-
-  /// Delete the value of isGlobalAPP
-  Future<void> clearOmitBoarding() async {
-    await _prefs.remove(_keyOmitOnboarding);
-  }
-
-  /// Sets the value of omitOboarding
   Future<void> setInitialSyncCompleted(bool value) async {
     await _prefs.setBool(_keyinitialSyncCompleted, value);
   }
@@ -111,6 +94,4 @@ class AuthPreferences {
   Future<void> clearkeyUserId() async {
     await _prefs.remove(_keyUserId);
   }
-
-  
 }

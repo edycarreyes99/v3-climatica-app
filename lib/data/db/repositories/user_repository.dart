@@ -13,20 +13,14 @@ class UserRepository {
   Future<void> insert(UserEntity user) {
     return _dao.insert(user);
   }
-
-  Future<void> updateModified(int userId, bool modified) {
-    return _dao.updateModified(userId, modified);
-  }
-
-  Future<void> updateUserType(int userId, int userTypeId) {
-    return _dao.updateUserType(userId, userTypeId);
-  }
-
-  Future<void> updateUserOnboardingState(int userId, int onboardingState) {
-    return _dao.updateUserOnboardingState(userId, onboardingState);
-  }
-
+  
+  
   Future<int?> getUserOnboardingState(int userId) {
     return _dao.getUserOboardingState(userId);
   }
+
+  Future<void> updateUserInformation(int userId, int userTypeId, int userOnboardingState) {
+    return _dao.updateUserInformation(userId, userTypeId, userOnboardingState);
+  }
+
 }

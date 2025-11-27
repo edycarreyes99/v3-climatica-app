@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
+import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/domain/models/user_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/user_livestock_model.dart';
+import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/models/user_pasture_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
@@ -15,7 +17,7 @@ import 'package:v3_climatica_app/domain/services/user_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum InterestStatus { idle, loading, loaded, error }
+enum InterestStatus { idle, loading, loaded, noInternet, validateError, error }
 
 class InterestProvider extends ChangeNotifier {
   final cropService = locator<CropService>();
@@ -127,15 +129,30 @@ class InterestProvider extends ChangeNotifier {
       _status = InterestStatus.loading;
       notifyListeners();
 
-      await userService.updateUserOnboardingState(
+      if (!await NetworkUtil.hasConnection()) {
+        _status = InterestStatus.noInternet;
+        notifyListeners();
+        return false;
+      }
+      
+      UserModel userModel = await userService.getUser();
+
+      bool result = await userService.updateUserInformation(
+        userModel.userTypeId,
         UserOnboardingStateEnum.completed.value,
       );
 
-      await userService.updateUserInformation();
+      if (!result) {
+        _status = InterestStatus.validateError;
+        notifyListeners();
+        return false;
+      }
 
-      final result = await userService.updateUserInterest();
+      final resultInterest = await userService.updateUserInterest();
 
-      _status = result ? InterestStatus.loaded : InterestStatus.error;
+      _status = resultInterest
+          ? InterestStatus.loaded
+          : InterestStatus.validateError;
       notifyListeners();
 
       return result;

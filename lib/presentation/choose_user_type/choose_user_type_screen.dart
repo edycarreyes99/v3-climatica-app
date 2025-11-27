@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/core/enums/loading_status_enum.dart';
+import 'package:v3_climatica_app/domain/enum/chose_user_status_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -35,17 +35,26 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
     final l10n = notif.l10n;
     final status = provider.status;
 
-    if (status == LoadingStatusEnum.loading) {
+    if (status == ChoseUserStatusEnum.loading) {
       notif.showLoading();
     } else {
-      if (status == LoadingStatusEnum.loaded) {
+      if (status == ChoseUserStatusEnum.loaded) {
         notif.hideLoading();
       }
 
-      if (status == LoadingStatusEnum.error) {
+      if (status == ChoseUserStatusEnum.error) {
         notif.hideLoading();
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
       }
+    }
+    if (status == ChoseUserStatusEnum.noInternet) {
+      notif.hideLoading();
+      notif.showValidationError(
+        title: l10n.noInternet,
+        message: l10n.noInternetMessage,
+        button: l10n.accept,
+        onConfirm: () => {},
+      );
     }
   }
 
@@ -108,7 +117,6 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               for (var userType in userTypes) ...{
                 InkWell(
                   onTap: () async {
-
                     final ok = await provider.updateUserType(
                       userType.userTypeId,
                     );

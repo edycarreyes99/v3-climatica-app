@@ -64,6 +64,16 @@ class _InterestScreenState extends State<InterestScreen> {
         selectedPastures = provider.selectedPastures;
       });
     }
+
+    if (provider.status == InterestStatus.noInternet) {
+      notif.hideLoading();
+      notif.showValidationError(
+        title: l10n.noInternet,
+        message: l10n.noInternetMessage,
+        button: l10n.accept,
+        onConfirm: () => {},
+      );
+    }
   }
 
   @override
@@ -184,9 +194,6 @@ class _InterestScreenState extends State<InterestScreen> {
                       final success = await provider.updateUserInterest();
 
                       if (!success && mounted) {
-                        notif.showSystemError(
-                          l10n.unexpectedErrorOccurredTryAgainLater,
-                        );
                         return;
                       }
 

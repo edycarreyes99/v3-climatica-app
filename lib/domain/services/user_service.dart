@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/domain/models/user_model.dart';
 
 class UserService {
   final UserRepository userRepository;
@@ -29,13 +30,17 @@ class UserService {
     return userRepository.insert(user);
   }
 
-  /// Updates the onboarding state of the authenticated user.
-  Future<bool> updateUserOnboardingState(int state) async {
+  /// Retrieves the onboarding state of the authenticated user.
+  Future<UserModel> getUser() async {
     final userId = authPreferences.getUserId();
-    if (userId == null) return false;
 
-    await userRepository.updateUserOnboardingState(userId, state);
-    return true;
+    UserEntity userEntity = (await userRepository.getById(userId!))!;
+
+    return UserModel(
+      userId: userEntity.userId,
+      userOnboardingState: userEntity.userOnboardingState,
+      userTypeId: userEntity.userTypeId,
+    );
   }
 
   /// Retrieves the onboarding state of the authenticated user.
@@ -46,18 +51,12 @@ class UserService {
     return await userRepository.getUserOnboardingState(userId);
   }
 
-  /// Updates the user type (role or category).
-  Future<bool> updateUserType(int userTypeId) async {
-    final userId = authPreferences.getUserId();
-    if (userId == null) return false;
-
-    await userRepository.updateUserType(userId, userTypeId);
-    return true;
-  }
-
   /// Syncs modified user information to the server.
   /// If success, marks the user as not modified locally.
-  Future<bool> updateUserInformation() async {
+  Future<bool> updateUserInformation(
+    int userTypeId,
+    int userOnboardingState,
+  ) async {
     final userId = authPreferences.getUserId();
     if (userId == null) return false;
 
@@ -65,21 +64,23 @@ class UserService {
     if (user == null) return false;
 
     // Only sync if user is marked as modified
-    if (user.modified && await NetworkUtil.hasConnection()) {
+    if (await NetworkUtil.hasConnection()) {
       final response = await userController.updateUserInformation(
-        userTypeId: user.userStateId,
-        userOnboardingState: user.userOnboardingState,
+        userTypeId: userTypeId,
+        userOnboardingState: userOnboardingState,
       );
 
+      if (!response.success) return false;
       if (response.data == null) return false;
       if (response.errorCode != null) return false;
 
-      if (response.data!) {
-        await userRepository.updateModified(userId, false);
-        return true;
-      } else {
-        return false;
-      }
+      userRepository.updateUserInformation(
+        userId,
+        userTypeId,
+        userOnboardingState,
+      );
+    } else {
+      return false;
     }
 
     return true;
@@ -88,7 +89,7 @@ class UserService {
   /// Sends all user interest selections (crops, livestock, pasture) to the API.
   Future<bool> updateUserInterest() async {
     if (!await NetworkUtil.hasConnection()) {
-      return true;
+      return false;
     }
 
     // Load selections from local DB

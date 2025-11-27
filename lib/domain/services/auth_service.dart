@@ -57,14 +57,6 @@ class AuthService {
     // Save user locally
     await userService.insertUser(newUser);
 
-    // Auto-advance onboarding if needed
-    if (newUser.userOnboardingState ==
-        UserOnboardingStateEnum.resgister.value) {
-      await userService.updateUserOnboardingState(
-        UserOnboardingStateEnum.chooseUserType.value,
-      );
-    }
-
     // Return Session Model
     return response.data;
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/enum/sync_error_enum.dart';
@@ -14,9 +15,10 @@ class SplashProvider extends ChangeNotifier {
   SyncStatusEnum status = SyncStatusEnum.idle;
   SyncErrorEnum? error;
 
-  int userOnboardingState = 0;
+  int userOnboardingState = UserOnboardingStateEnum.resgister.value;
   bool isSessionValid = false;
   bool isGlobalApp = false;
+  bool omitOnboarding = true;
 
   Future<void> init() async {
     final prefs = await AuthPreferences.getInstance();
@@ -28,9 +30,7 @@ class SplashProvider extends ChangeNotifier {
       isSessionValid = true;
       _updateStatus(SyncStatusEnum.validatingSession);
 
-      userOnboardingState = await userService.getUserOnboardingState() ?? 0;
-
-      await Future.delayed(const Duration(milliseconds: 600));
+      userOnboardingState = await userService.getUserOnboardingState() ?? UserOnboardingStateEnum.resgister.value;
 
       _updateStatus(SyncStatusEnum.success);
       return;

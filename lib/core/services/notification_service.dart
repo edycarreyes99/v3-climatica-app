@@ -28,9 +28,6 @@ class NotificationService {
           style: _text.bodyMedium?.copyWith(color: Colors.white),
         ),
         backgroundColor: color ?? _colors.primary,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }

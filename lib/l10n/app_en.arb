@@ -20,7 +20,7 @@
   "pressHere": "press here",
   "connectionError": "Connection Error",
   "noInternet": "No Internet",
-  "noInternetMessage": "No internet connection detected. Please connect and restart the app.",
+  "noInternetMessage": "No internet connection detected. Please connect to the internet and try again.",
   "serverErrorMessage": "There was a problem connecting to the server. Would you like to retry or exit the app?",
   "unexpectedErrorOccurredTryAgainLater": "An unexpected error occurred. Please try again later.",
   "loadingMessage": "Loading... please wait",

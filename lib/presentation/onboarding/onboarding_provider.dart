@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
+import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/domain/models/onboarding_model.dart';
+import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/services/onboarding_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
-enum OnboardingStatus { idle, loading, loaded, skipped, error }
+enum OnboardingStatus {
+  idle,
+  loading,
+  loaded,
+  skipped,
+  noInternet,
+  validateError,
+  error,
+}
 
 class OnboardingProvider extends ChangeNotifier {
   OnboardingStatus _status = OnboardingStatus.idle;
@@ -53,14 +62,23 @@ class OnboardingProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final prefs = await AuthPreferences.getInstance();
-      await prefs.setOmitOnboarding(true);
+      if (!await NetworkUtil.hasConnection()) {
+        _status = OnboardingStatus.noInternet;
+        notifyListeners();
+        return;
+      }
 
-      if (_userOnboardingState == UserOnboardingStateEnum.resgister.value) {
-        userService.updateUserOnboardingState(
-          UserOnboardingStateEnum.chooseUserType.value,
-        );
-        userService.updateUserInformation();
+      UserModel userModel = await userService.getUser();
+
+      bool result = await userService.updateUserInformation(
+        userModel.userTypeId,
+        UserOnboardingStateEnum.chooseUserType.value,
+      );
+
+      if (!result) {
+        _status = OnboardingStatus.error;
+        notifyListeners();
+        return;
       }
 
       _status = OnboardingStatus.skipped;
