@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
 import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
+import 'package:v3_climatica_app/core/utils/snackbar.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
@@ -25,6 +26,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -50,6 +52,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
         const SizedBox(height: 20),
 
         Row(
+          spacing: 12,
           children: [
             Expanded(
               child: ClimaticaTextFieldWidget(
@@ -57,8 +60,6 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
                 controller: provider.plotPlantingAreaController,
               ),
             ),
-
-            const SizedBox(width: 12),
 
             Expanded(
               child: TabGroupWidget<PlotMeasurementUnitEnum>(
@@ -83,6 +84,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
             ),
           ],
         ),
+
         const SizedBox(height: 20),
 
         TabGroupWidget<PlotTenureEnum>(
@@ -111,6 +113,23 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
           ],
         ),
         const SizedBox(height: 20),
+
+        ElevatedButton(
+          onPressed: () {
+            showSnackBar(context: context, message: "Saving plot");
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: theme.colorScheme.primary,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+          ),
+          child: Text(
+            l10n.choosePlotSavePlotButtonText,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.onPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       ],
     );
   }
