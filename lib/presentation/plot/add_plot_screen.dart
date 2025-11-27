@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
 import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
@@ -9,14 +10,9 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen_provider.dart';
 
 class AddPlotScreen extends StatefulWidget {
-  final ScrollController scrollController;
-  final DraggableScrollableController sheetController;
+  final LatLng plotGeoposition;
 
-  const AddPlotScreen({
-    super.key,
-    required this.scrollController,
-    required this.sheetController,
-  });
+  const AddPlotScreen({super.key, required this.plotGeoposition});
 
   @override
   State<AddPlotScreen> createState() => _AddPlotScreenState();
@@ -31,7 +27,6 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     return ListView(
-      controller: widget.scrollController,
       padding: const EdgeInsets.symmetric(horizontal: 15),
       children: [
         Align(

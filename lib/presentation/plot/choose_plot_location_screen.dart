@@ -1,13 +1,17 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/drawer_selection_enum.dart';
 import 'package:v3_climatica_app/core/utils/snackbar.dart';
 import 'package:v3_climatica_app/core/widgets/main_layout_router_widget.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/main_layout_widget.dart';
 import 'package:v3_climatica_app/presentation/plot/add_plot_screen.dart';
 import 'choose_plot_location_screen_provider.dart';
 
@@ -86,50 +90,6 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
     final target = LatLng(dept.latitude, dept.longitude);
     _mapController.move(target, 10.0);
     FocusScope.of(context).unfocus();
-  }
-
-  void _openAddPlotModal(LatLng point) async {
-    FocusScope.of(context).unfocus();
-
-    await Future.delayed(const Duration(milliseconds: 100));
-    if (!mounted) return;
-
-    setState(() {
-      _selectedPosition = point;
-    });
-
-    final DraggableScrollableController sheetController =
-        DraggableScrollableController();
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      enableDrag: false,
-      builder: (BuildContext context) {
-        return DraggableScrollableSheet(
-          controller: sheetController,
-          initialChildSize: 0.15,
-          minChildSize: 0.15,
-          maxChildSize: 0.8,
-          expand: false,
-          snap: true,
-          builder: (BuildContext context, ScrollController scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              ),
-
-              child: AddPlotScreen(
-                scrollController: scrollController,
-                sheetController: sheetController,
-              ),
-            );
-          },
-        );
-      },
-    );
   }
 
   void _showSuccessModal(
@@ -238,7 +198,23 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                       InteractiveFlag.all & ~InteractiveFlag.rotate,
                   onTap: (tapPosition, point) {
                     if (provider.isLoadingLocation) return;
-                    _openAddPlotModal(point);
+                    setState(() {
+                      _selectedPosition = point;
+                    });
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => MainLayoutWidget(
+                          title: l10n.plotInfo,
+                          currentPath: DrawerSelection.home,
+                          showDrawer: false,
+                          child: AddPlotScreen(
+                            plotGeoposition: _selectedPosition!,
+                          ),
+                        ),
+                      ),
+                    );
                   },
                 ),
                 children: [
