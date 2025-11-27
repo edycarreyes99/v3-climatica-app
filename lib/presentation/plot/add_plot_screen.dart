@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
 import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
-import 'package:v3_climatica_app/core/utils/snackbar.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
@@ -56,15 +56,46 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
     return;
   }
 
-  void _savePlot(String savingText) {
+  void _savePlot(
+    String savingText,
+    String savedTitle,
+    String savedMessage,
+  ) async {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
 
-    showSnackBar(context: context, message: savingText);
+    try {
+      final savedPlot = await provider.savePlot();
 
-    _resetFormFields();
+      if (savedPlot != null) {
+        await showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: Text(savedTitle),
+              content: Text(
+                savedMessage.replaceAll(
+                  '@plotName',
+                  '"${provider.plotNameController.text}"',
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: Text(AppLocalizations.of(context)!.close),
+                ),
+              ],
+            );
+          },
+        );
 
-    Navigator.of(context).pop(true);
+        _resetFormFields();
+
+        Navigator.of(context).pop(true);
+      }
+    } catch (error) {
+      rethrow;
+    }
   }
 
   @override
@@ -78,6 +109,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
         if (!didPop) {
           final leave = await _confirmExit();
           if (leave) {
+            _resetFormFields();
             Navigator.of(context).pop();
           }
         }
@@ -102,6 +134,12 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
                   child: ClimaticaTextFieldWidget(
                     labelText: l10n.choosePlotNewPlotAreaLabel,
                     controller: provider.plotPlantingAreaController,
+                    keyboardType: TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
+                    ],
                     validator: (value) => value == null || value.isEmpty
                         ? l10n.requiredField
                         : null,
@@ -157,7 +195,11 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
             ),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () => _savePlot(l10n.savingPlotText),
+              onPressed: () => _savePlot(
+                l10n.savingPlotText,
+                l10n.plotSavedTitle,
+                l10n.plotSavedMessage,
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
                 padding: const EdgeInsets.symmetric(vertical: 14),

@@ -146,6 +146,8 @@
   "plotInfo": "Plot Information",
   "savingPlotText": "Saving plot...",
   "searchDepartmentHintInputText": "Search department...",
+  "plotSavedTitle": "Plot saved",
+  "plotSavedMessage": "Plot @plotName saved correctly",
 
   "alertScreenTitle": "Early warnings",
 

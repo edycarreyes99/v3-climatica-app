@@ -4,34 +4,35 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
 import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
+import 'package:v3_climatica_app/data/db/entities/plot_entity.dart';
+import 'package:v3_climatica_app/data/db/repositories/plot_repository.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/providers/department_provider.dart';
+import 'package:v3_climatica_app/domain/providers/plot_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 class ChoosePlotLocationScreenProvider extends ChangeNotifier {
   bool _isLoadingLocation = false;
   bool _isLoadingDepartments = false;
 
-  List<DepartmentModel> _allDepartments = [];
-  List<DepartmentModel> _filteredDepartmentList = [];
-
-  LatLng? _currentLocation;
-
   bool get isLoadingLocation => _isLoadingLocation;
 
   bool get isLoadingDepartments => _isLoadingDepartments;
+  List<DepartmentModel> _allDepartments = [];
+  List<DepartmentModel> _filteredDepartmentList = [];
 
   List<DepartmentModel> get filteredDepartmentList => _filteredDepartmentList;
+  LatLng? _currentLocation;
 
   LatLng? get currentLocation => _currentLocation;
-
-  DepartmentProvider departmentProvider = locator<DepartmentProvider>();
+  PlotMeasurementUnitEnum plotMeasurementUnit = PlotMeasurementUnitEnum.hectare;
+  PlotTenureEnum plotTenure = PlotTenureEnum.owned;
+  final DepartmentProvider _departmentProvider = locator<DepartmentProvider>();
+  final PlotProvider _plotProvider = locator<PlotProvider>();
 
   final TextEditingController plotNameController = TextEditingController();
   final TextEditingController plotPlantingAreaController =
       TextEditingController();
-  PlotMeasurementUnitEnum plotMeasurementUnit = PlotMeasurementUnitEnum.hectare;
-  PlotTenureEnum plotTenure = PlotTenureEnum.owned;
 
   Future<LatLng?> getUserLocation() async {
     _isLoadingLocation = true;
@@ -81,11 +82,11 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await departmentProvider.loadDepartment();
-      _allDepartments = departmentProvider.departmentList;
+      await _departmentProvider.loadDepartment();
+      _allDepartments = _departmentProvider.departmentList;
       _filteredDepartmentList = List.from(_allDepartments);
     } catch (error) {
-      debugPrint("Error loading departments: $error");
+      rethrow;
     } finally {
       _isLoadingDepartments = false;
       notifyListeners();
@@ -103,5 +104,21 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
           .toList();
     }
     notifyListeners();
+  }
+
+  Future<int?> savePlot() {
+    try {
+      final plot = PlotEntity(
+        lat: _currentLocation!.latitude,
+        long: _currentLocation!.longitude,
+        name: plotNameController.text,
+        plantingArea: double.parse(plotPlantingAreaController.text),
+        unitOfMeasurement: plotMeasurementUnit.value,
+        tenure: plotTenure.value,
+      );
+      return _plotProvider.insertPlot(plot);
+    } catch (e) {
+      rethrow;
+    }
   }
 }

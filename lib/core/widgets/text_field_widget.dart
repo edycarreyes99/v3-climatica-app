@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 
@@ -18,6 +19,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
   final VoidCallback? onTap;
   final TextStyle? textLabelStyle;
   final double spacing;
+  final List<TextInputFormatter>? inputFormatters;
 
   ClimaticaTextFieldWidget({
     super.key,
@@ -41,6 +43,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
     this.onTap,
     this.textLabelStyle,
     this.spacing = 6,
+    this.inputFormatters,
   }) : super(
          autovalidateMode: AutovalidateMode.onUserInteraction,
          builder: (FormFieldState<String> state) {
@@ -72,6 +75,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
                      maxLines: maxLines,
                      minLines: minLines,
                      readOnly: readOnly,
+                     inputFormatters: inputFormatters,
                      onTap: onTap,
                      enabled: enabled,
                      decoration: InputDecoration(

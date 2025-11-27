@@ -143,6 +143,8 @@
   "searchDepartmentHintInputText": "Buscar departamento...",
   "plotInfo": "Información de la parcela",
   "savingPlotText": "Guardando parcela...",
+  "plotSavedTitle": "Parcela guardada",
+  "plotSavedMessage": "Parcela @plotName guardada correctamente",
 
   "alertScreenTitle": "Alertas tempranas",
 

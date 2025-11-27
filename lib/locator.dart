@@ -30,6 +30,7 @@ import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/plot_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
@@ -44,10 +45,12 @@ import 'package:v3_climatica_app/data/db/repositories/country_service_repository
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/plot_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
 import 'package:v3_climatica_app/domain/providers/department_provider.dart';
+import 'package:v3_climatica_app/domain/providers/plot_provider.dart';
 import 'package:v3_climatica_app/domain/providers/user_provider.dart';
 import 'package:v3_climatica_app/domain/providers/country_provider.dart';
 import 'package:v3_climatica_app/domain/providers/crop_provider.dart';
@@ -139,6 +142,8 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton<DepartmentDao>(() =>
   database.departmentDao);
+  locator.registerLazySingleton<PlotDao>(() =>
+  database.plotDao);
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -155,6 +160,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserPastureRepository(locator()));
   locator.registerLazySingleton(() => CountryServiceRepository(locator()));
   locator.registerLazySingleton(() => DepartmentRepository(locator()));
+  locator.registerLazySingleton(() => PlotRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -269,6 +275,9 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<ChoosePlotLocationScreenProvider>(() =>
       ChoosePlotLocationScreenProvider(),);
+
+  locator.registerLazySingleton<PlotProvider>(() =>
+      PlotProvider(plotRepository: locator()),);
 
   // Wait for all async singletons to be ready
   await locator.allReady();
