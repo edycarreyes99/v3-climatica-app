@@ -9,7 +9,7 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
-import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -21,7 +21,7 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
-  final onboardingProvider = locator<OnboardingScreenProvider>();
+  final onboardingProvider = locator<OnboardingProvider>();
   int _currentPage = 0;
 
   @override

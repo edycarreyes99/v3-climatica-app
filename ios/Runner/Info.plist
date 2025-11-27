@@ -47,12 +47,5 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
-		<key>NSAllowsArbitraryLoads</key> 
-    	<true/>
-		<key>UIBackgroundModes</key>
-		<array>
-    		<string>processing</string>
-    		<string>fetch</string>
-		</array>
 	</dict>
 </plist>

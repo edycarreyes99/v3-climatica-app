@@ -1,33 +1,73 @@
+import 'package:dio/dio.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_response.dart';
-import 'package:v3_climatica_app/data/api/services/auth_service.dart';
 
 class AuthController {
-  final AuthService api;
+  final Dio dio;
 
-  AuthController({required this.api});
+  AuthController({required this.dio});
 
+  /// Sends OTP code to the specified phone number.
   Future<SendOtpResponse> sendOtp({
     required String countryCode,
     required String phone,
   }) async {
     try {
-      return await api.sendOtp(countryCode, phone);
+      final data = {
+        'countryCode': countryCode,
+        'phoneNumber': phone,
+      };
+
+      final response = await dio.post(
+        '/authentication/sendOtp',
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      return SendOtpResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      throw Exception('Request failed (HTTP $status): ${e.message}');
     } catch (e) {
-      rethrow;
+      throw Exception('Parsing failed: $e');
     }
   }
 
+  /// Verifies OTP code for the specified phone number.
   Future<VerifyOtpResponse> verifyOtp({
     required String countryCode,
     required String phone,
-    required String code
+    required String code,
   }) async {
     try {
-      return await api.verifyOtp(countryCode, phone,code);
+      final data = {
+        'countryCode': countryCode,
+        'phoneNumber': phone,
+        'codeOtp': code,
+      };
+
+      final response = await dio.post(
+        '/authentication/verifyOtp',
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      return VerifyOtpResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      throw Exception('Request failed (HTTP $status): ${e.message}');
     } catch (e) {
-      rethrow;
+      throw Exception('Parsing failed: $e');
     }
   }
-  
 }

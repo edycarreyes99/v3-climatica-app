@@ -13,7 +13,7 @@ import 'locator.dart';
 import 'l10n/app_localizations.dart';
 import 'presentation/main_screen.dart';
 import 'presentation/root_page.dart';
-import 'presentation/sync_screen.dart';
+import 'presentation/sycn/sync_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

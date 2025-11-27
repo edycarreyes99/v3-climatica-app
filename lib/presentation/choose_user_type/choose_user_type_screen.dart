@@ -6,7 +6,7 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
@@ -17,12 +17,12 @@ class ChooseUserTypeScreen extends StatefulWidget {
 }
 
 class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
-  late final ChooseUserTypeScreenProvider provider;
+  late final ChooseUserTypeProvider provider;
 
   @override
   void initState() {
     super.initState();
-    provider = locator<ChooseUserTypeScreenProvider>();
+    provider = locator<ChooseUserTypeProvider>();
 
     provider.addListener(_providerListener);
     provider.fetchUserTypeData();

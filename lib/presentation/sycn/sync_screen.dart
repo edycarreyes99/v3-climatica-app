@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/main_screen.dart';
+import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
+
+class SyncScreen extends StatefulWidget {
+  final bool forceSync;
+
+  const SyncScreen({super.key, required this.forceSync});
+
+  @override
+  State<SyncScreen> createState() => _SyncScreenState();
+}
+
+class _SyncScreenState extends State<SyncScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _startSync();
+    });
+  }
+
+  Future<void> _startSync() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final syncProvider = locator<SyncProvider>();
+      bool result = await syncProvider.syncInitialCatalogs();
+
+      if (!result) {
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.unexpectedErrorOccurredTryAgainLater),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      final prefs = await AuthPreferences.getInstance();
+      await prefs.setInitialSyncCompleted(true);
+
+      if (!mounted) return;
+
+      final omit = prefs.getOmitOnboarding();
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => omit ? MainScreen() : const OnboardingScreen(),
+        ),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.unexpectedErrorOccurredTryAgainLater),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return PopScope(
+      canPop: !widget.forceSync,
+      child: Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 20),
+              Text(l10n.syncScreenDataSynchronization),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

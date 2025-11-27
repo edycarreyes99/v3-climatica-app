@@ -1,17 +1,22 @@
+import 'package:dio/dio.dart';
 import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
-import 'package:v3_climatica_app/data/api/services/country_service.dart';
 
 class CountryController {
-  final CountryService api;
+  final Dio dio;
 
-  CountryController({required this.api});
+  CountryController({required this.dio});
 
+  /// Calls the API endpoint to sync country catalog.
   Future<CountrySyncResponse> syncCountry() async {
     try {
-      final result = await api.syncCountry();
-      return result;
+      final response = await dio.get('/country/syncCountry');
+
+      return CountrySyncResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      throw Exception('Country sync failed (HTTP $status): ${e.message}');
     } catch (e) {
-      rethrow;
+      throw Exception('Parsing failed: $e');
     }
   }
 }

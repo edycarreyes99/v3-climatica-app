@@ -8,7 +8,7 @@ import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/interest/interest_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
@@ -31,12 +31,12 @@ class _InterestScreenState extends State<InterestScreen> {
   List<LivestockModel> selectedBreeds = [];
   List<PastureModel> selectedPastures = [];
 
-  late InterestScreenProvider provider;
+  late InterestProvider provider;
 
   @override
   void initState() {
     super.initState();
-    provider = locator<InterestScreenProvider>();
+    provider = locator<InterestProvider>();
     provider.addListener(_providerListener);
     provider.loadData();
   }

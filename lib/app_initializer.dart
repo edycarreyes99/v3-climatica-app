@@ -1,7 +1,6 @@
 import 'package:devicelocale/devicelocale.dart';
 import 'package:v3_climatica_app/core/enums/country_code_enum.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
-import 'package:v3_climatica_app/tool/background/background_service.dart';
 
 class AppInitializer {
   /// Executes the app’s initial configuration.
@@ -26,9 +25,6 @@ class AppInitializer {
 
       // Save the value in SharedPreferences
       await authPrefs.setIsGlobalAPP(isGlobal);
-
-      // set service bacground change conetivity
-      await initializeBackgroundService();
 
     } catch (e) {
       // Handle initialization errors if needed

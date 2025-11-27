@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
+import 'package:v3_climatica_app/domain/models/crop_model.dart';
+import 'package:v3_climatica_app/domain/models/livestock_model.dart';
+import 'package:v3_climatica_app/domain/models/pasture_model.dart';
+import 'package:v3_climatica_app/domain/models/user_crop_model.dart';
+import 'package:v3_climatica_app/domain/models/user_livestock_model.dart';
+import 'package:v3_climatica_app/domain/models/user_pasture_model.dart';
+import 'package:v3_climatica_app/domain/services/crop_service.dart';
+import 'package:v3_climatica_app/domain/services/livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_service.dart';
+import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/user_livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/user_pasture_service.dart';
+import 'package:v3_climatica_app/domain/services/user_service.dart';
+import 'package:v3_climatica_app/locator.dart';
+
+enum InterestStatus { idle, loading, loaded, error }
+
+class InterestProvider extends ChangeNotifier {
+  final cropService = locator<CropService>();
+  final livestockService = locator<LivestockService>();
+  final pastureService = locator<PastureService>();
+
+  final userCropService = locator<UserCropService>();
+  final userLivestockService = locator<UserLivestockService>();
+  final userPastureService = locator<UserPastureService>();
+  final userService = locator<UserService>();
+
+  InterestStatus _status = InterestStatus.idle;
+  InterestStatus get status => _status;
+
+  bool get isLoading => _status == InterestStatus.loading;
+
+  List<CropModel> crops = [];
+  List<LivestockModel> livestock = [];
+  List<PastureModel> pastures = [];
+
+  List<CropModel> selectedCrops = [];
+  List<LivestockModel> selectedBreeds = [];
+  List<PastureModel> selectedPastures = [];
+
+  Future<void> loadData() async {
+    _status = InterestStatus.loading;
+    notifyListeners();
+
+    try {
+      // Load each provider from local DB
+      crops = await cropService.loadCrop();
+      livestock = await livestockService.loadLivestock();
+      pastures = await pastureService.loadPasture();
+
+      List<UserCropModel> userCrop = await userCropService.loadUserCrop();
+      List<UserLivestockModel> userLivestock = await userLivestockService
+          .loadUserLivestock();
+      List<UserPastureModel> userPasture = await userPastureService
+          .loadUserPasture();
+
+      final selectedCropIds = userCrop.map((e) => e.cropId).toList();
+      selectedCrops = crops
+          .where((c) => selectedCropIds.contains(c.cropId))
+          .toList();
+
+      final selectedLivestockIds = userLivestock
+          .map((e) => e.livestockId)
+          .toList();
+      selectedBreeds = livestock
+          .where((l) => selectedLivestockIds.contains(l.livestockId))
+          .toList();
+
+      final selectedPastureIds = userPasture.map((e) => e.pastureId).toList();
+      selectedPastures = pastures
+          .where((p) => selectedPastureIds.contains(p.pastureId))
+          .toList();
+
+      _status = InterestStatus.loaded;
+    } catch (e) {
+      _status = InterestStatus.error;
+    }
+
+    notifyListeners();
+  }
+
+  Future<bool> updateSelectedPastures(List<PastureModel> selected) async {
+    try {
+      final ids = selected.map((e) => e.pastureId).toList();
+      final result = await userPastureService.updateUserPasture(ids);
+      selectedPastures = selected;
+      notifyListeners();
+
+      return result;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> updateSelectedCrops(List<CropModel> selected) async {
+    try {
+      final ids = selected.map((e) => e.cropId).toList();
+      final result = await userCropService.updateUserCrop(ids);
+      selectedCrops = selected;
+      notifyListeners();
+
+      return result;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> updateSelectedLivestock(List<LivestockModel> selected) async {
+    try {
+      final ids = selected.map((e) => e.livestockId).toList();
+
+      final result = await userLivestockService.updateUserLivestock(ids);
+
+      selectedBreeds = selected;
+      notifyListeners();
+
+      return result;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> updateUserInterest() async {
+    try {
+      _status = InterestStatus.loading;
+      notifyListeners();
+
+      await userService.updateUserOnboardingState(
+        UserOnboardingStateEnum.completed.value,
+      );
+
+      await userService.updateUserInformation();
+
+      final result = await userService.updateUserInterest();
+
+      _status = result ? InterestStatus.loaded : InterestStatus.error;
+      notifyListeners();
+
+      return result;
+    } catch (_) {
+      _status = InterestStatus.error;
+      notifyListeners();
+      return false;
+    }
+  }
+}
