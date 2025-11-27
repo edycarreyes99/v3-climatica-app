@@ -27,6 +27,7 @@
   "loadingMessage": "Loading... please wait",
   "privacyPolicyTitle": "Policies and terms of use",
   "gettingYourCurrentLocation": "Getting your current location...",
+  "selectAnOption" : "Select an option...",
 
   "locationPermissionTitle": "Location required",
   "locationPermissionMessage": "We need access to your location to continue.",
