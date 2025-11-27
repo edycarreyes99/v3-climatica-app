@@ -29,6 +29,8 @@
   "gettingYourCurrentLocation": "Getting your current location...",
   "selectAnOption" : "Select an option...",
   "requiredField": "This field is required",
+  "confirmNavigationTitle": "Confirm navigation",
+  "confirmNavigationMessage": "Are you sure you want to leave without saving changes?",
 
   "locationPermissionTitle": "Location required",
   "locationPermissionMessage": "We need access to your location to continue.",

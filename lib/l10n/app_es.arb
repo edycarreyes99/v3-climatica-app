@@ -29,6 +29,8 @@
   "gettingYourCurrentLocation": "Obteniendo tu ubicación actual...",
   "selectAnOption" : "Seleccione una opción...",
   "requiredField": "Este campo es requerido",
+  "confirmNavigationTitle": "Confirmar navegación",
+  "confirmNavigationMessage": "¿Está seguro que quiere salir sin guardar los cambios?",
 
   "locationPermissionTitle": "Ubicación requerida",
   "locationPermissionMessage": "Necesitamos acceder a tu ubicación para continuar.",
