@@ -28,6 +28,7 @@
   "privacyPolicyTitle": "Políticas y términos de uso",
   "gettingYourCurrentLocation": "Obteniendo tu ubicación actual...",
   "selectAnOption" : "Seleccione una opción...",
+  "requiredField": "Este campo es requerido",
 
   "locationPermissionTitle": "Ubicación requerida",
   "locationPermissionMessage": "Necesitamos acceder a tu ubicación para continuar.",
@@ -139,6 +140,7 @@
   "choosePlotSelectedLocation": "Ubicación seleccionada:",
   "searchDepartmentHintInputText": "Buscar departamento...",
   "plotInfo": "Información de la parcela",
+  "savingPlotText": "Guardando parcela...",
 
   "alertScreenTitle": "Alertas tempranas",
 

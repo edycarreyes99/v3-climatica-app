@@ -28,6 +28,7 @@
   "privacyPolicyTitle": "Policies and terms of use",
   "gettingYourCurrentLocation": "Getting your current location...",
   "selectAnOption" : "Select an option...",
+  "requiredField": "This field is required",
 
   "locationPermissionTitle": "Location required",
   "locationPermissionMessage": "We need access to your location to continue.",
@@ -141,6 +142,7 @@
   "choosePlotSelectedLocation": "Selected location:",
   "choosePlotSelectedLocation": "Selected location:",
   "plotInfo": "Plot Information",
+  "savingPlotText": "Saving plot...",
   "searchDepartmentHintInputText": "Search department...",
 
   "alertScreenTitle": "Early warnings",
