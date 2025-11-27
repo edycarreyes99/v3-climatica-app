@@ -152,10 +152,11 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Image.asset(
-                            userType.imageUrl,
+                          child: CachedImageWidget(
+                            path: userType.imageUrl,
                             height: 160,
                             fit: BoxFit.fitWidth,
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         Expanded(
