@@ -6,18 +6,23 @@ class UserRepository {
 
   UserRepository(this._dao);
 
-  Future<UserEntity?> getById({required int userId}) {
+  Future<UserEntity?> getById(int userId) {
     return _dao.getById(userId);
   }
 
-  Future<void> insert({required UserEntity user}) {
+  Future<void> insert(UserEntity user) {
     return _dao.insert(user);
   }
 
-  Future<void> updateMyUserType({
-    required int userTypeId,
-    required int userId,
-  }) {
-    return _dao.updateMyUserType(userTypeId, userId);
+  Future<int?> getUserOnboardingState(int userId) {
+    return _dao.getUserOboardingState(userId);
+  }
+
+  Future<void> updateUserInformation(
+    int userId,
+    int userTypeId,
+    int userOnboardingState,
+  ) {
+    return _dao.updateUserInformation(userTypeId, userOnboardingState, userId);
   }
 }

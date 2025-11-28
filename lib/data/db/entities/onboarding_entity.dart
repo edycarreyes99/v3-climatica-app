@@ -6,7 +6,7 @@ import 'package:floor/floor.dart';
 class OnboardingEntity {
   // onboardingId
   @PrimaryKey(autoGenerate: true)
-  final int? onboardingId;
+  final int onboardingId;
 
   /// is Titlte of boarding
   final String title;
@@ -18,7 +18,7 @@ class OnboardingEntity {
   final String image;
 
   OnboardingEntity({
-    this.onboardingId,
+    required this.onboardingId,
     required this.title,
     required this.description,
     required this.image,

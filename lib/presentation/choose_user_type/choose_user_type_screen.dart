@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/core/enums/loading_status_enum.dart';
-import 'package:v3_climatica_app/core/utils/modals.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/domain/enum/chose_user_status_enum.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
@@ -18,36 +18,52 @@ class ChooseUserTypeScreen extends StatefulWidget {
 }
 
 class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
-  late final ChooseUserTypeScreenProvider provider;
+  late final ChooseUserTypeProvider provider;
 
   @override
   void initState() {
     super.initState();
-    provider = locator<ChooseUserTypeScreenProvider>();
+    provider = locator<ChooseUserTypeProvider>();
 
     provider.addListener(_providerListener);
     provider.fetchUserTypeData();
   }
 
-  void _providerListener() {
+  void _providerListener() async {
     if (!mounted) return;
 
+    final notif = locator<NotificationService>();
+    final l10n = notif.l10n;
     final status = provider.status;
 
-    if (status == LoadingStatusEnum.loading) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        showLoadingModal(context: context);
-      });
-    } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        hideLoadingModal(context: context);
-      });
+    switch (status) {
+      case ChoseUserStatusEnum.loading:
+        notif.showLoading();
+        break;
 
-      if (status == LoadingStatusEnum.error) {
+      case ChoseUserStatusEnum.loaded:
+        notif.hideLoading();
+        break;
+
+      case ChoseUserStatusEnum.error:
+        notif.hideLoading();
+        notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+        break;
+
+      case ChoseUserStatusEnum.noInternet:
+        notif.hideLoading();
+
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          showErrorModal(context: context);
+          notif.showValidationError(
+            title: l10n.noInternet,
+            message: l10n.noInternetMessage,
+            button: l10n.accept,
+          );
         });
-      }
+        break;
+
+      default:
+        break;
     }
   }
 
@@ -110,15 +126,21 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               for (var userType in userTypes) ...{
                 InkWell(
                   onTap: () async {
-                    final ok = await provider.updateMyUserType(
+                    final ok = await provider.updateUserType(
                       userType.userTypeId,
                     );
-
                     if (ok && mounted) {
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (_) => InterestScreen()),
-                        (_) => false,
-                      );
+                      final notif = locator<NotificationService>();
+                      notif.hideLoading();
+
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (_) => const InterestScreen(),
+                          ),
+                          (_) => false,
+                        );
+                      });
                     }
                   },
                   child: Container(

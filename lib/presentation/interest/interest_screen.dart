@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/interest/interest_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main_screen.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 
 class InterestScreen extends StatefulWidget {
   const InterestScreen({super.key});
@@ -20,21 +23,72 @@ class InterestScreen extends StatefulWidget {
 class _InterestScreenState extends State<InterestScreen> {
   int currentIndex = 0;
 
-  String cropQuery = "";
-  String breedQuery = "";
-  String pastureQuery = "";
+  bool showSearch = false;
+
+  String query = "";
 
   List<CropModel> selectedCrops = [];
   List<LivestockModel> selectedBreeds = [];
   List<PastureModel> selectedPastures = [];
 
-  late InterestScreenProvider provider;
+  late InterestProvider provider;
 
   @override
   void initState() {
     super.initState();
-    provider = locator<InterestScreenProvider>();
+    provider = locator<InterestProvider>();
+    provider.addListener(_providerListener);
     provider.loadData();
+  }
+
+  void _providerListener() async {
+    if (!mounted) return;
+
+    final notif = locator<NotificationService>();
+    final l10n = notif.l10n;
+    final status = provider.status;
+
+    switch (status) {
+      case InterestStatus.loading:
+        notif.showLoading();
+        break;
+
+      case InterestStatus.loaded:
+        notif.hideLoading();
+
+        setState(() {
+          selectedCrops = provider.selectedCrops;
+          selectedBreeds = provider.selectedBreeds;
+          selectedPastures = provider.selectedPastures;
+        });
+        break;
+
+      case InterestStatus.error:
+        notif.hideLoading();
+        notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+        break;
+
+      case InterestStatus.noInternet:
+        notif.hideLoading();
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          notif.showValidationError(
+            title: l10n.noInternet,
+            message: l10n.noInternetMessage,
+            button: l10n.accept,
+          );
+        });
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  @override
+  void dispose() {
+    provider.removeListener(_providerListener);
+    super.dispose();
   }
 
   @override
@@ -45,19 +99,65 @@ class _InterestScreenState extends State<InterestScreen> {
     return AnimatedBuilder(
       animation: provider,
       builder: (_, __) {
-        if (provider.isLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
         return Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
           body: SafeArea(
             child: Column(
               children: [
-                Text(
-                  l10n.interestScreenTitle,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  child: SizedBox(
+                    height: 46,
+                    child: Stack(
+                      alignment: Alignment.centerLeft,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.interestScreenTitle,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.search, size: 26),
+                              onPressed: () {
+                                setState(() {
+                                  showSearch = true;
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                        if (showSearch)
+                          Positioned.fill(
+                            child: SearchBarFloatingWidget(
+                              hintText: currentIndex == 0
+                                  ? l10n.interestScreenSearchCrops
+                                  : currentIndex == 1
+                                  ? l10n.interestScreenSearchBreeds
+                                  : l10n.interestScreenSearchPastures,
+                              onChanged: (value) {
+                                setState(() {
+                                  query = value;
+                                });
+                              },
+                              onClose: () {
+                                setState(() {
+                                  showSearch = false;
+                                  query = "";
+                                });
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
 
@@ -70,12 +170,6 @@ class _InterestScreenState extends State<InterestScreen> {
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
-                    switchInCurve: Curves.easeIn,
-                    switchOutCurve: Curves.easeOut,
-                    transitionBuilder: (child, animation) =>
-                        FadeTransition(opacity: animation, child: child),
-                    layoutBuilder: (currentChild, previousChildren) =>
-                        currentChild!,
                     child: KeyedSubtree(
                       key: ValueKey(currentIndex),
                       child: _buildSection(currentIndex, l10n),
@@ -89,11 +183,35 @@ class _InterestScreenState extends State<InterestScreen> {
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 55),
                     ),
-                    onPressed: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(builder: (_) => MainScreen()),
-                      );
+                    onPressed: () async {
+                      final crops = provider.selectedCrops;
+                      final livestock = provider.selectedBreeds;
+                      final pastures = provider.selectedPastures;
+
+                      final hasAnySelection =
+                          crops.isNotEmpty ||
+                          livestock.isNotEmpty ||
+                          pastures.isNotEmpty;
+
+                      if (!hasAnySelection) {
+                        await _showNoSelectionModal();
+                        return;
+                      }
+
+                      final success = await provider.updateUserInterest();
+
+                      if (!success && mounted) {
+                        return;
+                      }
+
+                      if (success && mounted) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (_) => MainScreen()),
+                          );
+                        });
+                      }
                     },
                     child: Text(l10n.btnContinue),
                   ),
@@ -110,12 +228,13 @@ class _InterestScreenState extends State<InterestScreen> {
     final bool active = currentIndex == index;
     final theme = Theme.of(context);
 
-    // build final label: "Crops (3)"
-    final String finalTitle = count > 0 ? "$title ($count)" : title;
-
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => currentIndex = index),
+        onTap: () {
+          setState(() {
+            currentIndex = index;
+          });
+        },
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
@@ -126,7 +245,7 @@ class _InterestScreenState extends State<InterestScreen> {
           ),
           alignment: Alignment.center,
           child: Text(
-            finalTitle,
+            count > 0 ? "$title ($count)" : title,
             style: TextStyle(
               color: active
                   ? theme.colorScheme.onPrimary
@@ -160,11 +279,21 @@ class _InterestScreenState extends State<InterestScreen> {
         return _buildTab<CropModel>(
           key: const ValueKey("crops"),
           hint: l10n.interestScreenSearchCrops,
-          query: cropQuery,
-          onQueryChanged: (v) => setState(() => cropQuery = v),
+          query: query,
+          onQueryChanged: (v) => setState(() => query = v),
           list: provider.crops,
           selected: selectedCrops,
-          onChanged: (v) => setState(() => selectedCrops = v),
+          onChanged: (v) async {
+            setState(() => selectedCrops = v);
+
+            final success = await provider.updateSelectedCrops(v);
+
+            if (!success && mounted) {
+              locator<NotificationService>().showSystemError(
+                l10n.unexpectedErrorOccurredTryAgainLater,
+              );
+            }
+          },
           emptyMessage: l10n.interestScreennoCropFound,
         );
 
@@ -172,24 +301,43 @@ class _InterestScreenState extends State<InterestScreen> {
         return _buildTab<LivestockModel>(
           key: const ValueKey("breeds"),
           hint: l10n.interestScreenSearchBreeds,
-          query: breedQuery,
-          onQueryChanged: (v) => setState(() => breedQuery = v),
+          query: query,
+          onQueryChanged: (v) => setState(() => query = v),
           list: provider.livestock,
           selected: selectedBreeds,
-          onChanged: (v) => setState(() => selectedBreeds = v),
+          onChanged: (v) async {
+            setState(() => selectedBreeds = v);
+
+            final success = await provider.updateSelectedLivestock(v);
+
+            if (!success && mounted) {
+              locator<NotificationService>().showSystemError(
+                l10n.unexpectedErrorOccurredTryAgainLater,
+              );
+            }
+          },
           emptyMessage: l10n.interestScreenNoLivestockFound,
         );
 
-      case 2:
       default:
         return _buildTab<PastureModel>(
           key: const ValueKey("pastures"),
           hint: l10n.interestScreenSearchPastures,
-          query: pastureQuery,
-          onQueryChanged: (v) => setState(() => pastureQuery = v),
+          query: query,
+          onQueryChanged: (v) => setState(() => query = v),
           list: provider.pastures,
           selected: selectedPastures,
-          onChanged: (v) => setState(() => selectedPastures = v),
+          onChanged: (v) async {
+            setState(() => selectedPastures = v);
+
+            final success = await provider.updateSelectedPastures(v);
+
+            if (!success && mounted) {
+              locator<NotificationService>().showSystemError(
+                l10n.unexpectedErrorOccurredTryAgainLater,
+              );
+            }
+          },
           emptyMessage: l10n.interestScreenNoPastureFound,
         );
     }
@@ -211,17 +359,6 @@ class _InterestScreenState extends State<InterestScreen> {
       key: key,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: hint,
-                prefixIcon: const Icon(Icons.search),
-              ),
-              onChanged: onQueryChanged,
-            ),
-          ),
-
           Expanded(
             child: GroupedSelectorWidget<T>(
               items: list,
@@ -229,6 +366,7 @@ class _InterestScreenState extends State<InterestScreen> {
               multiSelect: true,
               initialSelected: selected,
               emptyMessage: emptyMessage,
+              selectionColor: theme.colorScheme.primary,
               getId: (i) {
                 if (i is CropModel) return i.cropId.toString();
                 if (i is LivestockModel) return i.livestockId.toString();
@@ -240,15 +378,6 @@ class _InterestScreenState extends State<InterestScreen> {
                 if (i is LivestockModel) return i.name;
                 if (i is PastureModel) return i.name;
                 return "";
-              },
-              isSvg: (i) {
-                final url = (i is CropModel)
-                    ? i.imageUrl
-                    : (i is LivestockModel)
-                    ? i.imageUrl
-                    : (i as PastureModel).imageUrl;
-
-                return url.toLowerCase().endsWith(".svg");
               },
               getImage: (i) {
                 final url = (i is CropModel)
@@ -279,6 +408,90 @@ class _InterestScreenState extends State<InterestScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _showNoSelectionModal() async {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
+    return showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) {
+        return Dialog(
+          backgroundColor: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(32),
+          ),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // ---- SVG ----
+                SvgPicture.asset(
+                  'assets/svg/interest_required.svg',
+                  width: 260,
+                  height: 160,
+                  fit: BoxFit.contain,
+                ),
+
+                const SizedBox(height: 24),
+
+                // ---- TITLE ----
+                Text(
+                  l10n.interestNoSelectionTitle,
+                  textAlign: TextAlign.center,
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colors.primary,
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                // ---- BUTTON ----
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(40),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(
+                      l10n.interestNoSelectionButton,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colors.onPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                // ---- DESCRIPTION ----
+                Text(
+                  l10n.interestNoSelectionDescription,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

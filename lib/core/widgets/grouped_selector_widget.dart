@@ -22,9 +22,6 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
   /// Image widget builder (can be SVG/PNG/custom widget)
   final Widget Function(T item) getImage;
 
-  /// is svg image
-  final bool Function(T item)? isSvg;
-
   /// Callback triggered on selection change
   final Function(List<T>) onSelectionChanged;
 
@@ -61,7 +58,6 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
     this.checkColor = Colors.orange,
     this.groupSeparator,
     this.groupHeaderBuilder,
-    this.isSvg,
   });
 
   @override
@@ -79,6 +75,15 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
   void initState() {
     super.initState();
     _selected = [...widget.initialSelected];
+  }
+
+  @override
+  void didUpdateWidget(covariant GroupedSelectorWidget<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.initialSelected != widget.initialSelected) {
+      _selected = [...widget.initialSelected];
+    }
   }
 
   bool _isSelected(T item) =>
@@ -104,10 +109,12 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
   Widget build(BuildContext context) {
     // filterted items según searchText
     final filtered = widget.items
-        .where((e) => widget
-            .getName(e)
-            .toLowerCase()
-            .contains(widget.searchText.toLowerCase()))
+        .where(
+          (e) => widget
+              .getName(e)
+              .toLowerCase()
+              .contains(widget.searchText.toLowerCase()),
+        )
         .toList();
 
     if (filtered.isEmpty) {
@@ -144,8 +151,10 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                     padding: const EdgeInsets.only(left: 18, top: 6, bottom: 6),
                     child: Text(
                       entry.key,
-                      style:
-                          const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
 
@@ -169,7 +178,9 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
 
                 final selected = _isSelected(item);
                 final bool isPressed = _pressedItem == item;
-                final double opacity = isPressed ? 0.5 : 1.0; // TouchableOpacity effect
+                final double opacity = isPressed
+                    ? 0.5
+                    : 1.0; // TouchableOpacity effect
 
                 return GestureDetector(
                   onTapDown: (_) {
@@ -177,7 +188,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                   },
 
                   onTapUp: (_) {
-                    // keep opacity visible briefly (like RN)
+                    // keep opacity visible
                     Future.delayed(const Duration(milliseconds: 250), () {
                       if (mounted && _pressedItem == item) {
                         setState(() => _pressedItem = null);
@@ -212,8 +223,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                             ),
                             child: ClipOval(
                               child: AnimatedOpacity(
-                                duration:
-                                    const Duration(milliseconds: 120),
+                                duration: const Duration(milliseconds: 120),
                                 opacity: opacity, // image fade
                                 child: widget.getImage(item),
                               ),
@@ -254,8 +264,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style:
-                                const TextStyle(fontSize: 12, height: 1.1),
+                            style: const TextStyle(fontSize: 12, height: 1.1),
                           ),
                         ),
                       ),

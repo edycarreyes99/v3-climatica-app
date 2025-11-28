@@ -10,7 +10,7 @@ class CropRepository {
     return _dao.getAll();
   }
 
-  Future<void> syncCrop(List<CropEntity> listCrop) {
-    return _dao.syncCrop(listCrop);
+  Future<void> syncCrop(List<CropEntity> list) async {
+    return _dao.syncCrop(list);
   }
 }

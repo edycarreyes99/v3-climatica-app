@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
-import 'package:v3_climatica_app/presentation/sync_screen.dart';
+import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -45,98 +46,53 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
     // Listen for changes in state automatically
     provider.addListener(() async {
       if (!mounted) return;
-      await _handleAuthStatus(context, provider);
+      await _handleAuthStatus(provider);
     });
   }
 
-  Future<void> _handleAuthStatus(
-    BuildContext context,
-    CodeVerificationProvider provider,
-  ) async {
-    final l10n = AppLocalizations.of(context)!;
+  Future<void> _handleAuthStatus(CodeVerificationProvider provider) async {
+    final notif = locator<NotificationService>();
+    final l10n = notif.l10n;
 
     switch (provider.status) {
       case CodeVerificationStatus.verifysuccess:
-        await showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (_) => AlertDialog(
-            title: Text(l10n.codeVerificationDialogSuccessTitle),
-            content: Text(l10n.codeVerificationDialogSuccessMessage),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          SyncScreen(forceSync: true),
-                    ),
-                    (route) => false,
-                  );
-                },
-                child: Text(l10n.btnContinue),
-              ),
-            ],
-          ),
+        await notif.showSuccess(
+          title: l10n.codeVerificationDialogSuccessTitle,
+          message: l10n.codeVerificationDialogSuccessMessage,
+          onConfirm: () {
+            Navigator.pushAndRemoveUntil(
+              notif.navigatorKey.currentContext!,
+              MaterialPageRoute(builder: (_) => SyncScreen(forceSync: true)),
+              (_) => false,
+            );
+          },
+          dismissible: false,
         );
         break;
 
       case CodeVerificationStatus.verifyerror:
-        await showDialog(
-          context: context,
-          builder: (_) => AlertDialog(
-            title: Text(l10n.codeVerificationDialogErrorTitle),
-            content: Text(l10n.codeVerificationDialogErrorMessage),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.accept),
-              ),
-            ],
-          ),
+        await notif.showValidationError(
+          title: l10n.codeVerificationDialogErrorTitle,
+          message: l10n.codeVerificationDialogErrorMessage,
         );
         break;
 
       case CodeVerificationStatus.resendSuccess:
-        await showDialog(
-          context: context,
-          builder: (_) => AlertDialog(
-            title: Text(l10n.codeVerificationDialogResentTitle),
-            content: Text(l10n.codeVerificationDialogResentMessage),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.accept),
-              ),
-            ],
-          ),
+        await notif.showSuccess(
+          title: l10n.codeVerificationDialogResentTitle,
+          message: l10n.codeVerificationDialogResentMessage,
         );
         break;
-      case CodeVerificationStatus.resendError:
-        await showDialog(
-          context: context,
-          builder: (_) => AlertDialog(
-            title: Text(l10n.codeVerificationDialogResentTitle),
-            content: Text(l10n.codeVerificationResendError),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.accept),
-              ),
-            ],
-          ),
-        );
-        break;
-      case CodeVerificationStatus.error:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.unexpectedErrorOccurredTryAgainLater),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
 
+      case CodeVerificationStatus.resendError:
+        await notif.showValidationError(
+          title: l10n.codeVerificationDialogResentTitle,
+          message: l10n.codeVerificationResendError,
+        );
+        break;
+
+      case CodeVerificationStatus.error:
+        notif.showSystemError();
         break;
 
       default:

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/home_screen.dart';
-import 'package:v3_climatica_app/shared_preferences.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:flutter/foundation.dart';
 
@@ -84,40 +86,31 @@ class _MainScreenState extends State<MainScreen> {
               },
             ),
             if (kDebugMode)
-            ListTile(
-              leading: Icon(Icons.data_object),
-              title: Text('Database Viewer'),
-              onTap: () {
-                _safePop();
+              ListTile(
+                leading: Icon(Icons.data_object),
+                title: Text('Database Viewer'),
+                onTap: () {
+                  _safePop();
 
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted) return;
-                  Navigator.of(context).pushNamed('/databaseviewer');
-                });
-
-              },
-            ),
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    Navigator.of(context).pushNamed('/databaseviewer');
+                  });
+                },
+              ),
             Divider(),
             ListTile(
               leading: Icon(Icons.logout),
               title: Text('Logout'),
               onTap: () async {
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    title: Text('Confirm'),
-                    content: Text('Are you sure you want to logout?'),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: Text('Cancel'),
-                      ),
-                      ElevatedButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        child: Text('Logout'),
-                      ),
-                    ],
-                  ),
+                final notif = locator<NotificationService>();
+                final l10n = notif.l10n;
+                final confirmed = await notif.showConfirmDialog(
+                  title: l10n.titlelogout,
+                  message: l10n.confirmLogout,
+                  cancelText: l10n.btnCancel,
+                  confirmText: l10n.accept,
+                  onConfirm: () {},
                 );
 
                 if (confirmed == true) {
@@ -126,9 +119,10 @@ class _MainScreenState extends State<MainScreen> {
 
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (!mounted) return;
-                    Navigator.of(
-                      context,
-                    ).pushNamedAndRemoveUntil('/phoneregistration', (route) => false);
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      '/phoneregistration',
+                      (route) => false,
+                    );
                   });
                 }
               },

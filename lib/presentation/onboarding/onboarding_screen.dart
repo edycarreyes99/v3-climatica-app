@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/carousel_widget.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
-import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
+import 'package:v3_climatica_app/presentation/main_screen.dart';
+import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -17,7 +21,7 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
-  final onboardingProvider = locator<OnboardingScreenProvider>();
+  final onboardingProvider = locator<OnboardingProvider>();
   int _currentPage = 0;
 
   @override
@@ -25,12 +29,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.initState();
     onboardingProvider.fetchOnboardingData();
 
-    onboardingProvider.addListener(() {
-      if (!mounted) return;
-      if (onboardingProvider.status == OnboardingStatus.skipped) {
-        Navigator.pushReplacementNamed(context, '/chooseUserType');
-      }
-    });
+    onboardingProvider.addListener(_providerListener);
+  }
+
+  void _providerListener() async {
+    if (!mounted) return;
+
+    if (onboardingProvider.status == OnboardingStatus.skipped) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+
+        int userOnboardingState = onboardingProvider.userOnboardingState;
+
+        if (userOnboardingState == UserOnboardingStateEnum.resgister.value ||
+            userOnboardingState ==
+                UserOnboardingStateEnum.chooseUserType.value) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),
+          );
+        }
+
+        if (userOnboardingState == UserOnboardingStateEnum.interest.value) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => InterestScreen()),
+          );
+          return;
+        }
+
+        if (userOnboardingState == UserOnboardingStateEnum.completed.value) {
+          Navigator.of(
+            context,
+          ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
+          return;
+        }
+      });
+    }
   }
 
   void onClickContinue() {
@@ -47,7 +80,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
-    onboardingProvider.removeListener(() {});
+    onboardingProvider.removeListener(_providerListener);
+    _pageController.dispose();
     super.dispose();
   }
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
-import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
-import 'package:v3_climatica_app/domain/providers/country_provider.dart';
+import 'package:v3_climatica_app/domain/services/auth_service.dart';
+import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/locator.dart';
 
@@ -27,8 +27,8 @@ class PhoneRegistrationProvider extends ChangeNotifier {
 
   bool get isLoading => _status == PhoneRegistrationStatus.loading;
 
-  final countryProvider = locator<CountryProvider>();
-  final auhtProvider = locator<AuthProvider>();
+  final countryService = locator<CountryService>();
+  final authService = locator<AuthService>();
 
   PhoneRegistrationProvider({
     required String phoneEmptyMessage,
@@ -49,8 +49,7 @@ class PhoneRegistrationProvider extends ChangeNotifier {
   }
 
   Future<void> _loadInitialData() async {
-    await countryProvider.loadCountries();
-    countries = countryProvider.countries;
+    countries = await countryService.loadCountry();
     notifyListeners();
   }
 
@@ -96,9 +95,11 @@ class PhoneRegistrationProvider extends ChangeNotifier {
       final countryCode = selectedCountry!.phoneCode;
       final phone = phoneValidator.controller.text.trim();
 
-      final success = await auhtProvider.sendOtp(countryCode, phone);
+      final success = await authService.sendOtp(
+        countryCode: countryCode,
+        phone: phone,
+      );
 
-      // simulate success
       if (success) {
         _status = PhoneRegistrationStatus.success;
       } else {

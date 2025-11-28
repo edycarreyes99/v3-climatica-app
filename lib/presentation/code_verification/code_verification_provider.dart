@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/domain/providers/auth_provider.dart';
+import 'package:v3_climatica_app/domain/services/auth_service.dart';
+import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/shared_preferences.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
 /// Defines possible states for the OTP validation process.
 enum CodeVerificationStatus {
@@ -23,7 +24,8 @@ class CodeVerificationProvider extends ChangeNotifier {
   final resendCountdown = ValueNotifier<int>(0);
   Timer? _timer;
 
-  final authProvider = locator<AuthProvider>();
+  final authService = locator<AuthService>();
+  final userService = locator<UserService>();
 
   bool get isLoading => _status == CodeVerificationStatus.loading;
 
@@ -32,7 +34,7 @@ class CodeVerificationProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final session = await authProvider.verifyOtp(
+      final session = await authService.verifyOtp(
         countryCode: countryCode,
         phone: phone,
         code: codeOtp,
@@ -56,7 +58,10 @@ class CodeVerificationProvider extends ChangeNotifier {
 
   Future<void> resendCode(String countryCode, String phone) async {
     try {
-      final success = await authProvider.sendOtp(countryCode, phone);
+      final success = await authService.sendOtp(
+        countryCode: countryCode,
+        phone: phone,
+      );
 
       if (success) {
         _status = CodeVerificationStatus.resendSuccess;

@@ -10,7 +10,7 @@ class OnboardingRepository {
     return _dao.getAll();
   }
 
-  Future<void> syncOnboarding(List<OnboardingEntity> listOnboarding) {
-    return _dao.syncOnboarding(listOnboarding);
+  Future<void> syncOnboarding(List<OnboardingEntity> list) {
+    return _dao.syncOnboarding(list);
   }
 }
