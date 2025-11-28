@@ -4,6 +4,8 @@ import 'package:floor/floor.dart';
 class UserEntity {
   @primaryKey
   final int userId;
+  
+  final String name;
 
   final String countryCode;
 
@@ -21,12 +23,13 @@ class UserEntity {
 
   UserEntity({
     required this.userId,
+    required this.name,
     required this.countryCode,
     required this.phoneNumber,
     required this.userTypeId,
     required this.userStateId,
     required this.userOnboardingState,
     required this.languageId,
-    required this.status
+    required this.status,
   });
 }

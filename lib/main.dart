@@ -11,8 +11,7 @@ import 'theme/app_theme.dart';
 import 'presentation/splash/splash_screen.dart';
 import 'locator.dart';
 import 'l10n/app_localizations.dart';
-import 'presentation/main_screen.dart';
-import 'presentation/root_page.dart';
+import 'presentation/main/main_screen.dart';
 import 'presentation/sycn/sync_screen.dart';
 
 void main() async {
@@ -48,7 +47,6 @@ class _MyAppState extends State<MyApp> {
       '/sync': (context) => SyncScreen(forceSync: false),
       '/chooseUserType': (context) => ChooseUserTypeScreen(),
       '/main': (context) => MainScreen(),
-      '/root': (context) => const RootPage(),
       '/databaseviewer': (context) => const DatabaseViewerScreen(),
       '/interest': (context) => const InterestScreen(),
     },

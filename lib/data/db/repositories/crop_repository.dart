@@ -13,4 +13,8 @@ class CropRepository {
   Future<void> syncCrop(List<CropEntity> list) async {
     return _dao.syncCrop(list);
   }
+
+  Future<List<CropEntity>> getCropByUserId(int userId) {
+    return _dao.getCropByUserId(userId);
+  }
 }

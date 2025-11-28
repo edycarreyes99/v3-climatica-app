@@ -98,6 +98,16 @@
   "interestScreenNoPastureFound": "No se encontraron pasturas",
   "interestNoSelectionTitle": "¡No tienes ninguna selección!",
   "interestNoSelectionButton": "Seleccionar cultivos, razas o pastos",
-  "interestNoSelectionDescription": "Para continuar, debes seleccionar al menos 1 interés."
+  "interestNoSelectionDescription": "Para continuar, debes seleccionar al menos 1 interés.",
 
+  "mainScreenAppBarText": "Hola! {name}",
+
+  "mainScreenHomeTab": "Inicio",
+  "mainScreenForecastTab": "Pronóstico",
+  "mainScreenLibraryTab": "Biblioteca",
+  "mainScreenProfileTab": "Perfil",
+
+  "alertScreenTitle": "Alertas tempranas",
+
+  "startScreenMyCropsLiveStockPastureTitle": "Mis razas, pastos y cultivos de interés"
 }

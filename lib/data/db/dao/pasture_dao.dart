@@ -18,4 +18,13 @@ abstract class PastureDao {
 
   @Query('SELECT * FROM Pasture ORDER BY id ASC')
   Future<List<PastureEntity>> getAll();
+
+  @Query('''
+  SELECT p.*
+  FROM Pasture p
+  INNER JOIN UserPasture up 
+    ON p.pastureId = up.pastureId
+  WHERE up.userId = :userId
+  ''')
+  Future<List<PastureEntity>> getPastureByUserId(int userId);
 }

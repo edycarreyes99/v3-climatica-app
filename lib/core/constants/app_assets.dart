@@ -1,4 +1,10 @@
 class AppIcons {  
+  static const alert = 'assets/icons/alert.svg';
+
+  static const home = 'assets/icons/home.svg';
+  static const forecast = 'assets/icons/forecast.svg';
+  static const library = 'assets/icons/library.svg';
+  static const profile = 'assets/icons/profile.svg';
 }
 
 class AppImages {
