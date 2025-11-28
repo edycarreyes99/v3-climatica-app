@@ -102,6 +102,12 @@
 
   "welcomeWidgetText": "Hi! {name}",
 
+  "mainScreenMenuTitle": "Menu",
+  "mainScreenMenuHome": "Home",
+  "mainScreenMenuSync": "Sync",
+  "mainScreenMenuDatabaseViewer": "Daabase Viewer",
+  "mainScreenMenuLogout": "Logout",
+
   "mainScreenHomeTab": "Home",
   "mainScreenForecastTab": "Forecast",
   "mainScreenLibraryTab": "Library",

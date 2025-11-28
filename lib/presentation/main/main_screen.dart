@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -69,14 +70,15 @@ class MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildDrawer() {
+    final l10n = AppLocalizations.of(context)!;
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
           DrawerHeader(
             decoration: BoxDecoration(color: AppColors.primary),
-            child: const Text(
-              'Menu',
+            child: Text(
+              l10n.mainScreenMenuTitle,
               style: TextStyle(color: Colors.white, fontSize: 24),
             ),
           ),
@@ -84,7 +86,7 @@ class MainScreenState extends State<MainScreen> {
           // HOME
           ListTile(
             leading: const Icon(Icons.home_outlined),
-            title: const Text('Home'),
+            title: Text(l10n.mainScreenMenuHome),
             selected: _selected == DrawerSelection.home,
             onTap: () {
               setState(() {
@@ -97,7 +99,7 @@ class MainScreenState extends State<MainScreen> {
           // SYNC
           ListTile(
             leading: const Icon(Icons.sync),
-            title: const Text('Sync'),
+            title: Text(l10n.mainScreenMenuSync),
             onTap: () {
               _safePop();
               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -109,11 +111,11 @@ class MainScreenState extends State<MainScreen> {
             },
           ),
 
-          // DATABASE VIEWER 
+          // DATABASE VIEWER
           if (kDebugMode)
             ListTile(
               leading: const Icon(Icons.data_object),
-              title: const Text('Database Viewer'),
+              title: Text(l10n.mainScreenMenuDatabaseViewer),
               onTap: () {
                 _safePop();
                 WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -128,7 +130,7 @@ class MainScreenState extends State<MainScreen> {
           // LOGOUT
           ListTile(
             leading: const Icon(Icons.logout),
-            title: const Text('Logout'),
+            title: Text(l10n.mainScreenMenuLogout),
             onTap: () async {
               final notif = locator<NotificationService>();
               final l10n = notif.l10n;

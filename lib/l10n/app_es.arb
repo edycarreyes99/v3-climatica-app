@@ -102,6 +102,12 @@
 
   "mainScreenAppBarText": "Hola! {name}",
 
+  "mainScreenMenuTitle": "Menú",
+  "mainScreenMenuHome": "Inicio",
+  "mainScreenMenuSync": "Sincronizar",
+  "mainScreenMenuDatabaseViewer": "Visor de Base de Datos",
+  "mainScreenMenuLogout": "Cerrar sesión",
+
   "mainScreenHomeTab": "Inicio",
   "mainScreenForecastTab": "Pronóstico",
   "mainScreenLibraryTab": "Biblioteca",

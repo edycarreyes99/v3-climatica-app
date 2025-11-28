@@ -23,7 +23,7 @@ class ForecastScreenState extends State<ForecastScreen> {
     return Scaffold(
       body: Center(
         child: Text(
-          'forecast screen',
+          'Forecast screen',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontSize: 18,
             fontWeight: FontWeight.w500,
