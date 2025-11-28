@@ -5,12 +5,14 @@
   "authenticationErrorCodeUserSuspended": "User has been deactivated, can't login.",
   "authenticationErrorCodeUserPasswordIncorrect": "Username or password are incorrect.",
   "confirmLogout": "Are you sure you want to logout?",
+  "titlelogout": "Confirm",
 
-  "accept" : "ok",
+  "accept" : "Ok",
   "btnContinue" : "Continue",
   "btnCancel" : "Cancel",
   "close": "Close",
   "acceptText": "Accept",
+  "warning": "Warning",
 
   "retry": "Retry",
   "exit": "Exit",
@@ -18,7 +20,7 @@
   "pressHere": "press here",
   "connectionError": "Connection Error",
   "noInternet": "No Internet",
-  "noInternetMessage": "No internet connection detected. Please connect and restart the app.",
+  "noInternetMessage": "No internet connection detected. Please connect to the internet and try again.",
   "serverErrorMessage": "There was a problem connecting to the server. Would you like to retry or exit the app?",
   "unexpectedErrorOccurredTryAgainLater": "An unexpected error occurred. Please try again later.",
   "loadingMessage": "Loading... please wait",
@@ -50,6 +52,7 @@
   "phoneRegistrationTermsText": "By logging in or registering, you accept the ",
   "phoneRegistrationTermsHighlight": "terms and conditions ",
   "phoneRegistrationTermsEnd": "of use and legal policies",
+  "phoneRegistrationPhoneErrorVerificationTitle": "Notification",
   "phoneRegistrationPhoneErrorVerification": "Error generating the code. Please try again.",
   "phoneRegistrationOtpSentTitle": "Message sent",
   "phoneRegistrationOtpSentMessage": "Your code was generated successfully. Check your WhatsApp.",
@@ -92,6 +95,9 @@
   "interestScreenSearchPastures": "Search pastures...",
   "interestScreennoCropFound": "No crops found",
   "interestScreenNoLivestockFound": "No breeds found",
-  "interestScreenNoPastureFound": "No pastures found"
+  "interestScreenNoPastureFound": "No pastures found",
+  "interestNoSelectionTitle": "You have no selection!",
+  "interestNoSelectionButton": "Select crops, breeds or pastures",
+  "interestNoSelectionDescription": "To continue, you must select at least one interest."
 
 }

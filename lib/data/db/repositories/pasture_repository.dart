@@ -10,7 +10,7 @@ class PastureRepository {
     return _dao.getAll();
   }
 
-  Future<void> syncPasture(List<PastureEntity> listPasture) {
-    return _dao.syncPasture(listPasture);
+  Future<void> syncPasture(List<PastureEntity> list) async {
+    return _dao.syncPasture(list);
   }
 }

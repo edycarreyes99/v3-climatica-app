@@ -2,7 +2,6 @@ import 'package:floor/floor.dart';
 
 @Entity(tableName: "User")
 class UserEntity {
-
   @primaryKey
   final int userId;
 
@@ -14,6 +13,10 @@ class UserEntity {
 
   final int userStateId;
 
+  final int userOnboardingState;
+
+  final int languageId;
+
   final bool status;
 
   UserEntity({
@@ -22,6 +25,8 @@ class UserEntity {
     required this.phoneNumber,
     required this.userTypeId,
     required this.userStateId,
-    required this.status,
+    required this.userOnboardingState,
+    required this.languageId,
+    required this.status
   });
 }

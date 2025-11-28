@@ -1,20 +1,78 @@
-import 'package:v3_climatica_app/data/api/dtos/user/update_my_user_type_response.dart';
-import 'package:v3_climatica_app/data/api/services/user_service.dart';
+import 'package:dio/dio.dart';
+import 'package:v3_climatica_app/data/api/dtos/user/update_user_information_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/user/update_user_interest_response.dart';
 
 class UserController {
-  final UserService api;
+  final Dio dio;
 
-  UserController({required this.api});
+  UserController({required this.dio});
 
-  Future<UpdateMyUserTypeResponse> updateMyUserType({
+  /// Sends updated user metadata (type and onboarding state) to the backend.
+  Future<UpdateInformationResponse> updateUserInformation({
     required int userTypeId,
+    required int userOnboardingState,
   }) async {
     try {
-      final result = await api.updateMyUserType(userTypeId);
-      return result;
-    } catch (e) {
-      rethrow;
+      final data = {
+        'userTypeId': userTypeId,
+        'userOnboardingState': userOnboardingState,
+      };
+
+      final response = await dio.put(
+        '/user/updateUserInformation',
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      return UpdateInformationResponse.fromJson(response.data);
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      throw Exception(
+        "Failed to update user information (HTTP $status): ${error.message}",
+      );
+    } catch (error) {
+      throw Exception("Parsing failed: $error");
     }
   }
 
+  /// Sends user interest selections (crops, livestock, pasture) to the backend.
+  Future<UpdateUserInterestResponse> updateUserInterest({
+    required List<int> cropIds,
+    required List<int> livestockIds,
+    required List<int> pastureIds,
+  }) async {
+    try {
+      final data = {
+        'cropIds': cropIds,
+        'livestockIds': livestockIds,
+        'pastureIds': pastureIds,
+      };
+
+      final response = await dio.put(
+        '/user/updateUserInterest',
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      return UpdateUserInterestResponse.fromJson(response.data);
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      throw Exception(
+        "Failed to update user interest (HTTP $status): ${error.message}",
+      );
+    } catch (error) {
+      throw Exception("Parsing failed: $error");
+    }
+  }
 }
+  

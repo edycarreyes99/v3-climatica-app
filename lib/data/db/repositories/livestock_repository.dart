@@ -10,7 +10,7 @@ class LivestockRepository {
     return _dao.getAll();
   }
 
-  Future<void> syncLivestock(List<LivestockEntity> listLivestock) {
-    return _dao.syncLivestock(listLivestock);
+  Future<void> syncLivestock(List<LivestockEntity> list) async {
+    return _dao.syncLivestock(list);
   }
 }

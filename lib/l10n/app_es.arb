@@ -5,12 +5,14 @@
   "authenticationErrorCodeUserSuspended": "El usuario ha sido desactivado, no puede iniciar sesión.",
   "authenticationErrorCodeUserPasswordIncorrect": "El nombre de usuario o la contraseña son incorrectos.",
   "confirmLogout": "¿Estás segura de que quieres cerrar sesión?",
+  "titlelogout": "Confirmar",
 
   "accept" : "Ok",
   "btnContinue" : "Continuar",
   "btnCancel" : "Cancelar",
   "close": "Cerrar",
   "acceptText": "Aceptar",
+  "warning": "Advertencia",
 
   "retry": "Reintentar",
   "exit": "Salir",
@@ -18,7 +20,7 @@
   "pressHere": "presiona aquí",
   "connectionError": "Error de conexión",
   "noInternet": "Sin conexión a internet",
-  "noInternetMessage": "No se ha detectado conexión a internet. Conéctate y reinicia la aplicación.",
+  "noInternetMessage": "No se ha detectado conexión a internet. Conéctate y vuelve a intentarlo.",
   "serverErrorMessage": "Hubo un problema al conectar con el servidor. ¿Quieres reintentar o salir de la aplicación?",
   "unexpectedErrorOccurredTryAgainLater": "Ocurrió un error inesperado. Intenta más tarde.",
   "loadingMessage": "Cargando, espere por favor...",
@@ -50,6 +52,7 @@
   "phoneRegistrationTermsText": "Al iniciar sesión o registrarte, aceptas los ",
   "phoneRegistrationTermsHighlight": "términos y condiciones ",
   "phoneRegistrationTermsEnd": "de uso y las políticas legales",
+  "phoneRegistrationPhoneErrorVerificationTitle": "Notificación",
   "phoneRegistrationPhoneErrorVerification": "Error al generar el código. Inténtalo nuevamente.",
   "phoneRegistrationOtpSentTitle": "Mensaje enviado",
   "phoneRegistrationOtpSentMessage": "Tu código fue generado correctamente. Revisa tu WhatsApp.",
@@ -92,6 +95,9 @@
   "interestScreenSearchPastures": "Buscar pastos...",
   "interestScreennoCropFound": "No se encontraron cultivos",
   "interestScreenNoLivestockFound": "No se encontraron razas",
-  "interestScreenNoPastureFound": "No se encontraron pasturas"
+  "interestScreenNoPastureFound": "No se encontraron pasturas",
+  "interestNoSelectionTitle": "¡No tienes ninguna selección!",
+  "interestNoSelectionButton": "Seleccionar cultivos, razas o pastos",
+  "interestNoSelectionDescription": "Para continuar, debes seleccionar al menos 1 interés."
 
 }

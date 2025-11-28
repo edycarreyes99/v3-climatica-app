@@ -10,6 +10,8 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/locator.dart';
 
 class PhoneRegistrationScreen extends StatelessWidget {
   const PhoneRegistrationScreen({super.key});
@@ -17,6 +19,7 @@ class PhoneRegistrationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final notif = locator<NotificationService>();
     final theme = Theme.of(context);
 
     return ChangeNotifierProvider(
@@ -29,22 +32,38 @@ class PhoneRegistrationScreen extends StatelessWidget {
       builder: (context, _) {
         final provider = context.watch<PhoneRegistrationProvider>();
 
-        // Handle status changes
+        // DETECTAR ESTADOS
         WidgetsBinding.instance.addPostFrameCallback((_) {
           switch (provider.status) {
             case PhoneRegistrationStatus.success:
-              _showSuccessDialog(context, l10n);
+              notif.showSuccess(
+                title: l10n.phoneRegistrationOtpSentTitle,
+                message: l10n.phoneRegistrationOtpSentMessage,
+                onConfirm: () {
+                  final provider = context.read<PhoneRegistrationProvider>();
+
+                  Navigator.push(
+                    notif.navigatorKey.currentContext!,
+                    MaterialPageRoute(
+                      builder: (_) => CodeVerificationScreen(
+                        countryCode: provider.selectedCountry?.phoneCode ?? '',
+                        phone: provider.phoneValidator.controller.text,
+                      ),
+                    ),
+                  );
+                },
+              );
               break;
 
             case PhoneRegistrationStatus.errorRequest:
-              _showSnackBar(
-                context,
-                l10n.phoneRegistrationPhoneErrorVerification,
+              notif.showValidationError(
+                title: l10n.phoneRegistrationPhoneErrorVerificationTitle,
+                message: l10n.phoneRegistrationPhoneErrorVerification,
               );
               break;
 
             case PhoneRegistrationStatus.errorUnexpected:
-              _showSnackBar(context, l10n.unexpectedErrorOccurredTryAgainLater);
+              notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
               break;
 
             default:
@@ -77,6 +96,7 @@ class PhoneRegistrationScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
 
+                    // País
                     DropdownButtonFormField<CountryModel>(
                       decoration: InputDecoration(
                         labelText: l10n.phoneRegistrationCountryLabel,
@@ -110,6 +130,7 @@ class PhoneRegistrationScreen extends StatelessWidget {
                         return null;
                       },
                     ),
+
                     const SizedBox(height: 16),
 
                     TextFormField(
@@ -132,10 +153,6 @@ class PhoneRegistrationScreen extends StatelessWidget {
                         onPressed: provider.isLoading
                             ? null
                             : () async => await provider.submit(),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: theme.colorScheme.primary,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                        ),
                         child: provider.isLoading
                             ? const SizedBox(
                                 width: 22,
@@ -154,6 +171,7 @@ class PhoneRegistrationScreen extends StatelessWidget {
                               ),
                       ),
                     ),
+
                     const SizedBox(height: AppSpacing.xxl),
                     PrivacyPolicyWidget(),
                   ],
@@ -163,70 +181,6 @@ class PhoneRegistrationScreen extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-
-  void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message),backgroundColor: Theme.of(context).colorScheme.error ));
-  }
-
-  void _showSuccessDialog(BuildContext context, AppLocalizations l10n) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 12),
-              Text(
-                l10n.phoneRegistrationOtpSentTitle,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.phoneRegistrationOtpSentMessage,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-
-                  final provider = context.read<PhoneRegistrationProvider>();
-                  
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => CodeVerificationScreen(
-                        countryCode: provider.selectedCountry?.phoneCode ?? '',
-                        phone: provider.phoneValidator.controller.text,
-                      ),
-                    ),
-                  );
-
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  minimumSize: const Size(double.infinity, 45),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Text(l10n.accept),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

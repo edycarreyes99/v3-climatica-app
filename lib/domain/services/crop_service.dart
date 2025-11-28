@@ -1,0 +1,26 @@
+import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
+import 'package:v3_climatica_app/domain/models/crop_model.dart';
+
+class CropService {
+  final CropRepository cropRepository;
+
+  CropService({
+    required this.cropRepository
+  });
+
+  /// Loads crops from the local database and converts to domain models.
+  Future<List<CropModel>> loadCrop() async {
+    final entities = await cropRepository.getAll();
+
+    return entities.map((e) {
+      return CropModel(
+        cropId: e.cropId,
+        name: e.name,
+        imageUrl: e.imageUrl,
+        status: e.status,
+      );
+    }).toList();
+  }
+
+
+}

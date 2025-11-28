@@ -7,11 +7,10 @@ class UserTypeRepository {
   UserTypeRepository(this._dao);
 
   Future<List<UserTypeEntity>> getAll() {
-    final data = _dao.getAll();
-    return data;
+    return _dao.getAll();
   }
 
-  Future<void> syncUserType(List<UserTypeEntity> userTypesList) {
-    return _dao.syncUserType(userTypesList);
+  Future<void> syncUserType(List<UserTypeEntity> list) async {
+    return _dao.syncUserType(list);
   }
 }
