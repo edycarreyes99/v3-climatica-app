@@ -1,4 +1,4 @@
-import 'package:v3_climatica_app/data/db/dao/country_department_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 
 class DepartmentRepository {

@@ -1,10 +1,8 @@
 import 'package:floor/floor.dart';
 import 'package:v3_climatica_app/core/enums/table_info_enum.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
-import 'package:v3_climatica_app/data/api/controllers/department_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
-import 'package:v3_climatica_app/data/api/dtos/department/department_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/catalog_sync_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_information_sync_response.dart';
@@ -48,7 +46,6 @@ class SyncService {
   final UserLivestockRepository userLivestockRepository;
   final UserPastureRepository userPastureRepository;
 
-  final DepartmentController departmentController;
   final DepartmentRepository departmentRepository;
 
   SyncService({
@@ -63,7 +60,6 @@ class SyncService {
     required this.userCropRepository,
     required this.userLivestockRepository,
     required this.userPastureRepository,
-    required this.departmentController,
     required this.departmentRepository,
   });
 
