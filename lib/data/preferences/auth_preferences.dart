@@ -13,6 +13,7 @@ class AuthPreferences {
   static const String _keyIsGlobalAPP = 'isGlobalAPP';
   static const String _keyinitialSyncCompleted = 'initialSyncCompleted';
   static const String _keyUserId = 'userId';
+  static const String _keylocale = 'locale';
 
   final SharedPreferences _prefs;
 
@@ -93,5 +94,17 @@ class AuthPreferences {
 
   Future<void> clearkeyUserId() async {
     await _prefs.remove(_keyUserId);
+  }
+
+  Future<void> saveLocale(String code) async {
+    await _prefs.setString(_keylocale, code);
+  }
+
+  String? getLocale() {
+    return _prefs.getString(_keylocale);
+  }
+
+  Future<void> clearLocale() async {
+    await _prefs.remove(_keylocale);
   }
 }
