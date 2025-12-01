@@ -18,4 +18,13 @@ abstract class LivestockDao {
 
   @Query('SELECT * FROM Livestock ORDER BY id ASC')
   Future<List<LivestockEntity>> getAll();
+
+  @Query('''
+  SELECT l.*
+  FROM Livestock l
+  INNER JOIN UserLivestock ul 
+    ON l.livestockId = ul.livestockId
+  WHERE ul.userId = :userId
+  ''')
+  Future<List<LivestockEntity>> getLivestockByUserId(int userId);
 }

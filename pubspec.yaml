@@ -49,10 +49,10 @@ dependencies:
   flutter_dotenv: ^5.1.0
   path_provider: ^2.0.11
   connectivity_plus: ^7.0.0
-  cached_network_image: ^3.3.1
   shimmer: ^3.0.0
   webview_flutter: ^4.13.0
   xml: ^6.5.0
+  intl: ^0.20.2
   
 dev_dependencies:
   flutter_test:
@@ -87,6 +87,7 @@ flutter:
     - assets/fonts/
     - assets/flags/
     - .env
+    - assets/icons/
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

@@ -38,6 +38,7 @@ class UserService {
 
     return UserModel(
       userId: userEntity.userId,
+      name: userEntity.name,
       userOnboardingState: userEntity.userOnboardingState,
       userTypeId: userEntity.userTypeId,
     );

@@ -13,4 +13,8 @@ class LivestockRepository {
   Future<void> syncLivestock(List<LivestockEntity> list) async {
     return _dao.syncLivestock(list);
   }
+
+  Future<List<LivestockEntity>> getLivestockByUserId(int userId) {
+    return _dao.getLivestockByUserId(userId);
+  }
 }

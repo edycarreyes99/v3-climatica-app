@@ -43,6 +43,7 @@ class AuthService {
     // Build User Entity
     final UserEntity newUser = UserEntity(
       userId: response.data!.userId,
+      name: response.data!.name,
       phoneNumber: phone,
       countryCode: countryCode,
       userTypeId: response.data!.userTypeId,
