@@ -8,7 +8,12 @@ class LocaleProvider extends ChangeNotifier {
   Locale _locale = const Locale('es'); // default
   Locale get locale => _locale;
 
-  void loadLocale(Locale systemLocale) {
+  void loadlocale() {
+    final systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
+    loadSaveLocale(systemLocale);
+  }
+
+  void loadSaveLocale(Locale systemLocale) {
     final saved = authPrefs.getLocale();
 
     if (saved != null) {
@@ -29,12 +34,7 @@ class LocaleProvider extends ChangeNotifier {
     authPrefs.saveLocale(languageCode);
     notifyListeners();
   }
-
-  Future<void> useSystemLocale(Locale systemLocale) async {
-    await authPrefs.clearLocale();
-    loadLocale(systemLocale);
-  }
-
+  
   bool _isSupported(String code) {
     return ['es', 'en'].contains(code);
   }

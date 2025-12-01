@@ -20,8 +20,7 @@ void main() async {
   await setupLocator();
   await AppInitializer.initializeAppSettings();
   //Language configuration
-  final systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
-  locator<LocaleProvider>().loadLocale(systemLocale);
+  locator<LocaleProvider>().loadlocale();
   runApp(const MyApp());
 }
 

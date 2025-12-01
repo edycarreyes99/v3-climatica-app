@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -133,6 +134,7 @@ class MainScreenState extends State<MainScreen> {
             title: Text(l10n.mainScreenMenuLogout),
             onTap: () async {
               final notif = locator<NotificationService>();
+              final localeProvider = locator<LocaleProvider>();
               final l10n = notif.l10n;
 
               final confirmed = await notif.showConfirmDialog(
@@ -146,6 +148,7 @@ class MainScreenState extends State<MainScreen> {
               if (confirmed == true) {
                 final prefs = await AuthPreferences.getInstance();
                 await prefs.clearSession();
+                localeProvider.loadlocale();
 
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (!mounted) return;
