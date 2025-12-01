@@ -98,6 +98,22 @@
   "interestScreenNoPastureFound": "No pastures found",
   "interestNoSelectionTitle": "You have no selection!",
   "interestNoSelectionButton": "Select crops, breeds or pastures",
-  "interestNoSelectionDescription": "To continue, you must select at least one interest."
+  "interestNoSelectionDescription": "To continue, you must select at least one interest.",
 
+  "welcomeWidgetText": "Hi! {name}",
+
+  "mainScreenMenuTitle": "Menu",
+  "mainScreenMenuHome": "Home",
+  "mainScreenMenuSync": "Sync",
+  "mainScreenMenuDatabaseViewer": "Daabase Viewer",
+  "mainScreenMenuLogout": "Logout",
+
+  "mainScreenHomeTab": "Home",
+  "mainScreenForecastTab": "Forecast",
+  "mainScreenLibraryTab": "Library",
+  "mainScreenProfileTab": "profile",
+
+  "alertScreenTitle": "Early warnings",
+
+  "startScreenMyCropsLiveStockPastureTitle": "My livestock, pastures, and crops of interest"
 }

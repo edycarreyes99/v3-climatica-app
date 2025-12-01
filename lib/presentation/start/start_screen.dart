@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
+
+class StartScreen extends StatefulWidget {
+  const StartScreen({super.key});
+
+  @override
+  StartScreenState createState() => StartScreenState();
+}
+
+class StartScreenState extends State<StartScreen> {
+  List<ItemHorizontalModel> buildInterestList(MainProvider provider) {
+    final List<ItemHorizontalModel> items = [];
+
+    items.addAll(
+      provider.userCrop.map(
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.imageUrl),
+      ),
+    );
+
+    items.addAll(
+      provider.userPasture.map(
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.imageUrl),
+      ),
+    );
+
+    items.addAll(
+      provider.userLivestock.map(
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.imageUrl),
+      ),
+    );
+
+    return items;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mainProvider = locator<MainProvider>();
+    final items = buildInterestList(mainProvider);
+    final l10n = AppLocalizations.of(context)!;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 16),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                l10n.startScreenMyCropsLiveStockPastureTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            ListHorizontalWidget(items: items, onTap: (item) {}),
+
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}

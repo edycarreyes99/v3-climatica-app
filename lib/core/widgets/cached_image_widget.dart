@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:v3_climatica_app/core/utils/repair_svg_util.dart';
@@ -82,14 +82,24 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
         },
       );
     } else if (isUrl) {
-      image = CachedNetworkImage(
-        imageUrl: widget.path,
-        width: widget.width,
-        height: widget.height,
-        fit: widget.fit,
-        placeholder: (_, __) => shimmer,
-        errorWidget: (_, __, ___) => _errorWidget(),
-        useOldImageOnUrlChange: true,
+      image = FutureBuilder<File?>(
+        future: _cacheImage(widget.path),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return shimmer;
+          }
+
+          if (!snapshot.hasData || snapshot.data == null) {
+            return _errorWidget();
+          }
+
+          return Image.file(
+            snapshot.data!,
+            width: widget.width,
+            height: widget.height,
+            fit: widget.fit,
+          );
+        },
       );
     } else if (isSvg && isAsset) {
       image = Transform.scale(
@@ -125,6 +135,43 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
     }
 
     return image;
+  }
+
+  Future<File?> _cacheImage(String url) async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final imagesDir = Directory('${dir.path}/img_cache');
+
+      if (!imagesDir.existsSync()) {
+        imagesDir.createSync(recursive: true);
+      }
+
+      final fileName = '${base64Url.encode(utf8.encode(url))}.img';
+      final file = File('${imagesDir.path}/$fileName');
+
+      // Si ya existe y tiene data, úsalo
+      if (file.existsSync() && file.lengthSync() > 20) {
+        return file;
+      }
+
+      final httpClient = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 5);
+
+      final req = await httpClient.getUrl(Uri.parse(url));
+      final res = await req.close();
+
+      if (res.statusCode != 200) return null;
+
+      final bytes = await consolidateHttpClientResponseBytes(res);
+
+      if (bytes.isEmpty) return null;
+
+      await file.writeAsBytes(bytes);
+
+      return file;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<File?> _createFixedSvg(String url) async {

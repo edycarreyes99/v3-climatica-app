@@ -18,4 +18,13 @@ abstract class CropDao {
 
   @Query('SELECT * FROM Crop ORDER BY id ASC')
   Future<List<CropEntity>> getAll();
+
+  @Query('''
+  SELECT c.*
+  FROM Crop c
+  INNER JOIN UserCrop uc 
+    ON c.cropId = uc.cropId
+  WHERE uc.userId = :userId
+  ''')
+  Future<List<CropEntity>> getCropByUserId(int userId);
 }

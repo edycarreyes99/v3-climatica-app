@@ -44,6 +44,7 @@ import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
+import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
@@ -195,6 +196,7 @@ Future<void> setupLocator() async {
     () => ChooseUserTypeProvider(),
   );
   locator.registerLazySingleton<InterestProvider>(() => InterestProvider());
+  locator.registerLazySingleton<MainProvider>(() => MainProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

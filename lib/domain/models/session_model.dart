@@ -1,6 +1,7 @@
 class SessionModel {
   final String token;
   final int userId;
+  final String name;
   final int userTypeId;
   final String phoneNumber;
   final int languageId;
@@ -9,6 +10,7 @@ class SessionModel {
   SessionModel({
     required this.token,
     required this.userId,
+    required this.name,
     required this.phoneNumber,
     required this.userTypeId,
     required this.languageId,
@@ -19,6 +21,7 @@ class SessionModel {
     return SessionModel(
       token: json['token'] ?? '',
       userId: json['userId'] ?? 0,
+      name: json['name'] ?? '',
       phoneNumber: json['phoneNumber'] ?? '',
       userTypeId: json['userTypeId'] ?? 0,
       languageId: json['languageId'] ?? 0,
@@ -30,6 +33,7 @@ class SessionModel {
     return {
       'token': token,
       'userId': userId,
+      'name': name,
       'phoneNumber': phoneNumber,
       'userTypeId': userTypeId,
       'languageId': languageId,
