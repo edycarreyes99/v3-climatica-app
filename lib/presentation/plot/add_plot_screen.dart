@@ -79,15 +79,17 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
           builder: (BuildContext context) {
             return AlertDialog(
               title: Text(savedTitle),
-              content: Text(
-                savedMessage.replaceAll(
-                  '@plotName',
-                  '"${provider.plotNameController.text}"',
-                ),
-              ),
+              content: Text(savedMessage),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: () {
+                    if(widget.navigateToMainScreenOnSave) {
+                      Navigator.of(
+                        context,
+                      ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
+                    }
+                    Navigator.of(context).pop(false);
+                  },
                   child: Text(AppLocalizations.of(context)!.close),
                 ),
               ],

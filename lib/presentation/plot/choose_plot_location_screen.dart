@@ -250,7 +250,10 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                       context,
                       MaterialPageRoute(
                         builder: (_) =>
-                            AddPlotScreen(plotGeoposition: _selectedPosition!),
+                            AddPlotScreen(
+                          plotGeoposition: _selectedPosition!,
+                          navigateToMainScreenOnSave: widget.showSuccessModal,
+                        ),
                       ),
                     );
                   },
