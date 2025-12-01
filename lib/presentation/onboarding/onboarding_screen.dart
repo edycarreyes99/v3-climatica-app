@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/carousel_widget.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -34,8 +35,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _providerListener() async {
     if (!mounted) return;
+    final notif = locator<NotificationService>();
+    final l10n = notif.l10n;
 
     if (onboardingProvider.status == OnboardingStatus.skipped) {
+      onboardingProvider.reset();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
 
@@ -62,6 +66,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
           return;
         }
+      });
+    }
+
+    if (onboardingProvider.status == OnboardingStatus.noInternet) {
+      onboardingProvider.reset();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        notif.showValidationError(
+          title: l10n.noInternet,
+          message: l10n.noInternetMessage,
+          button: l10n.accept,
+        );
       });
     }
   }

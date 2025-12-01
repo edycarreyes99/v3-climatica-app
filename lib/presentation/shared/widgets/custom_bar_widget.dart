@@ -23,7 +23,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       centerTitle: centerTitle,
       leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios, color: iconColor ?? Colors.black),
+        icon: Icon(Icons.arrow_back, color: iconColor ?? Colors.black),
         onPressed: () => Navigator.of(context).pop(),
       ),
       title: Text(
