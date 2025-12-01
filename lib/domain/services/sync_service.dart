@@ -1,5 +1,5 @@
-import 'package:floor/floor.dart';
 import 'package:v3_climatica_app/core/enums/table_info_enum.dart';
+import 'package:floor/floor.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
