@@ -2,6 +2,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/service_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
 
 class CatalogSyncResponse {
@@ -27,6 +28,7 @@ class CatalogsSyncData {
   final List<PastureSyncItemResponse> pastureList;
   final OnboardingDataResponse onboarding;
   final UserTypesDataResponse userType;
+  final List<ServiceSyncItemResponse> serviceList;
 
   CatalogsSyncData({
     required this.cropList,
@@ -34,6 +36,7 @@ class CatalogsSyncData {
     required this.pastureList,
     required this.onboarding,
     required this.userType,
+    required this.serviceList,
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -49,6 +52,9 @@ class CatalogsSyncData {
           .toList(),
       onboarding: OnboardingDataResponse.fromJson(json['onboarding'] ?? {}),
       userType: UserTypesDataResponse.fromJson(json['userType'] ?? {}),
+      serviceList: (json['serviceList'] as List? ?? [])
+          .map((e) => ServiceSyncItemResponse.fromJson(e))
+          .toList(),
     );
   }
 }

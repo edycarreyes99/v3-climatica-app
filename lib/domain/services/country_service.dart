@@ -27,20 +27,4 @@ class CountryService {
     }).toList();
   }
 
-  /// Syncs contries from API and persists them to the local database.
-  Future<void> syncCountry() async {
-    final CountrySyncResponse response = await countryController.syncCountry();
-
-    final List<CountryEntity> list = response.data.map((dto) {
-      return CountryEntity(
-        countryId: dto.countryId,
-        name: dto.name,
-        entryNumber: dto.entryNumber,
-        isoAlpha2Code: dto.isoAlpha2Code,
-        phoneDigits: dto.phoneDigits,
-        status: dto.status,
-      );
-    }).toList();
-    await countryRepository.syncCountry(list);
-  }
 }
