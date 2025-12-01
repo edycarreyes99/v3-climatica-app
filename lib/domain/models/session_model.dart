@@ -5,6 +5,7 @@ class SessionModel {
   final int userTypeId;
   final String phoneNumber;
   final int languageId;
+  final String languageCode;
   final int userOnboardingState;
 
   SessionModel({
@@ -14,6 +15,7 @@ class SessionModel {
     required this.phoneNumber,
     required this.userTypeId,
     required this.languageId,
+    required this.languageCode,
     required this.userOnboardingState
   });
 
@@ -25,6 +27,7 @@ class SessionModel {
       phoneNumber: json['phoneNumber'] ?? '',
       userTypeId: json['userTypeId'] ?? 0,
       languageId: json['languageId'] ?? 0,
+      languageCode: json['languageCode'] ?? '',
       userOnboardingState: json['userOnboardingState'] ?? 0,
     );
   }
@@ -37,6 +40,7 @@ class SessionModel {
       'phoneNumber': phoneNumber,
       'userTypeId': userTypeId,
       'languageId': languageId,
+      'languageCode': languageCode,
       'userOnboardingState': userOnboardingState,
     };
   }

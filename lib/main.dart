@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/database_viewer/database_viewer_screen.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
@@ -18,6 +19,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupLocator();
   await AppInitializer.initializeAppSettings();
+  //Language configuration
+  locator<LocaleProvider>().loadlocale();
   runApp(const MyApp());
 }
 
@@ -28,28 +31,35 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-
+  final localeProvider = locator<LocaleProvider>();
   @override
   Widget build(BuildContext context) {
-  return MaterialApp(
-    navigatorKey: locator<NotificationService>().navigatorKey,
-    debugShowCheckedModeBanner: false,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    theme: AppTheme.lightTheme(),
-    darkTheme: AppTheme.darkTheme(),
-    themeMode: ThemeMode.system,
-    home: const SplashScreen(),
-    routes: {
-      '/onboarding': (context) => const OnboardingScreen(),
-      '/phoneregistration': (context) => const PhoneRegistrationScreen(),
-      '/codeverification': (context) => const CodeVerificationScreen(countryCode: "", phone: ""),
-      '/sync': (context) => SyncScreen(forceSync: false),
-      '/chooseUserType': (context) => ChooseUserTypeScreen(),
-      '/main': (context) => MainScreen(),
-      '/databaseviewer': (context) => const DatabaseViewerScreen(),
-      '/interest': (context) => const InterestScreen(),
-    },
-  );
-}
+    return AnimatedBuilder(
+      animation: localeProvider,
+      builder: (context, _) {
+        return MaterialApp(
+          navigatorKey: locator<NotificationService>().navigatorKey,
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: localeProvider.locale, // ← SE ACTUALIZA AUTOMÁTICAMENTE
+          theme: AppTheme.lightTheme(),
+          darkTheme: AppTheme.darkTheme(),
+          themeMode: ThemeMode.system,
+          home: const SplashScreen(),
+          routes: {
+            '/onboarding': (context) => const OnboardingScreen(),
+            '/phoneregistration': (context) => const PhoneRegistrationScreen(),
+            '/codeverification': (context) =>
+                const CodeVerificationScreen(countryCode: "", phone: ""),
+            '/sync': (context) => SyncScreen(forceSync: false),
+            '/chooseUserType': (context) => ChooseUserTypeScreen(),
+            '/main': (context) => MainScreen(),
+            '/databaseviewer': (context) => const DatabaseViewerScreen(),
+            '/interest': (context) => const InterestScreen(),
+          },
+        );
+      },
+    );
+  }
 }

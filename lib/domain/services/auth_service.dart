@@ -50,6 +50,7 @@ class AuthService {
       userStateId: UserStatusEnum.verification.value,
       userOnboardingState: response.data!.userOnboardingState,
       languageId: response.data!.languageId,
+      languageCode: response.data!.languageCode,
       status: true,
     );
 
