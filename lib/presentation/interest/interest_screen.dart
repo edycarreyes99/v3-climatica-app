@@ -10,6 +10,7 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
+import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 
@@ -205,10 +206,17 @@ class _InterestScreenState extends State<InterestScreen> {
                       }
 
                       if (success && mounted) {
+                        final notif = locator<NotificationService>();
+                        notif.hideLoading();
+
                         WidgetsBinding.instance.addPostFrameCallback((_) {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(builder: (_) => MainScreen()),
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (_) => const ChoosePlotLocationScreen(
+                                showSuccessModal: true,
+                              ),
+                            ),
+                            (_) => false,
                           );
                         });
                       }

@@ -1,7 +1,10 @@
+import 'package:floor/floor.dart';
 import 'package:v3_climatica_app/core/enums/table_info_enum.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/department_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/department/department_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/catalog_sync_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_information_sync_response.dart';
@@ -9,6 +12,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dar
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
@@ -18,6 +22,7 @@ import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
@@ -43,6 +48,9 @@ class SyncService {
   final UserLivestockRepository userLivestockRepository;
   final UserPastureRepository userPastureRepository;
 
+  final DepartmentController departmentController;
+  final DepartmentRepository departmentRepository;
+
   SyncService({
     required this.syncController,
     required this.countryController,
@@ -55,6 +63,8 @@ class SyncService {
     required this.userCropRepository,
     required this.userLivestockRepository,
     required this.userPastureRepository,
+    required this.departmentController,
+    required this.departmentRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -184,6 +194,21 @@ class SyncService {
 
     // Persist
     await userTypeRepository.syncUserType(userTypeEntities);
+
+    // -------------------- DEPARTMENT --------------------
+    final departmentsEntities = response.data.departmentList.map(
+          (e) => DepartmentEntity(
+        countryId: e.countryId,
+        name: e.name,
+        latitude: e.latitude,
+        longitude: e.longitude,
+        countryEntryNumber: e.countryEntryNumber,
+        code: e.code,
+      ),
+    ).toList();
+
+    // Persist
+    await departmentRepository.syncDepartment(departmentsEntities);
   }
 
   Future<void> syncUserInformation() async {

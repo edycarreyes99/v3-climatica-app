@@ -140,7 +140,7 @@ class InterestProvider extends ChangeNotifier {
 
       bool result = await userService.updateUserInformation(
         userModel.userTypeId,
-        UserOnboardingStateEnum.completed.value,
+        UserOnboardingStateEnum.addFirstPlot.value,
       );
 
       if (!result) {

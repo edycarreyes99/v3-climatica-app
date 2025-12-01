@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
+import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
+import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
@@ -21,12 +23,14 @@ class MainProvider extends ChangeNotifier {
   final cropService = locator<CropService>();
   final livestockService = locator<LivestockService>();
   final pastureService = locator<PastureService>();
+  final departmentService = locator<DepartmentService>();
   final serviceService = locator<CountryServiceService>();
 
   List<CropModel> userCrop = [];
   List<LivestockModel> userLivestock = [];
   List<PastureModel> userPasture = [];
   List<CountryServiceModel> serviceList = [];
+  List<DepartmentModel> departments = [];
 
   Future<void> loadInitialData() async {
     status = LoadingStatusEnum.loading;
@@ -42,6 +46,8 @@ class MainProvider extends ChangeNotifier {
       );
       userPasture = await pastureService.loadUserPasture(userModel.userId);
       serviceList = await serviceService.loadCountryService();
+
+      departments = await departmentService.loadDepartments();
 
       status = LoadingStatusEnum.loaded;
     } catch (_) {

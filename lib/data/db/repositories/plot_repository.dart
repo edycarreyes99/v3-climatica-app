@@ -11,8 +11,9 @@ class PlotRepository {
     return data;
   }
 
-  Future<int?> insert(PlotEntity plot) {
-    return _dao.insert(plot);
+  Future<bool> insert(PlotEntity plot) async {
+    final insert = await _dao.insert(plot);
+    return insert != null;
   }
 
   Future<void> clear() {

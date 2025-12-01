@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
+import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
@@ -124,6 +125,15 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => InterestScreen()),
+      );
+      return;
+    }
+
+    if (state == UserOnboardingStateEnum.addFirstPlot.value) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+            builder: (_) => ChoosePlotLocationScreen(showSuccessModal: true)),
       );
       return;
     }

@@ -12,6 +12,5 @@ enum SyncStatusEnum {
   validatingSession,
   syncingUserTypes,
   validatingInterest,
-  syncingCountryDepartment
   syncingDepartment
 }

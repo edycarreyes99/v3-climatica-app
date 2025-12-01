@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/drawer_selection_enum.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
-import 'package:v3_climatica_app/shared_preferences.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
 class DrawerWidget extends StatefulWidget {

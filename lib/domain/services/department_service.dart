@@ -4,11 +4,11 @@ import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 
-class DepartmentProvider extends ChangeNotifier {
+class DepartmentService extends ChangeNotifier {
   final DepartmentRepository repository;
   final DepartmentController controller;
 
-  DepartmentProvider({
+  DepartmentService({
     required this.repository,
     required this.controller,
   });
@@ -66,13 +66,13 @@ class DepartmentProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> loadDepartment() async {
+  Future<List<DepartmentModel>> loadDepartments() async {
     isLoading = true;
     notifyListeners();
 
     try {
       final entities = await repository.getAll();
-      departmentList = entities
+      return entities
           .map(
             (e) => DepartmentModel(
               departmentId: e.departmentId ?? 0,

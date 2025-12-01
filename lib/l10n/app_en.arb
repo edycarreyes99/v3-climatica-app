@@ -140,14 +140,11 @@
   "choosePlotLandTenureBorrowed": "Borrowed",
   "choosePlotSavePlotButtonText": "Save Plot",
   "choosePlotSelectedLocation": "Selected Location:",
-  "choosePlotSavePlotButtonText": "Save plot",
-  "choosePlotSelectedLocation": "Selected location:",
-  "choosePlotSelectedLocation": "Selected location:",
   "plotInfo": "Plot Information",
   "savingPlotText": "Saving plot...",
   "searchDepartmentHintInputText": "Search department...",
   "plotSavedTitle": "Plot saved",
-  "plotSavedMessage": "Plot @plotName saved correctly",
+  "plotSavedMessage": "Plot saved correctly",
 
   "alertScreenTitle": "Early warnings",
 

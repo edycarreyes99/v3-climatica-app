@@ -144,10 +144,11 @@
   "plotInfo": "Información de la parcela",
   "savingPlotText": "Guardando parcela...",
   "plotSavedTitle": "Parcela guardada",
-  "plotSavedMessage": "Parcela @plotName guardada correctamente",
+  "plotSavedMessage": "Parcela guardada correctamente",
 
   "alertScreenTitle": "Alertas tempranas",
 
+  "startScreenMyCropsLiveStockPastureTitle": "Mis razas, pastos y cultivos de interés"
   "startScreenMyCropsLiveStockPastureTitle": "Mis razas, pastos y cultivos de interés",
 
   "toolsSectionTitleWidget": "Herramientas para maximizar tu producción",

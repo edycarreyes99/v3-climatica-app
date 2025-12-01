@@ -1,24 +1,20 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/core/enums/drawer_selection_enum.dart';
-import 'package:v3_climatica_app/core/utils/snackbar.dart';
-import 'package:v3_climatica_app/core/widgets/main_layout_router_widget.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/main_layout_widget.dart';
+import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/plot/add_plot_screen.dart';
+import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'choose_plot_location_screen_provider.dart';
 
 class ChoosePlotLocationScreen extends StatefulWidget {
-  final bool chooseSuccessModal;
+  final bool showSuccessModal;
 
-  const ChoosePlotLocationScreen({super.key, required this.chooseSuccessModal});
+  const ChoosePlotLocationScreen({super.key, required this.showSuccessModal});
 
   @override
   State<ChoosePlotLocationScreen> createState() =>
@@ -31,6 +27,9 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
   final TextEditingController _searchDepartmentController =
       TextEditingController();
   LatLng? _selectedPosition;
+
+  bool showSearch = false;
+  final FocusNode _searchFocusNode = FocusNode();
 
   final provider = locator<ChoosePlotLocationScreenProvider>();
 
@@ -46,13 +45,14 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
   @override
   void dispose() {
     _searchDepartmentController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_hasShownModal && widget.chooseSuccessModal) {
+    if (!_hasShownModal && widget.showSuccessModal) {
       _hasShownModal = true;
       final l10n = AppLocalizations.of(context)!;
       final theme = Theme.of(context);
@@ -78,10 +78,12 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      showSnackBar(
-        context: context,
-        message: l10n.unexpectedErrorOccurredTryAgainLater,
-        snackBarColor: Colors.red,
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.unexpectedErrorOccurredTryAgainLater),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -118,7 +120,6 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                   ),
                 ),
               ),
-
               Text(
                 l10n.choosePlotSuccessModalDescription,
                 textAlign: TextAlign.center,
@@ -149,12 +150,10 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                 ),
               ),
               TextButton(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.pushAndRemoveUntil(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const MainLayoutRouterWidget(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const MainScreen()),
                     (route) => false,
                   );
                 },
@@ -184,20 +183,65 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
       animation: provider,
       builder: (context, child) {
         return Scaffold(
+          appBar: AppBar(
+            backgroundColor: Colors.white,
+            iconTheme: IconThemeData(color: theme.primaryColor),
+            centerTitle: true,
+            title: showSearch
+                ? SearchBarFloatingWidget(
+                    focusNode: _searchFocusNode,
+                    hintText: l10n.searchDepartmentHintInputText,
+                    onChanged: (value) {
+                      provider.filterDepartments(value);
+                    },
+                    onClose: () {
+                      setState(() {
+                        showSearch = false;
+                        _searchDepartmentController.clear();
+                        provider.filterDepartments('');
+                        FocusScope.of(context).unfocus();
+                      });
+                    },
+                  )
+                : Text(
+                    l10n.plotInfo,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+            actions: !showSearch
+                ? [
+                    IconButton(
+                      onPressed: () {
+                        setState(() {
+                          showSearch = true;
+                        });
+
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          _searchFocusNode.requestFocus();
+                        });
+                      },
+                      icon: const Icon(Icons.search),
+                    ),
+                  ]
+                : null,
+          ),
           resizeToAvoidBottomInset: false,
           body: Stack(
             children: [
               FlutterMap(
                 mapController: _mapController,
                 options: MapOptions(
-                  center: LatLng(13.0, -85.0),
-                  zoom: 6.0,
+                  initialCenter: LatLng(13.0, -85.0),
+                  initialZoom: 6.0,
                   minZoom: 3.0,
                   maxZoom: 18.0,
-                  interactiveFlags:
-                      InteractiveFlag.all & ~InteractiveFlag.rotate,
+                  interactionOptions: InteractionOptions(
+                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                  ),
                   onTap: (tapPosition, point) {
-                    if (provider.isLoadingLocation) return;
+                    if (provider.isLoading) return;
                     setState(() {
                       _selectedPosition = point;
                     });
@@ -205,14 +249,8 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => MainLayoutWidget(
-                          title: l10n.plotInfo,
-                          currentPath: DrawerSelection.home,
-                          showDrawer: false,
-                          child: AddPlotScreen(
-                            plotGeoposition: _selectedPosition!,
-                          ),
-                        ),
+                        builder: (_) =>
+                            AddPlotScreen(plotGeoposition: _selectedPosition!),
                       ),
                     );
                   },
@@ -230,8 +268,8 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                           point: provider.currentLocation!,
                           width: 30,
                           height: 30,
-                          anchorPos: AnchorPos.align(AnchorAlign.center),
-                          builder: (context) => const Icon(
+                          alignment: Alignment.center,
+                          child: Icon(
                             Icons.my_location,
                             color: Colors.blue,
                             size: 30,
@@ -242,15 +280,13 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                           point: _selectedPosition!,
                           width: 50,
                           height: 50,
-                          anchorPos: AnchorPos.align(AnchorAlign.top),
-                          builder: (context) =>
-                              SvgPicture.asset(AppSvg.location),
+                          alignment: Alignment.topCenter,
+                          child: SvgPicture.asset(AppSvg.location),
                         ),
                     ],
                   ),
                 ],
               ),
-
               Positioned(
                 top: 0,
                 left: 0,
@@ -262,59 +298,8 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, 5),
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            controller: _searchDepartmentController,
-                            onChanged: (value) {
-                              provider.filterDepartments(value);
-                            },
-                            decoration: InputDecoration(
-                              hintText: l10n.searchDepartmentHintInputText,
-                              hintStyle: TextStyle(color: Colors.grey[400]),
-                              prefixIcon: Icon(
-                                Icons.search,
-                                color: theme.primaryColor,
-                              ),
-                              suffixIcon:
-                                  _searchDepartmentController.text.isNotEmpty
-                                  ? IconButton(
-                                      icon: const Icon(
-                                        Icons.clear,
-                                        color: Colors.grey,
-                                      ),
-                                      onPressed: () {
-                                        _searchDepartmentController.clear();
-                                        provider.filterDepartments('');
-                                        FocusScope.of(context).unfocus();
-                                      },
-                                    )
-                                  : null,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                borderSide: BorderSide.none,
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 15,
-                              ),
-                            ),
-                          ),
-                        ),
-
                         const SizedBox(height: 10),
-
-                        if (!provider.isLoadingDepartments &&
+                        if (!provider.isLoading &&
                             provider.filteredDepartmentList.isNotEmpty)
                           SizedBox(
                             height: 40,
@@ -366,22 +351,18 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                   ),
                 ),
               ),
-
               Positioned(
                 bottom: 16,
                 right: 16,
                 child: FloatingActionButton(
                   heroTag: "btnLocation",
-                  onPressed: provider.isLoadingLocation
-                      ? null
-                      : _getUserLocation,
+                  onPressed: provider.isLoading ? null : _getUserLocation,
                   backgroundColor: Colors.white,
                   foregroundColor: theme.primaryColor,
                   child: const Icon(Icons.my_location),
                 ),
               ),
-
-              if (provider.isLoadingLocation)
+              if (provider.isLoading)
                 Container(
                   width: double.infinity,
                   height: double.infinity,

@@ -1,47 +1,67 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
 import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
+import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
+import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/db/entities/plot_entity.dart';
-import 'package:v3_climatica_app/data/db/repositories/plot_repository.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
-import 'package:v3_climatica_app/domain/providers/department_provider.dart';
-import 'package:v3_climatica_app/domain/providers/plot_provider.dart';
+import 'package:v3_climatica_app/domain/models/user_model.dart';
+import 'package:v3_climatica_app/domain/services/plot_service.dart';
+import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+
+enum ChoosePlotLocationScreenStateEnum {
+  idle,
+  loadingLocation,
+  loadingDepartments,
+  loading,
+  loaded,
+  noInternet,
+  validateError,
+  error,
+}
 
 class ChoosePlotLocationScreenProvider extends ChangeNotifier {
-  bool _isLoadingLocation = false;
-  bool _isLoadingDepartments = false;
+  ChoosePlotLocationScreenStateEnum _status =
+      ChoosePlotLocationScreenStateEnum.idle;
 
-  bool get isLoadingLocation => _isLoadingLocation;
+  ChoosePlotLocationScreenStateEnum get status => _status;
 
-  bool get isLoadingDepartments => _isLoadingDepartments;
+  bool get isLoading =>
+      _status == ChoosePlotLocationScreenStateEnum.loadingLocation ||
+      _status == ChoosePlotLocationScreenStateEnum.loadingDepartments;
+
   List<DepartmentModel> _allDepartments = [];
   List<DepartmentModel> _filteredDepartmentList = [];
 
   List<DepartmentModel> get filteredDepartmentList => _filteredDepartmentList;
+
   LatLng? _currentLocation;
 
   LatLng? get currentLocation => _currentLocation;
+
   PlotMeasurementUnitEnum plotMeasurementUnit = PlotMeasurementUnitEnum.hectare;
   PlotTenureEnum plotTenure = PlotTenureEnum.owned;
-  final DepartmentProvider _departmentProvider = locator<DepartmentProvider>();
-  final PlotProvider _plotProvider = locator<PlotProvider>();
+
+  final PlotService _plotService = locator<PlotService>();
+  final MainProvider _mainProvider = locator<MainProvider>();
 
   final TextEditingController plotNameController = TextEditingController();
   final TextEditingController plotPlantingAreaController =
       TextEditingController();
+  final usersService = locator<UserService>();
 
   Future<LatLng?> getUserLocation() async {
-    _isLoadingLocation = true;
+    _status = ChoosePlotLocationScreenStateEnum.loadingLocation;
     notifyListeners();
 
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        _isLoadingLocation = false;
+        _status = ChoosePlotLocationScreenStateEnum.validateError;
         notifyListeners();
         return null;
       }
@@ -50,14 +70,14 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          _isLoadingLocation = false;
+          _status = ChoosePlotLocationScreenStateEnum.validateError;
           notifyListeners();
           return null;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        _isLoadingLocation = false;
+        _status = ChoosePlotLocationScreenStateEnum.validateError;
         notifyListeners();
         return null;
       }
@@ -66,29 +86,30 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
 
       _currentLocation = LatLng(position.latitude, position.longitude);
 
-      _isLoadingLocation = false;
+      _status = ChoosePlotLocationScreenStateEnum.loaded;
       notifyListeners();
 
       return _currentLocation;
     } catch (error) {
-      _isLoadingLocation = false;
+      _status = ChoosePlotLocationScreenStateEnum.error;
       notifyListeners();
       rethrow;
     }
   }
 
   Future<void> fetchDepartmentsData() async {
-    _isLoadingDepartments = true;
+    _status = ChoosePlotLocationScreenStateEnum.loadingDepartments;
     notifyListeners();
 
     try {
-      await _departmentProvider.loadDepartment();
-      _allDepartments = _departmentProvider.departmentList;
+      await _mainProvider.loadInitialData();
+      _allDepartments = _mainProvider.departments;
       _filteredDepartmentList = List.from(_allDepartments);
+      _status = ChoosePlotLocationScreenStateEnum.loaded;
     } catch (error) {
+      _status = ChoosePlotLocationScreenStateEnum.error;
       rethrow;
     } finally {
-      _isLoadingDepartments = false;
       notifyListeners();
     }
   }
@@ -106,8 +127,38 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<int?> savePlot() {
+  Future<bool> savePlot() async {
     try {
+      if (_currentLocation == null ||
+          plotNameController.text.isEmpty ||
+          plotPlantingAreaController.text.isEmpty) {
+        _status = ChoosePlotLocationScreenStateEnum.validateError;
+        notifyListeners();
+        return false;
+      }
+
+      _status = ChoosePlotLocationScreenStateEnum.loading;
+      notifyListeners();
+
+      if (!await NetworkUtil.hasConnection()) {
+        _status = ChoosePlotLocationScreenStateEnum.noInternet;
+        notifyListeners();
+        return false;
+      }
+
+      UserModel userModel = await usersService.getUser();
+
+      bool userUpdateResult = await usersService.updateUserInformation(
+        userModel.userTypeId,
+        UserOnboardingStateEnum.completed.value,
+      );
+
+      if (!userUpdateResult) {
+        _status = ChoosePlotLocationScreenStateEnum.validateError;
+        notifyListeners();
+        return false;
+      }
+
       final plot = PlotEntity(
         lat: _currentLocation!.latitude,
         long: _currentLocation!.longitude,
@@ -116,8 +167,14 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
         unitOfMeasurement: plotMeasurementUnit.value,
         tenure: plotTenure.value,
       );
-      return _plotProvider.insertPlot(plot);
+
+      final result = await _plotService.insertPlot(plot);
+
+      notifyListeners();
+      return result;
     } catch (e) {
+      _status = ChoosePlotLocationScreenStateEnum.error;
+      notifyListeners();
       rethrow;
     }
   }

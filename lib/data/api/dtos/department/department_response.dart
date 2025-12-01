@@ -41,16 +41,17 @@ class DepartmentDataResponse {
     required this.longitude,
   });
 
-  factory DepartmentDataResponse.fromJson(Map<String, dynamic> json) =>
-      DepartmentDataResponse(
-        departmentId: json['departmentId'],
-        countryId: json['countryId'],
-        countryEntryNumber: json['countryEntryNumber'],
-        name: json['name'],
-        code: json['code'],
-        latitude: json['latitude'],
-        longitude: json['longitude'],
-      );
+  factory DepartmentDataResponse.fromJson(Map<String, dynamic> json) {
+    return DepartmentDataResponse(
+      departmentId: json['departmentId'] ?? 0,
+      countryId: json['countryId'] ?? "",
+      countryEntryNumber: json['countryEntryNumber'] ?? 505,
+      name: json['name'] ?? "Managua",
+      code: json['code'] ?? "NI-MN",
+      latitude: json['latitude'] ?? 0,
+      longitude: json['longitude'] ?? 0,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'departmentId': departmentId,

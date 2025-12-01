@@ -7,6 +7,7 @@ import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
 
 class SyncScreen extends StatefulWidget {
@@ -51,6 +52,15 @@ class _SyncScreenState extends State<SyncScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => InterestScreen()),
+      );
+      return;
+    }
+
+    if (state == UserOnboardingStateEnum.addFirstPlot.value) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) =>
+            ChoosePlotLocationScreen(showSuccessModal: true)),
       );
       return;
     }

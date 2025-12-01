@@ -54,41 +54,44 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
- 
-    return ListView.builder(
-      itemCount: _tablesData.length,
-      itemBuilder: (context, index) {
-        final tableName = _tablesData.keys.elementAt(index);
-        final rows = _tablesData[tableName] ?? [];
 
-        return ExpansionTile(
-          title: Text('$tableName (${rows.length} registros)'),
-          children: [
-            rows.isEmpty
-                ? const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Text('We no data available in this table.'),
-            )
-                : SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                columns: rows.first.keys
-                    .map((col) => DataColumn(label: Text(col)))
-                    .toList(),
-                rows: rows
-                    .map(
-                      (row) => DataRow(
-                    cells: row.values
-                        .map((val) => DataCell(Text('$val')))
-                        .toList(),
-                  ),
-                )
-                    .toList(),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Database Viewer')),
+      body: ListView.builder(
+        itemCount: _tablesData.length,
+        itemBuilder: (context, index) {
+          final tableName = _tablesData.keys.elementAt(index);
+          final rows = _tablesData[tableName] ?? [];
+
+          return ExpansionTile(
+            title: Text('$tableName (${rows.length} registros)'),
+            children: [
+              rows.isEmpty
+                  ? const Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Text('We no data available in this table.'),
+              )
+                  : SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  columns: rows.first.keys
+                      .map((col) => DataColumn(label: Text(col)))
+                      .toList(),
+                  rows: rows
+                      .map(
+                        (row) => DataRow(
+                      cells: row.values
+                          .map((val) => DataCell(Text('$val')))
+                          .toList(),
+                    ),
+                  )
+                      .toList(),
+                ),
               ),
-            ),
-          ],
-        );
-      },
+            ],
+          );
+        },
+      ),
     );
   }
 }
