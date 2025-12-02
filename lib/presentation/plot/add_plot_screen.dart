@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
 import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
@@ -27,9 +28,61 @@ class AddPlotScreen extends StatefulWidget {
 
 class _AddPlotScreenState extends State<AddPlotScreen> {
   final _formKey = GlobalKey<FormState>();
+  late final ChoosePlotLocationScreenProvider provider;
 
-  ChoosePlotLocationScreenProvider get provider =>
-      locator<ChoosePlotLocationScreenProvider>();
+  @override
+  void initState() {
+    super.initState();
+    provider = locator<ChoosePlotLocationScreenProvider>();
+    provider.addListener(_providerListener);
+  }
+
+  @override
+  void dispose() {
+    provider.removeListener(_providerListener);
+    super.dispose();
+  }
+
+  void _providerListener() {
+    if (!mounted) return;
+
+    final notif = locator<NotificationService>();
+    final l10n = AppLocalizations.of(context)!;
+    final status = provider.status;
+
+    switch (status) {
+      case ChoosePlotLocationScreenStateEnum.loading:
+        notif.showLoading();
+        break;
+
+      case ChoosePlotLocationScreenStateEnum.loaded:
+        notif.hideLoading();
+        break;
+
+      case ChoosePlotLocationScreenStateEnum.validateError:
+        notif.hideLoading();
+        break;
+
+      case ChoosePlotLocationScreenStateEnum.noInternet:
+        notif.hideLoading();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          notif.showValidationError(
+            title: l10n.noInternet,
+            message: l10n.noInternetMessage,
+            button: l10n.accept,
+          );
+        });
+        break;
+
+      case ChoosePlotLocationScreenStateEnum.error:
+        notif.hideLoading();
+        notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+        break;
+
+      default:
+        break;
+    }
+  }
 
   Future<bool> _confirmExit() async {
     final l10n = AppLocalizations.of(context)!;
@@ -73,7 +126,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
     try {
       final savedPlot = await provider.savePlot();
 
-      if (savedPlot) {
+      if (savedPlot && mounted) {
         await showDialog(
           context: context,
           builder: (BuildContext context) {
@@ -83,10 +136,10 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
               actions: [
                 TextButton(
                   onPressed: () {
-                    if(widget.navigateToMainScreenOnSave) {
-                      Navigator.of(
-                        context,
-                      ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
+                    if (widget.navigateToMainScreenOnSave) {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(builder: (_) => const MainScreen()),
+                      );
                     }
                     Navigator.of(context).pop(false);
                   },
@@ -99,9 +152,11 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
 
         _resetFormFields();
 
+        if (!mounted) return;
+
         if (widget.navigateToMainScreenOnSave) {
           Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => MainScreen()),
+            MaterialPageRoute(builder: (_) => const MainScreen()),
             (_) => false,
           );
         } else {
@@ -125,7 +180,10 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
         centerTitle: true,
         iconTheme: IconThemeData(color: theme.primaryColor),
         actions: [
-          IconButton(onPressed: () {}, icon: Icon(Icons.notifications_none)),
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.notifications_none),
+          ),
         ],
         title: Text(l10n.plotInfo, style: TextStyle(color: theme.primaryColor)),
       ),
@@ -136,7 +194,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
             final leave = await _confirmExit();
             if (leave) {
               _resetFormFields();
-              Navigator.of(context).pop();
+              if (context.mounted) Navigator.of(context).pop();
             }
           }
         },
@@ -160,7 +218,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
                     child: ClimaticaTextFieldWidget(
                       labelText: l10n.choosePlotNewPlotAreaLabel,
                       controller: provider.plotPlantingAreaController,
-                      keyboardType: TextInputType.numberWithOptions(
+                      keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       inputFormatters: [

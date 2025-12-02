@@ -1,41 +1,51 @@
-import 'package:v3_climatica_app/data/db/entities/plot_entity.dart';
-
 class PlotModel {
   final int plotId;
-  final double lat;
-  final double long;
+  final double latitude;
+  final double longitude;
   final String name;
   final double plantingArea;
   final int unitOfMeasurement;
   final int tenure;
+  final int departmentId;
+  final int countryId;
+  final int userId;
 
   PlotModel({
     required this.plotId,
-    required this.lat,
-    required this.long,
+    required this.latitude,
+    required this.longitude,
     required this.name,
     required this.plantingArea,
     required this.unitOfMeasurement,
     required this.tenure,
+    required this.departmentId,
+    required this.countryId,
+    required this.userId
   });
 
   factory PlotModel.fromJson(Map<String, dynamic> json) => PlotModel(
     plotId: json["plotId"] ?? 0,
-    lat: json["lat"] ?? 0.0,
-    long: json["long"] ?? 0.0,
+    latitude: json["latitude"] ?? 0.0,
+    longitude: json["longitude"] ?? 0.0,
     name: json["name"] ?? "",
     plantingArea: json["plantingArea"] ?? 0.0,
     unitOfMeasurement: json["unitOfMeasurement"] ?? 0,
     tenure: json["tenure"] ?? 0,
+    departmentId: json["departmentId"] ?? 1,
+    countryId: json["countryId"] ?? 1,
+    userId: json["userId"] ?? 1
   );
 
   Map<String, dynamic> toJson() => {
     "plotId": plotId,
-    "lat": lat,
-    "long": long,
+    "latitude": latitude,
+    "longitude": longitude,
     "name": name,
     "plantingArea": plantingArea,
     "unitOfMeasurement": unitOfMeasurement,
     "tenure": tenure,
+    "departmentId": departmentId,
+    "countryId": countryId,
+    "userId": userId
   };
 }

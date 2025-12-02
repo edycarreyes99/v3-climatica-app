@@ -36,9 +36,12 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      provider.fetchDepartmentsData();
-      _getUserLocation();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await provider.fetchDepartmentsData();
+
+      if (mounted) {
+        await _getUserLocation();
+      }
     });
   }
 
@@ -88,10 +91,16 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
     }
   }
 
-  void _selectDepartment(DepartmentModel dept) {
-    final target = LatLng(dept.latitude, dept.longitude);
+  void _selectDepartment(DepartmentModel selectedDepartment) {
+    final target = LatLng(
+      selectedDepartment.latitude,
+      selectedDepartment.longitude,
+    );
     _mapController.move(target, 10.0);
     FocusScope.of(context).unfocus();
+    setState(() {
+      provider.selectedDepartment = selectedDepartment;
+    });
   }
 
   void _showSuccessModal(
@@ -249,8 +258,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) =>
-                            AddPlotScreen(
+                        builder: (_) => AddPlotScreen(
                           plotGeoposition: _selectedPosition!,
                           navigateToMainScreenOnSave: widget.showSuccessModal,
                         ),

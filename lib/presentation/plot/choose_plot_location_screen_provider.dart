@@ -5,7 +5,7 @@ import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
 import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
-import 'package:v3_climatica_app/data/db/entities/plot_entity.dart';
+import 'package:v3_climatica_app/data/api/dtos/plot/insert_plot.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/services/plot_service.dart';
@@ -45,6 +45,7 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
 
   PlotMeasurementUnitEnum plotMeasurementUnit = PlotMeasurementUnitEnum.hectare;
   PlotTenureEnum plotTenure = PlotTenureEnum.owned;
+  DepartmentModel? selectedDepartment;
 
   final PlotService _plotService = locator<PlotService>();
   final MainProvider _mainProvider = locator<MainProvider>();
@@ -159,13 +160,14 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
         return false;
       }
 
-      final plot = PlotEntity(
-        lat: _currentLocation!.latitude,
-        long: _currentLocation!.longitude,
+      final plot = InsertPlot(
+        latitude: _currentLocation!.latitude,
+        longitude: _currentLocation!.longitude,
         name: plotNameController.text,
         plantingArea: double.parse(plotPlantingAreaController.text),
         unitOfMeasurement: plotMeasurementUnit.value,
         tenure: plotTenure.value,
+        departmentId: selectedDepartment?.departmentId,
       );
 
       final result = await _plotService.insertPlot(plot);

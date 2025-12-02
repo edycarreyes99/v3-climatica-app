@@ -14,6 +14,7 @@ class AuthPreferences {
   static const String _keyinitialSyncCompleted = 'initialSyncCompleted';
   static const String _keyUserId = 'userId';
   static const String _keylocale = 'locale';
+  static const String _keyCountryId = 'countryId';
 
   final SharedPreferences _prefs;
 
@@ -33,7 +34,8 @@ class AuthPreferences {
   Future<void> clearSession() async {
     await clearInitialSyncCompleted(); //remove initial sync info
     await clearkeyUserId(); // remove userId info
-    await clearLocale(); // remove userId info
+    await clearkeyUserId(); // remove userId info
+    await clearKeyCountryId(); // remove countryId info
     await _prefs.remove(_keyToken); //Remove session info
   }
 
@@ -95,6 +97,20 @@ class AuthPreferences {
 
   Future<void> clearkeyUserId() async {
     await _prefs.remove(_keyUserId);
+  }
+
+  /// Sets the value of countryId
+  Future<void> setCountryId(int value) async {
+    await _prefs.setInt(_keyCountryId, value);
+  }
+
+  /// get countryId value
+  int? getCountryId() {
+    return _prefs.getInt(_keyCountryId);
+  }
+
+  Future<void> clearKeyCountryId() async {
+    await _prefs.remove(_keyCountryId);
   }
 
   Future<void> saveLocale(String code) async {

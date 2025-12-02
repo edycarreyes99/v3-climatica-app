@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/plot_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
@@ -141,6 +142,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserController(dio: locator()));
   locator.registerLazySingleton(() => SyncController(dio: locator()));
   locator.registerLazySingleton(() => AuthController(dio: locator()));
+  locator.registerLazySingleton(() => PlotController(dio: locator()));
   locator.registerLazySingleton(() => OnboardingController(dio: locator()));
   locator.registerLazySingleton(() => UserController(dio: locator()));
   locator.registerLazySingleton(() => UserTypeController(dio: locator()));
@@ -218,7 +220,10 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => UserPastureService(repository: locator(), authPreferences: authPrefs),
   );
-  locator.registerLazySingleton(() => PlotService(plotRepository: locator()));
+  locator.registerLazySingleton(() =>
+      PlotService(plotRepository: locator(),
+          authPreferences: locator(),
+          plotController: locator()));
   locator.registerLazySingleton(() => DepartmentService(repository: locator()));
 
   locator.registerLazySingleton(
