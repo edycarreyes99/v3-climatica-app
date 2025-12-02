@@ -1,4 +1,3 @@
-import 'package:floor/floor.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/plot_controller.dart';

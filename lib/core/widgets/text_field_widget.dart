@@ -51,10 +51,10 @@ class ClimaticaTextFieldWidget extends FormField<String> {
              builder: (context) {
                final theme = Theme.of(context);
                return Column(
-                 spacing: spacing,
                  mainAxisAlignment: MainAxisAlignment.center,
                  crossAxisAlignment: CrossAxisAlignment.start,
                  children: [
+                   SizedBox(height: spacing),
                    Text(
                      labelText,
                      style:
@@ -115,12 +115,23 @@ class ClimaticaTextFieldWidget extends FormField<String> {
                                  color: theme.primaryColor,
                                ),
                              ),
+                       counterText: '',
                      ),
                      onChanged: (value) {
                        state.didChange(value);
                        onChanged?.call(value);
                      },
                    ),
+                   if (maxLength != null)
+                     Padding(
+                       padding: const EdgeInsets.only(top: 4, left: 10),
+                       child: Text(
+                         'Max: $maxLength',
+                         style: theme.textTheme.bodySmall?.copyWith(
+                           color: Colors.grey[600],
+                         ),
+                       ),
+                     ),
                  ],
                );
              },

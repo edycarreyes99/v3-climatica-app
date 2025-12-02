@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 

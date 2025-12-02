@@ -14,6 +14,7 @@ import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/plot_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
@@ -24,6 +25,7 @@ import 'package:v3_climatica_app/data/db/repositories/department_repository.dart
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/plot_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
@@ -48,6 +50,9 @@ class SyncService {
 
   final DepartmentRepository departmentRepository;
 
+  final PlotRepository plotRepository;
+
+
   SyncService({
     required this.syncController,
     required this.countryController,
@@ -61,6 +66,7 @@ class SyncService {
     required this.userLivestockRepository,
     required this.userPastureRepository,
     required this.departmentRepository,
+    required this.plotRepository
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -205,6 +211,25 @@ class SyncService {
 
     // Persist
     await departmentRepository.syncDepartment(departmentsEntities);
+
+    // -------------------- PLOTS --------------------
+    final plotsEntities = response.data.plotList.map(
+          (e) => PlotEntity(
+            plotId: e.plotId,
+            latitude: e.latitude,
+            longitude: e.longitude,
+            name: e.name,
+            plantingArea: e.plantingArea,
+            unitOfMeasurement: e.unitOfMeasurement.value,
+            tenure: e.tenure.value,
+            departmentId: e.departmentId,
+            countryId: e.countryId,
+            userId: e.userId,
+          ),
+    ).toList();
+
+    // Persist
+    await plotRepository.syncPlot(plotsEntities);
   }
 
   Future<void> syncUserInformation() async {

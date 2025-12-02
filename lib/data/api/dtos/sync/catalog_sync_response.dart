@@ -1,8 +1,9 @@
-import 'package:v3_climatica_app/data/api/dtos/department/department_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/department_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/plot_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
 
 class CatalogSyncResponse {
@@ -28,7 +29,8 @@ class CatalogsSyncData {
   final List<PastureSyncItemResponse> pastureList;
   final OnboardingDataResponse onboarding;
   final UserTypesDataResponse userType;
-  final List<DepartmentDataResponse> departmentList;
+  final List<DepartmentSyncItemResponse> departmentList;
+  final List<PlotSyncItemResponse> plotList;
 
 
   CatalogsSyncData({
@@ -37,7 +39,8 @@ class CatalogsSyncData {
     required this.pastureList,
     required this.onboarding,
     required this.userType,
-    required this.departmentList
+    required this.departmentList,
+    required this.plotList
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -55,7 +58,11 @@ class CatalogsSyncData {
       userType: UserTypesDataResponse.fromJson(json['userType'] ?? {}),
         departmentList: (json['departmentsList'] as List? ?? [])
             .map((e) =>
-            DepartmentDataResponse.fromJson(e))
+            DepartmentSyncItemResponse.fromJson(e))
+            .toList(),
+        plotList: (json['plotsList'] as List? ?? [])
+            .map((e) =>
+            PlotSyncItemResponse.fromJson(e))
             .toList()
     );
   }

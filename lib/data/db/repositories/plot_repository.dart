@@ -1,4 +1,3 @@
-import 'package:v3_climatica_app/data/api/dtos/plot/insert_plot_response.dart';
 import 'package:v3_climatica_app/data/db/dao/plot_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/plot_entity.dart';
 

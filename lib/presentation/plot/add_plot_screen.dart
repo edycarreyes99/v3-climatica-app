@@ -207,10 +207,11 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
               ClimaticaTextFieldWidget(
                 labelText: l10n.choosePlotChooseNewPlotNameLabel,
                 controller: provider.plotNameController,
+                maxLength: 50,
                 validator: (value) =>
-                    value == null || value.isEmpty ? l10n.requiredField : null,
+                value == null || value.isEmpty ? l10n.requiredField : null,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 10),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -223,7 +224,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
                       ),
                       inputFormatters: [
                         FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d*\.?\d*$'),
+                          RegExp(r'^\d*\.?\d{0,2}'),
                         ),
                       ],
                       validator: (value) => value == null || value.isEmpty

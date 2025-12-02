@@ -168,6 +168,7 @@ Future<void> setupLocator() async {
       countryController: locator(),
       countryRepository: locator(),
       departmentRepository: locator(),
+      plotRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
