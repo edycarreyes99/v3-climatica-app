@@ -71,6 +71,7 @@ class SplashProvider extends ChangeNotifier {
       _updateStatus(SyncStatusEnum.errorServer);
     }
   }
+  
 
   void _updateStatus(SyncStatusEnum newStatus) {
     status = newStatus;
