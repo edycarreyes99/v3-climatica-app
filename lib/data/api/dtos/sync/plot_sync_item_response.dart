@@ -12,6 +12,7 @@ class PlotSyncItemResponse {
   final int plotId;
   final int userId;
   final int countryId;
+  final String uuid;
 
   PlotSyncItemResponse({
     required this.latitude,
@@ -24,6 +25,7 @@ class PlotSyncItemResponse {
     required this.plotId,
     required this.userId,
     required this.countryId,
+    required this.uuid,
   });
 
   Map<String, dynamic> toJson() => {
@@ -37,6 +39,7 @@ class PlotSyncItemResponse {
     "plotId": plotId,
     "userId": userId,
     "countryId": countryId,
+    "uuid": uuid,
   };
 
   factory PlotSyncItemResponse.fromJson(Map<String, dynamic> json) {
@@ -59,6 +62,7 @@ class PlotSyncItemResponse {
       plotId: json['plotId'] ?? 0,
       userId: json['userId'] ?? 0,
       countryId: json['countryId'] ?? 0,
+      uuid: json['uuid'] ?? "",
     );
   }
 }

@@ -7,30 +7,34 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
+import 'package:v3_climatica_app/domain/models/plot_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen_provider.dart';
+import 'package:uuid/uuid.dart';
 
-class AddPlotScreen extends StatefulWidget {
+class ManagePlotScreen extends StatefulWidget {
   final LatLng plotGeoposition;
   final bool navigateToMainScreenOnSave;
 
-  const AddPlotScreen({
+  const ManagePlotScreen({
     super.key,
     required this.plotGeoposition,
     this.navigateToMainScreenOnSave = false,
   });
 
   @override
-  State<AddPlotScreen> createState() => _AddPlotScreenState();
+  State<ManagePlotScreen> createState() => _ManagePlotScreenState();
 }
 
-class _AddPlotScreenState extends State<AddPlotScreen> {
+class _ManagePlotScreenState extends State<ManagePlotScreen> {
   final _formKey = GlobalKey<FormState>();
   late final ChoosePlotLocationScreenProvider provider;
   static const double MAX_HECTARE_AREA = 5000.0;
   static const double MAX_BLOCK_AREA = 12355.0;
+  final uuid = Uuid();
+  late String plotUUID = '';
 
   bool _isFormValid = false;
 
@@ -44,6 +48,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
 
     provider.plotNameController.addListener(_validateForm);
     provider.plotPlantingAreaController.addListener(_validateForm);
+    plotUUID = uuid.v4();
   }
 
   @override
@@ -147,7 +152,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
     if (!_isFormValid) return;
 
     try {
-      final savedPlot = await provider.savePlot();
+      final savedPlot = await provider.savePlot(plotUUID);
 
       if (savedPlot && mounted) {
         await showDialog(

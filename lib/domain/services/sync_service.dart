@@ -211,25 +211,6 @@ class SyncService {
 
     // Persist
     await departmentRepository.syncDepartment(departmentsEntities);
-
-    // -------------------- PLOTS --------------------
-    final plotsEntities = response.data.plotList.map(
-          (e) => PlotEntity(
-            plotId: e.plotId,
-            latitude: e.latitude,
-            longitude: e.longitude,
-            name: e.name,
-            plantingArea: e.plantingArea,
-            unitOfMeasurement: e.unitOfMeasurement.value,
-            tenure: e.tenure.value,
-            departmentId: e.departmentId,
-            countryId: e.countryId,
-            userId: e.userId,
-          ),
-    ).toList();
-
-    // Persist
-    await plotRepository.syncPlot(plotsEntities);
   }
 
   Future<void> syncUserInformation() async {
@@ -265,5 +246,24 @@ class SyncService {
       );
     }).toList();
     await userPastureRepository.syncUserPasture(userPastureEntities);
+
+    // -------------------- PLOTS --------------------
+    final plotsEntities = response.data.plotList.map(
+          (e) => PlotEntity(
+        uuid: e.uuid,
+        latitude: e.latitude,
+        longitude: e.longitude,
+        name: e.name,
+        plantingArea: e.plantingArea,
+        unitOfMeasurement: e.unitOfMeasurement.value,
+        tenure: e.tenure.value,
+        departmentId: e.departmentId,
+        countryId: e.countryId,
+        userId: e.userId,
+      ),
+    ).toList();
+
+    // Persist
+    await plotRepository.syncPlot(plotsEntities);
   }
 }

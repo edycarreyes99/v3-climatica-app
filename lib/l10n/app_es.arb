@@ -41,6 +41,7 @@
   "splashScreenNoInternetConnection": "Sin conexión a internet.",
   "splashScreenPreparingSync": "Preparando sincronización...",
   "splashScreenSyncingCountries": "Cargando países...",
+  "splashScreenSyncingPlots": "Cargando parcelas...",
   "splashScreenCountriesLoaded": "¡Países cargados correctamente!",
   "splashScreenSyncError": "Error al conectar con el servidor.",
   "splashScreenAllSynced": "¡Todos los catálogos se sincronizaron correctamente!",

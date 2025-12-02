@@ -14,6 +14,7 @@ class PlotEntity {
   final int? departmentId;
   final int countryId;
   final int userId;
+  final String uuid;
 
   PlotEntity({
     this.plotId,
@@ -25,6 +26,7 @@ class PlotEntity {
     required this.tenure,
     required this.countryId,
     required this.userId,
+    required this.uuid,
     this.departmentId,
   });
 }

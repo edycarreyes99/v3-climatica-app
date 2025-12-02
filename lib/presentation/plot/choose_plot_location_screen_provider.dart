@@ -134,7 +134,7 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> savePlot() async {
+  Future<bool> savePlot(String uuid) async {
     try {
       if (selectedLocation == null ||
           plotNameController.text.isEmpty ||
@@ -174,6 +174,7 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
         unitOfMeasurement: plotMeasurementUnit.value,
         tenure: plotTenure.value,
         departmentId: selectedDepartment?.departmentId,
+        uuid: uuid
       );
 
       final result = await _plotService.insertPlot(plot);

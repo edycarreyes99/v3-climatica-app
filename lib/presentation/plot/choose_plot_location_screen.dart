@@ -7,7 +7,7 @@ import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
-import 'package:v3_climatica_app/presentation/plot/add_plot_screen.dart';
+import 'package:v3_climatica_app/presentation/plot/manage_plot_screen.dart';
 import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'choose_plot_location_screen_provider.dart';
 
@@ -259,7 +259,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => AddPlotScreen(
+                        builder: (_) => ManagePlotScreen(
                           plotGeoposition: _selectedPosition!,
                           navigateToMainScreenOnSave: widget.showSuccessModal,
                         ),

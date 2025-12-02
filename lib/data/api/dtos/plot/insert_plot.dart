@@ -6,6 +6,7 @@ class InsertPlot {
   final int unitOfMeasurement;
   final int tenure;
   final int? departmentId;
+  final String uuid;
 
   InsertPlot({
     required this.latitude,
@@ -14,7 +15,8 @@ class InsertPlot {
     required this.plantingArea,
     required this.unitOfMeasurement,
     required this.tenure,
-    this.departmentId
+    this.departmentId,
+    required this.uuid,
   });
 
   Map<String, dynamic> toJson() => {
@@ -24,7 +26,8 @@ class InsertPlot {
     "plantingArea": plantingArea,
     "unitOfMeasurement": unitOfMeasurement,
     "tenure": tenure,
-    "departmentId": departmentId
+    "departmentId": departmentId,
+    "uuid": uuid,
   };
 
   factory InsertPlot.fromJson(Map<String, dynamic> json) {
@@ -35,7 +38,8 @@ class InsertPlot {
       plantingArea: json['plantingArea'] ?? 0,
       unitOfMeasurement: json['unitOfMeasurement'] ?? 0,
       tenure: json['tenure'] ?? 0,
-      departmentId: json['departmentId'] ?? 0
+      departmentId: json['departmentId'] ?? 0,
+      uuid: json['uuid'] ?? '',
     );
   }
 }

@@ -167,6 +167,8 @@ class _SplashScreenState extends State<SplashScreen> {
         return l10n.splashScreenPreparingSync;
       case SyncStatusEnum.syncingCountries:
         return l10n.splashScreenSyncingCountries;
+      case SyncStatusEnum.syncingPlots:
+        return l10n.splashScreenSyncingPlots;
       case SyncStatusEnum.validatingSession:
         return l10n.splashScreenValidatingSession;
       case SyncStatusEnum.success:

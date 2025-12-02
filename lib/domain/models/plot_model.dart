@@ -9,6 +9,7 @@ class PlotModel {
   final int departmentId;
   final int countryId;
   final int userId;
+  final String uuid;
 
   PlotModel({
     required this.plotId,
@@ -20,7 +21,8 @@ class PlotModel {
     required this.tenure,
     required this.departmentId,
     required this.countryId,
-    required this.userId
+    required this.userId,
+    required this.uuid,
   });
 
   factory PlotModel.fromJson(Map<String, dynamic> json) => PlotModel(
@@ -33,7 +35,8 @@ class PlotModel {
     tenure: json["tenure"] ?? 0,
     departmentId: json["departmentId"] ?? 1,
     countryId: json["countryId"] ?? 1,
-    userId: json["userId"] ?? 1
+    userId: json["userId"] ?? 1,
+    uuid: json["uuid"] ?? "",
   );
 
   Map<String, dynamic> toJson() => {
@@ -46,6 +49,7 @@ class PlotModel {
     "tenure": tenure,
     "departmentId": departmentId,
     "countryId": countryId,
-    "userId": userId
+    "userId": userId,
+    "uuid": uuid,
   };
 }

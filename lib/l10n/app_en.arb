@@ -41,6 +41,7 @@
   "splashScreenNoInternetConnection": "No internet connection.",
   "splashScreenPreparingSync": "Preparing synchronization...",
   "splashScreenSyncingCountries": "Loading countries...",
+  "splashScreenSyncingPlots": "Loading plots...",
   "splashScreenCountriesLoaded": "Countries loaded successfully!",
   "splashScreenSyncError": "Error connecting to server.",
   "splashScreenAllSynced": "All catalogs synchronized successfully!",
