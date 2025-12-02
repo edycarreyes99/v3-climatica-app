@@ -253,6 +253,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                     if (provider.isLoading) return;
                     setState(() {
                       _selectedPosition = point;
+                      provider.selectedLocation = point;
                     });
 
                     Navigator.push(

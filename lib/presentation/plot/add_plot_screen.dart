@@ -29,18 +29,41 @@ class AddPlotScreen extends StatefulWidget {
 class _AddPlotScreenState extends State<AddPlotScreen> {
   final _formKey = GlobalKey<FormState>();
   late final ChoosePlotLocationScreenProvider provider;
+  static const double MAX_HECTARE_AREA = 5000.0;
+  static const double MAX_BLOCK_AREA = 12355.0;
+
+  bool _isFormValid = false;
 
   @override
   void initState() {
     super.initState();
     provider = locator<ChoosePlotLocationScreenProvider>();
+
     provider.addListener(_providerListener);
+    provider.setPlotAreaMaxLimit(provider.plotMeasurementUnit);
+
+    provider.plotNameController.addListener(_validateForm);
+    provider.plotPlantingAreaController.addListener(_validateForm);
   }
 
   @override
   void dispose() {
+    provider.plotNameController.removeListener(_validateForm);
+    provider.plotPlantingAreaController.removeListener(_validateForm);
     provider.removeListener(_providerListener);
     super.dispose();
+  }
+
+  void _validateForm() {
+    if (!mounted) return;
+
+    final bool currentlyValid = _formKey.currentState?.validate() ?? false;
+
+    if (_isFormValid != currentlyValid) {
+      setState(() {
+        _isFormValid = currentlyValid;
+      });
+    }
   }
 
   void _providerListener() {
@@ -56,9 +79,6 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
         break;
 
       case ChoosePlotLocationScreenStateEnum.loaded:
-        notif.hideLoading();
-        break;
-
       case ChoosePlotLocationScreenStateEnum.validateError:
         notif.hideLoading();
         break;
@@ -112,6 +132,10 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
     provider.plotPlantingAreaController.clear();
     provider.plotMeasurementUnit = PlotMeasurementUnitEnum.hectare;
     provider.plotTenure = PlotTenureEnum.owned;
+    provider.setPlotAreaMaxLimit(PlotMeasurementUnitEnum.hectare);
+    if (_isFormValid) {
+      setState(() => _isFormValid = false);
+    }
     return;
   }
 
@@ -120,8 +144,7 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
     String savedTitle,
     String savedMessage,
   ) async {
-    final isValid = _formKey.currentState?.validate() ?? false;
-    if (!isValid) return;
+    if (!_isFormValid) return;
 
     try {
       final savedPlot = await provider.savePlot();
@@ -173,6 +196,11 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
+    final currentMaxArea =
+        provider.plotMeasurementUnit == PlotMeasurementUnitEnum.hectare
+        ? MAX_HECTARE_AREA
+        : MAX_BLOCK_AREA;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -187,108 +215,145 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
         ],
         title: Text(l10n.plotInfo, style: TextStyle(color: theme.primaryColor)),
       ),
-      body: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, result) async {
-          if (!didPop) {
-            final leave = await _confirmExit();
-            if (leave) {
-              _resetFormFields();
-              if (context.mounted) Navigator.of(context).pop();
-            }
-          }
-        },
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            children: [
-              const SizedBox(height: 20),
-              ClimaticaTextFieldWidget(
-                labelText: l10n.choosePlotChooseNewPlotNameLabel,
-                controller: provider.plotNameController,
-                maxLength: 50,
-                validator: (value) =>
-                value == null || value.isEmpty ? l10n.requiredField : null,
-              ),
-              const SizedBox(height: 10),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: Stack(
+        children: [
+          PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, result) async {
+              if (!didPop) {
+                final leave = await _confirmExit();
+                if (leave) {
+                  _resetFormFields();
+                  if (context.mounted) Navigator.of(context).pop();
+                }
+              }
+            },
+            child: Form(
+              key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
                 children: [
-                  Expanded(
-                    child: ClimaticaTextFieldWidget(
-                      labelText: l10n.choosePlotNewPlotAreaLabel,
-                      controller: provider.plotPlantingAreaController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                  const SizedBox(height: 20),
+                  ClimaticaTextFieldWidget(
+                    labelText: l10n.choosePlotChooseNewPlotNameLabel,
+                    controller: provider.plotNameController,
+                    maxLength: 50,
+                    validator: (value) => value == null || value.isEmpty
+                        ? l10n.requiredField
+                        : null,
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: ClimaticaTextFieldWidget(
+                          labelText: l10n.choosePlotNewPlotAreaLabel,
+                          controller: provider.plotPlantingAreaController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'^\d*\.?\d{0,2}'),
+                            ),
+                          ],
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return l10n.requiredField;
+                            }
+
+                            final area = double.tryParse(value);
+                            if (area == null || area <= 0) {
+                              return l10n.requiredField;
+                            }
+
+                            if (area > currentMaxArea) {
+                              return 'Max: $currentMaxArea';
+                            }
+
+                            return null;
+                          },
+                        ),
                       ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d*\.?\d{0,2}'),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TabGroupWidget<PlotMeasurementUnitEnum>(
+                          label: l10n.choosePlotUnitOfMeasurementLabel,
+                          initialSelectedValue: provider.plotMeasurementUnit,
+                          onSelectionChange: (value) {
+                            provider.plotPlantingAreaController.clear();
+
+                            provider.setPlotAreaMaxLimit(value);
+
+                            setState(() {
+                              provider.plotMeasurementUnit = value;
+                            });
+
+                            _validateForm();
+                          },
+                          children: [
+                            TabGroupButtonWidget<PlotMeasurementUnitEnum>(
+                              label: l10n.choosePlotHectareTypeLabel,
+                              value: PlotMeasurementUnitEnum.hectare,
+                            ),
+                            TabGroupButtonWidget<PlotMeasurementUnitEnum>(
+                              label: l10n.choosePlotBlockTypeLabel,
+                              value: PlotMeasurementUnitEnum.block,
+                            ),
+                          ],
                         ),
-                      ],
-                      validator: (value) => value == null || value.isEmpty
-                          ? l10n.requiredField
-                          : null,
-                    ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TabGroupWidget<PlotMeasurementUnitEnum>(
-                      label: l10n.choosePlotUnitOfMeasurementLabel,
-                      initialSelectedValue: provider.plotMeasurementUnit,
-                      onSelectionChange: (value) {
-                        setState(() {
-                          provider.plotMeasurementUnit = value;
-                        });
-                      },
-                      children: [
-                        TabGroupButtonWidget<PlotMeasurementUnitEnum>(
-                          label: l10n.choosePlotHectareTypeLabel,
-                          value: PlotMeasurementUnitEnum.hectare,
-                        ),
-                        TabGroupButtonWidget<PlotMeasurementUnitEnum>(
-                          label: l10n.choosePlotBlockTypeLabel,
-                          value: PlotMeasurementUnitEnum.block,
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: 20),
+                  TabGroupWidget<PlotTenureEnum>(
+                    label: l10n.choosePlotLandTenure,
+                    initialSelectedValue: provider.plotTenure,
+                    onSelectionChange: (value) {
+                      setState(() {
+                        provider.plotTenure = value;
+                      });
+                    },
+                    children: [
+                      TabGroupButtonWidget<PlotTenureEnum>(
+                        label: l10n.choosePlotLandTenureOwned,
+                        value: PlotTenureEnum.owned,
+                      ),
+                      TabGroupButtonWidget<PlotTenureEnum>(
+                        label: l10n.choosePlotLandTenureRented,
+                        value: PlotTenureEnum.rented,
+                      ),
+                      TabGroupButtonWidget<PlotTenureEnum>(
+                        label: l10n.choosePlotLandTenureBorrowed,
+                        value: PlotTenureEnum.borrowed,
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 20),
                 ],
               ),
-              const SizedBox(height: 20),
-              TabGroupWidget<PlotTenureEnum>(
-                label: l10n.choosePlotLandTenure,
-                initialSelectedValue: provider.plotTenure,
-                onSelectionChange: (value) {
-                  setState(() {
-                    provider.plotTenure = value;
-                  });
-                },
-                children: [
-                  TabGroupButtonWidget<PlotTenureEnum>(
-                    label: l10n.choosePlotLandTenureOwned,
-                    value: PlotTenureEnum.owned,
-                  ),
-                  TabGroupButtonWidget<PlotTenureEnum>(
-                    label: l10n.choosePlotLandTenureRented,
-                    value: PlotTenureEnum.rented,
-                  ),
-                  TabGroupButtonWidget<PlotTenureEnum>(
-                    label: l10n.choosePlotLandTenureBorrowed,
-                    value: PlotTenureEnum.borrowed,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () => _savePlot(
-                  l10n.savingPlotText,
-                  l10n.plotSavedTitle,
-                  l10n.plotSavedMessage,
-                ),
+            ),
+          ),
+          Positioned(
+            bottom: 40,
+            left: 0,
+            right: 0,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: ElevatedButton(
+                onPressed: _isFormValid
+                    ? () => _savePlot(
+                        l10n.savingPlotText,
+                        l10n.plotSavedTitle,
+                        l10n.plotSavedMessage,
+                      )
+                    : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
+                  backgroundColor: _isFormValid
+                      ? theme.colorScheme.primary
+                      : theme.disabledColor,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 child: Text(
@@ -299,9 +364,9 @@ class _AddPlotScreenState extends State<AddPlotScreen> {
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

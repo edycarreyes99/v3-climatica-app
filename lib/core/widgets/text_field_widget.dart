@@ -20,6 +20,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
   final TextStyle? textLabelStyle;
   final double spacing;
   final List<TextInputFormatter>? inputFormatters;
+  final bool showMaxString;
 
   ClimaticaTextFieldWidget({
     super.key,
@@ -44,6 +45,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
     this.textLabelStyle,
     this.spacing = 6,
     this.inputFormatters,
+    this.showMaxString = true,
   }) : super(
          autovalidateMode: AutovalidateMode.onUserInteraction,
          builder: (FormFieldState<String> state) {
@@ -122,7 +124,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
                        onChanged?.call(value);
                      },
                    ),
-                   if (maxLength != null)
+                   if (maxLength != null && showMaxString)
                      Padding(
                        padding: const EdgeInsets.only(top: 4, left: 10),
                        child: Text(

@@ -6,7 +6,7 @@ abstract class PlotDao {
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertAll(List<PlotEntity> list);
 
-  @Insert()
+  @Insert(onConflict: OnConflictStrategy.replace)
   Future<int?> insert(PlotEntity plot);
 
   @Query('SELECT * FROM Plot')

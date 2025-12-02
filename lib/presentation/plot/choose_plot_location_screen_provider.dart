@@ -40,6 +40,7 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
   List<DepartmentModel> get filteredDepartmentList => _filteredDepartmentList;
 
   LatLng? _currentLocation;
+  LatLng? selectedLocation;
 
   LatLng? get currentLocation => _currentLocation;
 
@@ -54,6 +55,11 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
   final TextEditingController plotPlantingAreaController =
       TextEditingController();
   final usersService = locator<UserService>();
+
+  static const double MAX_HECTARE_AREA = 5000.0;
+  static const double MAX_BLOCK_AREA = 12355.0;
+
+  double maxAreaLimit = MAX_HECTARE_AREA;
 
   Future<LatLng?> getUserLocation() async {
     _status = ChoosePlotLocationScreenStateEnum.loadingLocation;
@@ -130,7 +136,7 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
 
   Future<bool> savePlot() async {
     try {
-      if (_currentLocation == null ||
+      if (selectedLocation == null ||
           plotNameController.text.isEmpty ||
           plotPlantingAreaController.text.isEmpty) {
         _status = ChoosePlotLocationScreenStateEnum.validateError;
@@ -161,8 +167,8 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       }
 
       final plot = InsertPlot(
-        latitude: _currentLocation!.latitude,
-        longitude: _currentLocation!.longitude,
+        latitude: selectedLocation!.latitude,
+        longitude: selectedLocation!.longitude,
         name: plotNameController.text,
         plantingArea: double.parse(plotPlantingAreaController.text),
         unitOfMeasurement: plotMeasurementUnit.value,
@@ -179,5 +185,14 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       notifyListeners();
       rethrow;
     }
+  }
+
+  void setPlotAreaMaxLimit(PlotMeasurementUnitEnum unit) {
+    if (unit == PlotMeasurementUnitEnum.hectare) {
+      maxAreaLimit = MAX_HECTARE_AREA;
+    } else {
+      maxAreaLimit = MAX_BLOCK_AREA;
+    }
+    notifyListeners();
   }
 }
