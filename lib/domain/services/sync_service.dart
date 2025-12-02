@@ -189,19 +189,6 @@ class SyncService {
     // Persist
     await userTypeRepository.syncUserType(userTypeEntities);
 
-    // ---------------- Service ----------------
-    final serviceEntities = response.data.serviceList.map((dto) {
-      return ServiceEntity(
-        serviceId: dto.serviceId,
-        name: dto.name,
-        nameKey: dto.nameKey,
-        status: dto.status,
-      );
-    }).toList();
-
-    await serviceRepository.syncService(serviceEntities);
-
-
   }
 
   Future<void> syncUserInformation() async {

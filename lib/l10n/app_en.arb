@@ -115,5 +115,15 @@
 
   "alertScreenTitle": "Early warnings",
 
-  "startScreenMyCropsLiveStockPastureTitle": "My livestock, pastures, and crops of interest"
+  "startScreenMyCropsLiveStockPastureTitle": "My livestock, pastures, and crops of interest",
+
+  "toolsSectionTitleWidget": "Tools to maximize your production",
+  "toolsForecastWidget": "Forecasts",
+  "toolsEarlyAlertsWidget": "Early warnings",
+  "toolsSowingCalendarWidget": "Sowing calendar",
+  "toolsLibraryWidget": "Library",
+  "toolsSoilDescriptorWidget": "Soil descriptor",
+  "toolsClimateMapWidget": "Climate map",
+  "toolsRiskScoreWidget": "Risk score",
+  "toolsDefaultWidget": "Tool"
 }

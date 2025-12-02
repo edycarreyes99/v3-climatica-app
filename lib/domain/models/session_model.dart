@@ -1,3 +1,5 @@
+import 'package:v3_climatica_app/domain/models/service_model.dart';
+
 class SessionModel {
   final String token;
   final int userId;
@@ -6,6 +8,7 @@ class SessionModel {
   final String phoneNumber;
   final int languageId;
   final int userOnboardingState;
+  final List<ServiceModel> serviceList;
 
   SessionModel({
     required this.token,
@@ -14,7 +17,8 @@ class SessionModel {
     required this.phoneNumber,
     required this.userTypeId,
     required this.languageId,
-    required this.userOnboardingState
+    required this.userOnboardingState,
+    required this.serviceList,
   });
 
   factory SessionModel.fromJson(Map<String, dynamic> json) {
@@ -26,6 +30,9 @@ class SessionModel {
       userTypeId: json['userTypeId'] ?? 0,
       languageId: json['languageId'] ?? 0,
       userOnboardingState: json['userOnboardingState'] ?? 0,
+      serviceList: (json['serviceList'] as List)
+          .map((e) => ServiceModel.fromJson(e))
+          .toList(),
     );
   }
 

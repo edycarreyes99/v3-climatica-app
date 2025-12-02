@@ -11,8 +11,6 @@ import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/shared/mappers/service_tool_mapper.dart';
-import 'package:v3_climatica_app/presentation/shared/models/tool_item_model.dart';
 
 class MainProvider extends ChangeNotifier {
   LoadingStatusEnum status = LoadingStatusEnum.idle;
@@ -53,8 +51,5 @@ class MainProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<ToolItem> get tools {
-    return serviceList.map((s) => mapServiceToTool(s.name, s.nameKey)).toList();
-  }
   
 }

@@ -14,9 +14,9 @@ abstract class ServiceDao {
   Future<void> clear();
 
   @transaction
-  Future<void> syncService(List<ServiceEntity> categories) async {
+  Future<void> syncService(List<ServiceEntity> list) async {
     await clear();
-    await insertAll(categories);
+    await insertAll(list);
   }
 
   @Query('SELECT * FROM Service ORDER BY name ASC')

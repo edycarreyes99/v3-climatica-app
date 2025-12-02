@@ -1,6 +1,4 @@
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
-import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
-import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 

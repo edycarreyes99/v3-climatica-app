@@ -7,8 +7,6 @@ class UserEntity {
   
   final String name;
 
-  final String countryCode;
-
   final String phoneNumber;
 
   final int userTypeId;
@@ -24,7 +22,6 @@ class UserEntity {
   UserEntity({
     required this.userId,
     required this.name,
-    required this.countryCode,
     required this.phoneNumber,
     required this.userTypeId,
     required this.userStateId,

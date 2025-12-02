@@ -148,7 +148,7 @@ Future<void> setupLocator() async {
     ),
   );
   locator.registerLazySingleton(
-    () => AuthService(controller: locator(), userService: locator()),
+    () => AuthService(controller: locator(), userRepository: locator(), serviceRepository: locator()),
   );
 
   locator.registerLazySingleton(
