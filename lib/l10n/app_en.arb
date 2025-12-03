@@ -125,5 +125,8 @@
   "toolsSoilDescriptorWidget": "Soil descriptor",
   "toolsClimateMapWidget": "Climate map",
   "toolsRiskScoreWidget": "Risk score",
-  "toolsDefaultWidget": "Tool"
+  "toolsDefaultWidget": "Tool",
+
+  "meteoblueScreenTitle": "Climate map"
+  
 }

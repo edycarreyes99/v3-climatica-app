@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/meteoblue_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
@@ -34,6 +35,7 @@ import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
 import 'package:v3_climatica_app/domain/services/onboarding_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
@@ -49,6 +51,7 @@ import 'package:v3_climatica_app/presentation/code_verification/code_verificatio
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
@@ -126,6 +129,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => AuthController(dio: locator()));
   locator.registerLazySingleton(() => UserController(dio: locator()));
   locator.registerLazySingleton(() => SyncController(dio: locator()));
+  locator.registerLazySingleton(() => MeteoblueController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -196,6 +200,9 @@ Future<void> setupLocator() async {
     () => CountryServiceService(countryServiceRepository: locator()),
   );
 
+  locator.registerLazySingleton(
+    () => MeteoblueService(meteoblueController: locator()),
+  );
   // ******************************************************************
   // ************************** PROVIDERS *****************************
   // ******************************************************************
@@ -212,6 +219,7 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton<InterestProvider>(() => InterestProvider());
   locator.registerLazySingleton<MainProvider>(() => MainProvider());
+  locator.registerLazySingleton<MeteoblueProvider>(() => MeteoblueProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();
