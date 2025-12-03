@@ -249,18 +249,20 @@ class SyncService {
 
     // -------------------- PLOTS --------------------
     final plotsEntities = response.data.plotList.map(
-          (e) => PlotEntity(
-        uuid: e.uuid,
-        latitude: e.latitude,
-        longitude: e.longitude,
-        name: e.name,
-        plantingArea: e.plantingArea,
-        unitOfMeasurement: e.unitOfMeasurement.value,
-        tenure: e.tenure.value,
-        departmentId: e.departmentId,
-        countryId: e.countryId,
-        userId: e.userId,
-      ),
+          (e) =>
+          PlotEntity(
+            plotId: e.plotId,
+            uuid: e.uuid,
+            latitude: e.latitude,
+            longitude: e.longitude,
+            name: e.name,
+            plantingArea: e.plantingArea,
+            unitOfMeasurement: e.unitOfMeasurement.value,
+            tenure: e.tenure.value,
+            departmentId: e.departmentId,
+            countryId: e.countryId,
+            userId: e.userId,
+          ),
     ).toList();
 
     // Persist
