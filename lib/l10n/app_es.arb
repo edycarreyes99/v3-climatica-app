@@ -36,9 +36,9 @@
   "splashScreenAllSynced": "¡Todos los catálogos se sincronizaron correctamente!",
   "splashScreenValidatingSession": "Validando sesión...",
 
-  "phoneRegistrationTitle": "Registra tu número de teléfono",
+  "phoneRegistrationTitle": "Inicia sesión con tu número de celular",
   "phoneRegistrationNoCountries": "No hay países disponibles",
-  "phoneRegistrationCountryLabel": "Selecciona un país",
+  "phoneRegistrationCountryLabel": "País",
   "phoneRegistrationCountryPlaceholder": "Por favor, selecciona un país",
   "phoneRegistrationCountryErrorEmpty": "Debes seleccionar un país",
   "phoneRegistrationPhoneLabel": "Número de teléfono",
@@ -115,5 +115,15 @@
 
   "alertScreenTitle": "Alertas tempranas",
 
-  "startScreenMyCropsLiveStockPastureTitle": "Mis razas, pastos y cultivos de interés"
+  "startScreenMyCropsLiveStockPastureTitle": "Mis razas, pastos y cultivos de interés",
+
+  "toolsSectionTitleWidget": "Herramientas para maximizar tu producción",
+  "toolsForecastWidget": "Pronósticos",
+  "toolsEarlyAlertsWidget": "Alertas tempranas",
+  "toolsSowingCalendarWidget": "Calendario de siembra",
+  "toolsLibraryWidget": "Biblioteca",
+  "toolsSoilDescriptorWidget": "Descriptor de suelo",
+  "toolsClimateMapWidget": "Mapa de clima",
+  "toolsRiskScoreWidget": "Score de riesgo",
+  "toolsDefaultWidget": "Herramienta"
 }

@@ -20,12 +20,12 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
 
     final locale = Localizations.localeOf(context).toLanguageTag();
     final formattedDate = DateFormat.yMMMMEEEEd(locale).format(DateTime.now());
+    final theme = Theme.of(context);
 
     return AppBar(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      iconTheme: const IconThemeData(color: Colors.black),
       centerTitle: false,
       toolbarHeight: 60,
       titleSpacing: 0,
@@ -36,11 +36,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
               l10n.welcomeWidgetText(mainProvider.userName),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
+              style: theme.textTheme.titleSmall,
             ),
           ),
 
@@ -50,11 +46,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
             formattedDate,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: Colors.black54,
-            ),
+            style: theme.textTheme.titleSmall,
           ),
         ],
       ),

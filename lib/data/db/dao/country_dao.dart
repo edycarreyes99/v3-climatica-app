@@ -7,7 +7,7 @@ import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 abstract class CountryDao {
 
   @Insert(onConflict: OnConflictStrategy.replace)
-  Future<void> insertAll(List<CountryEntity> todos);
+  Future<void> insertAll(List<CountryEntity> list);
 
   /// Clears all stored country data.
   @Query('DELETE FROM Country')

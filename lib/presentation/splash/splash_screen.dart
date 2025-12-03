@@ -13,6 +13,7 @@ import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart'
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -91,6 +92,14 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => PhoneRegistrationScreen()),
+      );
+      return;
+    }
+
+    if (!provider.initialSyncCompleted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => SyncScreen(forceSync: true)),
       );
       return;
     }

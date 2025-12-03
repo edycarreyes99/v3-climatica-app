@@ -1,6 +1,4 @@
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
-import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
-import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 
@@ -27,20 +25,4 @@ class CountryService {
     }).toList();
   }
 
-  /// Syncs contries from API and persists them to the local database.
-  Future<void> syncCountry() async {
-    final CountrySyncResponse response = await countryController.syncCountry();
-
-    final List<CountryEntity> list = response.data.map((dto) {
-      return CountryEntity(
-        countryId: dto.countryId,
-        name: dto.name,
-        entryNumber: dto.entryNumber,
-        isoAlpha2Code: dto.isoAlpha2Code,
-        phoneDigits: dto.phoneDigits,
-        status: dto.status,
-      );
-    }).toList();
-    await countryRepository.syncCountry(list);
-  }
 }

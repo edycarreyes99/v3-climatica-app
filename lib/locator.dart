@@ -13,6 +13,7 @@ import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
@@ -23,6 +24,7 @@ import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/country_service_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
@@ -34,6 +36,7 @@ import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/onboarding_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
+import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/user_livestock_service.dart';
@@ -99,6 +102,7 @@ Future<void> setupLocator() async {
     () => database.userLivestockDao,
   );
   locator.registerLazySingleton<UserPastureDao>(() => database.userPastureDao);
+  locator.registerLazySingleton<CountryServiceDao>(() => database.countryServiceDao);
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -113,6 +117,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserCropRepository(locator()));
   locator.registerLazySingleton(() => UserLivestockRepository(locator()));
   locator.registerLazySingleton(() => UserPastureRepository(locator()));
+  locator.registerLazySingleton(() => CountryServiceRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -147,7 +152,7 @@ Future<void> setupLocator() async {
     ),
   );
   locator.registerLazySingleton(
-    () => AuthService(controller: locator(), userService: locator()),
+    () => AuthService(controller: locator(), userRepository: locator(), countryServiceRepository: locator()),
   );
 
   locator.registerLazySingleton(
@@ -185,6 +190,10 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton(
     () => UserPastureService(repository: locator(), authPreferences: authPrefs),
+  );
+
+  locator.registerLazySingleton(
+    () => CountryServiceService(countryServiceRepository: locator()),
   );
 
   // ******************************************************************
