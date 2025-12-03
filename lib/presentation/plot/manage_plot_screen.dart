@@ -98,22 +98,13 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
 
   Future<bool> _confirmExit() async {
     final l10n = AppLocalizations.of(context)!;
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.confirmNavigationTitle),
-        content: Text(l10n.confirmNavigationMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.btnCancel),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.exit),
-          ),
-        ],
-      ),
+    final notif = locator<NotificationService>();
+    final result = await notif.showConfirmDialog(
+      title: l10n.confirm,
+      message: l10n.confirmNavigationMessage,
+      cancelText: l10n.btnCancel,
+      confirmText: l10n.accept,
+      onConfirm: () {},
     );
 
     return result == true;
@@ -165,29 +156,16 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
   ) async {
     try {
       final savedPlot = await provider.savePlot(plotUUID);
+      final notif = locator<NotificationService>();
+      final l10n = notif.l10n;
 
       if (savedPlot && mounted) {
-        await showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              title: Text(savedTitle),
-              content: Text(savedMessage),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    if (widget.navigateToMainScreenOnSave) {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(builder: (_) => const MainScreen()),
-                      );
-                    }
-                    Navigator.of(context).pop(false);
-                  },
-                  child: Text(AppLocalizations.of(context)!.close),
-                ),
-              ],
-            );
-          },
+        await notif.showConfirmDialog(
+          title: savedTitle,
+          message: savedMessage,
+          confirmText: l10n.accept,
+          onConfirm: () {},
+          showCancelButton: false,
         );
 
         _resetFormFields();
@@ -256,6 +234,7 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
                     const SizedBox(height: 20),
                     ClimaticaTextFieldWidget(
                       focusNode: _nameFocusNode,
+                      hintText: l10n.choosePlotChooseNewPlotNameHint,
                       labelText: l10n.choosePlotChooseNewPlotNameLabel,
                       controller: provider.plotNameController,
                       maxLength: 50,
@@ -270,6 +249,7 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
                         Expanded(
                           child: ClimaticaTextFieldWidget(
                             focusNode: _areaFocusNode,
+                            hintText: l10n.choosePlotNewPlotAreaHint,
                             labelText: l10n.choosePlotNewPlotAreaLabel,
                             controller: provider.plotPlantingAreaController,
                             keyboardType: const TextInputType.numberWithOptions(

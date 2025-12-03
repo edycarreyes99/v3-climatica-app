@@ -56,7 +56,6 @@ class ClimaticaTextFieldWidget extends FormField<String> {
                  mainAxisAlignment: MainAxisAlignment.center,
                  crossAxisAlignment: CrossAxisAlignment.start,
                  children: [
-                   SizedBox(height: spacing),
                    Text(
                      labelText,
                      style:
@@ -65,6 +64,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
                            color: theme.primaryColor,
                          ),
                    ),
+                   SizedBox(height: spacing),
                    TextField(
                      controller: controller,
                      focusNode: focusNode,
@@ -126,7 +126,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
                    ),
                    if (maxLength != null && showMaxString)
                      Padding(
-                       padding: const EdgeInsets.only(top: 4, left: 10),
+                       padding: const EdgeInsets.only(left: 15, top: 5),
                        child: Text(
                          'Max: $maxLength',
                          style: theme.textTheme.bodySmall?.copyWith(

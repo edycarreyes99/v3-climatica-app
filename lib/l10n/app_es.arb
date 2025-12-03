@@ -14,6 +14,7 @@
   "acceptText": "Aceptar",
   "save": "Guardar",
   "warning": "Advertencia",
+  "confirm": "Confirmar",
 
   "retry": "Reintentar",
   "exit": "Salir",
@@ -29,7 +30,6 @@
   "gettingYourCurrentLocation": "Obteniendo tu ubicación actual...",
   "selectAnOption" : "Seleccione una opción...",
   "requiredField": "Este campo es requerido",
-  "confirmNavigationTitle": "Confirmar navegación",
   "confirmNavigationMessage": "¿Está seguro que quiere salir sin guardar los cambios?",
 
   "locationPermissionTitle": "Ubicación requerida",
@@ -131,7 +131,9 @@
   "choosePlotSuccessModalContinueWithoutPlotButtonText": "Continuar sin registrar parcela",
   "choosePlotCorrectPlotQuestionTitle": "¿Estás ubicado en tu parcela?",
   "choosePlotChooseNewPlotNameLabel": "Nombre de la parcela",
+  "choosePlotChooseNewPlotNameHint": "Ingrese el nombre de la parcela",
   "choosePlotNewPlotAreaLabel": "Área de siembra",
+  "choosePlotNewPlotAreaHint": "Ingrese el área de siembra",
   "choosePlotUnitOfMeasurementLabel": "Unidad de medida",
   "choosePlotHectareTypeLabel": "Hectárea",
   "choosePlotBlockTypeLabel": "Manzana",

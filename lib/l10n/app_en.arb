@@ -14,6 +14,7 @@
   "acceptText": "Accept",
   "warning": "Warning",
   "save": "Save",
+  "confirm": "Confirm",
 
   "retry": "Retry",
   "exit": "Exit",
@@ -29,7 +30,6 @@
   "gettingYourCurrentLocation": "Getting your current location...",
   "selectAnOption" : "Select an option...",
   "requiredField": "This field is required",
-  "confirmNavigationTitle": "Confirm navigation",
   "confirmNavigationMessage": "Are you sure you want to leave without saving changes?",
 
   "locationPermissionTitle": "Location required",
@@ -131,7 +131,9 @@
   "choosePlotSuccessModalContinueWithoutPlotButtonText": "Continue without registering a plot",
   "choosePlotCorrectPlotQuestionTitle": "Are you located in your plot?",
   "choosePlotChooseNewPlotNameLabel": "Plot Name",
+  "choosePlotChooseNewPlotNameHint": "Enter the plot name",
   "choosePlotNewPlotAreaLabel": "Planting Area",
+  "choosePlotNewPlotAreaHint": "Enter the planting area",
   "choosePlotUnitOfMeasurementLabel": "Unit of Measure",
   "choosePlotHectareTypeLabel": "Hectare",
   "choosePlotBlockTypeLabel": "Block",
