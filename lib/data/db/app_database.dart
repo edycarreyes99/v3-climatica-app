@@ -46,10 +46,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     UserCropEntity,
     UserLivestockEntity,
     UserPastureEntity,
-    DepartmentEntity
-    UserPastureEntity,
-    CountryServiceEntity
-    UserPastureEntity,
+    CountryServiceEntity,
     DepartmentEntity,
     PlotEntity
   ],
@@ -68,6 +65,5 @@ abstract class AppDatabase extends FloorDatabase {
   UserLivestockDao get userLivestockDao;
   UserPastureDao get userPastureDao;
   CountryServiceDao get countryServiceDao;
-  DepartmentDao get departmentDao;
   PlotDao get plotDao;
 }

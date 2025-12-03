@@ -21,6 +21,7 @@ class PlotController {
           },
         ),
       );
+      print('Reponse: ${response.data}');
       return InsertPlotResponse.fromJson(response.data);
     } on DioException catch (error) {
       final status = error.response?.statusCode;

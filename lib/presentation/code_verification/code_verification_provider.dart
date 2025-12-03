@@ -45,11 +45,6 @@ class CodeVerificationProvider extends ChangeNotifier {
       if (session) {
         final prefs = await AuthPreferences.getInstance();
         codeUserLanguage = prefs.getLocale()!;
-        await prefs.saveSession(session.token);
-        await prefs.setUserId(session.userId);
-        await prefs.setCountryId(session.countryId);
-        codeUserLanguage = session.languageCode;
-
         _status = CodeVerificationStatus.verifysuccess;
       } else {
         _status = CodeVerificationStatus.verifyerror;

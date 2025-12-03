@@ -24,6 +24,7 @@ class PlotService extends ChangeNotifier {
       if (userId == null) return false;
 
       final countryId = authPreferences.getCountryId();
+      print('countryId is: $countryId');
       if (countryId == null) return false;
 
       final plotEntity = PlotEntity(
@@ -53,6 +54,7 @@ class PlotService extends ChangeNotifier {
       }
       return true;
     } catch (e) {
+      print('Error inserting plot: $e');
       return false;
     }
   }

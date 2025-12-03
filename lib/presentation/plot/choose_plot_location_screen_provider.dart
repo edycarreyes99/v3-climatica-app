@@ -153,19 +153,6 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
         return false;
       }
 
-      UserModel userModel = await usersService.getUser();
-
-      bool userUpdateResult = await usersService.updateUserInformation(
-        userModel.userTypeId,
-        UserOnboardingStateEnum.completed.value,
-      );
-
-      if (!userUpdateResult) {
-        _status = ChoosePlotLocationScreenStateEnum.validateError;
-        notifyListeners();
-        return false;
-      }
-
       final plot = InsertPlot(
         latitude: selectedLocation!.latitude,
         longitude: selectedLocation!.longitude,
@@ -178,6 +165,21 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       );
 
       final result = await _plotService.insertPlot(plot);
+
+      if(result) {
+        UserModel userModel = await usersService.getUser();
+
+        bool userUpdateResult = await usersService.updateUserInformation(
+          userModel.userTypeId,
+          UserOnboardingStateEnum.completed.value,
+        );
+
+        if (!userUpdateResult) {
+          _status = ChoosePlotLocationScreenStateEnum.validateError;
+          notifyListeners();
+          return false;
+        }
+      }
 
       notifyListeners();
       return result;

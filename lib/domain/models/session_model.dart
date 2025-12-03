@@ -21,8 +21,7 @@ class SessionModel {
     required this.languageId,
     required this.languageCode,
     required this.userOnboardingState,
-    required this.countryId
-    required this.userOnboardingState,
+    required this.countryId,
     required this.countryServices,
   });
 
@@ -36,7 +35,7 @@ class SessionModel {
       languageId: json['languageId'] ?? 0,
       languageCode: json['languageCode'] ?? '',
       userOnboardingState: json['userOnboardingState'] ?? 0,
-      countryId: json['countryId'] ?? 0
+      countryId: json['countryId'] ?? 0,
       countryServices: (json['countryServices'] as List)
           .map((e) => CountryServiceModel.fromJson(e))
           .toList(),
@@ -53,7 +52,7 @@ class SessionModel {
       'languageId': languageId,
       'languageCode': languageCode,
       'userOnboardingState': userOnboardingState,
-      'countryId': countryId
+      'countryId': countryId,
       'countryServices': countryServices
     };
   }
