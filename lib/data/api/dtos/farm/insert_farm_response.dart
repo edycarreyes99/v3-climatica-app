@@ -1,12 +1,12 @@
-class InsertPlotResponse {
+class InsertFarmResponse {
   final bool success;
   final int? data;
   final int? errorCode;
 
-  InsertPlotResponse({required this.success, this.data, this.errorCode});
+  InsertFarmResponse({required this.success, this.data, this.errorCode});
 
-  factory InsertPlotResponse.fromJson(Map<String, dynamic> json) =>
-      InsertPlotResponse(
+  factory InsertFarmResponse.fromJson(Map<String, dynamic> json) =>
+      InsertFarmResponse(
         success: json["success"] ?? false,
         data: json["data"],
         errorCode: json["errorCode"],

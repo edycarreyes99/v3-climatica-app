@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
-import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
+import 'package:v3_climatica_app/core/enums/farm_measurement_unit_enum.dart';
+import 'package:v3_climatica_app/core/enums/farm_tenure_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
@@ -10,30 +10,30 @@ import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
-import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen_provider.dart';
 import 'package:uuid/uuid.dart';
 
-class ManagePlotScreen extends StatefulWidget {
-  final LatLng plotGeoposition;
+class ManageFarmScreen extends StatefulWidget {
+  final LatLng farmGeoposition;
   final bool navigateToMainScreenOnSave;
 
-  const ManagePlotScreen({
+  const ManageFarmScreen({
     super.key,
-    required this.plotGeoposition,
+    required this.farmGeoposition,
     this.navigateToMainScreenOnSave = false,
   });
 
   @override
-  State<ManagePlotScreen> createState() => _ManagePlotScreenState();
+  State<ManageFarmScreen> createState() => _ManageFarmScreenState();
 }
 
-class _ManagePlotScreenState extends State<ManagePlotScreen> {
+class _ManageFarmScreenState extends State<ManageFarmScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final ChoosePlotLocationScreenProvider provider;
+  late final ChooseFarmLocationScreenProvider provider;
   static const double MAX_HECTARE_AREA = 5000.0;
   static const double MAX_BLOCK_AREA = 12355.0;
   final uuid = Uuid();
-  late String plotUUID = '';
+  late String farmUUID = '';
 
   final FocusNode _nameFocusNode = FocusNode();
   final FocusNode _areaFocusNode = FocusNode();
@@ -41,12 +41,12 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
   @override
   void initState() {
     super.initState();
-    provider = locator<ChoosePlotLocationScreenProvider>();
+    provider = locator<ChooseFarmLocationScreenProvider>();
 
     provider.addListener(_providerListener);
-    provider.setPlotAreaMaxLimit(provider.plotMeasurementUnit);
+    provider.setFarmAreaMaxLimit(provider.farmMeasurementUnit);
 
-    plotUUID = uuid.v4();
+    farmUUID = uuid.v4();
   }
 
   @override
@@ -66,16 +66,16 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
     final status = provider.status;
 
     switch (status) {
-      case ChoosePlotLocationScreenStateEnum.loading:
+      case ChooseFarmLocationScreenStateEnum.loading:
         notif.showLoading();
         break;
 
-      case ChoosePlotLocationScreenStateEnum.loaded:
-      case ChoosePlotLocationScreenStateEnum.validateError:
+      case ChooseFarmLocationScreenStateEnum.loaded:
+      case ChooseFarmLocationScreenStateEnum.validateError:
         notif.hideLoading();
         break;
 
-      case ChoosePlotLocationScreenStateEnum.noInternet:
+      case ChooseFarmLocationScreenStateEnum.noInternet:
         notif.hideLoading();
         WidgetsBinding.instance.addPostFrameCallback((_) {
           notif.showValidationError(
@@ -86,7 +86,7 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
         });
         break;
 
-      case ChoosePlotLocationScreenStateEnum.error:
+      case ChooseFarmLocationScreenStateEnum.error:
         notif.hideLoading();
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
         break;
@@ -111,11 +111,11 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
   }
 
   void _resetFormFields() {
-    provider.plotNameController.clear();
-    provider.plotPlantingAreaController.clear();
-    provider.plotMeasurementUnit = PlotMeasurementUnitEnum.hectare;
-    provider.plotTenure = PlotTenureEnum.owned;
-    provider.setPlotAreaMaxLimit(PlotMeasurementUnitEnum.hectare);
+    provider.farmNameController.clear();
+    provider.farmPlantingAreaController.clear();
+    provider.farmMeasurementUnit = FarmMeasurementUnitEnum.hectare;
+    provider.farmTenure = FarmTenureEnum.owned;
+    provider.setFarmAreaMaxLimit(FarmMeasurementUnitEnum.hectare);
     return;
   }
 
@@ -123,15 +123,15 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
     final isValid = _formKey.currentState?.validate() ?? false;
 
     if (!isValid) {
-      if (provider.plotNameController.text.isEmpty) {
+      if (provider.farmNameController.text.isEmpty) {
         _nameFocusNode.requestFocus();
         return;
       }
 
-      final areaValue = provider.plotPlantingAreaController.text;
+      final areaValue = provider.farmPlantingAreaController.text;
       final area = double.tryParse(areaValue);
       final currentMaxArea =
-          provider.plotMeasurementUnit == PlotMeasurementUnitEnum.hectare
+          provider.farmMeasurementUnit == FarmMeasurementUnitEnum.hectare
           ? MAX_HECTARE_AREA
           : MAX_BLOCK_AREA;
 
@@ -146,20 +146,20 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
       return;
     }
 
-    _savePlot(savingText, savedTitle, savedMessage);
+    _saveFarm(savingText, savedTitle, savedMessage);
   }
 
-  void _savePlot(
+  void _saveFarm(
     String savingText,
     String savedTitle,
     String savedMessage,
   ) async {
     try {
-      final savedPlot = await provider.savePlot(plotUUID);
+      final savedFarm = await provider.saveFarm(farmUUID);
       final notif = locator<NotificationService>();
       final l10n = notif.l10n;
 
-      if (savedPlot && mounted) {
+      if (savedFarm && mounted) {
         await notif.showConfirmDialog(
           title: savedTitle,
           message: savedMessage,
@@ -192,7 +192,7 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
     final theme = Theme.of(context);
 
     final currentMaxArea =
-        provider.plotMeasurementUnit == PlotMeasurementUnitEnum.hectare
+        provider.farmMeasurementUnit == FarmMeasurementUnitEnum.hectare
         ? MAX_HECTARE_AREA
         : MAX_BLOCK_AREA;
 
@@ -209,7 +209,7 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
             icon: const Icon(Icons.notifications_none),
           ),
         ],
-        title: Text(l10n.plotInfo, style: TextStyle(color: theme.primaryColor)),
+        title: Text(l10n.farmInfo, style: TextStyle(color: theme.primaryColor)),
       ),
       body: PopScope(
         canPop: false,
@@ -234,9 +234,9 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
                     const SizedBox(height: 20),
                     ClimaticaTextFieldWidget(
                       focusNode: _nameFocusNode,
-                      hintText: l10n.choosePlotChooseNewPlotNameHint,
-                      labelText: l10n.choosePlotChooseNewPlotNameLabel,
-                      controller: provider.plotNameController,
+                      hintText: l10n.chooseFarmChooseNewFarmNameHint,
+                      labelText: l10n.chooseFarmChooseNewFarmNameLabel,
+                      controller: provider.farmNameController,
                       maxLength: 50,
                       validator: (value) => value == null || value.isEmpty
                           ? l10n.requiredField
@@ -249,9 +249,9 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
                         Expanded(
                           child: ClimaticaTextFieldWidget(
                             focusNode: _areaFocusNode,
-                            hintText: l10n.choosePlotNewPlotAreaHint,
-                            labelText: l10n.choosePlotNewPlotAreaLabel,
-                            controller: provider.plotPlantingAreaController,
+                            hintText: l10n.chooseFarmNewFarmAreaHint,
+                            labelText: l10n.chooseFarmNewFarmAreaLabel,
+                            controller: provider.farmPlantingAreaController,
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
@@ -280,24 +280,24 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: TabGroupWidget<PlotMeasurementUnitEnum>(
-                            label: l10n.choosePlotUnitOfMeasurementLabel,
-                            initialSelectedValue: provider.plotMeasurementUnit,
+                          child: TabGroupWidget<FarmMeasurementUnitEnum>(
+                            label: l10n.chooseFarmUnitOfMeasurementLabel,
+                            initialSelectedValue: provider.farmMeasurementUnit,
                             onSelectionChange: (value) {
-                              provider.plotPlantingAreaController.clear();
-                              provider.setPlotAreaMaxLimit(value);
+                              provider.farmPlantingAreaController.clear();
+                              provider.setFarmAreaMaxLimit(value);
                               setState(() {
-                                provider.plotMeasurementUnit = value;
+                                provider.farmMeasurementUnit = value;
                               });
                             },
                             children: [
-                              TabGroupButtonWidget<PlotMeasurementUnitEnum>(
-                                label: l10n.choosePlotHectareTypeLabel,
-                                value: PlotMeasurementUnitEnum.hectare,
+                              TabGroupButtonWidget<FarmMeasurementUnitEnum>(
+                                label: l10n.chooseFarmHectareTypeLabel,
+                                value: FarmMeasurementUnitEnum.hectare,
                               ),
-                              TabGroupButtonWidget<PlotMeasurementUnitEnum>(
-                                label: l10n.choosePlotBlockTypeLabel,
-                                value: PlotMeasurementUnitEnum.block,
+                              TabGroupButtonWidget<FarmMeasurementUnitEnum>(
+                                label: l10n.chooseFarmBlockTypeLabel,
+                                value: FarmMeasurementUnitEnum.block,
                               ),
                             ],
                           ),
@@ -305,26 +305,26 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    TabGroupWidget<PlotTenureEnum>(
-                      label: l10n.choosePlotLandTenure,
-                      initialSelectedValue: provider.plotTenure,
+                    TabGroupWidget<FarmTenureEnum>(
+                      label: l10n.chooseFarmLandTenure,
+                      initialSelectedValue: provider.farmTenure,
                       onSelectionChange: (value) {
                         setState(() {
-                          provider.plotTenure = value;
+                          provider.farmTenure = value;
                         });
                       },
                       children: [
-                        TabGroupButtonWidget<PlotTenureEnum>(
-                          label: l10n.choosePlotLandTenureOwned,
-                          value: PlotTenureEnum.owned,
+                        TabGroupButtonWidget<FarmTenureEnum>(
+                          label: l10n.chooseFarmLandTenureOwned,
+                          value: FarmTenureEnum.owned,
                         ),
-                        TabGroupButtonWidget<PlotTenureEnum>(
-                          label: l10n.choosePlotLandTenureRented,
-                          value: PlotTenureEnum.rented,
+                        TabGroupButtonWidget<FarmTenureEnum>(
+                          label: l10n.chooseFarmLandTenureRented,
+                          value: FarmTenureEnum.rented,
                         ),
-                        TabGroupButtonWidget<PlotTenureEnum>(
-                          label: l10n.choosePlotLandTenureBorrowed,
-                          value: PlotTenureEnum.borrowed,
+                        TabGroupButtonWidget<FarmTenureEnum>(
+                          label: l10n.chooseFarmLandTenureBorrowed,
+                          value: FarmTenureEnum.borrowed,
                         ),
                       ],
                     ),
@@ -339,16 +339,16 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
                 padding: const EdgeInsets.fromLTRB(15, 10, 15, 40),
                 child: ElevatedButton(
                   onPressed: () => _attemptSave(
-                    l10n.savingPlotText,
-                    l10n.plotSavedTitle,
-                    l10n.plotSavedMessage,
+                    l10n.savingFarmText,
+                    l10n.farmSavedTitle,
+                    l10n.farmSavedMessage,
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: Text(
-                    l10n.choosePlotSavePlotButtonText,
+                    l10n.chooseFarmSaveFarmButtonText,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: theme.colorScheme.onPrimary,
                       fontWeight: FontWeight.w600,

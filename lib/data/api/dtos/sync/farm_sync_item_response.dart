@@ -1,20 +1,20 @@
-import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
-import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
+import 'package:v3_climatica_app/core/enums/farm_measurement_unit_enum.dart';
+import 'package:v3_climatica_app/core/enums/farm_tenure_enum.dart';
 
-class PlotSyncItemResponse {
+class FarmSyncItemResponse {
   final double latitude;
   final double longitude;
   final String name;
   final double plantingArea;
-  final PlotMeasurementUnitEnum unitOfMeasurement;
-  final PlotTenureEnum tenure;
+  final FarmMeasurementUnitEnum unitOfMeasurement;
+  final FarmTenureEnum tenure;
   final int? departmentId;
-  final int plotId;
+  final int farmId;
   final int userId;
   final int countryId;
   final String uuid;
 
-  PlotSyncItemResponse({
+  FarmSyncItemResponse({
     required this.latitude,
     required this.longitude,
     required this.name,
@@ -22,7 +22,7 @@ class PlotSyncItemResponse {
     required this.unitOfMeasurement,
     required this.tenure,
     this.departmentId,
-    required this.plotId,
+    required this.farmId,
     required this.userId,
     required this.countryId,
     required this.uuid,
@@ -36,30 +36,30 @@ class PlotSyncItemResponse {
     "unitOfMeasurement": unitOfMeasurement.value,
     "tenure": tenure.value,
     "departmentId": departmentId,
-    "plotId": plotId,
+    "farmId": farmId,
     "userId": userId,
     "countryId": countryId,
     "uuid": uuid,
   };
 
-  factory PlotSyncItemResponse.fromJson(Map<String, dynamic> json) {
-    return PlotSyncItemResponse(
+  factory FarmSyncItemResponse.fromJson(Map<String, dynamic> json) {
+    return FarmSyncItemResponse(
       latitude: json['latitude'] ?? 0,
       longitude: json['longitude'] ?? 0,
       name: json['name'] ?? "",
       plantingArea: double.tryParse(json['plantingArea'].toString()) ?? 0.0,
       unitOfMeasurement: json['unitOfMeasurement'] != null
-          ? PlotMeasurementUnitEnum.values.firstWhere(
+          ? FarmMeasurementUnitEnum.values.firstWhere(
               (element) => element.value == json['unitOfMeasurement'],
             )
-          : PlotMeasurementUnitEnum.hectare,
+          : FarmMeasurementUnitEnum.hectare,
       tenure: json['tenure'] != null
-          ? PlotTenureEnum.values.firstWhere(
+          ? FarmTenureEnum.values.firstWhere(
               (element) => element.value == json['tenure'],
             )
-          : PlotTenureEnum.owned,
+          : FarmTenureEnum.owned,
       departmentId: json['departmentId'],
-      plotId: json['plotId'] ?? 0,
+      farmId: json['farmId'] ?? 0,
       userId: json['userId'] ?? 0,
       countryId: json['countryId'] ?? 0,
       uuid: json['uuid'] ?? "",

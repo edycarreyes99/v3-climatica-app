@@ -8,12 +8,12 @@ import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
-import 'package:v3_climatica_app/domain/services/plot_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
-import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen.dart';
+import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 
@@ -191,7 +191,7 @@ class _InterestScreenState extends State<InterestScreen> {
                       final crops = provider.selectedCrops;
                       final livestock = provider.selectedBreeds;
                       final pastures = provider.selectedPastures;
-                      final hasPlotData = provider.plots.isNotEmpty;
+                      final hasFarmData = provider.farms.isNotEmpty;
 
                       final hasAnySelection =
                           crops.isNotEmpty ||
@@ -203,7 +203,7 @@ class _InterestScreenState extends State<InterestScreen> {
                         return;
                       }
 
-                      final success = await provider.updateUserInterest(hasPlotData);
+                      final success = await provider.updateUserInterest(hasFarmData);
 
                       if (!success && mounted) {
                         return;
@@ -217,9 +217,9 @@ class _InterestScreenState extends State<InterestScreen> {
                           Navigator.of(context).pushAndRemoveUntil(
                             MaterialPageRoute(
                               builder: (_) =>
-                              hasPlotData
+                              hasFarmData
                                   ? const MainScreen()
-                                  : const ChoosePlotLocationScreen(
+                                  : const ChooseFarmLocationScreen(
                                 showSuccessModal: true,
                               ),
                             ),

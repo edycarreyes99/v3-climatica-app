@@ -15,7 +15,7 @@ import 'locator.dart';
 import 'l10n/app_localizations.dart';
 import 'presentation/main/main_screen.dart';
 import 'presentation/sycn/sync_screen.dart';
-import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen.dart';
+import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -59,8 +59,8 @@ class _MyAppState extends State<MyApp> {
             '/main': (context) => MainScreen(),
             '/databaseviewer': (context) => const DatabaseViewerScreen(),
             '/interest': (context) => const InterestScreen(),
-            '/choosePlotLocation': (context) =>
-                ChoosePlotLocationScreen(showSuccessModal: true),
+            '/chooseFarmLocation': (context) =>
+                ChooseFarmLocationScreen(showSuccessModal: true),
           },
         );
       },

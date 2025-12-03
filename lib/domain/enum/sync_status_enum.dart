@@ -13,5 +13,5 @@ enum SyncStatusEnum {
   syncingUserTypes,
   validatingInterest,
   syncingDepartment,
-  syncingPlots
+  syncingFarms
 }

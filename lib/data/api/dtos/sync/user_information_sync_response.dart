@@ -2,7 +2,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/user_crop_sync_item_response
 import 'package:v3_climatica_app/data/api/dtos/sync/user_livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_pasture_sync_item_response.dart';
 
-import 'plot_sync_item_response.dart';
+import 'farm_sync_item_response.dart';
 
 class UserInformationSyncResponse {
   final bool success;
@@ -22,13 +22,13 @@ class UserSyncData {
   final List<UserCropSyncItemResponse> userCropList;
   final List<UserLivestockSyncItemResponse> userLivestockList;
   final List<UserPastureSyncItemResponse> userPastureList;
-  final List<PlotSyncItemResponse> plotList;
+  final List<FarmSyncItemResponse> farmList;
 
   UserSyncData({
     required this.userCropList,
     required this.userLivestockList,
     required this.userPastureList,
-    required this.plotList
+    required this.farmList
   });
 
   factory UserSyncData.fromJson(Map<String, dynamic> json) {
@@ -42,9 +42,9 @@ class UserSyncData {
       userPastureList: (json['userPastureList'] as List? ?? [])
           .map((e) => UserPastureSyncItemResponse.fromJson(e))
           .toList(),
-        plotList: (json['plotsList'] as List? ?? [])
+        farmList: (json['farmsList'] as List? ?? [])
         .map((e) =>
-        PlotSyncItemResponse.fromJson(e))
+        FarmSyncItemResponse.fromJson(e))
         .toList()
     );
   }

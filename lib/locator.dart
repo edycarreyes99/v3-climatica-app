@@ -3,7 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
-import 'package:v3_climatica_app/data/api/controllers/plot_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
@@ -17,7 +17,7 @@ import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/plot_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
@@ -32,7 +32,7 @@ import 'package:v3_climatica_app/data/db/repositories/country_service_repository
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/plot_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/domain/services/auth_service.dart';
@@ -42,7 +42,7 @@ import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/onboarding_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
-import 'package:v3_climatica_app/domain/services/plot_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
@@ -53,7 +53,7 @@ import 'package:v3_climatica_app/domain/services/user_type_service.dart';
 import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
-import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
@@ -110,25 +110,8 @@ Future<void> setupLocator() async {
     () => database.userLivestockDao,
   );
   locator.registerLazySingleton<UserPastureDao>(() => database.userPastureDao);
-  locator.registerLazySingleton<DepartmentDao>(() =>
-  database.departmentDao);
-  locator.registerLazySingleton<PlotDao>(() =>
-  database.plotDao);
-
-
-  // ******************************************************************
-  // *************************** SERVICE ******************************
-  // ******************************************************************
-
-  locator.registerLazySingleton(() => CountryService(dio: locator()));
-  locator.registerLazySingleton(() => AuthService(dio: locator()));
-  locator.registerLazySingleton(() => OnboardingService(dio: locator(), authPreferences: authPrefs));
-  locator.registerLazySingleton(() => UserTypeService(dio: locator()));
-  locator.registerLazySingleton(() => UserService(dio: locator()));
-  locator.registerLazySingleton(() => CropService(dio: locator()));
-  locator.registerLazySingleton(() => LivestockService(dio: locator()));
-  locator.registerLazySingleton(() => PastureService(dio: locator()));
-  locator.registerLazySingleton(() => DepartmentService(dio: locator()));
+  locator.registerLazySingleton<DepartmentDao>(() => database.departmentDao);
+  locator.registerLazySingleton<FarmDao>(() => database.farmDao);
   locator.registerLazySingleton<CountryServiceDao>(() => database.countryServiceDao);
 
   // ******************************************************************
@@ -146,7 +129,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserPastureRepository(locator()));
   locator.registerLazySingleton(() => CountryServiceRepository(locator()));
   locator.registerLazySingleton(() => DepartmentRepository(locator()));
-  locator.registerLazySingleton(() => PlotRepository(locator()));
+  locator.registerLazySingleton(() => FarmRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -155,14 +138,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserController(dio: locator()));
   locator.registerLazySingleton(() => SyncController(dio: locator()));
   locator.registerLazySingleton(() => AuthController(dio: locator()));
-  locator.registerLazySingleton(() => PlotController(dio: locator()));
-  locator.registerLazySingleton(() => OnboardingController(dio: locator()));
-  locator.registerLazySingleton(() => UserController(dio: locator()));
-  locator.registerLazySingleton(() => UserTypeController(dio: locator()));
-  locator.registerLazySingleton(() => CropController(dio: locator()));
-  locator.registerLazySingleton(() => LivestockController(dio: locator()));
-  locator.registerLazySingleton(() => PastureController(dio: locator()));
-
+  locator.registerLazySingleton(() => FarmController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -181,7 +157,7 @@ Future<void> setupLocator() async {
       countryController: locator(),
       countryRepository: locator(),
       departmentRepository: locator(),
-      plotRepository: locator(),
+      farmRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -235,10 +211,10 @@ Future<void> setupLocator() async {
     () => UserPastureService(repository: locator(), authPreferences: authPrefs),
   );
   locator.registerLazySingleton(
-    () => PlotService(
-      plotRepository: locator(),
+    () => FarmService(
+      farmRepository: locator(),
       authPreferences: locator(),
-      plotController: locator(),
+      farmController: locator(),
     ),
   );
   locator.registerLazySingleton(() => DepartmentService(repository: locator()));
@@ -267,8 +243,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MainProvider>(() => MainProvider());
   locator.registerLazySingleton<MeteoblueProvider>(() => MeteoblueProvider());
 
-  locator.registerLazySingleton<ChoosePlotLocationScreenProvider>(
-    () => ChoosePlotLocationScreenProvider(),
+  locator.registerLazySingleton<ChooseFarmLocationScreenProvider>(
+    () => ChooseFarmLocationScreenProvider(),
   );
 
   // Wait for all async singletons to be ready

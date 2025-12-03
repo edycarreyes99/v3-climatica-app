@@ -14,7 +14,7 @@ import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/plot_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
@@ -25,7 +25,7 @@ import 'package:v3_climatica_app/data/db/repositories/department_repository.dart
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/plot_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
@@ -50,7 +50,7 @@ class SyncService {
 
   final DepartmentRepository departmentRepository;
 
-  final PlotRepository plotRepository;
+  final FarmRepository farmRepository;
 
 
   SyncService({
@@ -66,7 +66,7 @@ class SyncService {
     required this.userLivestockRepository,
     required this.userPastureRepository,
     required this.departmentRepository,
-    required this.plotRepository
+    required this.farmRepository
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -248,10 +248,10 @@ class SyncService {
     await userPastureRepository.syncUserPasture(userPastureEntities);
 
     // -------------------- PLOTS --------------------
-    final plotsEntities = response.data.plotList.map(
+    final farmsEntities = response.data.farmList.map(
           (e) =>
-          PlotEntity(
-            plotId: e.plotId,
+          FarmEntity(
+            farmId: e.farmId,
             uuid: e.uuid,
             latitude: e.latitude,
             longitude: e.longitude,
@@ -266,6 +266,6 @@ class SyncService {
     ).toList();
 
     // Persist
-    await plotRepository.syncPlot(plotsEntities);
+    await farmRepository.syncFarm(farmsEntities);
   }
 }

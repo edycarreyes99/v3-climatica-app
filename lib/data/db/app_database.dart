@@ -9,7 +9,7 @@ import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/plot_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
@@ -27,7 +27,7 @@ import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 
-import 'entities/plot_entity.dart';
+import 'entities/farm_entity.dart';
 
 
 // Import the generated part (without the .dart extension)
@@ -48,7 +48,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     UserPastureEntity,
     CountryServiceEntity,
     DepartmentEntity,
-    PlotEntity
+    FarmEntity
   ],
   views: [],
 )
@@ -65,5 +65,5 @@ abstract class AppDatabase extends FloorDatabase {
   UserLivestockDao get userLivestockDao;
   UserPastureDao get userPastureDao;
   CountryServiceDao get countryServiceDao;
-  PlotDao get plotDao;
+  FarmDao get farmDao;
 }

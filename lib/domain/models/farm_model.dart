@@ -1,5 +1,5 @@
-class PlotModel {
-  final int plotId;
+class FarmModel {
+  final int farmId;
   final double latitude;
   final double longitude;
   final String name;
@@ -11,8 +11,8 @@ class PlotModel {
   final int userId;
   final String uuid;
 
-  PlotModel({
-    required this.plotId,
+  FarmModel({
+    required this.farmId,
     required this.latitude,
     required this.longitude,
     required this.name,
@@ -25,8 +25,8 @@ class PlotModel {
     required this.uuid,
   });
 
-  factory PlotModel.fromJson(Map<String, dynamic> json) => PlotModel(
-    plotId: json["plotId"] ?? 0,
+  factory FarmModel.fromJson(Map<String, dynamic> json) => FarmModel(
+    farmId: json["farmId"] ?? 0,
     latitude: json["latitude"] ?? 0.0,
     longitude: json["longitude"] ?? 0.0,
     name: json["name"] ?? "",
@@ -40,7 +40,7 @@ class PlotModel {
   );
 
   Map<String, dynamic> toJson() => {
-    "plotId": plotId,
+    "farmId": farmId,
     "latitude": latitude,
     "longitude": longitude,
     "name": name,

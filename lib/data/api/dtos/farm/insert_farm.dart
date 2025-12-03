@@ -1,4 +1,4 @@
-class InsertPlot {
+class InsertFarm {
   final double latitude;
   final double longitude;
   final String name;
@@ -8,7 +8,7 @@ class InsertPlot {
   final int? departmentId;
   final String uuid;
 
-  InsertPlot({
+  InsertFarm({
     required this.latitude,
     required this.longitude,
     required this.name,
@@ -30,8 +30,8 @@ class InsertPlot {
     "uuid": uuid,
   };
 
-  factory InsertPlot.fromJson(Map<String, dynamic> json) {
-    return InsertPlot(
+  factory InsertFarm.fromJson(Map<String, dynamic> json) {
+    return InsertFarm(
       latitude: json['latitude'] ?? 0,
       longitude: json['longitude'] ?? 0,
       name: json['name'] ?? "",

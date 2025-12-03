@@ -11,7 +11,7 @@ import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
-import 'package:v3_climatica_app/presentation/plot/choose_plot_location_screen.dart';
+import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
@@ -129,11 +129,11 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    if (state == UserOnboardingStateEnum.addFirstPlot.value) {
+    if (state == UserOnboardingStateEnum.addFirstFarm.value) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-            builder: (_) => ChoosePlotLocationScreen(showSuccessModal: true)),
+            builder: (_) => ChooseFarmLocationScreen(showSuccessModal: true)),
       );
       return;
     }
@@ -167,8 +167,8 @@ class _SplashScreenState extends State<SplashScreen> {
         return l10n.splashScreenPreparingSync;
       case SyncStatusEnum.syncingCountries:
         return l10n.splashScreenSyncingCountries;
-      case SyncStatusEnum.syncingPlots:
-        return l10n.splashScreenSyncingPlots;
+      case SyncStatusEnum.syncingFarms:
+        return l10n.splashScreenSyncingFarms;
       case SyncStatusEnum.validatingSession:
         return l10n.splashScreenValidatingSession;
       case SyncStatusEnum.success:

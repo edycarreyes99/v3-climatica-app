@@ -4,7 +4,7 @@ import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
-import 'package:v3_climatica_app/domain/models/plot_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/user_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/user_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
@@ -12,7 +12,7 @@ import 'package:v3_climatica_app/domain/models/user_pasture_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
-import 'package:v3_climatica_app/domain/services/plot_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/user_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pasture_service.dart';
@@ -25,7 +25,7 @@ class InterestProvider extends ChangeNotifier {
   final cropService = locator<CropService>();
   final livestockService = locator<LivestockService>();
   final pastureService = locator<PastureService>();
-  final plotsService = locator<PlotService>();
+  final farmsService = locator<FarmService>();
 
   final userCropService = locator<UserCropService>();
   final userLivestockService = locator<UserLivestockService>();
@@ -40,7 +40,7 @@ class InterestProvider extends ChangeNotifier {
   List<CropModel> crops = [];
   List<LivestockModel> livestock = [];
   List<PastureModel> pastures = [];
-  List<PlotModel> plots = [];
+  List<FarmModel> farms = [];
 
   List<CropModel> selectedCrops = [];
   List<LivestockModel> selectedBreeds = [];
@@ -55,7 +55,7 @@ class InterestProvider extends ChangeNotifier {
       crops = await cropService.loadCrop();
       livestock = await livestockService.loadLivestock();
       pastures = await pastureService.loadPasture();
-      plots = await plotsService.loadPlot();
+      farms = await farmsService.loadFarm();
 
 
       List<UserCropModel> userCrop = await userCropService.loadUserCrop();
@@ -131,7 +131,7 @@ class InterestProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> updateUserInterest(bool hasPlotData) async {
+  Future<bool> updateUserInterest(bool hasFarmData) async {
     try {
       _status = InterestStatus.loading;
       notifyListeners();
@@ -146,9 +146,9 @@ class InterestProvider extends ChangeNotifier {
 
       bool result = await userService.updateUserInformation(
         userModel.userTypeId,
-        hasPlotData
+        hasFarmData
             ? UserOnboardingStateEnum.completed.value
-            : UserOnboardingStateEnum.addFirstPlot.value,
+            : UserOnboardingStateEnum.addFirstFarm.value,
       );
 
       if (!result) {

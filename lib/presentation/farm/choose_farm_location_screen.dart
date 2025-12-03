@@ -7,21 +7,21 @@ import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
-import 'package:v3_climatica_app/presentation/plot/manage_plot_screen.dart';
+import 'package:v3_climatica_app/presentation/farm/manage_farm_screen.dart';
 import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
-import 'choose_plot_location_screen_provider.dart';
+import 'choose_farm_location_screen_provider.dart';
 
-class ChoosePlotLocationScreen extends StatefulWidget {
+class ChooseFarmLocationScreen extends StatefulWidget {
   final bool showSuccessModal;
 
-  const ChoosePlotLocationScreen({super.key, required this.showSuccessModal});
+  const ChooseFarmLocationScreen({super.key, required this.showSuccessModal});
 
   @override
-  State<ChoosePlotLocationScreen> createState() =>
-      _ChoosePlotLocationScreenState();
+  State<ChooseFarmLocationScreen> createState() =>
+      _ChooseFarmLocationScreenState();
 }
 
-class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
+class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   bool _hasShownModal = false;
   final MapController _mapController = MapController();
   final TextEditingController _searchDepartmentController =
@@ -31,7 +31,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
   bool showSearch = false;
   final FocusNode _searchFocusNode = FocusNode();
 
-  final provider = locator<ChoosePlotLocationScreenProvider>();
+  final provider = locator<ChooseFarmLocationScreenProvider>();
 
   @override
   void initState() {
@@ -121,7 +121,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 child: Text(
-                  l10n.choosePlotSuccessModalTitle,
+                  l10n.chooseFarmSuccessModalTitle,
                   style: theme.textTheme.titleLarge?.copyWith(
                     color: theme.primaryColor,
                     fontWeight: FontWeight.bold,
@@ -130,7 +130,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                 ),
               ),
               Text(
-                l10n.choosePlotSuccessModalDescription,
+                l10n.chooseFarmSuccessModalDescription,
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium?.copyWith(
                   color: theme.primaryColor,
@@ -149,7 +149,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                     child: Text(
-                      l10n.choosePlotSuccessModalAddPlotButtonText,
+                      l10n.chooseFarmSuccessModalAddFarmButtonText,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: theme.colorScheme.onPrimary,
                         fontWeight: FontWeight.w600,
@@ -167,7 +167,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                   );
                 },
                 child: Text(
-                  l10n.choosePlotSuccessModalContinueWithoutPlotButtonText,
+                  l10n.chooseFarmSuccessModalContinueWithoutFarmButtonText,
                   style: const TextStyle(
                     color: Colors.orange,
                     decoration: TextDecoration.underline,
@@ -213,7 +213,7 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                     },
                   )
                 : Text(
-                    l10n.plotInfo,
+                    l10n.farmInfo,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: theme.colorScheme.primary,
@@ -259,8 +259,8 @@ class _ChoosePlotLocationScreenState extends State<ChoosePlotLocationScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => ManagePlotScreen(
-                          plotGeoposition: _selectedPosition!,
+                        builder: (_) => ManageFarmScreen(
+                          farmGeoposition: _selectedPosition!,
                           navigateToMainScreenOnSave: widget.showSuccessModal,
                         ),
                       ),

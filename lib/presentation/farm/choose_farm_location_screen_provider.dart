@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:v3_climatica_app/core/enums/plot_measurement_unit_enum.dart';
-import 'package:v3_climatica_app/core/enums/plot_tenure_enum.dart';
+import 'package:v3_climatica_app/core/enums/farm_measurement_unit_enum.dart';
+import 'package:v3_climatica_app/core/enums/farm_tenure_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
-import 'package:v3_climatica_app/data/api/dtos/plot/insert_plot.dart';
+import 'package:v3_climatica_app/data/api/dtos/farm/insert_farm.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
-import 'package:v3_climatica_app/domain/services/plot_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 
-enum ChoosePlotLocationScreenStateEnum {
+enum ChooseFarmLocationScreenStateEnum {
   idle,
   loadingLocation,
   loadingDepartments,
@@ -24,15 +24,15 @@ enum ChoosePlotLocationScreenStateEnum {
   error,
 }
 
-class ChoosePlotLocationScreenProvider extends ChangeNotifier {
-  ChoosePlotLocationScreenStateEnum _status =
-      ChoosePlotLocationScreenStateEnum.idle;
+class ChooseFarmLocationScreenProvider extends ChangeNotifier {
+  ChooseFarmLocationScreenStateEnum _status =
+      ChooseFarmLocationScreenStateEnum.idle;
 
-  ChoosePlotLocationScreenStateEnum get status => _status;
+  ChooseFarmLocationScreenStateEnum get status => _status;
 
   bool get isLoading =>
-      _status == ChoosePlotLocationScreenStateEnum.loadingLocation ||
-      _status == ChoosePlotLocationScreenStateEnum.loadingDepartments;
+      _status == ChooseFarmLocationScreenStateEnum.loadingLocation ||
+      _status == ChooseFarmLocationScreenStateEnum.loadingDepartments;
 
   List<DepartmentModel> _allDepartments = [];
   List<DepartmentModel> _filteredDepartmentList = [];
@@ -44,15 +44,15 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
 
   LatLng? get currentLocation => _currentLocation;
 
-  PlotMeasurementUnitEnum plotMeasurementUnit = PlotMeasurementUnitEnum.hectare;
-  PlotTenureEnum plotTenure = PlotTenureEnum.owned;
+  FarmMeasurementUnitEnum farmMeasurementUnit = FarmMeasurementUnitEnum.hectare;
+  FarmTenureEnum farmTenure = FarmTenureEnum.owned;
   DepartmentModel? selectedDepartment;
 
-  final PlotService _plotService = locator<PlotService>();
+  final FarmService _farmService = locator<FarmService>();
   final MainProvider _mainProvider = locator<MainProvider>();
 
-  final TextEditingController plotNameController = TextEditingController();
-  final TextEditingController plotPlantingAreaController =
+  final TextEditingController farmNameController = TextEditingController();
+  final TextEditingController farmPlantingAreaController =
       TextEditingController();
   final usersService = locator<UserService>();
 
@@ -62,13 +62,13 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
   double maxAreaLimit = MAX_HECTARE_AREA;
 
   Future<LatLng?> getUserLocation() async {
-    _status = ChoosePlotLocationScreenStateEnum.loadingLocation;
+    _status = ChooseFarmLocationScreenStateEnum.loadingLocation;
     notifyListeners();
 
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        _status = ChoosePlotLocationScreenStateEnum.validateError;
+        _status = ChooseFarmLocationScreenStateEnum.validateError;
         notifyListeners();
         return null;
       }
@@ -77,14 +77,14 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          _status = ChoosePlotLocationScreenStateEnum.validateError;
+          _status = ChooseFarmLocationScreenStateEnum.validateError;
           notifyListeners();
           return null;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        _status = ChoosePlotLocationScreenStateEnum.validateError;
+        _status = ChooseFarmLocationScreenStateEnum.validateError;
         notifyListeners();
         return null;
       }
@@ -93,28 +93,28 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
 
       _currentLocation = LatLng(position.latitude, position.longitude);
 
-      _status = ChoosePlotLocationScreenStateEnum.loaded;
+      _status = ChooseFarmLocationScreenStateEnum.loaded;
       notifyListeners();
 
       return _currentLocation;
     } catch (error) {
-      _status = ChoosePlotLocationScreenStateEnum.error;
+      _status = ChooseFarmLocationScreenStateEnum.error;
       notifyListeners();
       rethrow;
     }
   }
 
   Future<void> fetchDepartmentsData() async {
-    _status = ChoosePlotLocationScreenStateEnum.loadingDepartments;
+    _status = ChooseFarmLocationScreenStateEnum.loadingDepartments;
     notifyListeners();
 
     try {
       await _mainProvider.loadInitialData();
       _allDepartments = _mainProvider.departments;
       _filteredDepartmentList = List.from(_allDepartments);
-      _status = ChoosePlotLocationScreenStateEnum.loaded;
+      _status = ChooseFarmLocationScreenStateEnum.loaded;
     } catch (error) {
-      _status = ChoosePlotLocationScreenStateEnum.error;
+      _status = ChooseFarmLocationScreenStateEnum.error;
       rethrow;
     } finally {
       notifyListeners();
@@ -134,37 +134,37 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> savePlot(String uuid) async {
+  Future<bool> saveFarm(String uuid) async {
     try {
       if (selectedLocation == null ||
-          plotNameController.text.isEmpty ||
-          plotPlantingAreaController.text.isEmpty) {
-        _status = ChoosePlotLocationScreenStateEnum.validateError;
+          farmNameController.text.isEmpty ||
+          farmPlantingAreaController.text.isEmpty) {
+        _status = ChooseFarmLocationScreenStateEnum.validateError;
         notifyListeners();
         return false;
       }
 
-      _status = ChoosePlotLocationScreenStateEnum.loading;
+      _status = ChooseFarmLocationScreenStateEnum.loading;
       notifyListeners();
 
       if (!await NetworkUtil.hasConnection()) {
-        _status = ChoosePlotLocationScreenStateEnum.noInternet;
+        _status = ChooseFarmLocationScreenStateEnum.noInternet;
         notifyListeners();
         return false;
       }
 
-      final plot = InsertPlot(
+      final farm = InsertFarm(
         latitude: selectedLocation!.latitude,
         longitude: selectedLocation!.longitude,
-        name: plotNameController.text,
-        plantingArea: double.parse(plotPlantingAreaController.text),
-        unitOfMeasurement: plotMeasurementUnit.value,
-        tenure: plotTenure.value,
+        name: farmNameController.text,
+        plantingArea: double.parse(farmPlantingAreaController.text),
+        unitOfMeasurement: farmMeasurementUnit.value,
+        tenure: farmTenure.value,
         departmentId: selectedDepartment?.departmentId,
         uuid: uuid
       );
 
-      final result = await _plotService.insertPlot(plot);
+      final result = await _farmService.insertFarm(farm);
 
       if(result) {
         UserModel userModel = await usersService.getUser();
@@ -175,7 +175,7 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
         );
 
         if (!userUpdateResult) {
-          _status = ChoosePlotLocationScreenStateEnum.validateError;
+          _status = ChooseFarmLocationScreenStateEnum.validateError;
           notifyListeners();
           return false;
         }
@@ -184,14 +184,14 @@ class ChoosePlotLocationScreenProvider extends ChangeNotifier {
       notifyListeners();
       return result;
     } catch (e) {
-      _status = ChoosePlotLocationScreenStateEnum.error;
+      _status = ChooseFarmLocationScreenStateEnum.error;
       notifyListeners();
       rethrow;
     }
   }
 
-  void setPlotAreaMaxLimit(PlotMeasurementUnitEnum unit) {
-    if (unit == PlotMeasurementUnitEnum.hectare) {
+  void setFarmAreaMaxLimit(FarmMeasurementUnitEnum unit) {
+    if (unit == FarmMeasurementUnitEnum.hectare) {
       maxAreaLimit = MAX_HECTARE_AREA;
     } else {
       maxAreaLimit = MAX_BLOCK_AREA;

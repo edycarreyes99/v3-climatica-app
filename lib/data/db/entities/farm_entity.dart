@@ -1,9 +1,9 @@
 import 'package:floor/floor.dart';
 
-@Entity(tableName: 'Plot')
-class PlotEntity {
+@Entity(tableName: 'Farm')
+class FarmEntity {
   @primaryKey
-  final int? plotId;
+  final int? farmId;
 
   final double latitude;
   final double longitude;
@@ -16,8 +16,8 @@ class PlotEntity {
   final int userId;
   final String uuid;
 
-  PlotEntity({
-    this.plotId,
+  FarmEntity({
+    this.farmId,
     required this.latitude,
     required this.longitude,
     required this.name,
