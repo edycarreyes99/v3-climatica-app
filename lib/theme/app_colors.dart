@@ -22,6 +22,9 @@ class AppColors {
   static const Color success = Color(0xFF4CAF50);
   static const Color error = Color(0xFFB00020);
 
+  //misc
+  static const Color cardColor = Color(0xFFEFF3F6);
+
   // Helper gradient for usage
   static LinearGradient primaryGradient = const LinearGradient(
     colors: [primary, primaryLight],

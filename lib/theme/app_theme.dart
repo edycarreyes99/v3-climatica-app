@@ -10,7 +10,7 @@ class AppTheme {
       fontFamily: 'Roboto',
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.background,
-
+      cardColor: AppColors.cardColor,
       colorScheme: base.colorScheme.copyWith(
         primary: AppColors.primary,
         secondary: AppColors.secondary,
@@ -73,7 +73,7 @@ class AppTheme {
       fontFamily: 'Roboto',
       primaryColor: AppColors.primaryDark,
       scaffoldBackgroundColor: AppColors.backgroundDark,
-
+      cardColor: AppColors.cardColor,
       colorScheme: base.colorScheme.copyWith(
         primary: AppColors.primaryDark,
         secondary: AppColors.secondary,

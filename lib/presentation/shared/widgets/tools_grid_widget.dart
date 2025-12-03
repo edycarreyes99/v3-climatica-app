@@ -33,22 +33,46 @@ class ToolsGridWidget extends StatelessWidget {
     _ToolConfig(key: AppServiceKey.riskScore, iconPath: AppSvg.riskScore),
   ];
 
-  String _fallbackTitle(AppLocalizations l10n, AppServiceKey key) {
+  Text _fallbackTitle(
+    AppLocalizations l10n,
+    AppServiceKey key,
+    BuildContext context,
+  ) {
+    final theme = Theme.of(context);
+
     switch (key) {
       case AppServiceKey.forecast:
-        return l10n.toolsForecastWidget;
+        return Text(
+          l10n.toolsForecastWidget,
+          style: theme.textTheme.bodyMedium,
+        );
       case AppServiceKey.earlyAlerts:
-        return l10n.toolsEarlyAlertsWidget;
+        return Text(
+          l10n.toolsEarlyAlertsWidget,
+          style: theme.textTheme.bodyMedium,
+        );
       case AppServiceKey.sowingCalendar:
-        return l10n.toolsSowingCalendarWidget;
+        return Text(
+          l10n.toolsSowingCalendarWidget,
+          style: theme.textTheme.bodyMedium,
+        );
       case AppServiceKey.library:
-        return l10n.toolsLibraryWidget;
+        return Text(l10n.toolsLibraryWidget, style: theme.textTheme.bodyMedium);
       case AppServiceKey.soilDescriptor:
-        return l10n.toolsSoilDescriptorWidget;
+        return Text(
+          l10n.toolsSoilDescriptorWidget,
+          style: theme.textTheme.bodyMedium,
+        );
       case AppServiceKey.climateMap:
-        return l10n.toolsClimateMapWidget;
+        return Text(
+          l10n.toolsClimateMapWidget,
+          style: theme.textTheme.bodyMedium,
+        );
       case AppServiceKey.riskScore:
-        return l10n.toolsRiskScoreWidget;
+        return Text(
+          l10n.toolsRiskScoreWidget,
+          style: theme.textTheme.bodyMedium,
+        );
     }
   }
 
@@ -69,9 +93,7 @@ class ToolsGridWidget extends StatelessWidget {
       visible.add(
         _ResolvedTool(
           service: service,
-          title: service.name.isNotEmpty
-              ? service.name
-              : _fallbackTitle(l10n, cfg.key),
+          title: _fallbackTitle(l10n, cfg.key, context),
           iconPath: cfg.iconPath,
         ),
       );
@@ -121,7 +143,7 @@ class ToolsGridWidget extends StatelessWidget {
 }
 
 class _ToolButton extends StatefulWidget {
-  final String title;
+  final Text title;
   final String iconPath;
   final double iconSize;
   final EdgeInsets padding;
@@ -151,7 +173,10 @@ class _ToolButtonState extends State<_ToolButton> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    Color bg = theme.colorScheme.surface;
+    Container(
+      color: theme.cardColor,
+    );
+    Color bg = theme.cardColor;
     final splash = theme.colorScheme.primary.withValues(alpha: 0.12);
     final highlight = theme.colorScheme.primary.withValues(alpha: 0.07);
 
@@ -181,14 +206,7 @@ class _ToolButtonState extends State<_ToolButton> {
                   svgScale: 1,
                 ),
                 const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    style: theme.textTheme.bodyMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Expanded(child: widget.title),
               ],
             ),
           ),
@@ -207,7 +225,7 @@ class _ToolConfig {
 
 class _ResolvedTool {
   final ServiceModel service;
-  final String title;
+  final Text title;
   final String iconPath;
 
   const _ResolvedTool({
