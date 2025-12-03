@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/meteoblue/climatica_map_screen.dart';
+import 'package:v3_climatica_app/presentation/meteoblue/precipitacion_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
@@ -79,7 +81,16 @@ class StartScreenState extends State<StartScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 ToolsGridWidget(
                   services: mainProvider.serviceList,
-                  onTap: (service) {},
+                  onTap: (service) {
+
+
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => MeteoblueScreen(lat: 12.102311103496753, lng: -86.25695127370912,),
+                      ),
+                    );
+                  },
                 ),
               ],
             );
