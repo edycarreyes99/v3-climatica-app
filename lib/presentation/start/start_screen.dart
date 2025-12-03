@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
-import 'package:v3_climatica_app/presentation/meteor_blue/meteor_blue_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
@@ -80,12 +79,6 @@ class StartScreenState extends State<StartScreen> {
                   services: mainProvider.serviceList,
                   onTap: (service) {
                     debugPrint(service.nameKey);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            MeteoblueMapScreen(lat: 12.102270, lng: -86.257170),
-                      ),
-                    );
                   },
                 ),
               ],
