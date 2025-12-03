@@ -17,4 +17,11 @@ class AppSvg {
   static const bannerApp = 'assets/svg/banner_app.svg';
   static const phoneRegistration = 'assets/svg/phone_registration.svg';
   static const smsCodeVerification = 'assets/svg/sms.svg';
+  static const climaticaMap = 'assets/svg/climate_map.svg';
+  static const descriptionSoil = 'assets/svg/description_soil.svg';
+  static const earlyWarnings = 'assets/svg/early_warnings.svg';
+  static const forecast = 'assets/svg/forecast.svg';
+  static const library = 'assets/svg/library.svg';
+  static const riskScore = 'assets/svg/risk_score.svg';
+  static const sowingCalendar = 'assets/svg/sowing_calendar.svg';
 }

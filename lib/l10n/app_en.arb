@@ -36,9 +36,9 @@
   "splashScreenAllSynced": "All catalogs synchronized successfully!",
   "splashScreenValidatingSession": "Validating session...",
 
-  "phoneRegistrationTitle": "Register your phone number",
+  "phoneRegistrationTitle": "Log in with your mobile number",
   "phoneRegistrationNoCountries": "No countries available",
-  "phoneRegistrationCountryLabel": "Select a country",
+  "phoneRegistrationCountryLabel": "Country",
   "phoneRegistrationCountryPlaceholder": "Please select a country",
   "phoneRegistrationCountryErrorEmpty": "You must select a country",
   "phoneRegistrationPhoneLabel": "Phone number",
@@ -111,9 +111,19 @@
   "mainScreenHomeTab": "Home",
   "mainScreenForecastTab": "Forecast",
   "mainScreenLibraryTab": "Library",
-  "mainScreenProfileTab": "profile",
+  "mainScreenProfileTab": "Profile",
 
   "alertScreenTitle": "Early warnings",
 
-  "startScreenMyCropsLiveStockPastureTitle": "My livestock, pastures, and crops of interest"
+  "startScreenMyCropsLiveStockPastureTitle": "My livestock, pastures, and crops of interest",
+
+  "toolsSectionTitleWidget": "Tools to maximize your production",
+  "toolsForecastWidget": "Forecasts",
+  "toolsEarlyAlertsWidget": "Early warnings",
+  "toolsSowingCalendarWidget": "Sowing calendar",
+  "toolsLibraryWidget": "Library",
+  "toolsSoilDescriptorWidget": "Soil descriptor",
+  "toolsClimateMapWidget": "Climate map",
+  "toolsRiskScoreWidget": "Risk score",
+  "toolsDefaultWidget": "Tool"
 }

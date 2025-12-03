@@ -4,6 +4,8 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -13,6 +15,14 @@ class StartScreen extends StatefulWidget {
 }
 
 class StartScreenState extends State<StartScreen> {
+  late final MainProvider mainProvider;
+
+  @override
+  void initState() {
+    super.initState();
+    mainProvider = locator<MainProvider>();
+  }
+
   List<ItemHorizontalModel> buildInterestList(MainProvider provider) {
     final List<ItemHorizontalModel> items = [];
 
@@ -21,13 +31,11 @@ class StartScreenState extends State<StartScreen> {
         (e) => ItemHorizontalModel(name: e.name, imageUrl: e.imageUrl),
       ),
     );
-
     items.addAll(
       provider.userPasture.map(
         (e) => ItemHorizontalModel(name: e.name, imageUrl: e.imageUrl),
       ),
     );
-
     items.addAll(
       provider.userLivestock.map(
         (e) => ItemHorizontalModel(name: e.name, imageUrl: e.imageUrl),
@@ -39,31 +47,43 @@ class StartScreenState extends State<StartScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final mainProvider = locator<MainProvider>();
-    final items = buildInterestList(mainProvider);
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
+        child: AnimatedBuilder(
+          animation: mainProvider,
+          builder: (context, _) {
+            final items = buildInterestList(mainProvider);
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                l10n.startScreenMyCropsLiveStockPastureTitle,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: AppSpacing.sm),
 
-            const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                  child: Text(
+                    l10n.startScreenMyCropsLiveStockPastureTitle,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
 
-            ListHorizontalWidget(items: items, onTap: (item) {}),
+                const SizedBox(height: 12),
+                ListHorizontalWidget(items: items, onTap: (item) {}),
 
-            const SizedBox(height: 20),
-          ],
+                const SizedBox(height: AppSpacing.sm),
+                ToolsGridWidget(
+                  services: mainProvider.serviceList,
+                  onTap: (service) {},
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

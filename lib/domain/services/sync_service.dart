@@ -58,7 +58,7 @@ class SyncService {
   });
 
   Future<bool> syncInitCatalogs() async {
-    
+
     try {
       final CountrySyncResponse response = await countryController
           .syncCountry();

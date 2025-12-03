@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
 /// Defines possible states for the OTP validation process.
 enum CodeVerificationStatus {
@@ -42,13 +42,9 @@ class CodeVerificationProvider extends ChangeNotifier {
         phone: phone,
         code: codeOtp,
       );
-
-      if (session != null) {
+      if (session) {
         final prefs = await AuthPreferences.getInstance();
-        await prefs.saveSession(session.token);
-        await prefs.setUserId(session.userId);
-        codeUserLanguage = session.languageCode;
-
+        codeUserLanguage = prefs.getLocale()!;
         _status = CodeVerificationStatus.verifysuccess;
       } else {
         _status = CodeVerificationStatus.verifyerror;

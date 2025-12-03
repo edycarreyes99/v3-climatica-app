@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:v3_climatica_app/data/api/dtos/auth/get_session_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_response.dart';
 
@@ -70,4 +71,26 @@ class AuthController {
       throw Exception('Parsing failed: $e');
     }
   }
+
+  Future<GetSessionResponse> getSession() async {
+    try {
+      final response = await dio.get(
+        '/authentication/getSession',
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      return GetSessionResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      throw Exception('Request failed (HTTP $status): ${e.message}');
+    } catch (e) {
+      throw Exception('Parsing failed: $e');
+    }
+  }
+
 }

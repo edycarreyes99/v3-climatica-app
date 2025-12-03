@@ -10,7 +10,7 @@ class AppTheme {
       fontFamily: 'Roboto',
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.background,
-
+      cardColor: AppColors.cardColor,
       colorScheme: base.colorScheme.copyWith(
         primary: AppColors.primary,
         secondary: AppColors.secondary,
@@ -24,8 +24,8 @@ class AppTheme {
 
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primary,
-        iconTheme: const IconThemeData(color: Colors.white),
-        titleTextStyle: AppTextStyles.titleLarge(Colors.white),
+        iconTheme: const IconThemeData(color: AppColors.primary),
+        titleTextStyle: AppTextStyles.titleLarge(AppColors.primary),
         elevation: 0,
       ),
 
@@ -73,7 +73,7 @@ class AppTheme {
       fontFamily: 'Roboto',
       primaryColor: AppColors.primaryDark,
       scaffoldBackgroundColor: AppColors.backgroundDark,
-
+      cardColor: AppColors.cardColor,
       colorScheme: base.colorScheme.copyWith(
         primary: AppColors.primaryDark,
         secondary: AppColors.secondary,

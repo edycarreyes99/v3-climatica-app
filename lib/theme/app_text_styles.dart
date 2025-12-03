@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class AppTextStyles {
-  // Using system font (Roboto on Android, San Francisco on iOS)
    static TextStyle displayLarge(Color color) => TextStyle(
         fontSize: 28,
         fontWeight: FontWeight.w700,
