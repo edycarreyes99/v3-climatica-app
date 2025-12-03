@@ -40,7 +40,7 @@ class MainProvider extends ChangeNotifier {
       userLivestock = await livestockService.loadUserLivestock(
         userModel.userId,
       );
-
+      userPasture = await pastureService.loadUserPasture(userModel.userId);
       serviceList = await serviceService.loadService();
 
       status = LoadingStatusEnum.loaded;
@@ -50,6 +50,4 @@ class MainProvider extends ChangeNotifier {
 
     notifyListeners();
   }
-
-  
 }

@@ -13,8 +13,6 @@ class ToolsGridWidget extends StatelessWidget {
   const ToolsGridWidget({super.key, required this.services, this.onTap});
 
   static const double _gap = 12;
-
-  // Ajustes visuales
   static const double _cardHeight = 76;
   static const double _iconSize = 40;
   static const EdgeInsets _cardPadding = EdgeInsets.all(14);
@@ -153,7 +151,7 @@ class _ToolButtonState extends State<_ToolButton> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    const bg = Color(0xFFEFF3F6);
+    Color bg = theme.colorScheme.surface;
     final splash = theme.colorScheme.primary.withValues(alpha: 0.12);
     final highlight = theme.colorScheme.primary.withValues(alpha: 0.07);
 

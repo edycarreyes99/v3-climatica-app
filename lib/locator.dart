@@ -143,7 +143,6 @@ Future<void> setupLocator() async {
       userPastureRepository: locator(),
       countryController: locator(),
       countryRepository: locator(),
-      serviceRepository: locator(),
     ),
   );
   locator.registerLazySingleton(

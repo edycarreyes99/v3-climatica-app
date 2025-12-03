@@ -12,7 +12,6 @@ import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/service_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
@@ -22,7 +21,6 @@ import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/service_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
@@ -45,8 +43,6 @@ class SyncService {
   final UserLivestockRepository userLivestockRepository;
   final UserPastureRepository userPastureRepository;
 
-  final ServiceRepository serviceRepository;
-
   SyncService({
     required this.syncController,
     required this.countryController,
@@ -59,10 +55,10 @@ class SyncService {
     required this.userCropRepository,
     required this.userLivestockRepository,
     required this.userPastureRepository,
-    required this.serviceRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
+
     try {
       final CountrySyncResponse response = await countryController
           .syncCountry();
@@ -188,7 +184,6 @@ class SyncService {
 
     // Persist
     await userTypeRepository.syncUserType(userTypeEntities);
-
   }
 
   Future<void> syncUserInformation() async {

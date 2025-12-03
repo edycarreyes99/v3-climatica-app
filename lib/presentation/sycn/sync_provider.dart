@@ -55,7 +55,7 @@ class SyncProvider extends ChangeNotifier {
 
       _setStage(SyncStage.completed);
       return true;
-    } catch (e) {
+    } catch (_) {
       _setStage(SyncStage.error);
       return false;
     }

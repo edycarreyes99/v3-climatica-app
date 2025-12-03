@@ -33,7 +33,7 @@ class CatalogsSyncData {
     required this.livestockList,
     required this.pastureList,
     required this.onboarding,
-    required this.userType
+    required this.userType,
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -48,7 +48,7 @@ class CatalogsSyncData {
           .map((e) => PastureSyncItemResponse.fromJson(e))
           .toList(),
       onboarding: OnboardingDataResponse.fromJson(json['onboarding'] ?? {}),
-      userType: UserTypesDataResponse.fromJson(json['userType'] ?? {})
+      userType: UserTypesDataResponse.fromJson(json['userType'] ?? {}),
     );
   }
 }

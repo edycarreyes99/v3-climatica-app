@@ -78,7 +78,6 @@ class StartScreenState extends State<StartScreen> {
                 ToolsGridWidget(
                   services: mainProvider.serviceList,
                   onTap: (service) {
-                    debugPrint(service.nameKey);
                   },
                 ),
               ],
