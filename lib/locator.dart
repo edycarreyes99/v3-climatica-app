@@ -43,12 +43,14 @@ import 'package:v3_climatica_app/domain/services/user_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/domain/services/user_type_service.dart';
+import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
+import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
 
@@ -71,6 +73,9 @@ Future<void> setupLocator() async {
   // wait until AuthPreferences is ready
   await locator.isReady<AuthPreferences>();
   final authPrefs = locator<AuthPreferences>();
+
+  //Provider language
+  locator.registerLazySingleton<LocaleProvider>(() => LocaleProvider());
 
   // ==============================
   // DIO CLIENT CONFIGURATION
@@ -198,6 +203,7 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<SyncProvider>(() => SyncProvider());
   locator.registerLazySingleton<SplashProvider>(() => SplashProvider());
+  locator.registerLazySingleton<PhoneRegistrationProvider>(() => PhoneRegistrationProvider());
   locator.registerLazySingleton<CodeVerificationProvider>(
     () => CodeVerificationProvider(),
   );

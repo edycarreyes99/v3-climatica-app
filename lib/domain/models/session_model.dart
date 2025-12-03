@@ -7,6 +7,7 @@ class SessionModel {
   final int userTypeId;
   final String phoneNumber;
   final int languageId;
+  final String languageCode;
   final int userOnboardingState;
   final List<ServiceModel> serviceList;
 
@@ -17,6 +18,7 @@ class SessionModel {
     required this.phoneNumber,
     required this.userTypeId,
     required this.languageId,
+    required this.languageCode,
     required this.userOnboardingState,
     required this.serviceList,
   });
@@ -29,6 +31,7 @@ class SessionModel {
       phoneNumber: json['phoneNumber'] ?? '',
       userTypeId: json['userTypeId'] ?? 0,
       languageId: json['languageId'] ?? 0,
+      languageCode: json['languageCode'] ?? '',
       userOnboardingState: json['userOnboardingState'] ?? 0,
       serviceList: (json['serviceList'] as List)
           .map((e) => ServiceModel.fromJson(e))
@@ -44,6 +47,7 @@ class SessionModel {
       'phoneNumber': phoneNumber,
       'userTypeId': userTypeId,
       'languageId': languageId,
+      'languageCode': languageCode,
       'userOnboardingState': userOnboardingState,
     };
   }

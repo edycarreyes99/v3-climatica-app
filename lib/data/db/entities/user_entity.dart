@@ -17,6 +17,8 @@ class UserEntity {
 
   final int languageId;
 
+  final String languageCode;
+
   final bool status;
 
   UserEntity({
@@ -27,6 +29,7 @@ class UserEntity {
     required this.userStateId,
     required this.userOnboardingState,
     required this.languageId,
+    required this.languageCode,
     required this.status,
   });
 }

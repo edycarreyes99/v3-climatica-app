@@ -88,7 +88,7 @@
 
   "interestScreenTitle": "Marca tus intereses",
   "interestScreenCrops": "Cultivos",
-  "interestScreenCattleBreed": "Razas de ganado",
+  "interestScreenCattleBreed": "Ganado",
   "interestScreenPasture": "Pastos",
   "interestScreenSearchCrops": "Buscar cultivos...",
   "interestScreenSearchBreeds": "Buscar razas...",
@@ -100,7 +100,7 @@
   "interestNoSelectionButton": "Seleccionar cultivos, razas o pastos",
   "interestNoSelectionDescription": "Para continuar, debes seleccionar al menos 1 interés.",
 
-  "mainScreenAppBarText": "Hola! {name}",
+  "welcomeWidgetText": "Hola! {name}",
 
   "mainScreenMenuTitle": "Menú",
   "mainScreenMenuHome": "Inicio",

@@ -77,6 +77,7 @@ class AuthService {
       userStateId: UserStatusEnum.verification.value,
       userOnboardingState: sessionModel.userOnboardingState,
       languageId: sessionModel.languageId,
+      languageCode: sessionModel.languageCode,
       status: true,
     );
 
@@ -84,6 +85,7 @@ class AuthService {
     await userRepository.insert(newUser);
     final prefs = await AuthPreferences.getInstance();
     await prefs.saveSession(sessionModel.token);
+    await prefs.saveLocale(sessionModel.languageCode);
     await prefs.setUserId(sessionModel.userId);
 
     //Save user service country

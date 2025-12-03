@@ -8,6 +8,8 @@ import 'package:v3_climatica_app/locator.dart';
 enum PhoneRegistrationStatus {
   idle,
   invalidForm,
+  loadingCountry,
+  loadedCountry,
   loading,
   success,
   errorValidation,
@@ -30,7 +32,7 @@ class PhoneRegistrationProvider extends ChangeNotifier {
   final countryService = locator<CountryService>();
   final authService = locator<AuthService>();
 
-  PhoneRegistrationProvider({
+  void configureMessages({
     required String phoneEmptyMessage,
     required String phoneMinLengthMessage,
     required String phoneMaxLengthMessage,
@@ -45,28 +47,38 @@ class PhoneRegistrationProvider extends ChangeNotifier {
       minLength: 8,
       maxLength: 8,
     );
-    _loadInitialData();
   }
 
-  Future<void> _loadInitialData() async {
-    countries = await countryService.loadCountry();
+  Future<void> loadInitialData() async {
+    _status = PhoneRegistrationStatus.loadingCountry;
+    notifyListeners();
+
+    try {
+      countries = await countryService.loadCountry();
+      _status = PhoneRegistrationStatus.loadedCountry;
+    } catch (_) {
+      _status = PhoneRegistrationStatus.errorUnexpected;
+    }
+
     notifyListeners();
   }
 
   void changeCountry(CountryModel? value) {
     selectedCountry = value;
     phoneValidator.controller.clear();
+
     phoneValidator.updateRules(
       newMinLength: value?.phoneDigits,
       newMaxLength: value?.phoneDigits,
     );
+
     _status = PhoneRegistrationStatus.idle;
     notifyListeners();
   }
 
   bool validateForm() {
     bool isValid = true;
-    formKey.currentState!.validate(); // trigger validators
+    formKey.currentState!.validate();
 
     phoneValidator.validateField();
     if (!phoneValidator.isValid) {
@@ -92,12 +104,9 @@ class PhoneRegistrationProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final countryCode = selectedCountry!.phoneCode;
-      final phone = phoneValidator.controller.text.trim();
-
       final success = await authService.sendOtp(
-        countryCode: countryCode,
-        phone: phone,
+        countryCode: selectedCountry!.phoneCode,
+        phone: phoneValidator.controller.text.trim(),
       );
 
       if (success) {
@@ -109,6 +118,11 @@ class PhoneRegistrationProvider extends ChangeNotifier {
       _status = PhoneRegistrationStatus.errorUnexpected;
     }
 
+    notifyListeners();
+  }
+
+  void reset() {
+    _status = PhoneRegistrationStatus.idle;
     notifyListeners();
   }
 
