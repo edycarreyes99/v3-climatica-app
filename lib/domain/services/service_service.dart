@@ -1,21 +1,20 @@
-import 'package:v3_climatica_app/data/db/repositories/service_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/country_service_repository.dart';
 import 'package:v3_climatica_app/domain/models/service_model.dart';
 
-class ServiceService {
-  final ServiceRepository serviceRepository;
+class CountryServiceService {
+  final CountryServiceRepository countryServiceRepository;
 
-  ServiceService({required this.serviceRepository});
+  CountryServiceService({required this.countryServiceRepository});
 
   /// Loads Services from the local database and converts to domain models.
-  Future<List<ServiceModel>> loadService() async {
-    final entities = await serviceRepository.getAll();
+  Future<List<CountryServiceModel>> loadCountryService() async {
+    final entities = await countryServiceRepository.getAll();
 
     return entities.map((e) {
-      return ServiceModel(
+      return CountryServiceModel(
         serviceId: e.serviceId,
         name: e.name,
-        nameKey: e.nameKey,
-        status: e.status,
+        nameKey: e.nameKey
       );
     }).toList();
   }

@@ -36,9 +36,9 @@
   "splashScreenAllSynced": "¡Todos los catálogos se sincronizaron correctamente!",
   "splashScreenValidatingSession": "Validando sesión...",
 
-  "phoneRegistrationTitle": "Registra tu número de teléfono",
+  "phoneRegistrationTitle": "Inicia sesión con tu número de celular",
   "phoneRegistrationNoCountries": "No hay países disponibles",
-  "phoneRegistrationCountryLabel": "Selecciona un país",
+  "phoneRegistrationCountryLabel": "País",
   "phoneRegistrationCountryPlaceholder": "Por favor, selecciona un país",
   "phoneRegistrationCountryErrorEmpty": "Debes seleccionar un país",
   "phoneRegistrationPhoneLabel": "Número de teléfono",
@@ -124,6 +124,6 @@
   "toolsLibraryWidget": "Biblioteca",
   "toolsSoilDescriptorWidget": "Descriptor de suelo",
   "toolsClimateMapWidget": "Mapa de clima",
-  "toolsRiskScoreWidget": "Puntaje de riesgo",
+  "toolsRiskScoreWidget": "Score de riesgo",
   "toolsDefaultWidget": "Herramienta"
 }

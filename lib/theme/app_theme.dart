@@ -24,8 +24,8 @@ class AppTheme {
 
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primary,
-        iconTheme: const IconThemeData(color: Colors.white),
-        titleTextStyle: AppTextStyles.titleLarge(Colors.white),
+        iconTheme: const IconThemeData(color: AppColors.primary),
+        titleTextStyle: AppTextStyles.titleLarge(AppColors.primary),
         elevation: 0,
       ),
 

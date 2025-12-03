@@ -140,10 +140,16 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                /// COUNTRY DROPDOWN
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.phoneRegistrationCountryLabel,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
                 DropdownButtonFormField<CountryModel>(
                   decoration: InputDecoration(
-                    labelText: l10n.phoneRegistrationCountryLabel,
                     hintText: l10n.phoneRegistrationCountryPlaceholder,
                   ),
                   items: provider.countries.map((country) {
@@ -166,21 +172,28 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                       : null,
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.xs),
 
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.phoneRegistrationPhoneLabel,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
                 TextFormField(
                   controller: provider.phoneValidator.controller,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: InputDecoration(
-                    labelText: l10n.phoneRegistrationPhoneLabel,
                     hintText: l10n.phoneRegistrationPhonePlaceholder,
                     errorText: provider.phoneValidator.error,
                   ),
                   onChanged: (_) => provider.phoneValidator.clearIfValid(),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.lg),
 
                 SizedBox(
                   width: double.infinity,

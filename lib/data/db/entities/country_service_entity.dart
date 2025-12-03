@@ -1,8 +1,8 @@
 import 'package:floor/floor.dart';
 
-/// Represents Service stored locally.
-@Entity(tableName: 'Service')
-class ServiceEntity {
+/// Represents Country service stored locally.
+@Entity(tableName: 'CountryService')
+class CountryServiceEntity {
 
   @primaryKey
   final int serviceId;
@@ -13,13 +13,9 @@ class ServiceEntity {
   /// image URL
   final String nameKey;
 
-  /// status of Service
-  final bool status;
-
-  ServiceEntity({
+  CountryServiceEntity({
     required this.serviceId,
     required this.name,
-    required this.nameKey,
-    required this.status,
+    required this.nameKey
   });
 }

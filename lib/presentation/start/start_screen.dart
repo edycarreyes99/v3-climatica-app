@@ -67,7 +67,9 @@ class StartScreenState extends State<StartScreen> {
                   ),
                   child: Text(
                     l10n.startScreenMyCropsLiveStockPastureTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
 
@@ -77,8 +79,7 @@ class StartScreenState extends State<StartScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 ToolsGridWidget(
                   services: mainProvider.serviceList,
-                  onTap: (service) {
-                  },
+                  onTap: (service) {},
                 ),
               ],
             );

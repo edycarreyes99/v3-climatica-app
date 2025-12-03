@@ -8,7 +8,7 @@ class AppColors {
   static const Color background = Color(0xFFFFFFFF);
   static const Color foreground = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color text = Color(0xFF000000);         // black for light theme
+  static const Color text = Color(0xFF21535E);         // black for light theme
   static const Color muted = Color(0xFF6E7684);
 
   // Dark theme

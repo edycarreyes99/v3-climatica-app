@@ -3,9 +3,9 @@ import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/get_session_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_response.dart';
-import 'package:v3_climatica_app/data/db/entities/service_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/country_service_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
-import 'package:v3_climatica_app/data/db/repositories/service_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/country_service_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/session_model.dart';
@@ -13,12 +13,12 @@ import 'package:v3_climatica_app/domain/models/session_model.dart';
 class AuthService {
   final AuthController controller;
   final UserRepository userRepository;
-  final ServiceRepository serviceRepository;
+  final CountryServiceRepository countryServiceRepository;
 
   AuthService({
     required this.controller,
     required this.userRepository,
-    required this.serviceRepository,
+    required this.countryServiceRepository,
   });
 
   /// Send OTP
@@ -89,15 +89,14 @@ class AuthService {
     await prefs.setUserId(sessionModel.userId);
 
     //Save user service country
-    List<ServiceEntity> serviceList = sessionModel.serviceList.map((e) {
-      return ServiceEntity(
+    List<CountryServiceEntity> countryServices = sessionModel.countryServices.map((e) {
+      return CountryServiceEntity(
         serviceId: e.serviceId,
         name: e.name,
-        nameKey: e.nameKey,
-        status: e.status,
+        nameKey: e.nameKey
       );
     }).toList();
-    await serviceRepository.syncService(serviceList);
+    await countryServiceRepository.syncContryService(countryServices);
 
     // Return Session Model
     return true;

@@ -36,9 +36,9 @@
   "splashScreenAllSynced": "All catalogs synchronized successfully!",
   "splashScreenValidatingSession": "Validating session...",
 
-  "phoneRegistrationTitle": "Register your phone number",
+  "phoneRegistrationTitle": "Log in with your mobile number",
   "phoneRegistrationNoCountries": "No countries available",
-  "phoneRegistrationCountryLabel": "Select a country",
+  "phoneRegistrationCountryLabel": "Country",
   "phoneRegistrationCountryPlaceholder": "Please select a country",
   "phoneRegistrationCountryErrorEmpty": "You must select a country",
   "phoneRegistrationPhoneLabel": "Phone number",

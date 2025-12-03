@@ -7,8 +7,8 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class ToolsGridWidget extends StatelessWidget {
-  final List<ServiceModel> services;
-  final void Function(ServiceModel service)? onTap;
+  final List<CountryServiceModel> services;
+  final void Function(CountryServiceModel service)? onTap;
 
   const ToolsGridWidget({super.key, required this.services, this.onTap});
 
@@ -44,34 +44,51 @@ class ToolsGridWidget extends StatelessWidget {
       case AppServiceKey.forecast:
         return Text(
           l10n.toolsForecastWidget,
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         );
       case AppServiceKey.earlyAlerts:
         return Text(
           l10n.toolsEarlyAlertsWidget,
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         );
       case AppServiceKey.sowingCalendar:
         return Text(
           l10n.toolsSowingCalendarWidget,
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         );
       case AppServiceKey.library:
-        return Text(l10n.toolsLibraryWidget, style: theme.textTheme.bodyMedium);
+        return Text(
+          l10n.toolsLibraryWidget,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        );
       case AppServiceKey.soilDescriptor:
         return Text(
           l10n.toolsSoilDescriptorWidget,
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         );
       case AppServiceKey.climateMap:
         return Text(
           l10n.toolsClimateMapWidget,
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         );
       case AppServiceKey.riskScore:
         return Text(
           l10n.toolsRiskScoreWidget,
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         );
     }
   }
@@ -81,14 +98,14 @@ class ToolsGridWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
-    final Map<String, ServiceModel> byNameKey = {
+    final Map<String, CountryServiceModel> byNameKey = {
       for (final s in services) s.nameKey: s,
     };
 
     final visible = <_ResolvedTool>[];
     for (final cfg in _catalog) {
       final service = byNameKey[cfg.key.value];
-      if (service == null || !service.status) continue;
+      if (service == null) continue;
 
       visible.add(
         _ResolvedTool(
@@ -108,7 +125,9 @@ class ToolsGridWidget extends StatelessWidget {
         children: [
           Text(
             l10n.toolsSectionTitleWidget,
-            style: theme.textTheme.titleMedium,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 12),
           LayoutBuilder(
@@ -173,9 +192,7 @@ class _ToolButtonState extends State<_ToolButton> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    Container(
-      color: theme.cardColor,
-    );
+    Container(color: theme.cardColor);
     Color bg = theme.cardColor;
     final splash = theme.colorScheme.primary.withValues(alpha: 0.12);
     final highlight = theme.colorScheme.primary.withValues(alpha: 0.07);
@@ -224,7 +241,7 @@ class _ToolConfig {
 }
 
 class _ResolvedTool {
-  final ServiceModel service;
+  final CountryServiceModel service;
   final Text title;
   final String iconPath;
 

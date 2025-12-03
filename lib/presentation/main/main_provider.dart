@@ -21,12 +21,12 @@ class MainProvider extends ChangeNotifier {
   final cropService = locator<CropService>();
   final livestockService = locator<LivestockService>();
   final pastureService = locator<PastureService>();
-  final serviceService = locator<ServiceService>();
+  final serviceService = locator<CountryServiceService>();
 
   List<CropModel> userCrop = [];
   List<LivestockModel> userLivestock = [];
   List<PastureModel> userPasture = [];
-  List<ServiceModel> serviceList = [];
+  List<CountryServiceModel> serviceList = [];
 
   Future<void> loadInitialData() async {
     status = LoadingStatusEnum.loading;
@@ -41,7 +41,7 @@ class MainProvider extends ChangeNotifier {
         userModel.userId,
       );
       userPasture = await pastureService.loadUserPasture(userModel.userId);
-      serviceList = await serviceService.loadService();
+      serviceList = await serviceService.loadCountryService();
 
       status = LoadingStatusEnum.loaded;
     } catch (_) {
