@@ -26,5 +26,4 @@ class AppSvg {
   static const riskScore = 'assets/svg/risk_score.svg';
   static const sowingCalendar = 'assets/svg/sowing_calendar.svg';
   static const location = 'assets/svg/location.svg';
-  static const edit = 'assets/svg/edit.svg';
 }
