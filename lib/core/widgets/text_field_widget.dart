@@ -110,13 +110,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
                                  onChanged?.call('');
                                },
                              )
-                           : Padding(
-                               padding: const EdgeInsets.all(10),
-                               child: SvgPicture.asset(
-                                 AppSvg.edit,
-                                 color: theme.primaryColor,
-                               ),
-                             ),
+                           : null,
                        counterText: '',
                      ),
                      onChanged: (value) {

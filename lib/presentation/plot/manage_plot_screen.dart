@@ -336,7 +336,7 @@ class _ManagePlotScreenState extends State<ManagePlotScreen> {
             SafeArea(
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
+                padding: const EdgeInsets.fromLTRB(15, 10, 15, 40),
                 child: ElevatedButton(
                   onPressed: () => _attemptSave(
                     l10n.savingPlotText,
