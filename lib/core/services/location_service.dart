@@ -5,7 +5,7 @@ class LocationService {
   static Future<Position?> requestLocation() async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      return null; // GPS apagado
+      return null; // GPS OFF
     }
 
     LocationPermission permission = await Geolocator.checkPermission();
