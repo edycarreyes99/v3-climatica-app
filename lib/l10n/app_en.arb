@@ -26,6 +26,10 @@
   "loadingMessage": "Loading... please wait",
   "privacyPolicyTitle": "Policies and terms of use",
 
+  "locationPermissionTitle": "Location required",
+  "locationPermissionMessage": "We need access to your location to continue.",
+  "locationServiceDisabledMessage": "Location services are disabled. Please enable them to continue.",
+
   "splashScreenStartingApp": "Starting application...",
   "splashScreenCheckingConnection": "Checking internet connection...",
   "splashScreenNoInternetConnection": "No internet connection.",
@@ -125,5 +129,8 @@
   "toolsSoilDescriptorWidget": "Soil descriptor",
   "toolsClimateMapWidget": "Climate map",
   "toolsRiskScoreWidget": "Risk score",
-  "toolsDefaultWidget": "Tool"
+  "toolsDefaultWidget": "Tool",
+
+  "meteoblueScreenTitle": "Climate map"
+  
 }
