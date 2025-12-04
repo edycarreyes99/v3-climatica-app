@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 
 class TabGroupWidget<T> extends StatefulWidget {
   final String label;
@@ -34,6 +34,16 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
     selectedValue = widget.initialSelectedValue;
   }
 
+  @override
+  void didUpdateWidget(TabGroupWidget<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialSelectedValue != oldWidget.initialSelectedValue) {
+      setState(() {
+        selectedValue = widget.initialSelectedValue;
+      });
+    }
+  }
+
   void _onButtonSelect(T value) {
     setState(() {
       selectedValue = value;
@@ -52,8 +62,7 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
       children: [
         Text(
           widget.label,
-          style:
-              widget.labelStyle ??
+          style: widget.labelStyle ??
               textTheme.titleMedium?.copyWith(color: theme.primaryColor),
         ),
         Row(

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:v3_climatica_app/core/enums/farm_measurement_unit_enum.dart';
-import 'package:v3_climatica_app/core/enums/farm_tenure_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
+import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
+import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
@@ -44,9 +44,43 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
     provider = locator<ChooseFarmLocationScreenProvider>();
 
     provider.addListener(_providerListener);
-    provider.setFarmAreaMaxLimit(provider.farmMeasurementUnit);
 
     farmUUID = uuid.v4();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted) {
+        await provider.fetchInitialData();
+
+        // Lógica de inicialización segura
+        if (provider.measurementUnits.isNotEmpty) {
+          final exists =
+              provider.measurementUnit != null &&
+                  provider.measurementUnits.any(
+                        (u) => u.measurementUnitId == provider.measurementUnit,
+                  );
+
+          if (!exists) {
+            provider.measurementUnit =
+                provider.measurementUnits.first.measurementUnitId;
+            provider.setFarmAreaMaxLimit(provider.measurementUnits.first);
+          }
+        }
+
+        if (provider.landTenures.isNotEmpty) {
+          final exists =
+              provider.farmTenure != null &&
+                  provider.landTenures.any(
+                        (t) => t.landTenureId == provider.farmTenure,
+                  );
+
+          if (!exists) {
+            provider.farmTenure = provider.landTenures.first.landTenureId;
+          }
+        }
+
+        if (mounted) setState(() {});
+      }
+    });
   }
 
   @override
@@ -113,9 +147,14 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   void _resetFormFields() {
     provider.farmNameController.clear();
     provider.farmPlantingAreaController.clear();
-    provider.farmMeasurementUnit = FarmMeasurementUnitEnum.hectare;
-    provider.farmTenure = FarmTenureEnum.owned;
-    provider.setFarmAreaMaxLimit(FarmMeasurementUnitEnum.hectare);
+    if (provider.measurementUnits.isNotEmpty) {
+      provider.measurementUnit =
+          provider.measurementUnits.first.measurementUnitId;
+      provider.setFarmAreaMaxLimit(provider.measurementUnits.first);
+    }
+    if (provider.landTenures.isNotEmpty) {
+      provider.farmTenure = provider.landTenures.first.landTenureId;
+    }
     return;
   }
 
@@ -130,10 +169,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
 
       final areaValue = provider.farmPlantingAreaController.text;
       final area = double.tryParse(areaValue);
-      final currentMaxArea =
-          provider.farmMeasurementUnit == FarmMeasurementUnitEnum.hectare
-          ? MAX_HECTARE_AREA
-          : MAX_BLOCK_AREA;
+      final currentMaxArea = MAX_HECTARE_AREA;
 
       if (areaValue.isEmpty ||
           area == null ||
@@ -150,10 +186,10 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   }
 
   void _saveFarm(
-    String savingText,
-    String savedTitle,
-    String savedMessage,
-  ) async {
+      String savingText,
+      String savedTitle,
+      String savedMessage,
+      ) async {
     try {
       final savedFarm = await provider.saveFarm(farmUUID);
       final notif = locator<NotificationService>();
@@ -175,7 +211,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         if (widget.navigateToMainScreenOnSave) {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const MainScreen()),
-            (_) => false,
+                (_) => false,
           );
         } else {
           Navigator.of(context).pop(true);
@@ -191,10 +227,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    final currentMaxArea =
-        provider.farmMeasurementUnit == FarmMeasurementUnitEnum.hectare
-        ? MAX_HECTARE_AREA
-        : MAX_BLOCK_AREA;
+    final currentMaxArea = MAX_HECTARE_AREA;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -279,55 +312,69 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        Expanded(
-                          child: TabGroupWidget<FarmMeasurementUnitEnum>(
-                            label: l10n.chooseFarmUnitOfMeasurementLabel,
-                            initialSelectedValue: provider.farmMeasurementUnit,
-                            onSelectionChange: (value) {
-                              provider.farmPlantingAreaController.clear();
-                              provider.setFarmAreaMaxLimit(value);
-                              setState(() {
-                                provider.farmMeasurementUnit = value;
-                              });
-                            },
-                            children: [
-                              TabGroupButtonWidget<FarmMeasurementUnitEnum>(
-                                label: l10n.chooseFarmHectareTypeLabel,
-                                value: FarmMeasurementUnitEnum.hectare,
+                        if (provider.measurementUnits.isNotEmpty)
+                          Expanded(
+                            child: TabGroupWidget<MeasurementUnitModel>(
+                              // UPDATE: Incluimos el ID seleccionado en la Key para forzar rebuild al cambiar
+                              key: ValueKey(
+                                'mu_tab_${provider.measurementUnits.length}_${provider.measurementUnit}',
                               ),
-                              TabGroupButtonWidget<FarmMeasurementUnitEnum>(
-                                label: l10n.chooseFarmBlockTypeLabel,
-                                value: FarmMeasurementUnitEnum.block,
+                              label: l10n.chooseFarmUnitOfMeasurementLabel,
+                              initialSelectedValue: provider.measurementUnits
+                                  .firstWhere(
+                                    (element) =>
+                                element.measurementUnitId ==
+                                    provider.measurementUnit,
+                                orElse: () =>
+                                provider.measurementUnits.first,
                               ),
-                            ],
+                              onSelectionChange: (value) {
+                                provider.farmPlantingAreaController.clear();
+                                provider.setFarmAreaMaxLimit(value);
+                                setState(() {
+                                  provider.measurementUnit =
+                                      value.measurementUnitId;
+                                });
+                              },
+                              children: [
+                                for (var measurementUnit
+                                in provider.measurementUnits) ...{
+                                  TabGroupButtonWidget<MeasurementUnitModel>(
+                                    label: measurementUnit.name,
+                                    value: measurementUnit,
+                                  ),
+                                },
+                              ],
+                            ),
                           ),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 20),
-                    TabGroupWidget<FarmTenureEnum>(
-                      label: l10n.chooseFarmLandTenure,
-                      initialSelectedValue: provider.farmTenure,
-                      onSelectionChange: (value) {
-                        setState(() {
-                          provider.farmTenure = value;
-                        });
-                      },
-                      children: [
-                        TabGroupButtonWidget<FarmTenureEnum>(
-                          label: l10n.chooseFarmLandTenureOwned,
-                          value: FarmTenureEnum.owned,
+                    if (provider.landTenures.isNotEmpty)
+                      TabGroupWidget<LandTenureModel>(
+                        key: ValueKey(
+                          'lt_tab_${provider.landTenures.length}_${provider.farmTenure}',
                         ),
-                        TabGroupButtonWidget<FarmTenureEnum>(
-                          label: l10n.chooseFarmLandTenureRented,
-                          value: FarmTenureEnum.rented,
+                        label: l10n.chooseFarmLandTenure,
+                        initialSelectedValue: provider.landTenures.firstWhere(
+                              (element) =>
+                          element.landTenureId == provider.farmTenure,
+                          orElse: () => provider.landTenures.first,
                         ),
-                        TabGroupButtonWidget<FarmTenureEnum>(
-                          label: l10n.chooseFarmLandTenureBorrowed,
-                          value: FarmTenureEnum.borrowed,
-                        ),
-                      ],
-                    ),
+                        onSelectionChange: (value) {
+                          setState(() {
+                            provider.farmTenure = value.landTenureId;
+                          });
+                        },
+                        children: [
+                          for (var landTenure in provider.landTenures) ...{
+                            TabGroupButtonWidget<LandTenureModel>(
+                              label: landTenure.name,
+                              value: landTenure,
+                            ),
+                          },
+                        ],
+                      ),
                     const SizedBox(height: 20),
                   ],
                 ),

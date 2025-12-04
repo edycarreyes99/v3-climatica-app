@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:v3_climatica_app/core/enums/farm_measurement_unit_enum.dart';
-import 'package:v3_climatica_app/core/enums/farm_tenure_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/insert_farm.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
+import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
+import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
@@ -16,7 +16,7 @@ import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 enum ChooseFarmLocationScreenStateEnum {
   idle,
   loadingLocation,
-  loadingDepartments,
+  loadingInitialData,
   loading,
   loaded,
   noInternet,
@@ -32,7 +32,7 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
 
   bool get isLoading =>
       _status == ChooseFarmLocationScreenStateEnum.loadingLocation ||
-      _status == ChooseFarmLocationScreenStateEnum.loadingDepartments;
+      _status == ChooseFarmLocationScreenStateEnum.loadingInitialData;
 
   List<DepartmentModel> _allDepartments = [];
   List<DepartmentModel> _filteredDepartmentList = [];
@@ -44,8 +44,8 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
 
   LatLng? get currentLocation => _currentLocation;
 
-  FarmMeasurementUnitEnum farmMeasurementUnit = FarmMeasurementUnitEnum.hectare;
-  FarmTenureEnum farmTenure = FarmTenureEnum.owned;
+  int? measurementUnit;
+  int? farmTenure;
   DepartmentModel? selectedDepartment;
 
   final FarmService _farmService = locator<FarmService>();
@@ -60,6 +60,14 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
   static const double MAX_BLOCK_AREA = 12355.0;
 
   double maxAreaLimit = MAX_HECTARE_AREA;
+
+  List<MeasurementUnitModel> _measurementUnits = [];
+
+  List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
+
+  List<LandTenureModel> _landTenures = [];
+
+  List<LandTenureModel> get landTenures => _landTenures;
 
   Future<LatLng?> getUserLocation() async {
     _status = ChooseFarmLocationScreenStateEnum.loadingLocation;
@@ -104,13 +112,15 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchDepartmentsData() async {
-    _status = ChooseFarmLocationScreenStateEnum.loadingDepartments;
+  Future<void> fetchInitialData() async {
+    _status = ChooseFarmLocationScreenStateEnum.loadingInitialData;
     notifyListeners();
 
     try {
       await _mainProvider.loadInitialData();
       _allDepartments = _mainProvider.departments;
+      _measurementUnits = _mainProvider.measurementUnits;
+      _landTenures = _mainProvider.landTenures;
       _filteredDepartmentList = List.from(_allDepartments);
       _status = ChooseFarmLocationScreenStateEnum.loaded;
     } catch (error) {
@@ -138,7 +148,9 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
     try {
       if (selectedLocation == null ||
           farmNameController.text.isEmpty ||
-          farmPlantingAreaController.text.isEmpty) {
+          farmPlantingAreaController.text.isEmpty ||
+          measurementUnit == null ||
+          farmTenure == null) {
         _status = ChooseFarmLocationScreenStateEnum.validateError;
         notifyListeners();
         return false;
@@ -158,15 +170,15 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
         longitude: selectedLocation!.longitude,
         name: farmNameController.text,
         plantingArea: double.parse(farmPlantingAreaController.text),
-        unitOfMeasurement: farmMeasurementUnit.value,
-        tenure: farmTenure.value,
+        measurementUnit: measurementUnit!,
+        landTenure: farmTenure!,
         departmentId: selectedDepartment?.departmentId,
-        uuid: uuid
+        uuid: uuid,
       );
 
       final result = await _farmService.insertFarm(farm);
 
-      if(result) {
+      if (result) {
         UserModel userModel = await usersService.getUser();
 
         bool userUpdateResult = await usersService.updateUserInformation(
@@ -190,8 +202,8 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
     }
   }
 
-  void setFarmAreaMaxLimit(FarmMeasurementUnitEnum unit) {
-    if (unit == FarmMeasurementUnitEnum.hectare) {
+  void setFarmAreaMaxLimit(MeasurementUnitModel unit) {
+    if (unit.abbreviation == 'HA') {
       maxAreaLimit = MAX_HECTARE_AREA;
     } else {
       maxAreaLimit = MAX_BLOCK_AREA;

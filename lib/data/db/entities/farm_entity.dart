@@ -9,8 +9,8 @@ class FarmEntity {
   final double longitude;
   final String name;
   final double plantingArea;
-  final int unitOfMeasurement;
-  final int tenure;
+  final int measurementUnit;
+  final int landTenure;
   final int? departmentId;
   final int countryId;
   final int userId;
@@ -22,8 +22,8 @@ class FarmEntity {
     required this.longitude,
     required this.name,
     required this.plantingArea,
-    required this.unitOfMeasurement,
-    required this.tenure,
+    required this.measurementUnit,
+    required this.landTenure,
     required this.countryId,
     required this.userId,
     required this.uuid,

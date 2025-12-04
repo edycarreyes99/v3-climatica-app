@@ -1,6 +1,8 @@
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/department_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/land_tenure_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/measurement_unit_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
@@ -29,6 +31,8 @@ class CatalogsSyncData {
   final OnboardingDataResponse onboarding;
   final UserTypesDataResponse userType;
   final List<DepartmentSyncItemResponse> departmentList;
+  final MeasurementUnitDataResponse measurementUnit;
+  final LandTenureDataResponse landTenure;
 
   CatalogsSyncData({
     required this.cropList,
@@ -36,7 +40,9 @@ class CatalogsSyncData {
     required this.pastureList,
     required this.onboarding,
     required this.userType,
-    required this.departmentList
+    required this.departmentList,
+    required this.measurementUnit,
+    required this.landTenure,
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -52,10 +58,13 @@ class CatalogsSyncData {
           .toList(),
       onboarding: OnboardingDataResponse.fromJson(json['onboarding'] ?? {}),
       userType: UserTypesDataResponse.fromJson(json['userType'] ?? {}),
-        departmentList: (json['departmentsList'] as List? ?? [])
-            .map((e) =>
-            DepartmentSyncItemResponse.fromJson(e))
-            .toList()
+      departmentList: (json['departmentsList'] as List? ?? [])
+          .map((e) => DepartmentSyncItemResponse.fromJson(e))
+          .toList(),
+      measurementUnit: MeasurementUnitDataResponse.fromJson(
+        json['measurementUnit'] ?? {},
+      ),
+      landTenure: LandTenureDataResponse.fromJson(json['landTenure'] ?? {}),
     );
   }
 }

@@ -37,7 +37,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await provider.fetchDepartmentsData();
+      await provider.fetchInitialData();
 
       if (mounted) {
         await _getUserLocation();

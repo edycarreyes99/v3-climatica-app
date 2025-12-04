@@ -3,8 +3,8 @@ class InsertFarm {
   final double longitude;
   final String name;
   final double plantingArea;
-  final int unitOfMeasurement;
-  final int tenure;
+  final int measurementUnit;
+  final int landTenure;
   final int? departmentId;
   final String uuid;
 
@@ -13,8 +13,8 @@ class InsertFarm {
     required this.longitude,
     required this.name,
     required this.plantingArea,
-    required this.unitOfMeasurement,
-    required this.tenure,
+    required this.measurementUnit,
+    required this.landTenure,
     this.departmentId,
     required this.uuid,
   });
@@ -24,8 +24,8 @@ class InsertFarm {
     "longitude": longitude,
     "name": name,
     "plantingArea": plantingArea,
-    "unitOfMeasurement": unitOfMeasurement,
-    "tenure": tenure,
+    "measurementUnit": measurementUnit,
+    "landTenure": landTenure,
     "departmentId": departmentId,
     "uuid": uuid,
   };
@@ -36,8 +36,8 @@ class InsertFarm {
       longitude: json['longitude'] ?? 0,
       name: json['name'] ?? "",
       plantingArea: json['plantingArea'] ?? 0,
-      unitOfMeasurement: json['unitOfMeasurement'] ?? 0,
-      tenure: json['tenure'] ?? 0,
+      measurementUnit: json['measurementUnit'] ?? 0,
+      landTenure: json['landTenure'] ?? 0,
       departmentId: json['departmentId'] ?? 0,
       uuid: json['uuid'] ?? '',
     );
