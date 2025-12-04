@@ -4,6 +4,7 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/custom_bar_widget.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 
 class MeteoblueScreen extends StatefulWidget {
   const MeteoblueScreen({super.key});
@@ -14,7 +15,8 @@ class MeteoblueScreen extends StatefulWidget {
 
 class _MeteoblueScreenState extends State<MeteoblueScreen> {
   late WebViewController _controller;
-  final meteoblueProvider = locator<MeteoblueProvider>();
+  final provider = locator<MeteoblueProvider>();
+  final notif = locator<NotificationService>();
 
   @override
   void initState() {
@@ -23,32 +25,70 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted);
 
-    meteoblueProvider.addListener(_providerListener);
+    provider.addListener(_providerListener);
 
-    // Cargar inventario + HTML
-    meteoblueProvider.loadInventoryAndPrepareHtml(lat: 13.45, lng: -87.32);
+    provider.initializeMap();
   }
 
-  void _providerListener() {
+  void _providerListener() async {
+    final l10n = notif.l10n;
+
     if (!mounted) return;
 
-    if (meteoblueProvider.status == MeteoblueStatus.loaded) {
-      _controller.loadHtmlString(meteoblueProvider.html!);
-      setState(() {});
-    }
+    switch (provider.status) {
+      case MeteoblueStatus.loading:
+        break;
+      case MeteoblueStatus.loaded:
+        _controller.loadHtmlString(provider.html!);
+        setState(() {});
+        break;
 
-    if (meteoblueProvider.status == MeteoblueStatus.error) {
-      setState(() {});
-    }
+      case MeteoblueStatus.noInternet:
+        await notif.showValidationError(
+          title: l10n.noInternet,
+          message: l10n.noInternetMessage,
+          button: l10n.accept,
+        );
+        if (!mounted) return;
+        Navigator.pop(context);
+        break;
 
-    if (meteoblueProvider.status == MeteoblueStatus.noInternet) {
-      setState(() {});
+      case MeteoblueStatus.noLocationPermission:
+        await notif.showValidationError(
+          title: l10n.locationPermissionTitle,
+          message: l10n.locationPermissionMessage,
+        );
+        if (!mounted) return;
+        Navigator.pop(context);
+        break;
+
+      case MeteoblueStatus.gpsDisabled:
+        await notif.showValidationError(
+          title: l10n.warning,
+          message: l10n.locationServiceDisabledMessage,
+        );
+        if (!mounted) return;
+        Navigator.pop(context);
+        break;
+
+      case MeteoblueStatus.error:
+        await notif.showValidationError(
+          title: l10n.webViewErrorModalTitle,
+          message: l10n.webViewErrorModalMessage,
+        );
+        if (!mounted) return;
+        Navigator.pop(context);
+        break;
+
+      default:
+        break;
     }
   }
 
   @override
   void dispose() {
-    meteoblueProvider.removeListener(_providerListener);
+    provider.reset();
+    provider.removeListener(_providerListener);
     super.dispose();
   }
 
@@ -57,32 +97,23 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
-      animation: meteoblueProvider,
+      animation: provider,
       builder: (context, _) {
         return Scaffold(
           appBar: CustomAppBar(title: l10n.meteoblueScreenTitle),
-          body: _buildBody(),
+          body: _buildBody(provider.status),
         );
       },
     );
   }
 
-  Widget _buildBody() {
-    switch (meteoblueProvider.status) {
-      case MeteoblueStatus.loading:
-        return const Center(child: CircularProgressIndicator());
-
-      case MeteoblueStatus.noInternet:
-        return const Center(child: Text("No hay conexión a internet"));
-
-      case MeteoblueStatus.error:
-        return const Center(child: Text("Error al cargar datos"));
-
-      case MeteoblueStatus.loaded:
-        return WebViewWidget(controller: _controller);
-
-      default:
-        return const SizedBox();
+  Widget _buildBody(MeteoblueStatus status) {
+    if (status == MeteoblueStatus.loading) {
+      return const Center(child: CircularProgressIndicator());
     }
+    if (status == MeteoblueStatus.loaded) {
+      return WebViewWidget(controller: _controller);
+    }
+    return const SizedBox();
   }
 }

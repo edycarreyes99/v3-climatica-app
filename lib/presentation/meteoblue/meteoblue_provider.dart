@@ -1,54 +1,76 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
-import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
-import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/core/services/location_service.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/utils/meteoblue_html_util.dart';
 
-enum MeteoblueStatus { idle, loading, loaded, noInternet, error }
+enum MeteoblueStatus {
+  idle,
+  loading,
+  noInternet,
+  noLocationPermission,
+  gpsDisabled,
+  loaded,
+  error,
+}
 
 class MeteoblueProvider extends ChangeNotifier {
   MeteoblueStatus _status = MeteoblueStatus.idle;
   MeteoblueStatus get status => _status;
 
-  bool get isLoading => _status == MeteoblueStatus.loading;
-
-  final inventoryService = locator<MeteoblueService>();
-
-  Map<String, dynamic>? inventoryJson;
   String? html;
 
-  Future<void> loadInventoryAndPrepareHtml({
-    required double lat,
-    required double lng,
-  }) async {
-    _status = MeteoblueStatus.loading;
+  bool _isProcessing = false;
+
+  void _setStatus(MeteoblueStatus newStatus) {
+    _status = newStatus;
     notifyListeners();
+  }
 
-    try {
-      if (!await NetworkUtil.hasConnection()) {
-        _status = MeteoblueStatus.noInternet;
-        notifyListeners();
-        return;
-      }
+  Future<void> initializeMap() async {
+    if (_isProcessing) return;
+    _isProcessing = true;
 
-      html = buildMeteoblueHtmlUtil(
-        lat: lat,
-        lng: lng,
-      );
-      
-      _status = MeteoblueStatus.loaded;
-    } catch (e) {
-      _status = MeteoblueStatus.error;
+    _setStatus(MeteoblueStatus.loading);
+
+    if (!await NetworkUtil.hasConnection()) {
+      _setStatus(MeteoblueStatus.noInternet);
+      _isProcessing = false;
+      return;
     }
 
-    notifyListeners();
+    final position = await LocationService.requestLocation();
+
+    if (position == null) {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
+      _setStatus(
+        serviceEnabled
+            ? MeteoblueStatus.noLocationPermission
+            : MeteoblueStatus.gpsDisabled,
+      );
+
+      _isProcessing = false;
+      return;
+    }
+
+    try {
+      html = buildMeteoblueHtmlUtil(
+        lat: position.latitude,
+        lng: position.longitude,
+      );
+      _setStatus(MeteoblueStatus.loaded);
+    } catch (_) {
+      _setStatus(MeteoblueStatus.error);
+    }
+
+    _isProcessing = false;
   }
 
   void reset() {
     _status = MeteoblueStatus.idle;
     html = null;
-    inventoryJson = null;
+    _isProcessing = false;
     notifyListeners();
   }
 }
