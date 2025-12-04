@@ -30,8 +30,7 @@ class ManageFarmScreen extends StatefulWidget {
 class _ManageFarmScreenState extends State<ManageFarmScreen> {
   final _formKey = GlobalKey<FormState>();
   late final ChooseFarmLocationScreenProvider provider;
-  static const double MAX_HECTARE_AREA = 5000.0;
-  static const double MAX_BLOCK_AREA = 12355.0;
+
   final uuid = Uuid();
   late String farmUUID = '';
 
@@ -51,7 +50,6 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
       if (mounted) {
         await provider.fetchInitialData();
 
-        // Lógica de inicialización segura
         if (provider.measurementUnits.isNotEmpty) {
           final exists =
               provider.measurementUnit != null &&
@@ -169,12 +167,10 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
 
       final areaValue = provider.farmPlantingAreaController.text;
       final area = double.tryParse(areaValue);
-      final currentMaxArea = MAX_HECTARE_AREA;
 
       if (areaValue.isEmpty ||
           area == null ||
-          area <= 0 ||
-          area > currentMaxArea) {
+          area <= 0) {
         _areaFocusNode.requestFocus();
         return;
       }
@@ -226,8 +222,6 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-
-    final currentMaxArea = MAX_HECTARE_AREA;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -289,9 +283,15 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                               decimal: true,
                             ),
                             inputFormatters: [
-                              FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d*\.?\d{0,2}'),
-                              ),
+                              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                              TextInputFormatter.withFunction((oldValue, newValue) {
+                                final text = newValue.text;
+                                if (text.isEmpty) return newValue;
+                                if (RegExp(r'^\d{0,6}(\.\d{0,2})?$').hasMatch(text)) {
+                                  return newValue;
+                                }
+                                return oldValue;
+                              }),
                             ],
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -302,11 +302,6 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                               if (area == null || area <= 0) {
                                 return l10n.requiredField;
                               }
-
-                              if (area > currentMaxArea) {
-                                return 'Max: $currentMaxArea';
-                              }
-
                               return null;
                             },
                           ),
@@ -315,7 +310,6 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                         if (provider.measurementUnits.isNotEmpty)
                           Expanded(
                             child: TabGroupWidget<MeasurementUnitModel>(
-                              // UPDATE: Incluimos el ID seleccionado en la Key para forzar rebuild al cambiar
                               key: ValueKey(
                                 'mu_tab_${provider.measurementUnits.length}_${provider.measurementUnit}',
                               ),
