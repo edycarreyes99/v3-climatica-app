@@ -49,6 +49,7 @@ import 'package:v3_climatica_app/presentation/code_verification/code_verificatio
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
@@ -102,7 +103,9 @@ Future<void> setupLocator() async {
     () => database.userLivestockDao,
   );
   locator.registerLazySingleton<UserPastureDao>(() => database.userPastureDao);
-  locator.registerLazySingleton<CountryServiceDao>(() => database.countryServiceDao);
+  locator.registerLazySingleton<CountryServiceDao>(
+    () => database.countryServiceDao,
+  );
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -152,7 +155,11 @@ Future<void> setupLocator() async {
     ),
   );
   locator.registerLazySingleton(
-    () => AuthService(controller: locator(), userRepository: locator(), countryServiceRepository: locator()),
+    () => AuthService(
+      controller: locator(),
+      userRepository: locator(),
+      countryServiceRepository: locator(),
+    ),
   );
 
   locator.registerLazySingleton(
@@ -202,7 +209,9 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<SyncProvider>(() => SyncProvider());
   locator.registerLazySingleton<SplashProvider>(() => SplashProvider());
-  locator.registerLazySingleton<PhoneRegistrationProvider>(() => PhoneRegistrationProvider());
+  locator.registerLazySingleton<PhoneRegistrationProvider>(
+    () => PhoneRegistrationProvider(),
+  );
   locator.registerLazySingleton<CodeVerificationProvider>(
     () => CodeVerificationProvider(),
   );
@@ -212,6 +221,7 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton<InterestProvider>(() => InterestProvider());
   locator.registerLazySingleton<MainProvider>(() => MainProvider());
+  locator.registerLazySingleton<MeteoblueProvider>(() => MeteoblueProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

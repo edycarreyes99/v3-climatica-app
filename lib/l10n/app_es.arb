@@ -26,6 +26,10 @@
   "loadingMessage": "Cargando, espere por favor...",
   "privacyPolicyTitle": "Políticas y términos de uso",
 
+  "locationPermissionTitle": "Ubicación requerida",
+  "locationPermissionMessage": "Necesitamos acceder a tu ubicación para continuar.",
+  "locationServiceDisabledMessage": "Los servicios de ubicación están desactivados. Actívalos para continuar.",
+
   "splashScreenStartingApp": "Iniciando aplicación...",
   "splashScreenCheckingConnection": "Verificando conexión a internet...",
   "splashScreenNoInternetConnection": "Sin conexión a internet.",
@@ -125,5 +129,7 @@
   "toolsSoilDescriptorWidget": "Descriptor de suelo",
   "toolsClimateMapWidget": "Mapa de clima",
   "toolsRiskScoreWidget": "Score de riesgo",
-  "toolsDefaultWidget": "Herramienta"
+  "toolsDefaultWidget": "Herramienta",
+
+  "meteoblueScreenTitle": "Mapa de clima"
 }
