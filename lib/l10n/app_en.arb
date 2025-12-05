@@ -167,6 +167,24 @@
   "profileEditUserInfoBtnText": "Edit user information",
   "profileShareAppBtnText": "Share the app",
   "profileUserNameLabelPlaceholder": "User Name",
-  "profileUserPhoneLabelPlaceholder": "Phone Number"
+  "profileUserPhoneLabelPlaceholder": "Phone Number",
+
+  "manageUserInfoAppBarTitle": "Update User Info",
+  "manageUserInfoNameLabel": "Name",
+  "manageUserInfoNameHintText": "Enter your name",
+  "manageUserInfoLastNameLabel": "Last Name",
+  "manageUserInfoLastNameHintText": "Enter your last name",
+  "manageUserInfoGenderLabel": "Gender",
+  "manageUserInfoGenderHintText": "Select your gender",
+  "manageUserInfoBirthdateLabel": "Birthdate",
+  "manageUserInfoBirthdateHintText": "Select your birthdate",
+  "manageUserInfoDepartmentLabel": "Department",
+  "manageUserInfoDepartmentHintText": "Select your department",
+  "manageUserInfoUpdateBtnText": "Update",
+  "manageUserInfoMaleGender": "Male",
+  "manageUserInfoFemaleGender": "Female",
+  "manageUserInfoSavingUserInfoText": "Updating user info...",
+  "manageUserInfoUserInfoSavedTitle": "User info updated",
+  "manageUserInfoUserInfoSavedMessage": "User info updated correctly"
   
 }

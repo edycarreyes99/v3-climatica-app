@@ -16,110 +16,133 @@ class SearchableDropdown<T> extends FormField<T> {
     ValueChanged<T?>? onSelected,
     String? label,
     String? hintText,
-    String? errorText,
     Icon? leadingIcon,
+    TextStyle? labelTextStyle,
     Color fillColor = Colors.white,
-    double borderRadius = AppSpacing.searchableDropdownBorderRadius,
+    double borderRadius = 15.0,
+    double spacing = 6,
+    bool isSearchable = true,
+    double menuHeight = 200.0,
   }) : super(
-         autovalidateMode: AutovalidateMode.onUserInteraction,
-         validator: (value) {
-           if (fieldValidator != null) {
-             fieldValidator.validateField();
-             return fieldValidator.isValid ? null : fieldValidator.error;
-           }
-           return validator?.call(value);
-         },
-         builder: (FormFieldState<T> state) {
-           return LayoutBuilder(
-             builder: (context, constraints) {
-               final theme = Theme.of(context);
-               final l10n = AppLocalizations.of(context)!;
-               final dropdownWidth = constraints.biggest.width;
+    autovalidateMode: AutovalidateMode.onUserInteraction,
+    validator: (value) {
+      if (fieldValidator != null) {
+        fieldValidator.validateField();
+        return fieldValidator.isValid ? null : fieldValidator.error;
+      }
+      return validator?.call(value);
+    },
+    builder: (FormFieldState<T> state) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final theme = Theme.of(context);
+          final l10n = AppLocalizations.of(context)!;
 
-               final effectiveController =
-                   fieldValidator?.controller ?? controller!;
+          final effectiveController = fieldValidator?.controller ?? controller;
+          final hasExternalError = fieldValidator?.error != null;
+          final displayErrorText = fieldValidator?.error ?? state.errorText;
 
-               final hasExternalError = fieldValidator?.error != null;
-               final displayErrorText =
-                   fieldValidator?.error ?? errorText ?? state.errorText;
+          final dropdownWidth = constraints.biggest.width;
 
-               return Column(
-                 crossAxisAlignment: CrossAxisAlignment.start,
-                 children: [
-                   DropdownMenu<T>(
-                     width: double.infinity,
-                     controller: effectiveController,
-                     enableFilter: true,
-                     requestFocusOnTap: true,
-                     leadingIcon: leadingIcon,
-                     label: label != null ? Text(label) : null,
-                     hintText: hintText ?? l10n.selectAnOption,
-                     inputDecorationTheme: InputDecorationTheme(
-                       contentPadding: const EdgeInsets.symmetric(
-                         horizontal:
-                             AppSpacing.searchableDropdownHorizontalPadding,
-                         vertical: AppSpacing.searchableDropdownVerticalPadding,
-                       ),
-                       filled: true,
-                       fillColor: fillColor,
-                       enabledBorder: OutlineInputBorder(
-                         borderRadius: BorderRadius.circular(borderRadius),
-                         borderSide: BorderSide(
-                           color: hasExternalError || state.hasError
-                               ? theme.colorScheme.error
-                               : theme.primaryColor,
-                           width: 1,
-                         ),
-                       ),
-                       border: OutlineInputBorder(
-                         borderRadius: BorderRadius.circular(borderRadius),
-                         borderSide: BorderSide(color: theme.primaryColor),
-                       ),
-                     ),
-                     menuStyle: MenuStyle(
-                       fixedSize: WidgetStatePropertyAll(
-                         Size(dropdownWidth, double.nan),
-                       ),
-                       backgroundColor: const WidgetStatePropertyAll<Color>(
-                         Colors.white,
-                       ),
-                       elevation: const WidgetStatePropertyAll<double>(4),
-                       surfaceTintColor: const WidgetStatePropertyAll<Color>(
-                         Colors.white,
-                       ),
-                       shape: WidgetStatePropertyAll<RoundedRectangleBorder>(
-                         RoundedRectangleBorder(
-                           borderRadius: BorderRadius.circular(
-                             AppSpacing.searchableDropdownBorderRadius,
-                           ),
-                         ),
-                       ),
-                     ),
-                     dropdownMenuEntries: entries,
-                     onSelected: (value) {
-                       state.didChange(value);
-                       fieldValidator?.clearIfValid();
-                       onSelected?.call(value);
-                     },
-                   ),
-                   if (displayErrorText != null)
-                     Padding(
-                       padding: const EdgeInsets.only(
-                         top: AppSpacing.searchableDropdownLabelSpacing,
-                         left: AppSpacing.searchableDropdownHorizontalPadding,
-                       ),
-                       child: Text(
-                         displayErrorText,
-                         style: TextStyle(
-                           color: theme.colorScheme.error,
-                           fontSize: 12,
-                         ),
-                       ),
-                     ),
-                 ],
-               );
-             },
-           );
-         },
-       );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (label != null && label.isNotEmpty) ...[
+                Text(
+                  label,
+                  style:
+                  labelTextStyle ??
+                      theme.textTheme.titleMedium?.copyWith(
+                        color: theme.primaryColor,
+                      ),
+                ),
+                SizedBox(height: spacing),
+              ],
+              DropdownMenu<T>(
+                width: dropdownWidth,
+                controller: effectiveController,
+                enableFilter: isSearchable,
+                requestFocusOnTap: isSearchable,
+                menuHeight: menuHeight,
+                leadingIcon: leadingIcon,
+                hintText: hintText ?? l10n.selectAnOption,
+                inputDecorationTheme: InputDecorationTheme(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal:
+                    AppSpacing.searchableDropdownHorizontalPadding,
+                    vertical: AppSpacing.searchableDropdownVerticalPadding,
+                  ),
+                  filled: true,
+                  fillColor: fillColor,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(borderRadius),
+                    borderSide: BorderSide(
+                      color: hasExternalError || state.hasError
+                          ? theme.colorScheme.error
+                          : theme.primaryColor,
+                      width: 1,
+                    ),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(borderRadius),
+                    borderSide: BorderSide(
+                      color: Colors.red[900]!,
+                      width: 1,
+                    ),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(borderRadius),
+                    borderSide: BorderSide(
+                      color: Colors.red[900]!,
+                      width: 1.5,
+                    ),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(borderRadius),
+                    borderSide: BorderSide(color: theme.primaryColor),
+                  ),
+                ),
+                menuStyle: MenuStyle(
+                  backgroundColor: const WidgetStatePropertyAll<Color>(
+                    Colors.white,
+                  ),
+                  elevation: const WidgetStatePropertyAll<double>(4),
+                  surfaceTintColor: const WidgetStatePropertyAll<Color>(
+                    Colors.white,
+                  ),
+                  shape: WidgetStatePropertyAll<RoundedRectangleBorder>(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.searchableDropdownBorderRadius,
+                      ),
+                    ),
+                  ),
+                ),
+                dropdownMenuEntries: entries,
+                onSelected: (value) {
+                  state.didChange(value);
+                  fieldValidator?.clearIfValid();
+                  onSelected?.call(value);
+                },
+              ),
+              if (displayErrorText != null)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.searchableDropdownLabelSpacing,
+                    left: AppSpacing.searchableDropdownHorizontalPadding,
+                  ),
+                  child: Text(
+                    displayErrorText,
+                    style: TextStyle(
+                      color: theme.colorScheme.error,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+    },
+  );
 }

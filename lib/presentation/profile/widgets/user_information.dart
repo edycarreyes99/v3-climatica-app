@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
+import 'package:v3_climatica_app/presentation/user/update_user_info_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
 class UserInformation extends StatefulWidget {
@@ -48,7 +49,7 @@ class _UserInformationState extends State<UserInformation> {
                 size: 20,
               ),
               Text(
-              l10n.profileUserPhoneLabelPlaceholder,
+                l10n.profileUserPhoneLabelPlaceholder,
                 style: textTheme.titleMedium?.copyWith(
                   color: AppColors.primary,
                 ),
@@ -58,10 +59,9 @@ class _UserInformationState extends State<UserInformation> {
 
           TextButton(
             onPressed: () async {
-              Navigator.pushAndRemoveUntil(
+              Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const MainScreen()),
-                (route) => false,
+                MaterialPageRoute(builder: (_) => const ManageUserInfoScreen()),
               );
             },
             child: Text(

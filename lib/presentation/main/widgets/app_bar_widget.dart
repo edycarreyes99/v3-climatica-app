@@ -8,12 +8,19 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/alert/alert_screen.dart';
 
-class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
-  const AppBarWidget({super.key});
+class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
+  final String? title;
+
+  const AppBarWidget({super.key, this.title});
+
+  @override
+  State<AppBarWidget> createState() => _AppBarWidgetState();
 
   @override
   Size get preferredSize => const Size.fromHeight(60);
+}
 
+class _AppBarWidgetState extends State<AppBarWidget> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -26,19 +33,23 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     Widget buildAppBarTitle() {
       String title = '';
 
-      switch (mainProvider.bottomNavigationSelection) {
-        case BottomNavigationEnum.home:
-          title = l10n.mainScreenHomeTab;
-          break;
-        case BottomNavigationEnum.weather:
-          title = l10n.mainScreenForecastTab;
-          break;
-        case BottomNavigationEnum.library:
-          title = l10n.mainScreenLibraryTab;
-          break;
-        case BottomNavigationEnum.profile:
-          title = l10n.mainScreenProfileTab;
-          break;
+      if (widget.title != null) {
+        title = widget.title!;
+      } else {
+        switch (mainProvider.bottomNavigationSelection) {
+          case BottomNavigationEnum.home:
+            title = l10n.mainScreenHomeTab;
+            break;
+          case BottomNavigationEnum.weather:
+            title = l10n.mainScreenForecastTab;
+            break;
+          case BottomNavigationEnum.library:
+            title = l10n.mainScreenLibraryTab;
+            break;
+          case BottomNavigationEnum.profile:
+            title = l10n.mainScreenProfileTab;
+            break;
+        }
       }
 
       return Text(title);

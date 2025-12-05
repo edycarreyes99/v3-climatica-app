@@ -61,7 +61,7 @@ class MainProvider extends ChangeNotifier {
   }
 
   void updateBottomNavigationSelection(BottomNavigationEnum selection) {
-      bottomNavigationSelection = selection;
-      notifyListeners();
+    bottomNavigationSelection = selection;
+    notifyListeners();
   }
 }
