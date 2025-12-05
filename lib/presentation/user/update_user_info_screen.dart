@@ -321,7 +321,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 20), // Extra space at the bottom
+              const SizedBox(height: 20),
             ],
           ),
         ),
