@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
+import 'package:v3_climatica_app/core/enums/drawer_navigation_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -17,10 +19,8 @@ class MainScreen extends StatefulWidget {
   MainScreenState createState() => MainScreenState();
 }
 
-enum DrawerSelection { home }
-
 class MainScreenState extends State<MainScreen> {
-  DrawerSelection _selected = DrawerSelection.home;
+  DrawerSelection  _selected = DrawerSelection.home;
 
   final GlobalKey<HomeScreenState> _homeScreenKey =
       GlobalKey<HomeScreenState>();
@@ -37,6 +37,7 @@ class MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.home);
     mainProvider.loadInitialData();
   }
 

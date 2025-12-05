@@ -10,6 +10,8 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/farm/manage_farm_screen.dart';
 import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+
 import 'choose_farm_location_provider.dart';
 
 class ChooseFarmLocationScreen extends StatefulWidget {
@@ -26,7 +28,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   bool _hasShownModal = false;
   final MapController _mapController = MapController();
   final TextEditingController _searchDepartmentController =
-      TextEditingController();
+  TextEditingController();
   LatLng? _selectedPosition;
 
   bool showSearch = false;
@@ -101,11 +103,11 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   }
 
   void _showSuccessModal(
-    BuildContext context,
-    AppLocalizations l10n,
-    ThemeData theme,
-    TextTheme textTheme,
-  ) {
+      BuildContext context,
+      AppLocalizations l10n,
+      ThemeData theme,
+      TextTheme textTheme,
+      ) {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -155,7 +157,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                     WidgetsBinding.instance.addPostFrameCallback((_) async {
                       Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(builder: (_) => const MainScreen()),
-                        (route) => false,
+                            (route) => false,
                       );
                     });
                   } else if (mounted) {
@@ -167,9 +169,9 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 child: Text(
                   l10n.chooseFarmSuccessModalContinueWithoutFarmButtonText,
                   style: const TextStyle(
-                    color: Colors.orange,
+                    color: AppColors.orange,
                     decoration: TextDecoration.underline,
-                    decorationColor: Colors.orange,
+                    decorationColor: AppColors.orange,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -196,36 +198,36 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
             centerTitle: true,
             title: showSearch
                 ? SearchBarFloatingWidget(
-                    focusNode: _searchFocusNode,
-                    hintText: l10n.searchDepartmentHintInputText,
-                    onChanged: (value) {
-                      provider.filterDepartments(value);
-                    },
-                    onClose: () {
-                      setState(() {
-                        showSearch = false;
-                        _searchDepartmentController.clear();
-                        provider.filterDepartments('');
-                        FocusScope.of(context).unfocus();
-                      });
-                    },
-                  )
+              focusNode: _searchFocusNode,
+              hintText: l10n.searchDepartmentHintInputText,
+              onChanged: (value) {
+                provider.filterDepartments(value);
+              },
+              onClose: () {
+                setState(() {
+                  showSearch = false;
+                  _searchDepartmentController.clear();
+                  provider.filterDepartments('');
+                  FocusScope.of(context).unfocus();
+                });
+              },
+            )
                 : Text(l10n.farmInfo, style: theme.textTheme.titleLarge),
             actions: !showSearch
                 ? [
-                    IconButton(
-                      onPressed: () {
-                        setState(() {
-                          showSearch = true;
-                        });
+              IconButton(
+                onPressed: () {
+                  setState(() {
+                    showSearch = true;
+                  });
 
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _searchFocusNode.requestFocus();
-                        });
-                      },
-                      icon: const Icon(Icons.search),
-                    ),
-                  ]
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _searchFocusNode.requestFocus();
+                  });
+                },
+                icon: const Icon(Icons.search),
+              ),
+            ]
                 : null,
           ),
           resizeToAvoidBottomInset: false,
@@ -262,7 +264,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 children: [
                   TileLayer(
                     urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.climatica',
                   ),
                   MarkerLayer(
@@ -311,10 +313,10 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                               scrollDirection: Axis.horizontal,
                               itemCount: provider.filteredDepartments.length,
                               separatorBuilder: (ctx, index) =>
-                                  const SizedBox(width: 8),
+                              const SizedBox(width: 8),
                               itemBuilder: (context, index) {
                                 final department =
-                                    provider.filteredDepartments[index];
+                                provider.filteredDepartments[index];
                                 return Material(
                                   color: Colors.white,
                                   elevation: 0,

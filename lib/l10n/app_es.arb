@@ -162,5 +162,10 @@
   "toolsRiskScoreWidget": "Score de riesgo",
   "toolsDefaultWidget": "Herramienta",
 
-  "meteoblueScreenTitle": "Mapa de clima"
+  "meteoblueScreenTitle": "Mapa de clima",
+
+  "profileEditUserInfoBtnText": "Editar información de usuario",
+  "profileShareAppBtnText": "Compartir la aplicación",
+  "profileUserNameLabelPlaceholder": "Nombre de Usuario",
+  "profileUserPhoneLabelPlaceholder": "Número de teléfono"
 }

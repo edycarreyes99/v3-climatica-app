@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_screen.dart';
+import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 
 import 'package:v3_climatica_app/presentation/start/start_screen.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_screen.dart';
@@ -24,6 +27,7 @@ class HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ForecastScreenState> _forecastKey = GlobalKey();
   final GlobalKey<LibraryScreenState> _libraryKey = GlobalKey();
   final GlobalKey<ProfileScreenState> _profileKey = GlobalKey();
+  final mainProvider = locator<MainProvider>();
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +41,10 @@ class HomeScreenState extends State<HomeScreen> {
         items: navItems,
         currentIndex: _currentIndex,
         onTap: (index) {
-          setState(() => _currentIndex = index);
+          setState(() {
+            _currentIndex = index;
+            mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.values[index]);
+          });
           widget.onTabChanged?.call(index);
         },
         selectedItemColor: Theme.of(context).colorScheme.primary,

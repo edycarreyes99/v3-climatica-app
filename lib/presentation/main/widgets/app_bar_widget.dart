@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
@@ -22,59 +23,92 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     final formattedDate = DateFormat.yMMMMEEEEd(locale).format(DateTime.now());
     final theme = Theme.of(context);
 
-    return AppBar(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      centerTitle: false,
-      toolbarHeight: 60,
-      automaticallyImplyLeading: false,
-      leadingWidth: 52,
-      leading: Builder(
-        builder: (context) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: IconButton(
-            icon: const Icon(Icons.menu),
-            tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-        ),
-      ),
+    Widget buildAppBarTitle() {
+      String title = '';
 
-      titleSpacing: 0,
-      title: Row(
-        children: [
-          Expanded(
-            child: Text(
-              l10n.welcomeWidgetText(mainProvider.userName),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall,
+      switch (mainProvider.bottomNavigationSelection) {
+        case BottomNavigationEnum.home:
+          title = l10n.mainScreenHomeTab;
+          break;
+        case BottomNavigationEnum.weather:
+          title = l10n.mainScreenForecastTab;
+          break;
+        case BottomNavigationEnum.library:
+          title = l10n.mainScreenLibraryTab;
+          break;
+        case BottomNavigationEnum.profile:
+          title = l10n.mainScreenProfileTab;
+          break;
+      }
+
+      return Text(title);
+    }
+
+    return AnimatedBuilder(
+      animation: mainProvider,
+      builder: (context, _) {
+        final isHomeScreen = mainProvider.bottomNavigationSelection == BottomNavigationEnum.home;
+
+        return AppBar(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          centerTitle: !isHomeScreen,
+          toolbarHeight: 60,
+
+          automaticallyImplyLeading: false,
+          leadingWidth: isHomeScreen ? 52 : 0,
+          leading: isHomeScreen
+              ? Builder(
+            builder: (context) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: IconButton(
+                icon: const Icon(Icons.menu),
+                tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: () => Scaffold.of(context).openDrawer(),
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            formattedDate,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall,
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          padding: const EdgeInsets.only(right: 8.0),
-          icon: SvgPicture.asset(AppIcons.alert, height: 24, width: 24),
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const AlertScreen()),
-            );
-          },
-        ),
-      ],
+          )
+              : null,
+
+          titleSpacing: 0,
+          title: isHomeScreen
+              ? Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.welcomeWidgetText(mainProvider.userName),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                formattedDate,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall,
+              ),
+            ],
+          )
+              : buildAppBarTitle(),
+          actions: [
+            IconButton(
+              padding: isHomeScreen ? const EdgeInsets.only(right: 8.0) : EdgeInsets.zero,
+              icon: SvgPicture.asset(AppIcons.alert, height: 24, width: 24),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AlertScreen()),
+                );
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }
