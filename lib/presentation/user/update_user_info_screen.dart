@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/searchable_dropdown_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
@@ -26,6 +29,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
   final _mainProvider = locator<MainProvider>();
   List<DepartmentModel> _departments = [];
+  File? _profileImage;
 
   @override
   void initState() {
@@ -66,7 +70,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
       dismissible: false,
       onConfirm: () {
         if (mounted) {
-          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
           Navigator.of(context).pop(true);
         }
       },
@@ -93,6 +97,67 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
     return result == true;
   }
 
+  Future<void> _selectImage(ImageSource source) async {
+    final l10n = AppLocalizations.of(context)!;
+    final notif = locator<NotificationService>();
+    final ImagePicker picker = ImagePicker();
+
+    final XFile? imageFile = await picker.pickImage(
+      source: source,
+      imageQuality: 85,
+    );
+
+    if (imageFile == null) return;
+
+    final file = File(imageFile.path);
+    final int fileSize = await file.length();
+    const double maxSizeInMB = 2.5;
+    final double maxSizeInBytes = maxSizeInMB * 1024 * 1024;
+
+    if (fileSize > maxSizeInBytes) {
+      notif.showValidationError(
+        title: l10n.manageUserInfoImageTooLargeTitle,
+        message: l10n.manageUserInfoImageTooLargeMessage(
+          maxSizeInMB.toStringAsFixed(1),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _profileImage = file;
+    });
+  }
+
+  void _showImageSourceDialog() {
+    final l10n = AppLocalizations.of(context)!;
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: <Widget>[
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: Text(l10n.manageUserInfoGallery),
+              onTap: () {
+                _selectImage(ImageSource.gallery);
+                Navigator.of(context).pop();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: Text(l10n.manageUserInfoCamera),
+              onTap: () {
+                _selectImage(ImageSource.camera);
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -117,13 +182,53 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 30, bottom: 8),
-                child: CircleAvatar(
-                  radius: 50,
-                  backgroundColor: AppColors.cardColor,
-                  child: const Icon(
-                    Icons.person,
-                    color: AppColors.gray,
-                    size: 70,
+                child: Center(
+                  child: GestureDetector(
+                    onTap: _showImageSourceDialog,
+                    child: SizedBox(
+                      width: 100,
+                      height: 100,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          CircleAvatar(
+                            radius: 50,
+                            backgroundColor: AppColors.cardColor,
+                            backgroundImage: _profileImage != null
+                                ? FileImage(_profileImage!)
+                                : null,
+                            child: _profileImage == null
+                                ? const Icon(
+                                    Icons.person,
+                                    color: AppColors.gray,
+                                    size: 70,
+                                  )
+                                : null,
+                          ),
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              height: 32,
+                              width: 32,
+                              decoration: BoxDecoration(
+                                color: AppColors.cardColor,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: theme.scaffoldBackgroundColor,
+                                  width: 2,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.camera_alt_outlined,
+                                color: theme.colorScheme.primary,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -216,7 +321,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 20), // Extra space at the bottom
             ],
           ),
         ),

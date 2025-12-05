@@ -185,5 +185,9 @@
   "manageUserInfoFemaleGender": "Femenino",
   "manageUserInfoSavingUserInfoText": "Actualizando información del usuario...",
   "manageUserInfoUserInfoSavedTitle": "Información actualizada",
-  "manageUserInfoUserInfoSavedMessage": "La información del usuario ha sido actualizada correctamente."
+  "manageUserInfoUserInfoSavedMessage": "La información del usuario ha sido actualizada correctamente.",
+  "manageUserInfoImageTooLargeTitle": "Archivo demasiado grande",
+  "manageUserInfoImageTooLargeMessage": "El tamaño del archivo debe ser menor o igual a {maxSize} MB.",
+  "manageUserInfoGallery": "Escoger de la galería",
+  "manageUserInfoCamera": "Tomar foto desde la cámara"
 }
