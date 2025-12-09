@@ -8,9 +8,9 @@ class MeasurementUnitEntity {
   final String name;
   final String description;
   final String abbreviation;
-  final double? area;
-  final double? weight;
-  final double? weather;
+  final bool? area;
+  final bool? weight;
+  final bool? weather;
 
   MeasurementUnitEntity({
     this.measurementUnitId,

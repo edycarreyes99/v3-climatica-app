@@ -26,9 +26,9 @@ class MeasurementUnitItemResponse {
   String name;
   String description;
   String abbreviation;
-  double? area;
-  double? weight;
-  double? weather;
+  bool? area;
+  bool? weight;
+  bool? weather;
 
   MeasurementUnitItemResponse({
     required this.measurementUnitId,
@@ -46,9 +46,9 @@ class MeasurementUnitItemResponse {
       name: json['name'] ?? "",
       description: json['description'] ?? "",
       abbreviation: json['abbreviation'] ?? "",
-      area: double.tryParse(json['area'].toString()) ?? 0.0,
-      weight: double.tryParse(json['weight'].toString()) ?? 0.0,
-      weather: double.tryParse(json['weather'].toString()) ?? 0.0,
+      area: json['area'] ?? false,
+      weight: json['weight'] ?? false,
+      weather: json['weather'] ?? false,
     );
   }
 
