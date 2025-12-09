@@ -8,8 +8,6 @@ class DepartmentEntity {
 
   final int countryId;
 
-  final int countryEntryNumber;
-
   final String name;
   final String code;
   final double latitude;
@@ -18,7 +16,6 @@ class DepartmentEntity {
   DepartmentEntity({
     this.departmentId,
     required this.countryId,
-    required this.countryEntryNumber,
     required this.name,
     required this.code,
     required this.latitude,

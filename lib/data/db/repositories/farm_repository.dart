@@ -20,7 +20,7 @@ class FarmRepository {
     return _dao.clear();
   }
 
-  Future<void> syncFarm(List<FarmEntity> farmList) {
-    return _dao.syncFarm(farmList);
+  Future<void> syncFarm(List<FarmEntity> farms) {
+    return _dao.syncFarm(farms);
   }
 }

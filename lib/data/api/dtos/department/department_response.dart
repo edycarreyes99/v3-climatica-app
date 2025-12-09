@@ -25,7 +25,6 @@ class DepartmentResponse {
 class DepartmentDataResponse {
   final int departmentId;
   final int countryId;
-  final int countryEntryNumber;
   final String name;
   final String code;
   final double latitude;
@@ -34,7 +33,6 @@ class DepartmentDataResponse {
   DepartmentDataResponse({
     required this.departmentId,
     required this.countryId,
-    required this.countryEntryNumber,
     required this.name,
     required this.code,
     required this.latitude,
@@ -45,7 +43,6 @@ class DepartmentDataResponse {
     return DepartmentDataResponse(
       departmentId: json['departmentId'] ?? 0,
       countryId: json['countryId'] ?? "",
-      countryEntryNumber: json['countryEntryNumber'] ?? 505,
       name: json['name'] ?? "Managua",
       code: json['code'] ?? "NI-MN",
       latitude: json['latitude'] ?? 0,
@@ -56,7 +53,6 @@ class DepartmentDataResponse {
   Map<String, dynamic> toJson() => {
     'departmentId': departmentId,
     'countryId': countryId,
-    'countryEntryNumber': countryEntryNumber,
     'name': name,
     'code': code,
     'latitude': latitude,

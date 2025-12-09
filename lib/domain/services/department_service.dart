@@ -9,7 +9,7 @@ class DepartmentService extends ChangeNotifier {
     required this.repository
   });
 
-  List<DepartmentModel> departmentList = [];
+  List<DepartmentModel> departments = [];
   bool isLoading = false;
 
   Future<List<DepartmentModel>> loadDepartments() async {
@@ -23,7 +23,6 @@ class DepartmentService extends ChangeNotifier {
             (e) => DepartmentModel(
               departmentId: e.departmentId ?? 0,
               countryId: e.countryId,
-              countryEntryNumber: e.countryEntryNumber,
               name: e.name,
               code: e.code,
               latitude: e.latitude,
@@ -40,7 +39,7 @@ class DepartmentService extends ChangeNotifier {
   }
 
   void clear() {
-    departmentList = [];
+    departments = [];
     notifyListeners();
   }
 }

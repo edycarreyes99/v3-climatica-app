@@ -9,8 +9,8 @@ class FarmSyncItemResponse {
   final double longitude;
   final String name;
   final double plantingArea;
-  final int measurementUnit;
-  final int landTenure;
+  final int measurementUnitId;
+  final int landTenureId;
   final int? departmentId;
   final int farmId;
   final int userId;
@@ -22,8 +22,8 @@ class FarmSyncItemResponse {
     required this.longitude,
     required this.name,
     required this.plantingArea,
-    required this.measurementUnit,
-    required this.landTenure,
+    required this.measurementUnitId,
+    required this.landTenureId,
     this.departmentId,
     required this.farmId,
     required this.userId,
@@ -36,8 +36,8 @@ class FarmSyncItemResponse {
     "longitude": longitude,
     "name": name,
     "plantingArea": plantingArea,
-    "measurementUnit": measurementUnit,
-    "landTenure": landTenure,
+    "measurementUnitId": measurementUnitId,
+    "landTenureId": landTenureId,
     "departmentId": departmentId,
     "farmId": farmId,
     "userId": userId,
@@ -53,8 +53,8 @@ class FarmSyncItemResponse {
       longitude: json['longitude'] ?? 0,
       name: json['name'] ?? "",
       plantingArea: double.tryParse(json['plantingArea'].toString()) ?? 0.0,
-      measurementUnit: json['unitOfMeasurement'] ?? 1,
-      landTenure: json['tenure'] ?? 1,
+      measurementUnitId: json['measurementUnitId'] ?? 1,
+      landTenureId: json['landTenureId'] ?? 1,
       departmentId: json['departmentId'],
       farmId: json['farmId'] ?? 0,
       userId: json['userId'] ?? 0,

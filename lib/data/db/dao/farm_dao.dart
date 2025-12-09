@@ -15,8 +15,9 @@ abstract class FarmDao {
   @Query('DELETE FROM Farm')
   Future<void> clear();
 
-  Future<void> syncFarm(List<FarmEntity> farmList) async {
+  @transaction
+  Future<void> syncFarm(List<FarmEntity> farms) async {
     await clear();
-    await insertAll(farmList);
+    await insertAll(farms);
   }
 }

@@ -208,14 +208,13 @@ class SyncService {
     await userTypeRepository.syncUserType(userTypeEntities);
 
     // -------------------- DEPARTMENT --------------------
-    final departmentsEntities = response.data.departmentList
+    final departmentsEntities = response.data.departments
         .map(
           (e) => DepartmentEntity(
             countryId: e.countryId,
             name: e.name,
             latitude: e.latitude,
             longitude: e.longitude,
-            countryEntryNumber: e.countryEntryNumber,
             code: e.code,
           ),
         )
@@ -333,7 +332,7 @@ class SyncService {
     await userPastureRepository.syncUserPasture(userPastureEntities);
 
     // -------------------- PLOTS --------------------
-    final farmsEntities = response.data.farmList
+    final farmsEntities = response.data.farms
         .map(
           (e) => FarmEntity(
             farmId: e.farmId,
@@ -342,8 +341,8 @@ class SyncService {
             longitude: e.longitude,
             name: e.name,
             plantingArea: e.plantingArea,
-            measurementUnit: e.measurementUnit,
-            landTenure: e.landTenure,
+            measurementUnitId: e.measurementUnitId,
+            landTenureId: e.landTenureId,
             departmentId: e.departmentId,
             countryId: e.countryId,
             userId: e.userId,

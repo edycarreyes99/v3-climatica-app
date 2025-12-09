@@ -312,17 +312,17 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                       children: [
                         const SizedBox(height: 10),
                         if (!provider.isLoading &&
-                            provider.filteredDepartmentList.isNotEmpty)
+                            provider.filteredDepartments.isNotEmpty)
                           SizedBox(
                             height: 40,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
-                              itemCount: provider.filteredDepartmentList.length,
+                              itemCount: provider.filteredDepartments.length,
                               separatorBuilder: (ctx, index) =>
                                   const SizedBox(width: 8),
                               itemBuilder: (context, index) {
                                 final department =
-                                    provider.filteredDepartmentList[index];
+                                    provider.filteredDepartments[index];
                                 return Material(
                                   color: Colors.white,
                                   elevation: 0,

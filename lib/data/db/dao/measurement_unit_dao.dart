@@ -15,6 +15,7 @@ abstract class MeasurementUnitDao {
   @Query('DELETE FROM MeasurementUnit')
   Future<void> clear();
 
+  @transaction
   Future<void> syncMeasurementUnit(
     List<MeasurementUnitEntity> measurementUnitsEntities,
   ) async {

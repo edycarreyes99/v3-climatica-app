@@ -22,13 +22,13 @@ class UserSyncData {
   final List<UserCropSyncItemResponse> userCropList;
   final List<UserLivestockSyncItemResponse> userLivestockList;
   final List<UserPastureSyncItemResponse> userPastureList;
-  final List<FarmSyncItemResponse> farmList;
+  final List<FarmSyncItemResponse> farms;
 
   UserSyncData({
     required this.userCropList,
     required this.userLivestockList,
     required this.userPastureList,
-    required this.farmList
+    required this.farms
   });
 
   factory UserSyncData.fromJson(Map<String, dynamic> json) {
@@ -42,7 +42,7 @@ class UserSyncData {
       userPastureList: (json['userPastureList'] as List? ?? [])
           .map((e) => UserPastureSyncItemResponse.fromJson(e))
           .toList(),
-        farmList: (json['farmsList'] as List? ?? [])
+        farms: (json['farms'] as List? ?? [])
         .map((e) =>
         FarmSyncItemResponse.fromJson(e))
         .toList()

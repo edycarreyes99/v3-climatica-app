@@ -3,7 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
-import 'package:v3_climatica_app/data/api/dtos/farm/insert_farm.dart';
+import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
@@ -35,9 +35,9 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
       _status == ChooseFarmLocationScreenStateEnum.loadingInitialData;
 
   List<DepartmentModel> _allDepartments = [];
-  List<DepartmentModel> _filteredDepartmentList = [];
+  List<DepartmentModel> _filteredDepartments = [];
 
-  List<DepartmentModel> get filteredDepartmentList => _filteredDepartmentList;
+  List<DepartmentModel> get filteredDepartments => _filteredDepartments;
 
   LatLng? _currentLocation;
   LatLng? selectedLocation;
@@ -121,7 +121,7 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
       _allDepartments = _mainProvider.departments;
       _measurementUnits = _mainProvider.measurementUnits;
       _landTenures = _mainProvider.landTenures;
-      _filteredDepartmentList = List.from(_allDepartments);
+      _filteredDepartments = List.from(_allDepartments);
       _status = ChooseFarmLocationScreenStateEnum.loaded;
     } catch (error) {
       _status = ChooseFarmLocationScreenStateEnum.error;
@@ -133,9 +133,9 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
 
   void filterDepartments(String query) {
     if (query.isEmpty) {
-      _filteredDepartmentList = List.from(_allDepartments);
+      _filteredDepartments = List.from(_allDepartments);
     } else {
-      _filteredDepartmentList = _allDepartments
+      _filteredDepartments = _allDepartments
           .where(
             (dept) => dept.name.toLowerCase().contains(query.toLowerCase()),
           )
@@ -165,13 +165,13 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
         return false;
       }
 
-      final farm = InsertFarm(
+      final farm = FarmInsert(
         latitude: selectedLocation!.latitude,
         longitude: selectedLocation!.longitude,
         name: farmNameController.text,
         plantingArea: double.parse(farmPlantingAreaController.text),
-        measurementUnit: measurementUnit!,
-        landTenure: farmTenure!,
+        measurementUnitId: measurementUnit!,
+        landTenureId: farmTenure!,
         departmentId: selectedDepartment?.departmentId,
         uuid: uuid,
       );

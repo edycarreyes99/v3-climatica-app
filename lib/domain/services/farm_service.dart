@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
-import 'package:v3_climatica_app/data/api/dtos/farm/insert_farm.dart';
+import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
@@ -18,13 +18,12 @@ class FarmService extends ChangeNotifier {
     required this.farmController,
   });
 
-  Future<bool> insertFarm(InsertFarm farmToInsert) async {
+  Future<bool> insertFarm(FarmInsert farmToInsert) async {
     try {
       final userId = authPreferences.getUserId();
       if (userId == null) return false;
 
       final countryId = authPreferences.getCountryId();
-      print('countryId is: $countryId');
       if (countryId == null) return false;
 
       final farmEntity = FarmEntity(
@@ -32,8 +31,8 @@ class FarmService extends ChangeNotifier {
         longitude: farmToInsert.longitude,
         name: farmToInsert.name,
         plantingArea: farmToInsert.plantingArea,
-        measurementUnit: farmToInsert.measurementUnit,
-        landTenure: farmToInsert.landTenure,
+        measurementUnitId: farmToInsert.measurementUnitId,
+        landTenureId: farmToInsert.landTenureId,
         departmentId: farmToInsert.departmentId,
         countryId: countryId,
         userId: userId,
@@ -54,7 +53,6 @@ class FarmService extends ChangeNotifier {
       }
       return true;
     } catch (e) {
-      print('Error inserting farm: $e');
       return false;
     }
   }
@@ -70,8 +68,8 @@ class FarmService extends ChangeNotifier {
             longitude: e.longitude,
             name: e.name,
             plantingArea: e.plantingArea,
-            measurementUnit: e.measurementUnit,
-            landTenure: e.landTenure,
+            measurementUnit: e.measurementUnitId,
+            landTenure: e.landTenureId,
             departmentId: e.departmentId!,
             countryId: e.countryId,
             userId: e.userId,

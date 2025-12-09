@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
-import 'package:v3_climatica_app/data/api/dtos/farm/insert_farm.dart';
-import 'package:v3_climatica_app/data/api/dtos/farm/insert_farm_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
+import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert_response.dart';
 
 class FarmController {
   final Dio dio;
 
   FarmController({required this.dio});
 
-  Future<InsertFarmResponse> insert(InsertFarm farm) async {
+  Future<FarmInsertResponse> insert(FarmInsert farm) async {
     try {
       final data = farm.toJson();
 
@@ -21,8 +21,7 @@ class FarmController {
           },
         ),
       );
-      print('Reponse: ${response.data}');
-      return InsertFarmResponse.fromJson(response.data);
+      return FarmInsertResponse.fromJson(response.data);
     } on DioException catch (error) {
       final status = error.response?.statusCode;
       throw Exception("Failed to insert farm (HTTP $status): ${error.message}");

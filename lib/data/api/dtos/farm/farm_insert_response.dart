@@ -1,12 +1,12 @@
-class InsertFarmResponse {
+class FarmInsertResponse {
   final bool success;
   final int? data;
   final int? errorCode;
 
-  InsertFarmResponse({required this.success, this.data, this.errorCode});
+  FarmInsertResponse({required this.success, this.data, this.errorCode});
 
-  factory InsertFarmResponse.fromJson(Map<String, dynamic> json) =>
-      InsertFarmResponse(
+  factory FarmInsertResponse.fromJson(Map<String, dynamic> json) =>
+      FarmInsertResponse(
         success: json["success"] ?? false,
         data: json["data"],
         errorCode: json["errorCode"],

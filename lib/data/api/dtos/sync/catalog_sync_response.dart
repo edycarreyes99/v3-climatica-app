@@ -30,7 +30,7 @@ class CatalogsSyncData {
   final List<PastureSyncItemResponse> pastureList;
   final OnboardingDataResponse onboarding;
   final UserTypesDataResponse userType;
-  final List<DepartmentSyncItemResponse> departmentList;
+  final List<DepartmentSyncItemResponse> departments;
   final MeasurementUnitDataResponse measurementUnit;
   final LandTenureDataResponse landTenure;
 
@@ -40,7 +40,7 @@ class CatalogsSyncData {
     required this.pastureList,
     required this.onboarding,
     required this.userType,
-    required this.departmentList,
+    required this.departments,
     required this.measurementUnit,
     required this.landTenure,
   });
@@ -58,7 +58,7 @@ class CatalogsSyncData {
           .toList(),
       onboarding: OnboardingDataResponse.fromJson(json['onboarding'] ?? {}),
       userType: UserTypesDataResponse.fromJson(json['userType'] ?? {}),
-      departmentList: (json['departmentsList'] as List? ?? [])
+      departments: (json['departments'] as List? ?? [])
           .map((e) => DepartmentSyncItemResponse.fromJson(e))
           .toList(),
       measurementUnit: MeasurementUnitDataResponse.fromJson(
