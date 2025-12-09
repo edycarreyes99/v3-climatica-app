@@ -53,9 +53,9 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         if (provider.measurementUnits.isNotEmpty) {
           final exists =
               provider.measurementUnit != null &&
-                  provider.measurementUnits.any(
-                        (u) => u.measurementUnitId == provider.measurementUnit,
-                  );
+              provider.measurementUnits.any(
+                (u) => u.measurementUnitId == provider.measurementUnit,
+              );
 
           if (!exists) {
             provider.measurementUnit =
@@ -67,9 +67,9 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         if (provider.landTenures.isNotEmpty) {
           final exists =
               provider.farmTenure != null &&
-                  provider.landTenures.any(
-                        (t) => t.landTenureId == provider.farmTenure,
-                  );
+              provider.landTenures.any(
+                (t) => t.landTenureId == provider.farmTenure,
+              );
 
           if (!exists) {
             provider.farmTenure = provider.landTenures.first.landTenureId;
@@ -102,9 +102,11 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         notif.showLoading();
         break;
 
-      case ChooseFarmLocationScreenStateEnum.loaded:
       case ChooseFarmLocationScreenStateEnum.validateError:
         notif.hideLoading();
+        break;
+
+      case ChooseFarmLocationScreenStateEnum.loaded:
         break;
 
       case ChooseFarmLocationScreenStateEnum.noInternet:
@@ -168,9 +170,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
       final areaValue = provider.farmPlantingAreaController.text;
       final area = double.tryParse(areaValue);
 
-      if (areaValue.isEmpty ||
-          area == null ||
-          area <= 0) {
+      if (areaValue.isEmpty || area == null || area <= 0) {
         _areaFocusNode.requestFocus();
         return;
       }
@@ -182,16 +182,22 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   }
 
   void _saveFarm(
-      String savingText,
-      String savedTitle,
-      String savedMessage,
-      ) async {
+    String savingText,
+    String savedTitle,
+    String savedMessage,
+  ) async {
     try {
       final savedFarm = await provider.saveFarm(farmUUID);
       final notif = locator<NotificationService>();
-      final l10n = notif.l10n;
+      final l10n = AppLocalizations.of(context)!;
 
       if (savedFarm && mounted) {
+        notif.hideLoading();
+
+        await Future.delayed(
+          const Duration(milliseconds: 100),
+        );
+
         await notif.showConfirmDialog(
           title: savedTitle,
           message: savedMessage,
@@ -207,11 +213,13 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         if (widget.navigateToMainScreenOnSave) {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const MainScreen()),
-                (_) => false,
+            (_) => false,
           );
         } else {
           Navigator.of(context).pop(true);
         }
+      } else if (mounted) {
+        notif.hideLoading();
       }
     } catch (error) {
       rethrow;
@@ -283,11 +291,18 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                               decimal: true,
                             ),
                             inputFormatters: [
-                              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                              TextInputFormatter.withFunction((oldValue, newValue) {
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9.]'),
+                              ),
+                              TextInputFormatter.withFunction((
+                                oldValue,
+                                newValue,
+                              ) {
                                 final text = newValue.text;
                                 if (text.isEmpty) return newValue;
-                                if (RegExp(r'^\d{0,6}(\.\d{0,2})?$').hasMatch(text)) {
+                                if (RegExp(
+                                  r'^\d{0,6}(\.\d{0,2})?$',
+                                ).hasMatch(text)) {
                                   return newValue;
                                 }
                                 return oldValue;
@@ -317,11 +332,11 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                               initialSelectedValue: provider.measurementUnits
                                   .firstWhere(
                                     (element) =>
-                                element.measurementUnitId ==
-                                    provider.measurementUnit,
-                                orElse: () =>
-                                provider.measurementUnits.first,
-                              ),
+                                        element.measurementUnitId ==
+                                        provider.measurementUnit,
+                                    orElse: () =>
+                                        provider.measurementUnits.first,
+                                  ),
                               onSelectionChange: (value) {
                                 provider.farmPlantingAreaController.clear();
                                 provider.setFarmAreaMaxLimit(value);
@@ -332,7 +347,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                               },
                               children: [
                                 for (var measurementUnit
-                                in provider.measurementUnits) ...{
+                                    in provider.measurementUnits) ...{
                                   TabGroupButtonWidget<MeasurementUnitModel>(
                                     label: measurementUnit.name,
                                     value: measurementUnit,
@@ -351,8 +366,8 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                         ),
                         label: l10n.chooseFarmLandTenure,
                         initialSelectedValue: provider.landTenures.firstWhere(
-                              (element) =>
-                          element.landTenureId == provider.farmTenure,
+                          (element) =>
+                              element.landTenureId == provider.farmTenure,
                           orElse: () => provider.landTenures.first,
                         ),
                         onSelectionChange: (value) {

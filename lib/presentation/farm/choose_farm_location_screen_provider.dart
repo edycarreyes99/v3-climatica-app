@@ -191,8 +191,13 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
           notifyListeners();
           return false;
         }
+
+        _status = ChooseFarmLocationScreenStateEnum.loaded;
+        notifyListeners();
+        return result;
       }
 
+      _status = ChooseFarmLocationScreenStateEnum.validateError;
       notifyListeners();
       return result;
     } catch (e) {
