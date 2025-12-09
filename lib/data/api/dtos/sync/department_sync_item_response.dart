@@ -21,8 +21,8 @@ class DepartmentSyncItemResponse {
       countryId: json['countryId'] ?? "",
       name: json['name'] ?? "Managua",
       code: json['code'] ?? "NI-MN",
-      latitude: json['latitude'] ?? 0,
-      longitude: json['longitude'] ?? 0,
+      latitude: double.tryParse(json['latitude'].toString()) ?? 0.0,
+      longitude: double.tryParse(json['longitude'].toString()) ?? 0.0,
     );
   }
 
