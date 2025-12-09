@@ -331,7 +331,7 @@ class SyncService {
     }).toList();
     await userPastureRepository.syncUserPasture(userPastureEntities);
 
-    // -------------------- PLOTS --------------------
+    // -------------------- FARMS --------------------
     final farmsEntities = response.data.farms
         .map(
           (e) => FarmEntity(
