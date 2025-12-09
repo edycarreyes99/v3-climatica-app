@@ -273,6 +273,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                       labelText: l10n.chooseFarmChooseNewFarmNameLabel,
                       controller: provider.farmNameController,
                       maxLength: 50,
+                      showMaxString: false,
                       validator: (value) => value == null || value.isEmpty
                           ? l10n.requiredField
                           : null,
@@ -392,7 +393,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
             SafeArea(
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(15, 10, 15, 40),
+                padding: const EdgeInsets.all(15),
                 child: ElevatedButton(
                   onPressed: () => _attemptSave(
                     l10n.savingFarmText,
