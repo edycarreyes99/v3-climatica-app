@@ -148,8 +148,8 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   final notif = locator<NotificationService>();
                   await notif.showLoading();
 
-                  final success = await provider
-                      .setToCompletedOnboardingState();
+                  final success =
+                  await provider.setToCompletedOnboardingState();
 
                   await notif.hideLoading();
 
@@ -236,11 +236,11 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
               FlutterMap(
                 mapController: _mapController,
                 options: MapOptions(
-                  initialCenter: LatLng(13.0, -85.0),
+                  initialCenter: const LatLng(13.0, -85.0),
                   initialZoom: 6.0,
                   minZoom: 3.0,
                   maxZoom: 18.0,
-                  interactionOptions: InteractionOptions(
+                  interactionOptions: const InteractionOptions(
                     flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                   ),
                   onTap: (tapPosition, point) {
@@ -275,7 +275,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                           width: 30,
                           height: 30,
                           alignment: Alignment.center,
-                          child: Icon(
+                          child: const Icon(
                             Icons.my_location,
                             color: Colors.blue,
                             size: 30,
