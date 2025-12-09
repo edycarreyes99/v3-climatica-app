@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -25,7 +26,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   bool _hasShownModal = false;
   final MapController _mapController = MapController();
   final TextEditingController _searchDepartmentController =
-      TextEditingController();
+  TextEditingController();
   LatLng? _selectedPosition;
 
   bool showSearch = false;
@@ -104,15 +105,15 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   }
 
   void _showSuccessModal(
-    BuildContext context,
-    AppLocalizations l10n,
-    ThemeData theme,
-    TextTheme textTheme,
-  ) {
+      BuildContext context,
+      AppLocalizations l10n,
+      ThemeData theme,
+      TextTheme textTheme,
+      ) {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -142,7 +143,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.of(context).pop();
+                      Navigator.of(dialogContext).pop();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.colorScheme.primary,
@@ -160,11 +161,28 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
               ),
               TextButton(
                 onPressed: () async {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => const MainScreen()),
-                    (route) => false,
-                  );
+                  Navigator.of(dialogContext).pop();
+
+                  final notif = locator<NotificationService>();
+                  notif.showLoading();
+
+                  final success = await provider
+                      .setToCompletedOnboardingState();
+
+                  notif.hideLoading();
+
+                  await Future.delayed(const Duration(milliseconds: 100));
+
+                  if (success && mounted) {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const MainScreen()),
+                          (route) => false,
+                    );
+                  } else if (mounted) {
+                    notif.showSystemError(
+                      l10n.unexpectedErrorOccurredTryAgainLater,
+                    );
+                  }
                 },
                 child: Text(
                   l10n.chooseFarmSuccessModalContinueWithoutFarmButtonText,
@@ -198,42 +216,42 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
             centerTitle: true,
             title: showSearch
                 ? SearchBarFloatingWidget(
-                    focusNode: _searchFocusNode,
-                    hintText: l10n.searchDepartmentHintInputText,
-                    onChanged: (value) {
-                      provider.filterDepartments(value);
-                    },
-                    onClose: () {
-                      setState(() {
-                        showSearch = false;
-                        _searchDepartmentController.clear();
-                        provider.filterDepartments('');
-                        FocusScope.of(context).unfocus();
-                      });
-                    },
-                  )
+              focusNode: _searchFocusNode,
+              hintText: l10n.searchDepartmentHintInputText,
+              onChanged: (value) {
+                provider.filterDepartments(value);
+              },
+              onClose: () {
+                setState(() {
+                  showSearch = false;
+                  _searchDepartmentController.clear();
+                  provider.filterDepartments('');
+                  FocusScope.of(context).unfocus();
+                });
+              },
+            )
                 : Text(
-                    l10n.farmInfo,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
+              l10n.farmInfo,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.primary,
+              ),
+            ),
             actions: !showSearch
                 ? [
-                    IconButton(
-                      onPressed: () {
-                        setState(() {
-                          showSearch = true;
-                        });
+              IconButton(
+                onPressed: () {
+                  setState(() {
+                    showSearch = true;
+                  });
 
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _searchFocusNode.requestFocus();
-                        });
-                      },
-                      icon: const Icon(Icons.search),
-                    ),
-                  ]
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _searchFocusNode.requestFocus();
+                  });
+                },
+                icon: const Icon(Icons.search),
+              ),
+            ]
                 : null,
           ),
           resizeToAvoidBottomInset: false,
@@ -270,7 +288,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 children: [
                   TileLayer(
                     urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.climatica',
                   ),
                   MarkerLayer(
@@ -319,10 +337,10 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                               scrollDirection: Axis.horizontal,
                               itemCount: provider.filteredDepartments.length,
                               separatorBuilder: (ctx, index) =>
-                                  const SizedBox(width: 8),
+                              const SizedBox(width: 8),
                               itemBuilder: (context, index) {
                                 final department =
-                                    provider.filteredDepartments[index];
+                                provider.filteredDepartments[index];
                                 return Material(
                                   color: Colors.white,
                                   elevation: 0,

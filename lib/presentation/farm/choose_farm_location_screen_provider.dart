@@ -207,6 +207,21 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> setToCompletedOnboardingState() async {
+    try {
+      UserModel userModel = await usersService.getUser();
+
+      final result = await usersService.updateUserInformation(
+        userModel.userTypeId,
+        UserOnboardingStateEnum.completed.value,
+      );
+
+      return result;
+    } catch (e) {
+      return false;
+    }
+  }
+
   void setFarmAreaMaxLimit(MeasurementUnitModel unit) {
     if (unit.abbreviation == 'HA') {
       maxAreaLimit = MAX_HECTARE_AREA;
