@@ -67,6 +67,7 @@ class PhoneRegistrationProvider extends ChangeNotifier {
     selectedCountry = value;
     phoneValidator.controller.clear();
 
+    maxDigitsForCountry(selectedCountry);
     phoneValidator.updateRules(
       newMinLength: value?.phoneDigits,
       newMaxLength: value?.phoneDigits,
@@ -119,6 +120,10 @@ class PhoneRegistrationProvider extends ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+  int maxDigitsForCountry(CountryModel? c) {
+    return c?.phoneDigits ?? 8; // fallback
   }
 
   void reset() {
