@@ -1,9 +1,4 @@
 import 'package:floor/floor.dart';
-import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
 
 @Entity(
   tableName: 'Farm'
