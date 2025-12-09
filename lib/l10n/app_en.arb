@@ -144,6 +144,7 @@
   "chooseFarmSaveFarmButtonText": "Save Farm",
   "chooseFarmSelectedLocation": "Selected Location:",
   "farmInfo": "Farm Information",
+  "newFarmTitle": "New farm",
   "savingFarmText": "Saving farm...",
   "searchDepartmentHintInputText": "Search department...",
   "farmSavedTitle": "Farm saved",

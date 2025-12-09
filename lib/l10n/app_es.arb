@@ -145,6 +145,7 @@
   "chooseFarmSelectedLocation": "Ubicación seleccionada:",
   "searchDepartmentHintInputText": "Buscar departamento...",
   "farmInfo": "Información de la parcela",
+  "newFarmTitle": "Nueva parcela",
   "savingFarmText": "Guardando parcela...",
   "farmSavedTitle": "Parcela guardada",
   "farmSavedMessage": "Parcela guardada correctamente",

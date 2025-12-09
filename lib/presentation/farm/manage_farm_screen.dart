@@ -244,7 +244,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
             icon: const Icon(Icons.notifications_none),
           ),
         ],
-        title: Text(l10n.farmInfo, style: TextStyle(color: theme.primaryColor)),
+        title: Text(l10n.newFarmTitle, style: TextStyle(color: theme.primaryColor)),
       ),
       body: PopScope(
         canPop: false,
@@ -277,7 +277,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                           ? l10n.requiredField
                           : null,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 20),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
