@@ -6,39 +6,7 @@ import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
 
 @Entity(
-  tableName: 'Farm',
-  foreignKeys: [
-    ForeignKey(
-      childColumns: ['userId'],
-      parentColumns: ['userId'],
-      entity: UserEntity,
-    ),
-
-    ForeignKey(
-      childColumns: ['measurementUnitId'],
-      parentColumns: ['measurementUnitId'],
-      entity: MeasurementUnitEntity,
-    ),
-
-    ForeignKey(
-      childColumns: ['landTenureId'],
-      parentColumns: ['landTenureId'],
-      entity: LandTenureEntity,
-    ),
-
-    ForeignKey(
-      childColumns: ['countryId'],
-      parentColumns: ['countryId'],
-      entity: CountryEntity,
-    ),
-
-    ForeignKey(
-      childColumns: ['departmentId'],
-      parentColumns: ['departmentId'],
-      entity: DepartmentEntity,
-      onDelete: ForeignKeyAction.setNull,
-    ),
-  ],
+  tableName: 'Farm'
 )
 class FarmEntity {
   @primaryKey
