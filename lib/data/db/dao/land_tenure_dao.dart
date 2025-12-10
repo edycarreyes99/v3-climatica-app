@@ -8,7 +8,7 @@ abstract class LandTenureDao {
   Future<void> insertAll(List<LandTenureEntity> landTenure);
 
   @Insert(onConflict: OnConflictStrategy.replace)
-  Future<int?> insert(LandTenureEntity measurementUnit);
+  Future<int?> insert(LandTenureEntity landTenure);
 
   @Query('SELECT * FROM LandTenure')
   Future<List<LandTenureEntity>> getAll();

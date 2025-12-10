@@ -38,7 +38,7 @@ class SplashProvider extends ChangeNotifier {
       await authService.refreshUserSession();
 
       // Sync user information on splash
-      syncService.syncUserInformation();
+      await syncService.syncUserInformation();
 
       userOnboardingState = await userService.getUserOnboardingState() ?? UserOnboardingStateEnum.resgister.value;
 

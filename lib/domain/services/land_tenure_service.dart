@@ -11,7 +11,7 @@ class LandTenureService {
     return landTenureEntities
         .map(
           (e) => LandTenureModel(
-            landTenureId: e.landTenureId!,
+            landTenureId: e.landTenureId,
             name: e.name,
             description: e.description,
           ),

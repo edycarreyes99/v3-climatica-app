@@ -11,4 +11,27 @@ class AppSpacing {
   static const double radiusSm = 8.0;
   static const double radius = 16.0;
   static const double radiusLg = 24.0;
+
+  // TextFields
+  static const double textFieldLabelSpacing = 6.0;
+  static const double textFieldVerticalPadding = 12.0;
+  static const double textFieldHorizontalPadding = 16.0;
+  static const double textFieldBorderRadius = 10.0;
+
+  // SearchableDropdown
+  static const double searchableDropdownLabelSpacing = 6.0;
+  static const double searchableDropdownVerticalPadding = 12.0;
+  static const double searchableDropdownHorizontalPadding = 16.0;
+  static const double searchableDropdownBorderRadius = 10.0;
+
+  // TabGroups
+  static const double tabGroupLabelSpacing = 6.0;
+  static const double buttonGroupBetweenSpacing = 8.0;
+  static const double buttonGroupVerticalPadding = 12.0;
+  static const double buttonGroupHorizontalPadding = 10.0;
+  static const double buttonGroupBorderRadius = 10.0;
+
+  // ListViews
+  static const double listViewHorizontalPadding = 15.0;
+  static const double listViewVerticalPadding = 15.0;
 }

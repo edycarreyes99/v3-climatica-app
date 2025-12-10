@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class TabGroupButtonWidget<T> extends StatelessWidget {
   final ValueChanged<T>? onSelect;
@@ -20,12 +21,15 @@ class TabGroupButtonWidget<T> extends StatelessWidget {
     return GestureDetector(
       onTap: () => onSelect?.call(value),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.buttonGroupVerticalPadding,
+          horizontal: AppSpacing.buttonGroupHorizontalPadding,
+        ),
         decoration: BoxDecoration(
           color: active ?? false
-              ? theme.colorScheme.primary.withOpacity(0.2)
+              ? theme.colorScheme.primary.withAlpha(40)
               : theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSpacing.buttonGroupBorderRadius),
           border: Border.all(color: theme.primaryColor, width: 1),
         ),
         alignment: Alignment.center,

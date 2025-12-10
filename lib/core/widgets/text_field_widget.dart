@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/domain/validators/text_field_validator.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
-class ClimaticaTextFieldWidget extends FormField<String> {
+class ClimaticaTextFieldWidget extends StatelessWidget {
   final String labelText;
   final String? hintText;
   final FocusNode? focusNode;
@@ -21,14 +21,14 @@ class ClimaticaTextFieldWidget extends FormField<String> {
   final double spacing;
   final List<TextInputFormatter>? inputFormatters;
   final bool showMaxString;
+  final TextFieldValidator? fieldValidator;
+  final TextEditingController? controller;
+  final bool enabled;
+  final bool showCharCounter;
 
-  ClimaticaTextFieldWidget({
+  const ClimaticaTextFieldWidget({
     super.key,
-    super.initialValue,
-    super.validator,
-    super.enabled,
-    required TextEditingController controller,
-    ValueChanged<String>? onChanged,
+    this.controller,
     required this.labelText,
     this.hintText,
     this.focusNode,
@@ -43,95 +43,61 @@ class ClimaticaTextFieldWidget extends FormField<String> {
     this.readOnly = false,
     this.onTap,
     this.textLabelStyle,
-    this.spacing = 6,
+    this.spacing = AppSpacing.textFieldLabelSpacing,
     this.inputFormatters,
     this.showMaxString = true,
-  }) : super(
-         autovalidateMode: AutovalidateMode.onUserInteraction,
-         builder: (FormFieldState<String> state) {
-           return Builder(
-             builder: (context) {
-               final theme = Theme.of(context);
-               return Column(
-                 mainAxisAlignment: MainAxisAlignment.center,
-                 crossAxisAlignment: CrossAxisAlignment.start,
-                 children: [
-                   Text(
-                     labelText,
-                     style:
-                         textLabelStyle ??
-                         theme.textTheme.titleMedium?.copyWith(
-                           color: theme.primaryColor,
-                         ),
-                   ),
-                   SizedBox(height: spacing),
-                   TextField(
-                     controller: controller,
-                     focusNode: focusNode,
-                     keyboardType: keyboardType,
-                     textInputAction: textInputAction,
-                     obscureText: obscureText,
-                     onEditingComplete: onEditingComplete,
-                     onSubmitted: onSubmitted,
-                     maxLength: maxLength,
-                     maxLines: maxLines,
-                     minLines: minLines,
-                     readOnly: readOnly,
-                     inputFormatters: inputFormatters,
-                     onTap: onTap,
-                     enabled: enabled,
-                     decoration: InputDecoration(
-                       hintText: hintText,
-                       errorText: state.errorText,
-                       contentPadding: const EdgeInsets.symmetric(
-                         horizontal: 10,
-                         vertical: 10,
-                       ),
-                       enabledBorder: OutlineInputBorder(
-                         borderRadius: BorderRadius.circular(15),
-                         borderSide: BorderSide(
-                           color: theme.primaryColor,
-                           width: 1,
-                         ),
-                       ),
-                       border: OutlineInputBorder(
-                         borderRadius: BorderRadius.circular(15),
-                         borderSide: BorderSide(color: theme.primaryColor),
-                       ),
-                       suffixIcon: controller.text.isNotEmpty
-                           ? IconButton(
-                               icon: const Icon(
-                                 Icons.clear,
-                                 color: Colors.grey,
-                               ),
-                               onPressed: () {
-                                 controller.clear();
-                                 state.didChange('');
-                                 onChanged?.call('');
-                               },
-                             )
-                           : null,
-                       counterText: '',
-                     ),
-                     onChanged: (value) {
-                       state.didChange(value);
-                       onChanged?.call(value);
-                     },
-                   ),
-                   if (maxLength != null && showMaxString)
-                     Padding(
-                       padding: const EdgeInsets.only(left: 15, top: 5),
-                       child: Text(
-                         'Max: $maxLength',
-                         style: theme.textTheme.bodySmall?.copyWith(
-                           color: Colors.grey[600],
-                         ),
-                       ),
-                     ),
-                 ],
-               );
-             },
-           );
-         },
-       );
+    this.fieldValidator,
+    this.enabled = true,
+    this.showCharCounter = false
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final effectiveController = fieldValidator?.controller ?? controller;
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(labelText, style: textLabelStyle ?? theme.textTheme.titleMedium),
+        SizedBox(height: spacing),
+        TextField(
+          controller: effectiveController,
+          focusNode: focusNode,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          obscureText: obscureText,
+          onEditingComplete: onEditingComplete,
+          onSubmitted: onSubmitted,
+          maxLength: maxLength,
+          maxLines: maxLines,
+          minLines: minLines,
+          readOnly: readOnly,
+          inputFormatters: inputFormatters,
+          onTap: onTap,
+          enabled: enabled,
+          decoration: InputDecoration(
+            hintText: hintText,
+            errorText: fieldValidator?.error,
+            suffixIcon:
+                effectiveController != null &&
+                    effectiveController.text.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.clear, color: Colors.grey),
+                    onPressed: () {
+                      effectiveController.clear();
+                      fieldValidator?.clearIfValid();
+                    },
+                  )
+                : null,
+            counterText: showCharCounter ? null : '',
+          ),
+          onChanged: (value) {
+            fieldValidator?.clearIfValid();
+          },
+        ),
+      ],
+    );
+  }
 }

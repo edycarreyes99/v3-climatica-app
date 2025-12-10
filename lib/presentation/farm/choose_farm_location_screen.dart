@@ -10,7 +10,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/farm/manage_farm_screen.dart';
 import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
-import 'choose_farm_location_screen_provider.dart';
+import 'choose_farm_location_provider.dart';
 
 class ChooseFarmLocationScreen extends StatefulWidget {
   final bool showSuccessModal;
@@ -32,7 +32,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   bool showSearch = false;
   final FocusNode _searchFocusNode = FocusNode();
 
-  final provider = locator<ChooseFarmLocationScreenProvider>();
+  final provider = locator<ChooseFarmLocationProvider>();
 
   @override
   void initState() {
@@ -71,6 +71,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
 
   Future<void> _getUserLocation() async {
     final l10n = AppLocalizations.of(context)!;
+    final notif = locator<NotificationService>();
 
     try {
       final LatLng? position = await provider.getUserLocation();
@@ -83,12 +84,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.unexpectedErrorOccurredTryAgainLater),
-          backgroundColor: Colors.red,
-        ),
-      );
+      notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
     }
   }
 
@@ -124,8 +120,6 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 child: Text(
                   l10n.chooseFarmSuccessModalTitle,
                   style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.primaryColor,
-                    fontWeight: FontWeight.bold,
                     fontSize: 25,
                   ),
                 ),
@@ -133,9 +127,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
               Text(
                 l10n.chooseFarmSuccessModalDescription,
                 textAlign: TextAlign.center,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: theme.primaryColor,
-                ),
+                style: textTheme.bodyMedium
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 20),
@@ -145,16 +137,8 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                     onPressed: () {
                       Navigator.of(dialogContext).pop();
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: theme.colorScheme.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
                     child: Text(
-                      l10n.chooseFarmSuccessModalAddFarmButtonText,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.onPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      l10n.chooseFarmSuccessModalAddFarmButtonText
                     ),
                   ),
                 ),
@@ -170,8 +154,6 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                       .setToCompletedOnboardingState();
 
                   notif.hideLoading();
-
-                  await Future.delayed(const Duration(milliseconds: 100));
 
                   if (success && mounted) {
                     Navigator.of(context).pushAndRemoveUntil(
@@ -232,10 +214,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
             )
                 : Text(
               l10n.farmInfo,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.primary,
-              ),
+              style: theme.textTheme.titleLarge,
             ),
             actions: !showSearch
                 ? [

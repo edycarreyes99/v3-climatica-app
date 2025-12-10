@@ -43,8 +43,8 @@ class DepartmentDataResponse {
     return DepartmentDataResponse(
       departmentId: json['departmentId'] ?? 0,
       countryId: json['countryId'] ?? "",
-      name: json['name'] ?? "Managua",
-      code: json['code'] ?? "NI-MN",
+      name: json['name'] ?? "",
+      code: json['code'] ?? "",
       latitude: json['latitude'] ?? 0,
       longitude: json['longitude'] ?? 0,
     );

@@ -1,22 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/domain/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class SearchableDropdown<T> extends FormField<T> {
+  final TextFieldValidator? fieldValidator;
+
   SearchableDropdown({
     super.key,
     super.initialValue,
-    super.validator,
+    String? Function(T?)? validator,
     required List<DropdownMenuEntry<T>> entries,
-    required TextEditingController controller,
+    TextEditingController? controller,
+    this.fieldValidator,
     ValueChanged<T?>? onSelected,
     String? label,
     String? hintText,
     String? errorText,
     Icon? leadingIcon,
     Color fillColor = Colors.white,
-    double borderRadius = 15.0,
+    double borderRadius = AppSpacing.searchableDropdownBorderRadius,
   }) : super(
          autovalidateMode: AutovalidateMode.onUserInteraction,
+         validator: (value) {
+           if (fieldValidator != null) {
+             fieldValidator.validateField();
+             return fieldValidator.isValid ? null : fieldValidator.error;
+           }
+           return validator?.call(value);
+         },
          builder: (FormFieldState<T> state) {
            return LayoutBuilder(
              builder: (context, constraints) {
@@ -24,12 +36,19 @@ class SearchableDropdown<T> extends FormField<T> {
                final l10n = AppLocalizations.of(context)!;
                final dropdownWidth = constraints.biggest.width;
 
+               final effectiveController =
+                   fieldValidator?.controller ?? controller!;
+
+               final hasExternalError = fieldValidator?.error != null;
+               final displayErrorText =
+                   fieldValidator?.error ?? errorText ?? state.errorText;
+
                return Column(
                  crossAxisAlignment: CrossAxisAlignment.start,
                  children: [
                    DropdownMenu<T>(
                      width: double.infinity,
-                     controller: controller,
+                     controller: effectiveController,
                      enableFilter: true,
                      requestFocusOnTap: true,
                      leadingIcon: leadingIcon,
@@ -37,15 +56,18 @@ class SearchableDropdown<T> extends FormField<T> {
                      hintText: hintText ?? l10n.selectAnOption,
                      inputDecorationTheme: InputDecorationTheme(
                        contentPadding: const EdgeInsets.symmetric(
-                         horizontal: 12,
-                         vertical: 12,
+                         horizontal:
+                             AppSpacing.searchableDropdownHorizontalPadding,
+                         vertical: AppSpacing.searchableDropdownVerticalPadding,
                        ),
                        filled: true,
                        fillColor: fillColor,
                        enabledBorder: OutlineInputBorder(
                          borderRadius: BorderRadius.circular(borderRadius),
                          borderSide: BorderSide(
-                           color: theme.primaryColor,
+                           color: hasExternalError || state.hasError
+                               ? theme.colorScheme.error
+                               : theme.primaryColor,
                            width: 1,
                          ),
                        ),
@@ -67,22 +89,31 @@ class SearchableDropdown<T> extends FormField<T> {
                        ),
                        shape: WidgetStatePropertyAll<RoundedRectangleBorder>(
                          RoundedRectangleBorder(
-                           borderRadius: BorderRadius.circular(20),
+                           borderRadius: BorderRadius.circular(
+                             AppSpacing.searchableDropdownBorderRadius,
+                           ),
                          ),
                        ),
                      ),
                      dropdownMenuEntries: entries,
                      onSelected: (value) {
                        state.didChange(value);
+                       fieldValidator?.clearIfValid();
                        onSelected?.call(value);
                      },
                    ),
-                   if (state.hasError)
+                   if (displayErrorText != null)
                      Padding(
-                       padding: const EdgeInsets.only(top: 6, left: 12),
+                       padding: const EdgeInsets.only(
+                         top: AppSpacing.searchableDropdownLabelSpacing,
+                         left: AppSpacing.searchableDropdownHorizontalPadding,
+                       ),
                        child: Text(
-                         errorText ?? state.errorText!,
-                         style: const TextStyle(color: Colors.red),
+                         displayErrorText,
+                         style: TextStyle(
+                           color: theme.colorScheme.error,
+                           fontSize: 12,
+                         ),
                        ),
                      ),
                  ],

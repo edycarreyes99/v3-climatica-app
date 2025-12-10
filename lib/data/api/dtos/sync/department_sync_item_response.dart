@@ -19,8 +19,8 @@ class DepartmentSyncItemResponse {
     return DepartmentSyncItemResponse(
       departmentId: json['departmentId'] ?? 0,
       countryId: json['countryId'] ?? "",
-      name: json['name'] ?? "Managua",
-      code: json['code'] ?? "NI-MN",
+      name: json['name'] ?? "",
+      code: json['code'] ?? "",
       latitude: double.tryParse(json['latitude'].toString()) ?? 0.0,
       longitude: double.tryParse(json['longitude'].toString()) ?? 0.0,
     );

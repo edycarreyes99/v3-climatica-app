@@ -23,9 +23,6 @@ class FarmService extends ChangeNotifier {
       final userId = authPreferences.getUserId();
       if (userId == null) return false;
 
-      final countryId = authPreferences.getCountryId();
-      if (countryId == null) return false;
-
       final farmEntity = FarmEntity(
         latitude: farmToInsert.latitude,
         longitude: farmToInsert.longitude,
@@ -34,7 +31,6 @@ class FarmService extends ChangeNotifier {
         measurementUnitId: farmToInsert.measurementUnitId,
         landTenureId: farmToInsert.landTenureId,
         departmentId: farmToInsert.departmentId,
-        countryId: countryId,
         userId: userId,
         uuid: farmToInsert.uuid,
       );
@@ -71,7 +67,6 @@ class FarmService extends ChangeNotifier {
             measurementUnit: e.measurementUnitId,
             landTenure: e.landTenureId,
             departmentId: e.departmentId!,
-            countryId: e.countryId,
             userId: e.userId,
             uuid: e.uuid,
           ),

@@ -13,7 +13,7 @@ class MeasurementUnitService {
     final measurementUnits = await measurementUnitRepository.getAll();
 
     return measurementUnits.map((e) => MeasurementUnitModel(
-      measurementUnitId: e.measurementUnitId!,
+      measurementUnitId: e.measurementUnitId,
       name: e.name,
       description: e.description,
       abbreviation: e.abbreviation,

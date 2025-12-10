@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class TabGroupWidget<T> extends StatefulWidget {
   final String label;
@@ -16,8 +17,8 @@ class TabGroupWidget<T> extends StatefulWidget {
     required this.children,
     required this.onSelectionChange,
     this.initialSelectedValue,
-    this.labelSpacing = 6,
-    this.buttonsSpacing = 8,
+    this.labelSpacing = AppSpacing.tabGroupLabelSpacing,
+    this.buttonsSpacing = AppSpacing.buttonGroupBetweenSpacing,
     this.labelStyle,
   });
 

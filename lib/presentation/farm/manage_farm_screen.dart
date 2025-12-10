@@ -10,8 +10,9 @@ import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/farm/choose_farm_location_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class ManageFarmScreen extends StatefulWidget {
   final LatLng farmGeoposition;
@@ -28,11 +29,10 @@ class ManageFarmScreen extends StatefulWidget {
 }
 
 class _ManageFarmScreenState extends State<ManageFarmScreen> {
-  final _formKey = GlobalKey<FormState>();
-  late final ChooseFarmLocationScreenProvider provider;
-
+  late final ChooseFarmLocationProvider provider;
   final uuid = Uuid();
   late String farmUUID = '';
+  bool _initialized = false;
 
   final FocusNode _nameFocusNode = FocusNode();
   final FocusNode _areaFocusNode = FocusNode();
@@ -40,52 +40,66 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   @override
   void initState() {
     super.initState();
-    provider = locator<ChooseFarmLocationScreenProvider>();
-
-    provider.addListener(_providerListener);
-
+    provider = locator<ChooseFarmLocationProvider>();
+    provider.selectedLocation = widget.farmGeoposition;
     farmUUID = uuid.v4();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
         await provider.fetchInitialData();
-
-        if (provider.measurementUnits.isNotEmpty) {
-          final exists =
-              provider.measurementUnit != null &&
-              provider.measurementUnits.any(
-                (u) => u.measurementUnitId == provider.measurementUnit,
-              );
-
-          if (!exists) {
-            provider.measurementUnit =
-                provider.measurementUnits.first.measurementUnitId;
-            provider.setFarmAreaMaxLimit(provider.measurementUnits.first);
-          }
-        }
-
-        if (provider.landTenures.isNotEmpty) {
-          final exists =
-              provider.farmTenure != null &&
-              provider.landTenures.any(
-                (t) => t.landTenureId == provider.farmTenure,
-              );
-
-          if (!exists) {
-            provider.farmTenure = provider.landTenures.first.landTenureId;
-          }
-        }
-
-        if (mounted) setState(() {});
+        _setDefaultSelections();
       }
     });
+
+    provider.addListener(_providerListener);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      final l10n = AppLocalizations.of(context)!;
+      provider.configureValidators(
+        requiredFieldMessage: l10n.requiredField,
+        invalidNumberMessage: l10n.requiredField,
+      );
+      _initialized = true;
+    }
+  }
+
+  void _setDefaultSelections() {
+    if (!mounted) return;
+    if (provider.measurementUnits.isNotEmpty) {
+      final exists =
+          provider.measurementUnit != null &&
+          provider.measurementUnits.any(
+            (u) => u.measurementUnitId == provider.measurementUnit,
+          );
+
+      if (!exists) {
+        provider.measurementUnit =
+            provider.measurementUnits.first.measurementUnitId;
+      }
+    }
+
+    if (provider.landTenures.isNotEmpty) {
+      final exists =
+          provider.farmTenure != null &&
+          provider.landTenures.any(
+            (t) => t.landTenureId == provider.farmTenure,
+          );
+
+      if (!exists) {
+        provider.farmTenure = provider.landTenures.first.landTenureId;
+      }
+    }
+    setState(() {});
   }
 
   @override
   void dispose() {
     _nameFocusNode.dispose();
     _areaFocusNode.dispose();
-
     provider.removeListener(_providerListener);
     super.dispose();
   }
@@ -97,6 +111,8 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
     final l10n = AppLocalizations.of(context)!;
     final status = provider.status;
 
+    setState(() {});
+
     switch (status) {
       case ChooseFarmLocationScreenStateEnum.loading:
         notif.showLoading();
@@ -104,6 +120,11 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
 
       case ChooseFarmLocationScreenStateEnum.validateError:
         notif.hideLoading();
+        if (provider.farmNameValidator.error != null) {
+          _nameFocusNode.requestFocus();
+        } else if (provider.farmAreaValidator.error != null) {
+          _areaFocusNode.requestFocus();
+        }
         break;
 
       case ChooseFarmLocationScreenStateEnum.loaded:
@@ -145,40 +166,8 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   }
 
   void _resetFormFields() {
-    provider.farmNameController.clear();
-    provider.farmPlantingAreaController.clear();
-    if (provider.measurementUnits.isNotEmpty) {
-      provider.measurementUnit =
-          provider.measurementUnits.first.measurementUnitId;
-      provider.setFarmAreaMaxLimit(provider.measurementUnits.first);
-    }
-    if (provider.landTenures.isNotEmpty) {
-      provider.farmTenure = provider.landTenures.first.landTenureId;
-    }
-    return;
-  }
-
-  void _attemptSave(String savingText, String savedTitle, String savedMessage) {
-    final isValid = _formKey.currentState?.validate() ?? false;
-
-    if (!isValid) {
-      if (provider.farmNameController.text.isEmpty) {
-        _nameFocusNode.requestFocus();
-        return;
-      }
-
-      final areaValue = provider.farmPlantingAreaController.text;
-      final area = double.tryParse(areaValue);
-
-      if (areaValue.isEmpty || area == null || area <= 0) {
-        _areaFocusNode.requestFocus();
-        return;
-      }
-
-      return;
-    }
-
-    _saveFarm(savingText, savedTitle, savedMessage);
+    provider.clearControllers();
+    _setDefaultSelections();
   }
 
   void _saveFarm(
@@ -186,17 +175,13 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
     String savedTitle,
     String savedMessage,
   ) async {
+    final notif = locator<NotificationService>();
+    final l10n = AppLocalizations.of(context)!;
     try {
       final savedFarm = await provider.saveFarm(farmUUID);
-      final notif = locator<NotificationService>();
-      final l10n = AppLocalizations.of(context)!;
 
       if (savedFarm && mounted) {
         notif.hideLoading();
-
-        await Future.delayed(
-          const Duration(milliseconds: 100),
-        );
 
         await notif.showConfirmDialog(
           title: savedTitle,
@@ -222,7 +207,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         notif.hideLoading();
       }
     } catch (error) {
-      rethrow;
+      notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
     }
   }
 
@@ -238,13 +223,10 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         foregroundColor: theme.primaryColor,
         centerTitle: true,
         iconTheme: IconThemeData(color: theme.primaryColor),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none),
-          ),
-        ],
-        title: Text(l10n.newFarmTitle, style: TextStyle(color: theme.primaryColor)),
+        title: Text(
+          l10n.newFarmTitle,
+          style: TextStyle(color: theme.primaryColor),
+        ),
       ),
       body: PopScope(
         canPop: false,
@@ -260,157 +242,131 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         child: Column(
           children: [
             Expanded(
-              child: Form(
-                key: _formKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  children: [
-                    const SizedBox(height: 20),
-                    ClimaticaTextFieldWidget(
-                      focusNode: _nameFocusNode,
-                      hintText: l10n.chooseFarmChooseNewFarmNameHint,
-                      labelText: l10n.chooseFarmChooseNewFarmNameLabel,
-                      controller: provider.farmNameController,
-                      maxLength: 50,
-                      showMaxString: false,
-                      validator: (value) => value == null || value.isEmpty
-                          ? l10n.requiredField
-                          : null,
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: ClimaticaTextFieldWidget(
-                            focusNode: _areaFocusNode,
-                            hintText: l10n.chooseFarmNewFarmAreaHint,
-                            labelText: l10n.chooseFarmNewFarmAreaLabel,
-                            controller: provider.farmPlantingAreaController,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.listViewHorizontalPadding,
+                ),
+                children: [
+                  const SizedBox(height: AppSpacing.sm),
+                  ClimaticaTextFieldWidget(
+                    fieldValidator: provider.farmNameValidator,
+                    focusNode: _nameFocusNode,
+                    hintText: l10n.chooseFarmChooseNewFarmNameHint,
+                    labelText: l10n.chooseFarmChooseNewFarmNameLabel,
+                    maxLength: 50,
+                    showMaxString: false,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: ClimaticaTextFieldWidget(
+                          fieldValidator: provider.farmAreaValidator,
+                          focusNode: _areaFocusNode,
+                          hintText: l10n.chooseFarmNewFarmAreaHint,
+                          labelText: l10n.chooseFarmNewFarmAreaLabel,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'[0-9.]'),
                             ),
-                            inputFormatters: [
-                              FilteringTextInputFormatter.allow(
-                                RegExp(r'[0-9.]'),
-                              ),
-                              TextInputFormatter.withFunction((
-                                oldValue,
-                                newValue,
-                              ) {
-                                final text = newValue.text;
-                                if (text.isEmpty) return newValue;
-                                if (RegExp(
-                                  r'^\d{0,6}(\.\d{0,2})?$',
-                                ).hasMatch(text)) {
-                                  return newValue;
-                                }
-                                return oldValue;
-                              }),
-                            ],
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return l10n.requiredField;
+                            TextInputFormatter.withFunction((
+                              oldValue,
+                              newValue,
+                            ) {
+                              final text = newValue.text;
+                              if (text.isEmpty) return newValue;
+                              if (RegExp(
+                                r'^\d{0,6}(\.\d{0,2})?$',
+                              ).hasMatch(text)) {
+                                return newValue;
                               }
-
-                              final area = double.tryParse(value);
-                              if (area == null || area <= 0) {
-                                return l10n.requiredField;
-                              }
-                              return null;
+                              return oldValue;
+                            }),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      if (provider.measurementUnits.isNotEmpty)
+                        Expanded(
+                          child: TabGroupWidget<MeasurementUnitModel>(
+                            key: ValueKey(
+                              'mu_tab_${provider.measurementUnits.length}_${provider.measurementUnit}',
+                            ),
+                            label: l10n.chooseFarmUnitOfMeasurementLabel,
+                            initialSelectedValue: provider.measurementUnits
+                                .firstWhere(
+                                  (element) =>
+                                      element.measurementUnitId ==
+                                      provider.measurementUnit,
+                                  orElse: () => provider.measurementUnits.first,
+                                ),
+                            onSelectionChange: (value) {
+                              provider.farmAreaValidator.controller.clear();
+                              setState(() {
+                                provider.measurementUnit =
+                                    value.measurementUnitId;
+                              });
                             },
+                            children: [
+                              for (var measurementUnit
+                                  in provider.measurementUnits) ...{
+                                TabGroupButtonWidget<MeasurementUnitModel>(
+                                  label: measurementUnit.name,
+                                  value: measurementUnit,
+                                ),
+                              },
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        if (provider.measurementUnits.isNotEmpty)
-                          Expanded(
-                            child: TabGroupWidget<MeasurementUnitModel>(
-                              key: ValueKey(
-                                'mu_tab_${provider.measurementUnits.length}_${provider.measurementUnit}',
-                              ),
-                              label: l10n.chooseFarmUnitOfMeasurementLabel,
-                              initialSelectedValue: provider.measurementUnits
-                                  .firstWhere(
-                                    (element) =>
-                                        element.measurementUnitId ==
-                                        provider.measurementUnit,
-                                    orElse: () =>
-                                        provider.measurementUnits.first,
-                                  ),
-                              onSelectionChange: (value) {
-                                provider.farmPlantingAreaController.clear();
-                                provider.setFarmAreaMaxLimit(value);
-                                setState(() {
-                                  provider.measurementUnit =
-                                      value.measurementUnitId;
-                                });
-                              },
-                              children: [
-                                for (var measurementUnit
-                                    in provider.measurementUnits) ...{
-                                  TabGroupButtonWidget<MeasurementUnitModel>(
-                                    label: measurementUnit.name,
-                                    value: measurementUnit,
-                                  ),
-                                },
-                              ],
-                            ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (provider.landTenures.isNotEmpty)
+                    TabGroupWidget<LandTenureModel>(
+                      key: ValueKey(
+                        'lt_tab_${provider.landTenures.length}_${provider.farmTenure}',
+                      ),
+                      label: l10n.chooseFarmLandTenure,
+                      initialSelectedValue: provider.landTenures.firstWhere(
+                        (element) =>
+                            element.landTenureId == provider.farmTenure,
+                        orElse: () => provider.landTenures.first,
+                      ),
+                      onSelectionChange: (value) {
+                        setState(() {
+                          provider.farmTenure = value.landTenureId;
+                        });
+                      },
+                      children: [
+                        for (var landTenure in provider.landTenures) ...{
+                          TabGroupButtonWidget<LandTenureModel>(
+                            label: landTenure.name,
+                            value: landTenure,
                           ),
+                        },
                       ],
                     ),
-                    const SizedBox(height: 20),
-                    if (provider.landTenures.isNotEmpty)
-                      TabGroupWidget<LandTenureModel>(
-                        key: ValueKey(
-                          'lt_tab_${provider.landTenures.length}_${provider.farmTenure}',
-                        ),
-                        label: l10n.chooseFarmLandTenure,
-                        initialSelectedValue: provider.landTenures.firstWhere(
-                          (element) =>
-                              element.landTenureId == provider.farmTenure,
-                          orElse: () => provider.landTenures.first,
-                        ),
-                        onSelectionChange: (value) {
-                          setState(() {
-                            provider.farmTenure = value.landTenureId;
-                          });
-                        },
-                        children: [
-                          for (var landTenure in provider.landTenures) ...{
-                            TabGroupButtonWidget<LandTenureModel>(
-                              label: landTenure.name,
-                              value: landTenure,
-                            ),
-                          },
-                        ],
-                      ),
-                    const SizedBox(height: 20),
-                  ],
-                ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
               ),
             ),
             SafeArea(
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(15),
+                padding: const EdgeInsets.all(
+                  AppSpacing.listViewHorizontalPadding,
+                ),
                 child: ElevatedButton(
-                  onPressed: () => _attemptSave(
+                  onPressed: () => _saveFarm(
                     l10n.saving,
                     l10n.notification,
                     l10n.recordSavedSuccessfully,
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: Text(
-                    l10n.save,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.onPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: Text(l10n.save),
                 ),
               ),
             ),

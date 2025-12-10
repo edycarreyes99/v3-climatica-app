@@ -14,7 +14,6 @@ class FarmEntity {
   final int measurementUnitId;
   final int landTenureId;
   final int? departmentId;
-  final int countryId;
   final int userId;
   final String uuid;
 
@@ -26,7 +25,6 @@ class FarmEntity {
     required this.plantingArea,
     required this.measurementUnitId,
     required this.landTenureId,
-    required this.countryId,
     required this.userId,
     required this.uuid,
     this.departmentId,

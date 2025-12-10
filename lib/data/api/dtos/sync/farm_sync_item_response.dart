@@ -1,9 +1,3 @@
-import 'package:v3_climatica_app/data/db/dao/measurement_unit_dao.dart';
-import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
-import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
-import 'package:v3_climatica_app/locator.dart';
-
 class FarmSyncItemResponse {
   final double latitude;
   final double longitude;
@@ -14,7 +8,6 @@ class FarmSyncItemResponse {
   final int? departmentId;
   final int farmId;
   final int userId;
-  final int countryId;
   final String uuid;
 
   FarmSyncItemResponse({
@@ -27,7 +20,6 @@ class FarmSyncItemResponse {
     this.departmentId,
     required this.farmId,
     required this.userId,
-    required this.countryId,
     required this.uuid,
   });
 
@@ -41,13 +33,10 @@ class FarmSyncItemResponse {
     "departmentId": departmentId,
     "farmId": farmId,
     "userId": userId,
-    "countryId": countryId,
     "uuid": uuid,
   };
 
   factory FarmSyncItemResponse.fromJson(Map<String, dynamic> json)  {
-    final measurementUnitRepository = locator<MeasurementUnitRepository>();
-    final measurementUnit = measurementUnitRepository.getById(json['measurementUnit'] ?? 1);
     return FarmSyncItemResponse(
       latitude: json['latitude'] ?? 0,
       longitude: json['longitude'] ?? 0,
@@ -58,7 +47,6 @@ class FarmSyncItemResponse {
       departmentId: json['departmentId'],
       farmId: json['farmId'] ?? 0,
       userId: json['userId'] ?? 0,
-      countryId: json['countryId'] ?? 0,
       uuid: json['uuid'] ?? "",
     );
   }

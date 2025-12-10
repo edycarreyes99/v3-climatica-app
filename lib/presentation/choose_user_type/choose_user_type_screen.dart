@@ -215,7 +215,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               ),
 
               const Padding(
-                padding: EdgeInsets.only(top: 100.0, bottom: 30),
+                padding: EdgeInsets.only(top: 100.0),
                 child: PrivacyPolicyWidget(),
               ),
             ],

@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 
-class DepartmentService extends ChangeNotifier {
+class DepartmentService {
   final DepartmentRepository repository;
 
   DepartmentService({
@@ -10,18 +9,14 @@ class DepartmentService extends ChangeNotifier {
   });
 
   List<DepartmentModel> departments = [];
-  bool isLoading = false;
 
   Future<List<DepartmentModel>> loadDepartments() async {
-    isLoading = true;
-    notifyListeners();
-
     try {
       final entities = await repository.getAll();
       return entities
           .map(
             (e) => DepartmentModel(
-              departmentId: e.departmentId ?? 0,
+              departmentId: e.departmentId,
               countryId: e.countryId,
               name: e.name,
               code: e.code,
@@ -32,14 +27,10 @@ class DepartmentService extends ChangeNotifier {
           .toList();
     } catch (error) {
       rethrow;
-    } finally {
-      isLoading = false;
-      notifyListeners();
     }
   }
 
   void clear() {
     departments = [];
-    notifyListeners();
   }
 }

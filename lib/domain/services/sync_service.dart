@@ -1,5 +1,4 @@
 import 'package:v3_climatica_app/core/enums/table_info_enum.dart';
-import 'package:floor/floor.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
@@ -211,6 +210,7 @@ class SyncService {
     final departmentsEntities = response.data.departments
         .map(
           (e) => DepartmentEntity(
+            departmentId: e.departmentId,
             countryId: e.countryId,
             name: e.name,
             latitude: e.latitude,
@@ -344,7 +344,6 @@ class SyncService {
             measurementUnitId: e.measurementUnitId,
             landTenureId: e.landTenureId,
             departmentId: e.departmentId,
-            countryId: e.countryId,
             userId: e.userId,
           ),
         )

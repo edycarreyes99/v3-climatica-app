@@ -34,8 +34,8 @@ class AuthPreferences {
   Future<void> clearSession() async {
     await clearInitialSyncCompleted(); //remove initial sync info
     await clearkeyUserId(); // remove userId info
-    await clearkeyUserId(); // remove userId info
     await clearKeyCountryId(); // remove countryId info
+    await clearLocale();
     await _prefs.remove(_keyToken); //Remove session info
   }
 

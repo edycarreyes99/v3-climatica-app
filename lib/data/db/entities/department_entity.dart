@@ -4,7 +4,7 @@ import 'package:floor/floor.dart';
 @Entity(tableName: 'Department')
 class DepartmentEntity {
   @PrimaryKey(autoGenerate: true)
-  final int? departmentId;
+  final int departmentId;
 
   final int countryId;
 
@@ -14,7 +14,7 @@ class DepartmentEntity {
   final double longitude;
 
   DepartmentEntity({
-    this.departmentId,
+    required this.departmentId,
     required this.countryId,
     required this.name,
     required this.code,

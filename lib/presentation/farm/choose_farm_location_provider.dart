@@ -8,8 +8,12 @@ import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
+import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
+import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
+import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
+import 'package:v3_climatica_app/domain/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 
@@ -24,9 +28,35 @@ enum ChooseFarmLocationScreenStateEnum {
   error,
 }
 
-class ChooseFarmLocationScreenProvider extends ChangeNotifier {
+class ChooseFarmLocationProvider extends ChangeNotifier {
+  final FarmService _farmService = locator<FarmService>();
+  final MainProvider _mainProvider = locator<MainProvider>();
+  final usersService = locator<UserService>();
+  final departmentService = locator<DepartmentService>();
+  final measurementUnitService = locator<MeasurementUnitService>();
+  final landTenureService = locator<LandTenureService>();
+
+  late TextFieldValidator farmNameValidator;
+  late TextFieldValidator farmAreaValidator;
+
+  List<DepartmentModel> _allDepartments = [];
+  List<DepartmentModel> _filteredDepartments = [];
+  List<MeasurementUnitModel> _measurementUnits = [];
+  List<LandTenureModel> _landTenures = [];
+
+  LatLng? _currentLocation;
+  LatLng? selectedLocation;
+
+  int? measurementUnit;
+  int? farmTenure;
+  DepartmentModel? selectedDepartment;
+
   ChooseFarmLocationScreenStateEnum _status =
       ChooseFarmLocationScreenStateEnum.idle;
+
+  List<LandTenureModel> get landTenures => _landTenures;
+
+  List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
 
   ChooseFarmLocationScreenStateEnum get status => _status;
 
@@ -34,40 +64,61 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
       _status == ChooseFarmLocationScreenStateEnum.loadingLocation ||
       _status == ChooseFarmLocationScreenStateEnum.loadingInitialData;
 
-  List<DepartmentModel> _allDepartments = [];
-  List<DepartmentModel> _filteredDepartments = [];
-
   List<DepartmentModel> get filteredDepartments => _filteredDepartments;
-
-  LatLng? _currentLocation;
-  LatLng? selectedLocation;
 
   LatLng? get currentLocation => _currentLocation;
 
-  int? measurementUnit;
-  int? farmTenure;
-  DepartmentModel? selectedDepartment;
+  @override
+  void dispose() {
+    farmNameValidator.dispose();
+    farmAreaValidator.dispose();
+    super.dispose();
+  }
 
-  final FarmService _farmService = locator<FarmService>();
-  final MainProvider _mainProvider = locator<MainProvider>();
+  void configureValidators({
+    required String requiredFieldMessage,
+    required String invalidNumberMessage,
+  }) {
+    farmNameValidator = TextFieldValidator(
+      emptyMessage: requiredFieldMessage,
+      minLength: 1,
+      maxLength: 50,
+    );
 
-  final TextEditingController farmNameController = TextEditingController();
-  final TextEditingController farmPlantingAreaController =
-      TextEditingController();
-  final usersService = locator<UserService>();
+    farmAreaValidator = TextFieldValidator(
+      emptyMessage: requiredFieldMessage,
+      invalidMessage: invalidNumberMessage,
+      pattern: RegExp(r'^(?!^0+(\.0+)?$)\d+(\.\d{1,2})?$'),
+    );
+  }
 
-  static const double MAX_HECTARE_AREA = 5000.0;
-  static const double MAX_BLOCK_AREA = 12355.0;
+  bool validateForm() {
+    bool isValid = true;
 
-  double maxAreaLimit = MAX_HECTARE_AREA;
+    farmNameValidator.validateField();
+    if (!farmNameValidator.isValid) isValid = false;
 
-  List<MeasurementUnitModel> _measurementUnits = [];
+    farmAreaValidator.validateField();
+    if (!farmAreaValidator.isValid) isValid = false;
 
-  List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
+    if (selectedLocation == null ||
+        measurementUnit == null ||
+        farmTenure == null) {
+      isValid = false;
+    }
 
-  List<LandTenureModel> _landTenures = [];
+    if (!isValid) {
+      _status = ChooseFarmLocationScreenStateEnum.validateError;
+      notifyListeners();
+    }
 
-  List<LandTenureModel> get landTenures => _landTenures;
+    return isValid;
+  }
+
+  void clearControllers() {
+    farmNameValidator.controller.clear();
+    farmAreaValidator.controller.clear();
+  }
 
   Future<LatLng?> getUserLocation() async {
     _status = ChooseFarmLocationScreenStateEnum.loadingLocation;
@@ -100,7 +151,6 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
       Position position = await Geolocator.getCurrentPosition();
 
       _currentLocation = LatLng(position.latitude, position.longitude);
-
       _status = ChooseFarmLocationScreenStateEnum.loaded;
       notifyListeners();
 
@@ -118,9 +168,9 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
 
     try {
       await _mainProvider.loadInitialData();
-      _allDepartments = _mainProvider.departments;
-      _measurementUnits = _mainProvider.measurementUnits;
-      _landTenures = _mainProvider.landTenures;
+      _allDepartments = await departmentService.loadDepartments();
+      _measurementUnits = await measurementUnitService.loadMeasurementUnits();
+      _landTenures = await landTenureService.loadLandTenures();
       _filteredDepartments = List.from(_allDepartments);
       _status = ChooseFarmLocationScreenStateEnum.loaded;
     } catch (error) {
@@ -146,13 +196,7 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
 
   Future<bool> saveFarm(String uuid) async {
     try {
-      if (selectedLocation == null ||
-          farmNameController.text.isEmpty ||
-          farmPlantingAreaController.text.isEmpty ||
-          measurementUnit == null ||
-          farmTenure == null) {
-        _status = ChooseFarmLocationScreenStateEnum.validateError;
-        notifyListeners();
+      if (!validateForm()) {
         return false;
       }
 
@@ -165,11 +209,13 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
         return false;
       }
 
+      selectedDepartment ??= _allDepartments.first;
+
       final farm = FarmInsert(
         latitude: selectedLocation!.latitude,
         longitude: selectedLocation!.longitude,
-        name: farmNameController.text,
-        plantingArea: double.parse(farmPlantingAreaController.text),
+        name: farmNameValidator.controller.text,
+        plantingArea: double.parse(farmAreaValidator.controller.text),
         measurementUnitId: measurementUnit!,
         landTenureId: farmTenure!,
         departmentId: selectedDepartment?.departmentId,
@@ -220,14 +266,5 @@ class ChooseFarmLocationScreenProvider extends ChangeNotifier {
     } catch (e) {
       return false;
     }
-  }
-
-  void setFarmAreaMaxLimit(MeasurementUnitModel unit) {
-    if (unit.abbreviation == 'HA') {
-      maxAreaLimit = MAX_HECTARE_AREA;
-    } else {
-      maxAreaLimit = MAX_BLOCK_AREA;
-    }
-    notifyListeners();
   }
 }

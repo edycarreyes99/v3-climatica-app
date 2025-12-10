@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
-import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
-import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
-import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
@@ -37,9 +34,6 @@ class MainProvider extends ChangeNotifier {
   List<LivestockModel> userLivestock = [];
   List<PastureModel> userPasture = [];
   List<CountryServiceModel> serviceList = [];
-  List<DepartmentModel> departments = [];
-  List<MeasurementUnitModel> measurementUnits = [];
-  List<LandTenureModel> landTenures = [];
 
   Future<void> loadInitialData() async {
     status = LoadingStatusEnum.loading;
@@ -55,12 +49,6 @@ class MainProvider extends ChangeNotifier {
       );
       userPasture = await pastureService.loadUserPasture(userModel.userId);
       serviceList = await serviceService.loadCountryService();
-
-      departments = await departmentService.loadDepartments();
-
-      measurementUnits = await measurementUnitsService.loadMeasurementUnits();
-
-      landTenures = await landTenuresService.loadLandTenures();
 
       status = LoadingStatusEnum.loaded;
     } catch (_) {

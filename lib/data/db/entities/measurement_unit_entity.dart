@@ -3,7 +3,7 @@ import 'package:floor/floor.dart';
 @Entity(tableName: 'MeasurementUnit')
 class MeasurementUnitEntity {
   @PrimaryKey(autoGenerate: true)
-  final int? measurementUnitId;
+  final int measurementUnitId;
 
   final String name;
   final String description;
@@ -13,7 +13,7 @@ class MeasurementUnitEntity {
   final bool? weather;
 
   MeasurementUnitEntity({
-    this.measurementUnitId,
+    required this.measurementUnitId,
     required this.name,
     required this.description,
     required this.abbreviation,
