@@ -396,16 +396,16 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                 padding: const EdgeInsets.all(15),
                 child: ElevatedButton(
                   onPressed: () => _attemptSave(
-                    l10n.savingFarmText,
-                    l10n.farmSavedTitle,
-                    l10n.farmSavedMessage,
+                    l10n.saving,
+                    l10n.notification,
+                    l10n.recordSavedSuccessfully,
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.colorScheme.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: Text(
-                    l10n.chooseFarmSaveFarmButtonText,
+                    l10n.save,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: theme.colorScheme.onPrimary,
                       fontWeight: FontWeight.w600,

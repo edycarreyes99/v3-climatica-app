@@ -15,6 +15,8 @@
   "warning": "Warning",
   "save": "Save",
   "confirm": "Confirm",
+  "saving": "Saving...",
+  "notification": "Notification",
 
   "retry": "Retry",
   "exit": "Exit",
@@ -141,14 +143,10 @@
   "chooseFarmLandTenureOwned": "Owned",
   "chooseFarmLandTenureRented": "Rented",
   "chooseFarmLandTenureBorrowed": "Borrowed",
-  "chooseFarmSaveFarmButtonText": "Save Farm",
   "chooseFarmSelectedLocation": "Selected Location:",
   "farmInfo": "Farm Information",
   "newFarmTitle": "New farm",
-  "savingFarmText": "Saving farm...",
   "searchDepartmentHintInputText": "Search department...",
-  "farmSavedTitle": "Farm saved",
-  "farmSavedMessage": "Farm saved correctly",
 
   "alertScreenTitle": "Early warnings",
 
