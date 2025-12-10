@@ -189,6 +189,11 @@
   "manageUserInfoImageTooLargeTitle": "File too large",
   "manageUserInfoImageTooLargeMessage": "File size should be lower than or equal to {maxSize} MB.",
   "manageUserInfoGallery": "Choose from Gallery",
-  "manageUserInfoCamera": "Take photo from Camera"
-  
+  "manageUserInfoCamera": "Take photo from Camera",
+  "manageUserInfoEmailLabel": "Email",
+  "manageUserInfoEmailHintText": "Enter your email",
+  "manageUserInfoDpiLabel": "DPI",
+  "manageUserInfoDpiHintText": "Enter your DPI",
+  "manageUserInfoInvalidEmail": "Invalid email",
+  "manageUserInfoInvalidDpi": "Invalid DPI"
 }

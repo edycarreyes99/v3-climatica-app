@@ -68,10 +68,11 @@ class AuthService {
   }
 
   Future<bool> saveUserSession({required SessionModel sessionModel}) async {
-    // Build User Entity
+
     final UserEntity newUser = UserEntity(
       userId: sessionModel.userId,
-      name: sessionModel.name,
+      firstName: sessionModel.firstName,
+      lastName: sessionModel.lastName,
       phoneNumber: sessionModel.phoneNumber,
       userTypeId: sessionModel.userTypeId,
       userStateId: UserStatusEnum.verification.value,
@@ -79,6 +80,13 @@ class AuthService {
       languageId: sessionModel.languageId,
       languageCode: sessionModel.languageCode,
       status: true,
+      gender: null,
+      birthDate: null,
+      departmentId: null,
+      email: null,
+      dpi: null,
+      profileImageUrl: null,
+      needsSync: false,
     );
 
     // Save user locally
@@ -99,7 +107,6 @@ class AuthService {
     }).toList();
     await countryServiceRepository.syncContryService(countryServices);
 
-    // Return Session Model
     return true;
   }
 }

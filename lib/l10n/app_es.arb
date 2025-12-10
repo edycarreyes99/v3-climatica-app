@@ -189,5 +189,11 @@
   "manageUserInfoImageTooLargeTitle": "Archivo demasiado grande",
   "manageUserInfoImageTooLargeMessage": "El tamaño del archivo debe ser menor o igual a {maxSize} MB.",
   "manageUserInfoGallery": "Escoger de la galería",
-  "manageUserInfoCamera": "Tomar foto desde la cámara"
+  "manageUserInfoCamera": "Tomar foto desde la cámara",
+  "manageUserInfoEmailLabel": "Correo Electrónico",
+  "manageUserInfoEmailHintText": "Ingrese su correo electrónico",
+  "manageUserInfoDpiLabel": "DPI",
+  "manageUserInfoDpiHintText": "Ingrese su DPI",
+  "manageUserInfoInvalidEmail": "Correo electrónico no válido",
+  "manageUserInfoInvalidDpi": "DPI no válido"
 }

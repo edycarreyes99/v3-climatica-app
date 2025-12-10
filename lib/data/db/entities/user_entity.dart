@@ -4,26 +4,29 @@ import 'package:floor/floor.dart';
 class UserEntity {
   @primaryKey
   final int userId;
-  
-  final String name;
 
+  final String firstName;
+  final String lastName;
   final String phoneNumber;
-
   final int userTypeId;
-
   final int userStateId;
-
   final int userOnboardingState;
-
   final int languageId;
-
   final String languageCode;
-
   final bool status;
+
+  final String? gender;
+  final String? birthDate;
+  final int? departmentId;
+  final String? email;
+  final String? dpi;
+  final String? profileImageUrl;
+  final bool needsSync;
 
   UserEntity({
     required this.userId,
-    required this.name,
+    required this.firstName,
+    required this.lastName,
     required this.phoneNumber,
     required this.userTypeId,
     required this.userStateId,
@@ -31,5 +34,12 @@ class UserEntity {
     required this.languageId,
     required this.languageCode,
     required this.status,
+    this.gender,
+    this.birthDate,
+    this.departmentId,
+    this.email,
+    this.dpi,
+    this.profileImageUrl,
+    this.needsSync = false,
   });
 }

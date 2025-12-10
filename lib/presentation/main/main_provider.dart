@@ -43,7 +43,7 @@ class MainProvider extends ChangeNotifier {
 
     try {
       UserModel userModel = await userService.getUser();
-      userName = userModel.name;
+      userName = '${userModel.firstName} ${userModel.lastName}';
 
       userCrop = await cropService.loadUserCrop(userModel.userId);
       userLivestock = await livestockService.loadUserLivestock(

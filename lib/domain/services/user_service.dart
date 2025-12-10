@@ -1,3 +1,8 @@
+import 'dart:io';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
+import 'package:v3_climatica_app/core/enums/gender_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
@@ -33,14 +38,22 @@ class UserService {
   /// Retrieves the onboarding state of the authenticated user.
   Future<UserModel> getUser() async {
     final userId = authPreferences.getUserId();
+    if (userId == null) throw Exception("User ID not found");
 
-    UserEntity userEntity = (await userRepository.getById(userId!))!;
+    UserEntity userEntity = (await userRepository.getById(userId))!;
 
     return UserModel(
       userId: userEntity.userId,
-      name: userEntity.name,
+      firstName: userEntity.firstName,
+      lastName: userEntity.lastName,
       userOnboardingState: userEntity.userOnboardingState,
       userTypeId: userEntity.userTypeId,
+      gender: GenderEnum.fromValue(userEntity.gender),
+      birthDate: userEntity.birthDate,
+      departmentId: userEntity.departmentId,
+      email: userEntity.email,
+      dpi: userEntity.dpi,
+      profileImageUrl: userEntity.profileImageUrl,
     );
   }
 
@@ -52,8 +65,122 @@ class UserService {
     return await userRepository.getUserOnboardingState(userId);
   }
 
-  /// Syncs modified user information to the server.
-  /// If success, marks the user as not modified locally.
+  Future<File> _compressImage(File file) async {
+    final dir = await getTemporaryDirectory();
+    final targetPath = p.join(
+      dir.path,
+      "temp_${DateTime.now().millisecondsSinceEpoch}.jpg",
+    );
+
+    var result = await FlutterImageCompress.compressAndGetFile(
+      file.absolute.path,
+      targetPath,
+      quality: 85,
+      format: CompressFormat.jpeg,
+    );
+    return File(result!.path);
+  }
+
+  Future<String?> _saveImageToDisk(File image) async {
+    try {
+      final directory = await getApplicationDocumentsDirectory();
+      final extension = p.extension(image.path);
+      final fileName =
+          'profile_offline_${authPreferences.getUserId()}_${DateTime.now().millisecondsSinceEpoch}$extension';
+      final savedImage = await image.copy(p.join(directory.path, fileName));
+      return savedImage.path;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<void> saveUserLocally(
+    UserModel userModel, {
+    File? imageFile,
+    String? cdnUrl,
+    required bool needsSync,
+  }) async {
+    String? finalImagePath = userModel.profileImageUrl;
+
+    if (cdnUrl != null) {
+      finalImagePath = cdnUrl;
+    } else if (imageFile != null) {
+      if (!imageFile.path.startsWith('http')) {
+        finalImagePath = await _saveImageToDisk(imageFile);
+      }
+    }
+
+    final currentUserEntity = await userRepository.getById(userModel.userId);
+    if (currentUserEntity == null) return;
+
+    final updatedEntity = UserEntity(
+      userId: currentUserEntity.userId,
+      firstName: userModel.firstName,
+      lastName: userModel.lastName,
+      gender: userModel.gender?.value,
+      birthDate: userModel.birthDate,
+      departmentId: userModel.departmentId,
+      email: userModel.email,
+      dpi: userModel.dpi,
+      profileImageUrl: finalImagePath,
+      needsSync: needsSync,
+      phoneNumber: currentUserEntity.phoneNumber,
+      userTypeId: currentUserEntity.userTypeId,
+      userStateId: currentUserEntity.userStateId,
+      userOnboardingState: currentUserEntity.userOnboardingState,
+      languageId: currentUserEntity.languageId,
+      languageCode: currentUserEntity.languageCode,
+      status: currentUserEntity.status,
+    );
+
+    await userRepository.updateProfile(updatedEntity);
+  }
+
+  Future<bool> updateProfile(UserModel userModel, {File? image}) async {
+    final isOnline = await NetworkUtil.hasConnection();
+
+    if (!isOnline) {
+      await saveUserLocally(userModel, imageFile: image, needsSync: true);
+      return true;
+    }
+
+    try {
+      String? finalCdnUrl = userModel.profileImageUrl;
+
+      if (image != null) {
+        File compressedImage = await _compressImage(image);
+        String? uploadedUrl = await userController.uploadImageToCdn(
+          compressedImage,
+        );
+
+        if (uploadedUrl != null) {
+          finalCdnUrl = uploadedUrl;
+        } else {
+          throw Exception("Failed to upload image to CDN");
+        }
+      }
+
+      final response = await userController.updateProfile(
+        firstName: userModel.firstName,
+        lastName: userModel.lastName,
+        gender: userModel.gender?.value,
+        birthDate: userModel.birthDate,
+        departmentId: userModel.departmentId,
+        email: userModel.email,
+        dpi: userModel.dpi,
+        profileImageUrl: finalCdnUrl,
+      );
+
+      if (response.success) {
+        await saveUserLocally(userModel, cdnUrl: finalCdnUrl, needsSync: false);
+        return true;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
   Future<bool> updateUserInformation(
     int userTypeId,
     int userOnboardingState,
