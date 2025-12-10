@@ -70,10 +70,9 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   void _setDefaultSelections() {
     if (!mounted) return;
     if (provider.measurementUnits.isNotEmpty) {
-      final exists =
-          provider.measurementUnit != null &&
+      final exists = provider.measurementUnit != null &&
           provider.measurementUnits.any(
-            (u) => u.measurementUnitId == provider.measurementUnit,
+                (u) => u.measurementUnitId == provider.measurementUnit,
           );
 
       if (!exists) {
@@ -83,10 +82,9 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
     }
 
     if (provider.landTenures.isNotEmpty) {
-      final exists =
-          provider.farmTenure != null &&
+      final exists = provider.farmTenure != null &&
           provider.landTenures.any(
-            (t) => t.landTenureId == provider.farmTenure,
+                (t) => t.landTenureId == provider.farmTenure,
           );
 
       if (!exists) {
@@ -171,10 +169,10 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   }
 
   void _saveFarm(
-    String savingText,
-    String savedTitle,
-    String savedMessage,
-  ) async {
+      String savingText,
+      String savedTitle,
+      String savedMessage,
+      ) async {
     final notif = locator<NotificationService>();
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -200,7 +198,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         if (widget.navigateToMainScreenOnSave) {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const MainScreen()),
-            (_) => false,
+                (_) => false,
           );
         } else {
           Navigator.of(context).pop(true);
@@ -276,9 +274,9 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                               RegExp(r'[0-9.]'),
                             ),
                             TextInputFormatter.withFunction((
-                              oldValue,
-                              newValue,
-                            ) {
+                                oldValue,
+                                newValue,
+                                ) {
                               final text = newValue.text;
                               if (text.isEmpty) return newValue;
                               if (RegExp(
@@ -302,10 +300,10 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                             initialSelectedValue: provider.measurementUnits
                                 .firstWhere(
                                   (element) =>
-                                      element.measurementUnitId ==
-                                      provider.measurementUnit,
-                                  orElse: () => provider.measurementUnits.first,
-                                ),
+                              element.measurementUnitId ==
+                                  provider.measurementUnit,
+                              orElse: () => provider.measurementUnits.first,
+                            ),
                             onSelectionChange: (value) {
                               provider.farmAreaValidator.controller.clear();
                               setState(() {
@@ -315,7 +313,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                             },
                             children: [
                               for (var measurementUnit
-                                  in provider.measurementUnits) ...{
+                              in provider.measurementUnits) ...{
                                 TabGroupButtonWidget<MeasurementUnitModel>(
                                   label: measurementUnit.name,
                                   value: measurementUnit,
@@ -334,8 +332,8 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                       ),
                       label: l10n.chooseFarmLandTenure,
                       initialSelectedValue: provider.landTenures.firstWhere(
-                        (element) =>
-                            element.landTenureId == provider.farmTenure,
+                            (element) =>
+                        element.landTenureId == provider.farmTenure,
                         orElse: () => provider.landTenures.first,
                       ),
                       onSelectionChange: (value) {
@@ -368,7 +366,17 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                     l10n.notification,
                     l10n.recordSavedSuccessfully,
                   ),
-                  child: Text(l10n.save),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  child: Text(
+                    l10n.save,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.onPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),
