@@ -11,7 +11,7 @@ import 'package:v3_climatica_app/presentation/phone_registration/phone_registrat
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/app_page.dart';
+import 'package:v3_climatica_app/presentation/shared/app_page.dart';
 
 class PhoneRegistrationScreen extends StatefulWidget {
   const PhoneRegistrationScreen({super.key});
@@ -124,15 +124,15 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.sm),
             SvgPicture.asset(
               AppSvg.bannerApp,
               width: MediaQuery.of(context).size.width * 0.6,
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpacing.lg),
 
             SvgPicture.asset(AppSvg.phoneRegistration, height: 100),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.sm),
 
             Builder(
               builder: (context) {
@@ -143,7 +143,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                 );
               },
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.md),
 
             Align(
               alignment: Alignment.centerLeft,

@@ -1,12 +1,6 @@
-import 'package:flutter/material.dart';
-
 class AppSpacing {
 
-  //page spacing
-  static const page = EdgeInsets.all(24);
-  static const pageSmall = EdgeInsets.all(16);
-
-  // Base = 8
+  static const double xxs = 6.0;   // 1 * base
   static const double xs = 8.0;   // 1 * base
   static const double sm = 16.0;  // 2 * base
   static const double md = 24.0;  // 3 * base

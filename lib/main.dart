@@ -42,10 +42,9 @@ class _MyAppState extends State<MyApp> {
           debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: localeProvider.locale, // ← SE ACTUALIZA AUTOMÁTICAMENTE
+          locale: localeProvider.locale,
           theme: AppTheme.lightTheme(),
-          darkTheme: AppTheme.darkTheme(),
-          themeMode: ThemeMode.system,
+          themeMode: ThemeMode.light,
           home: const SplashScreen(),
           routes: {
             '/onboarding': (context) => const OnboardingScreen(),

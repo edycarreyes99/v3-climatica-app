@@ -9,6 +9,9 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
+import 'package:v3_climatica_app/presentation/shared/app_page.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
   const ChooseUserTypeScreen({super.key});
@@ -84,8 +87,11 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
       animation: provider,
       builder: (context, _) {
         if (provider.isLoading && provider.userList.isEmpty) {
-          return Scaffold(
-            body: Center(
+          return AppPage(
+            center: true,
+            scroll: false,
+            padding: EdgeInsets.zero,
+            child: Center(
               child: CircularProgressIndicator(color: colorScheme.primary),
             ),
           );
@@ -93,36 +99,33 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
 
         final userTypes = provider.userList;
 
-        return Scaffold(
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(15, 60, 15, 0),
+        return AppPage(
+          scroll: false,
+          safeArea: true,
+          child: ListView(
+            physics: const NeverScrollableScrollPhysics(),
             children: [
-              SvgPicture.asset(AppSvg.bannerApp, width: 240),
-              const SizedBox(height: 20),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 45.0),
-                child: Text(
-                  l10n.chooseUserTypeKeepSafeCrops,
-                  textAlign: TextAlign.center,
-                  style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.primary,
-                  ),
-                ),
+              const SizedBox(height: AppSpacing.sm),
+              SvgPicture.asset(
+                AppSvg.bannerApp,
+                width: MediaQuery.of(context).size.width * 0.6,
               ),
 
-              Padding(
-                padding: const EdgeInsets.only(top: 25, bottom: 8),
-                child: Text(
-                  l10n.chooseUserTypeChooseIdentificationUserType,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.primary,
-                  ),
+              Text(
+                l10n.chooseUserTypeKeepSafeCrops,
+                textAlign: TextAlign.center,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.chooseUserTypeChooseIdentificationUserType,
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               for (var userType in userTypes) ...{
                 InkWell(
                   onTap: () async {
@@ -145,7 +148,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.grey[100],
+                      color:  AppColors.cardColor,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: colorScheme.primary, width: 2),
                     ),
@@ -181,8 +184,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                                 Text(
                                   userType.name,
                                   style: textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.bold
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -201,21 +203,20 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.xs),
               },
-
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 l10n.chooseUserTypeIfYouHaveAnyProblem,
                 textAlign: TextAlign.center,
                 style: textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.blueGrey,
+                  color: AppColors.muted,
                 ),
               ),
 
               const Padding(
-                padding: EdgeInsets.only(top: 100.0),
+                padding: EdgeInsets.only(top: AppSpacing.xxl),
                 child: PrivacyPolicyWidget(),
               ),
             ],

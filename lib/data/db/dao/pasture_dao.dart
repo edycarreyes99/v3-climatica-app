@@ -16,7 +16,7 @@ abstract class PastureDao {
     await insertAll(list);
   }
 
-  @Query('SELECT * FROM Pasture ORDER BY id ASC')
+  @Query('SELECT * FROM Pasture ORDER BY pastureId ASC')
   Future<List<PastureEntity>> getAll();
 
   @Query('''

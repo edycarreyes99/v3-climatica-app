@@ -1,11 +1,11 @@
-import 'dart:io';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:v3_climatica_app/core/utils/repair_svg_util.dart';
 
 class CachedImageWidget extends StatefulWidget {
@@ -31,7 +31,8 @@ class CachedImageWidget extends StatefulWidget {
 }
 
 class _CachedImageWidgetState extends State<CachedImageWidget> {
-  late final Future<File?> _svgFuture;
+  Future<File?>? _svgFuture;
+  Future<File?>? _imgFuture;
 
   bool get isSvg => widget.path.toLowerCase().endsWith(".svg");
   bool get isUrl => widget.path.startsWith("http");
@@ -41,8 +42,26 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
   @override
   void initState() {
     super.initState();
-    if (isSvg && isUrl) {
+    _primeFutures();
+  }
+
+  @override
+  void didUpdateWidget(covariant CachedImageWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.path != widget.path) {
+      _primeFutures();
+    }
+  }
+
+  void _primeFutures() {
+    _svgFuture = null;
+    _imgFuture = null;
+
+    if (isUrl && isSvg) {
       _svgFuture = _createFixedSvg(widget.path);
+    } else if (isUrl) {
+      _imgFuture = _cacheImage(widget.path);
     }
   }
 
@@ -61,8 +80,9 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
     Widget image;
 
     if (isSvg && isUrl) {
+      final future = _svgFuture; // debe existir si isSvg && isUrl
       image = FutureBuilder<File?>(
-        future: _svgFuture,
+        future: future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return shimmer;
@@ -82,8 +102,9 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
         },
       );
     } else if (isUrl) {
+      final future = _imgFuture; // debe existir si isUrl
       image = FutureBuilder<File?>(
-        future: _cacheImage(widget.path),
+        future: future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return shimmer;
@@ -98,6 +119,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
             width: widget.width,
             height: widget.height,
             fit: widget.fit,
+            gaplessPlayback: true, // ✅ reduce “flash” al repintar
           );
         },
       );
@@ -118,6 +140,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
         width: widget.width,
         height: widget.height,
         fit: widget.fit,
+        gaplessPlayback: true,
       );
     } else if (isAsset) {
       image = Image.asset(
@@ -138,6 +161,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
   }
 
   Future<File?> _cacheImage(String url) async {
+    HttpClient? httpClient;
     try {
       final dir = await getApplicationDocumentsDirectory();
       final imagesDir = Directory('${dir.path}/img_cache');
@@ -149,13 +173,12 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
       final fileName = '${base64Url.encode(utf8.encode(url))}.img';
       final file = File('${imagesDir.path}/$fileName');
 
-      // Si ya existe y tiene data, úsalo
+      // ✅ Si ya existe, devolvemos sin volver a “descargar”
       if (file.existsSync() && file.lengthSync() > 20) {
         return file;
       }
 
-      final httpClient = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 5);
+      httpClient = HttpClient()..connectionTimeout = const Duration(seconds: 5);
 
       final req = await httpClient.getUrl(Uri.parse(url));
       final res = await req.close();
@@ -163,24 +186,26 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
       if (res.statusCode != 200) return null;
 
       final bytes = await consolidateHttpClientResponseBytes(res);
-
       if (bytes.isEmpty) return null;
 
-      await file.writeAsBytes(bytes);
-
+      await file.writeAsBytes(bytes, flush: true);
       return file;
     } catch (_) {
       return null;
+    } finally {
+      httpClient?.close(force: true);
     }
   }
 
   Future<File?> _createFixedSvg(String url) async {
+    HttpClient? httpClient;
     try {
       final dir = await getApplicationDocumentsDirectory();
       final svgsDir = Directory('${dir.path}/svg_cache');
       if (!svgsDir.existsSync()) {
         svgsDir.createSync(recursive: true);
       }
+
       final fileName = '${base64Url.encode(utf8.encode(url))}.svg';
       final file = File('${svgsDir.path}/$fileName');
 
@@ -188,8 +213,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
         return file;
       }
 
-      final httpClient = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 5);
+      httpClient = HttpClient()..connectionTimeout = const Duration(seconds: 5);
 
       final req = await httpClient.getUrl(Uri.parse(url));
       final res = await req.close();
@@ -200,11 +224,12 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
       if (svgString.trim().isEmpty) return null;
 
       final fixedSvg = repairSvgString(svgString);
-
-      await file.writeAsString(fixedSvg);
+      await file.writeAsString(fixedSvg, flush: true);
       return file;
     } catch (_) {
       return null;
+    } finally {
+      httpClient?.close(force: true);
     }
   }
 

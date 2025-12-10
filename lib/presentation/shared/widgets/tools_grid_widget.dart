@@ -13,7 +13,7 @@ class ToolsGridWidget extends StatelessWidget {
   const ToolsGridWidget({super.key, required this.services, this.onTap});
 
   static const double _gap = 12;
-  static const double _cardHeight = 76;
+  static const double _cardHeight = 92;
   static const double _iconSize = 40;
   static const EdgeInsets _cardPadding = EdgeInsets.all(14);
 
@@ -44,51 +44,37 @@ class ToolsGridWidget extends StatelessWidget {
       case AppServiceKey.forecast:
         return Text(
           l10n.toolsForecastWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+           style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.earlyAlerts:
         return Text(
           l10n.toolsEarlyAlertsWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+           style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.sowingCalendar:
         return Text(
           l10n.toolsSowingCalendarWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.library:
         return Text(
           l10n.toolsLibraryWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.soilDescriptor:
         return Text(
           l10n.toolsSoilDescriptorWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.climateMap:
         return Text(
           l10n.toolsClimateMapWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.riskScore:
         return Text(
           l10n.toolsRiskScoreWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
     }
   }

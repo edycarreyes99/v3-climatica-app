@@ -12,7 +12,7 @@ import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/app_page.dart';
+import 'package:v3_climatica_app/presentation/shared/app_page.dart';
 
 class CodeVerificationScreen extends StatefulWidget {
   final String countryCode;
@@ -173,15 +173,15 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const SizedBox(height: AppSpacing.xxl),
+          const SizedBox(height: AppSpacing.sm),
           SvgPicture.asset(
             AppSvg.bannerApp,
             width: MediaQuery.of(context).size.width * 0.6,
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: AppSpacing.xl),
 
           SvgPicture.asset(AppSvg.smsCodeVerification, width: 80),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.md),
 
           Text(
             l10n.codeVerificationTitle,
@@ -190,14 +190,14 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
 
           Text(
             l10n.codeVerificationSubtitle,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.lg),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -235,10 +235,10 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.sm),
 
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
             child: ValueListenableBuilder<int>(
               valueListenable: provider.resendCountdown,
               builder: (_, secondsLeft, __) {
@@ -256,7 +256,6 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                     Text(
                       l10n.codeVerificationNoCode,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.muted,
                       ),
                     ),
                     GestureDetector(
@@ -288,7 +287,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
 
           if (_errorText != null)
             Padding(
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: AppSpacing.xxs),
               child: Text(
                 _errorText!,
                 style: const TextStyle(
@@ -299,7 +298,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
               ),
             ),
 
-          const SizedBox(height: 40),
+          const SizedBox(height: AppSpacing.xl),
 
           SizedBox(
             width: double.infinity,
@@ -320,7 +319,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.md),
 
           GestureDetector(
             onTap: () => Navigator.pop(context),
