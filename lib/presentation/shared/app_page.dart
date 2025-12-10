@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/custom_bar_widget.dart';
 
 class AppPage extends StatelessWidget {
   const AppPage({
     super.key,
     required this.child,
-    this.appBar,
     this.drawer,
     this.endDrawer,
     this.bottomNavigationBar,
@@ -20,10 +20,13 @@ class AppPage extends StatelessWidget {
     this.footer,
     this.footerPadding,
     this.footerHeight = AppDimens.footerHeight,
+
+    this.showAppBar = false,
+    this.appBarTitle,
+    this.customAppBar,
   });
 
   final Widget child;
-  final PreferredSizeWidget? appBar;
 
   final Widget? drawer;
   final Widget? endDrawer;
@@ -44,8 +47,18 @@ class AppPage extends StatelessWidget {
   final EdgeInsets? footerPadding;
   final double footerHeight;
 
+  final bool showAppBar;
+  final String? appBarTitle;
+  final PreferredSizeWidget? customAppBar;
+
   @override
   Widget build(BuildContext context) {
+    final PreferredSizeWidget? resolvedAppBar =
+        customAppBar ??
+        (showAppBar && (appBarTitle?.isNotEmpty ?? false)
+            ? CustomAppBar(title: appBarTitle!)
+            : null);
+
     Widget content = Padding(
       padding: padding,
       child: center ? Center(child: child) : child,
@@ -70,7 +83,7 @@ class AppPage extends StatelessWidget {
         backgroundColor:
             backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
         resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-        appBar: appBar,
+        appBar: resolvedAppBar,
         drawer: drawer,
         endDrawer: endDrawer,
         bottomNavigationBar: bottomNavigationBar,
@@ -103,7 +116,7 @@ class AppPage extends StatelessWidget {
       backgroundColor:
           backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      appBar: appBar,
+      appBar: resolvedAppBar,
       drawer: drawer,
       endDrawer: endDrawer,
       bottomNavigationBar: bottomNavigationBar,
