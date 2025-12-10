@@ -11,7 +11,7 @@ import 'package:v3_climatica_app/presentation/phone_registration/phone_registrat
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/shared/app_page.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class PhoneRegistrationScreen extends StatefulWidget {
   const PhoneRegistrationScreen({super.key});
@@ -108,14 +108,14 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
 
     if (provider.status == PhoneRegistrationStatus.loadingCountry &&
         provider.countries.isEmpty) {
-      return const AppPage(
+      return const AppPageWidget(
         center: true,
         scroll: false,
         child: CircularProgressIndicator(),
       );
     }
 
-    return AppPage(
+    return AppPageWidget(
       center: true,
       scroll: true,
       child: Form(

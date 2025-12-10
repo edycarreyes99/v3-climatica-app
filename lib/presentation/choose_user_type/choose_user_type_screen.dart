@@ -9,7 +9,7 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
-import 'package:v3_climatica_app/presentation/shared/app_page.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
@@ -87,7 +87,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
       animation: provider,
       builder: (context, _) {
         if (provider.isLoading && provider.userList.isEmpty) {
-          return AppPage(
+          return AppPageWidget(
             center: true,
             scroll: false,
             padding: EdgeInsets.zero,
@@ -99,7 +99,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
 
         final userTypes = provider.userList;
 
-        return AppPage(
+        return AppPageWidget(
           scroll: false,
           safeArea: true,
           child: ListView(

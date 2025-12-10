@@ -13,7 +13,7 @@ import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/presentation/shared/app_page.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class InterestScreen extends StatefulWidget {
   const InterestScreen({super.key});
@@ -121,7 +121,7 @@ class _InterestScreenState extends State<InterestScreen> {
     return AnimatedBuilder(
       animation: provider,
       builder: (_, __) {
-        return AppPage(
+        return AppPageWidget(
           scroll: false,
           footer: SizedBox(
             width: double.infinity,

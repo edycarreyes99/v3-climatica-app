@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/custom_bar_widget.dart';
 
-class AppPage extends StatelessWidget {
-  const AppPage({
+class AppPageWidget extends StatelessWidget {
+  const AppPageWidget({
     super.key,
     required this.child,
     this.drawer,
@@ -113,8 +113,7 @@ class AppPage extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor:
-          backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       appBar: resolvedAppBar,
       drawer: drawer,

@@ -12,7 +12,7 @@ import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
-import 'package:v3_climatica_app/presentation/shared/app_page.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class CodeVerificationScreen extends StatefulWidget {
   final String countryCode;
@@ -167,7 +167,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
     final theme = Theme.of(context);
     final provider = locator<CodeVerificationProvider>();
 
-    return AppPage(
+    return AppPageWidget(
       center: true,
       scroll: true,
       child: Column(
