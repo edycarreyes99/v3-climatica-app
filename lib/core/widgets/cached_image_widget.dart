@@ -80,7 +80,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
     Widget image;
 
     if (isSvg && isUrl) {
-      final future = _svgFuture; // debe existir si isSvg && isUrl
+      final future = _svgFuture;
       image = FutureBuilder<File?>(
         future: future,
         builder: (context, snapshot) {
@@ -102,7 +102,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
         },
       );
     } else if (isUrl) {
-      final future = _imgFuture; // debe existir si isUrl
+      final future = _imgFuture;
       image = FutureBuilder<File?>(
         future: future,
         builder: (context, snapshot) {
@@ -119,7 +119,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
             width: widget.width,
             height: widget.height,
             fit: widget.fit,
-            gaplessPlayback: true, // ✅ reduce “flash” al repintar
+            gaplessPlayback: true,
           );
         },
       );
