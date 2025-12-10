@@ -11,7 +11,8 @@ import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/app_page.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -50,6 +51,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => const ChooseUserTypeScreen()),
           );
+          return;
         }
 
         if (userOnboardingState == UserOnboardingStateEnum.interest.value) {
@@ -82,6 +84,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void onClickContinue() {
     final onboardingData = onboardingProvider.onboardingData;
+    if (onboardingData.isEmpty) return;
+
     if (_currentPage == onboardingData.length - 1) {
       onboardingProvider.skipOnboarding();
     } else {
@@ -106,12 +110,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
+    final screenH = MediaQuery.of(context).size.height;
+    final carouselHeight = (screenH * 0.58).clamp(420.0, 560.0);
+
     return AnimatedBuilder(
       animation: onboardingProvider,
       builder: (context, _) {
         if (onboardingProvider.isLoading &&
             onboardingProvider.onboardingData.isEmpty) {
-          return AppPage(
+          return AppPageWidget(
             center: true,
             scroll: false,
             padding: EdgeInsets.zero,
@@ -121,11 +128,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
         final onboardingData = onboardingProvider.onboardingData;
 
-        return AppPage(
+        return AppPageWidget(
           scroll: true,
           footer: SizedBox(
             width: double.infinity,
-            height: 58,
             child: ElevatedButton(
               onPressed: onClickContinue,
               child: Text(
@@ -137,13 +143,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           child: Column(
             children: [
-              const SizedBox(height: 24),
-
+              const SizedBox(height: AppSpacing.xxl),
               SvgPicture.asset(
                 AppSvg.bannerApp,
                 width: MediaQuery.of(context).size.width * 0.6,
               ),
-
               Align(
                 alignment: Alignment.centerRight,
                 child: IgnorePointer(
@@ -153,57 +157,65 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ? 0.0
                         : 1.0,
                     child: TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 0),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: () => onboardingProvider.skipOnboarding(),
                       child: Text(
                         l10n.onboardingOmit,
                         style: textTheme.bodyLarge?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: colorScheme.primary,
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.sm),
 
-              const SizedBox(height: 16),
-
-              CarouselWidget<Map<String, String>>(
-                controller: _pageController,
-                items: onboardingData,
-                onPageChanged: (i) => setState(() => _currentPage = i),
-                itemBuilder: (context, item, index) {
-                  final screenH = MediaQuery.of(context).size.height;
-                  final imageH = (screenH * 0.32).clamp(200.0, 280.0);
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CachedImageWidget(
-                        path: item['image']!,
-                        width: MediaQuery.of(context).size.width * 0.85,
-                        height: imageH,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        item['title']!,
-                        textAlign: TextAlign.center,
-                        style: textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        softWrap: true,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        item['description']!,
-                        textAlign: TextAlign.center,
-                        softWrap: true,
-                      ),
-                    ],
-                  );
-                },
+              SizedBox(
+                height: carouselHeight,
+                child: CarouselWidget<Map<String, String>>(
+                  controller: _pageController,
+                  items: onboardingData,
+                  onPageChanged: (i) => setState(() => _currentPage = i),
+                  itemBuilder: (context, item, index) {
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        final screenH = MediaQuery.of(context).size.height;
+                        final imageH = (screenH * 0.32).clamp(200.0, 280.0);
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CachedImageWidget(
+                              path: item['image']!,
+                              width: MediaQuery.of(context).size.width * 0.85,
+                              height: imageH,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              item['title']!,
+                              textAlign: TextAlign.center,
+                              style: textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              item['description']!,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ],
           ),
