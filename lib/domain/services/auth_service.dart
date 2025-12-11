@@ -87,6 +87,7 @@ class AuthService {
     await prefs.saveSession(sessionModel.token);
     await prefs.saveLocale(sessionModel.languageCode);
     await prefs.setUserId(sessionModel.userId);
+    await prefs.setCountryId(sessionModel.countryId);
 
     //Save user service country
     List<CountryServiceEntity> countryServices = sessionModel.countryServices.map((e) {

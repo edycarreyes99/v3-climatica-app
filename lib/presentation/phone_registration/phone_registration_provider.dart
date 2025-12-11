@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
-import 'package:v3_climatica_app/domain/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 enum PhoneRegistrationStatus {

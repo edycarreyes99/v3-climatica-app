@@ -17,6 +17,7 @@ class AppSvg {
   static const bannerApp = 'assets/svg/banner_app.svg';
   static const phoneRegistration = 'assets/svg/phone_registration.svg';
   static const smsCodeVerification = 'assets/svg/sms.svg';
+  static const successIllustration = 'assets/svg/success.svg';
   static const climaticaMap = 'assets/svg/climate_map.svg';
   static const descriptionSoil = 'assets/svg/description_soil.svg';
   static const earlyWarnings = 'assets/svg/early_warnings.svg';
@@ -25,5 +26,5 @@ class AppSvg {
   static const riskScore = 'assets/svg/risk_score.svg';
   static const sowingCalendar = 'assets/svg/sowing_calendar.svg';
   static const interestRequired = 'assets/svg/interest_required.svg';
-  
+  static const location = 'assets/svg/location.svg';
 }
