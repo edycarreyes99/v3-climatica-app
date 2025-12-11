@@ -16,17 +16,28 @@ class SearchableDropdown<T> extends FormField<T> {
     ValueChanged<T?>? onSelected,
     String? label,
     String? hintText,
+    String? errorText,
     Icon? leadingIcon,
     TextStyle? labelTextStyle,
     Color fillColor = Colors.white,
-    double borderRadius = 15.0,
-    double spacing = 6,
+    double borderRadius = AppSpacing.searchableDropdownBorderRadius,
+    double spacing = AppSpacing.searchableDropdownLabelSpacing,
     bool isSearchable = true,
     double menuHeight = 200.0,
   }) : super(
     autovalidateMode: AutovalidateMode.onUserInteraction,
     validator: (value) {
       if (fieldValidator != null) {
+        if (value != null) {
+          try {
+            final entry = entries.firstWhere((e) => e.value == value);
+            fieldValidator.controller.text = entry.label;
+          } catch (e) {
+            fieldValidator.controller.text = value.toString();
+          }
+        } else {
+          fieldValidator.controller.clear();
+        }
         fieldValidator.validateField();
         return fieldValidator.isValid ? null : fieldValidator.error;
       }
@@ -37,12 +48,14 @@ class SearchableDropdown<T> extends FormField<T> {
         builder: (context, constraints) {
           final theme = Theme.of(context);
           final l10n = AppLocalizations.of(context)!;
-
-          final effectiveController = fieldValidator?.controller ?? controller;
-          final hasExternalError = fieldValidator?.error != null;
-          final displayErrorText = fieldValidator?.error ?? state.errorText;
-
           final dropdownWidth = constraints.biggest.width;
+
+          final effectiveController =
+              fieldValidator?.controller ?? controller;
+
+          final hasExternalError = fieldValidator?.error != null;
+          final displayErrorText =
+              fieldValidator?.error ?? errorText ?? state.errorText;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,8 +63,7 @@ class SearchableDropdown<T> extends FormField<T> {
               if (label != null && label.isNotEmpty) ...[
                 Text(
                   label,
-                  style:
-                  labelTextStyle ??
+                  style: labelTextStyle ??
                       theme.textTheme.titleMedium?.copyWith(
                         color: theme.primaryColor,
                       ),
@@ -67,13 +79,12 @@ class SearchableDropdown<T> extends FormField<T> {
                 leadingIcon: leadingIcon,
                 hintText: hintText ?? l10n.selectAnOption,
                 inputDecorationTheme: InputDecorationTheme(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal:
-                    AppSpacing.searchableDropdownHorizontalPadding,
-                    vertical: AppSpacing.searchableDropdownVerticalPadding,
-                  ),
                   filled: true,
                   fillColor: fillColor,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.textFieldVerticalPadding,
+                    horizontal: AppSpacing.textFieldHorizontalPadding,
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(borderRadius),
                     borderSide: BorderSide(
@@ -121,7 +132,6 @@ class SearchableDropdown<T> extends FormField<T> {
                 dropdownMenuEntries: entries,
                 onSelected: (value) {
                   state.didChange(value);
-                  fieldValidator?.clearIfValid();
                   onSelected?.call(value);
                 },
               ),
@@ -135,7 +145,7 @@ class SearchableDropdown<T> extends FormField<T> {
                     displayErrorText,
                     style: TextStyle(
                       color: theme.colorScheme.error,
-                      fontSize: 12,
+                      fontSize: 12.5,
                     ),
                   ),
                 ),

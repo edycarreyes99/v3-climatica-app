@@ -1,11 +1,13 @@
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/gender_enum.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
+import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
+import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 
 enum UpdateUserInfoState {
   idle,
@@ -13,6 +15,7 @@ enum UpdateUserInfoState {
   loaded,
   success,
   successOffline,
+  validateError,
   error,
 }
 
@@ -21,36 +24,60 @@ class UpdateUserInfoScreenProvider extends ChangeNotifier {
 
   UpdateUserInfoState get status => _status;
 
-  final MainProvider _mainProvider = locator<MainProvider>();
+  final DepartmentService _departmentService = locator<DepartmentService>();
   final UserService _userService = locator<UserService>();
 
-  final TextEditingController firstNameController = TextEditingController();
-  final TextEditingController lastNameController = TextEditingController();
-  final TextEditingController birthDayController = TextEditingController();
+  late TextFieldValidator firstNameValidator;
+  late TextFieldValidator lastNameValidator;
+  late TextFieldValidator birthDayValidator;
+  late TextFieldValidator emailValidator;
+  late TextFieldValidator dpiValidator;
+  late TextFieldValidator genreValidator;
+  late TextFieldValidator departmentValidator;
+
   final TextEditingController departmentController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController dpiController = TextEditingController();
 
   GenderEnum? selectedGender;
-
   File? profileImage;
   List<DepartmentModel> departments = [];
   bool isGlobalUser = false;
   UserModel? currentUser;
-
   int? _departmentIdValue;
 
   int? get departmentIdValue => _departmentIdValue;
 
-  @override
-  void dispose() {
-    firstNameController.dispose();
-    lastNameController.dispose();
-    birthDayController.dispose();
-    departmentController.dispose();
-    emailController.dispose();
-    dpiController.dispose();
-    super.dispose();
+  void configureValidators({
+    required String requiredFieldMessage,
+    required String invalidEmailMessage,
+    required String invalidDpiMessage,
+  }) {
+    firstNameValidator = TextFieldValidator(
+      emptyMessage: requiredFieldMessage,
+      minLength: 1,
+    );
+
+    lastNameValidator = TextFieldValidator(
+      emptyMessage: requiredFieldMessage,
+      minLength: 1,
+    );
+
+    birthDayValidator = TextFieldValidator(emptyMessage: requiredFieldMessage);
+
+    emailValidator = TextFieldValidator(
+      emptyMessage: requiredFieldMessage,
+      pattern: RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$'),
+      invalidMessage: invalidEmailMessage,
+    );
+
+    dpiValidator = TextFieldValidator(
+      emptyMessage: requiredFieldMessage,
+      pattern: RegExp(r'^[0-9]+$'),
+      invalidMessage: invalidDpiMessage,
+    );
+
+    genreValidator = TextFieldValidator(emptyMessage: requiredFieldMessage);
+
+    departmentValidator = TextFieldValidator(emptyMessage: requiredFieldMessage);
   }
 
   Future<void> loadInitialData() async {
@@ -58,17 +85,17 @@ class UpdateUserInfoScreenProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      departments = _mainProvider.departments;
+      departments = await _departmentService.loadDepartments();
       currentUser = await _userService.getUser();
 
       if (currentUser != null) {
         isGlobalUser = currentUser!.userTypeId == 1;
 
-        firstNameController.text = currentUser!.firstName;
-        lastNameController.text = currentUser!.lastName;
-        birthDayController.text = currentUser!.birthDate ?? '';
-        emailController.text = currentUser!.email ?? '';
-        dpiController.text = currentUser!.dpi ?? '';
+        firstNameValidator.controller.text = currentUser!.firstName;
+        lastNameValidator.controller.text = currentUser!.lastName;
+        birthDayValidator.controller.text = currentUser!.birthDate ?? '';
+        emailValidator.controller.text = currentUser!.email ?? '';
+        dpiValidator.controller.text = currentUser!.dpi ?? '';
 
         selectedGender = currentUser!.gender;
 
@@ -102,22 +129,58 @@ class UpdateUserInfoScreenProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool validateForm() {
+    bool isValid = true;
+
+    firstNameValidator.validateField();
+    if (!firstNameValidator.isValid) isValid = false;
+
+    lastNameValidator.validateField();
+    if (!lastNameValidator.isValid) isValid = false;
+
+    emailValidator.validateField();
+    if (!emailValidator.isValid) isValid = false;
+
+    birthDayValidator.validateField();
+    if (!birthDayValidator.isValid) isValid = false;
+
+    genreValidator.validateField();
+    if (!genreValidator.isValid) isValid = false;
+
+    departmentValidator.validateField();
+    if (!departmentValidator.isValid) isValid = false;
+
+    if (!isGlobalUser && dpiValidator.controller.text.isNotEmpty) {
+      dpiValidator.validateField();
+      if (!dpiValidator.isValid) isValid = false;
+    }
+
+    if (!isValid) {
+      _status = UpdateUserInfoState.validateError;
+      notifyListeners();
+    }
+
+    return isValid;
+  }
+
   Future<bool> saveUser() async {
+    if (!validateForm()) return false;
+
     _status = UpdateUserInfoState.loading;
     notifyListeners();
 
     try {
       final userToUpdate = UserModel(
         userId: currentUser!.userId,
-        firstName: firstNameController.text,
-        lastName: lastNameController.text,
+        firstName: firstNameValidator.controller.text,
+        lastName: lastNameValidator.controller.text,
         userTypeId: currentUser!.userTypeId,
         userOnboardingState: currentUser!.userOnboardingState,
         gender: selectedGender,
-        birthDate: birthDayController.text,
+        birthDate: birthDayValidator.controller.text,
         departmentId: _departmentIdValue,
-        email: emailController.text,
-        dpi: (!isGlobalUser) ? dpiController.text : null,
+        email: emailValidator.controller.text,
+        dpi: (!isGlobalUser) ? dpiValidator.controller.text : null,
         profileImageUrl: currentUser!.profileImageUrl,
       );
 
@@ -127,8 +190,8 @@ class UpdateUserInfoScreenProvider extends ChangeNotifier {
       );
 
       if (result) {
-        await _mainProvider.loadInitialData();
-
+        departments = await _departmentService.loadDepartments();
+        currentUser = await _userService.getUser();
         _status = UpdateUserInfoState.success;
         notifyListeners();
         return true;
@@ -142,5 +205,16 @@ class UpdateUserInfoScreenProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  @override
+  void dispose() {
+    firstNameValidator.dispose();
+    lastNameValidator.dispose();
+    birthDayValidator.dispose();
+    departmentController.dispose();
+    emailValidator.dispose();
+    dpiValidator.dispose();
+    super.dispose();
   }
 }
