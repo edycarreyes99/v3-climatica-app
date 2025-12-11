@@ -28,6 +28,21 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       centerTitle: false,
       toolbarHeight: 60,
+      automaticallyImplyLeading: false,
+      leadingWidth: 52,
+      leading: Builder(
+        builder: (context) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: IconButton(
+            icon: const Icon(Icons.menu),
+            tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
+      ),
+
       titleSpacing: 0,
       title: Row(
         children: [
@@ -39,9 +54,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
               style: theme.textTheme.titleSmall,
             ),
           ),
-
           const SizedBox(width: 12),
-
           Text(
             formattedDate,
             maxLines: 1,
@@ -52,6 +65,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         IconButton(
+          padding: const EdgeInsets.only(right: 8.0),
           icon: SvgPicture.asset(AppIcons.alert, height: 24, width: 24),
           onPressed: () {
             Navigator.push(

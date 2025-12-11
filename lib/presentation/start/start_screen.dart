@@ -7,6 +7,7 @@ import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class StartScreen extends StatefulWidget {
@@ -65,7 +66,7 @@ class StartScreenState extends State<StartScreen> {
 
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+                    horizontal: AppDimens.paddingBody,
                   ),
                   child: Text(
                     l10n.startScreenMyCropsLiveStockPastureTitle,
@@ -75,7 +76,7 @@ class StartScreenState extends State<StartScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.sm),
                 ListHorizontalWidget(items: items, onTap: (item) {}),
 
                 const SizedBox(height: AppSpacing.sm),
