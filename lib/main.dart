@@ -3,6 +3,7 @@ import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/database_viewer/database_viewer_screen.dart';
+
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
@@ -14,6 +15,7 @@ import 'locator.dart';
 import 'l10n/app_localizations.dart';
 import 'presentation/main/main_screen.dart';
 import 'presentation/sycn/sync_screen.dart';
+import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,6 +59,8 @@ class _MyAppState extends State<MyApp> {
             '/main': (context) => MainScreen(),
             '/databaseviewer': (context) => const DatabaseViewerScreen(),
             '/interest': (context) => const InterestScreen(),
+            '/chooseFarmLocation': (context) =>
+                ChooseFarmLocationScreen(showSuccessModal: true),
           },
         );
       },

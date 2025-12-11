@@ -6,7 +6,10 @@ import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
+import 'package:v3_climatica_app/domain/services/department_service.dart';
+import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
@@ -21,7 +24,11 @@ class MainProvider extends ChangeNotifier {
   final cropService = locator<CropService>();
   final livestockService = locator<LivestockService>();
   final pastureService = locator<PastureService>();
+  final departmentService = locator<DepartmentService>();
   final serviceService = locator<CountryServiceService>();
+  final measurementUnitsService = locator<MeasurementUnitService>();
+  final landTenuresService = locator<LandTenureService>();
+
 
   List<CropModel> userCrop = [];
   List<LivestockModel> userLivestock = [];
