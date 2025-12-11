@@ -3,6 +3,7 @@ import 'package:floor/floor.dart';
 
 @Entity(tableName: 'Department')
 class DepartmentEntity {
+  @PrimaryKey()
   final int departmentId;
 
   final int countryId;

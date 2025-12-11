@@ -2,6 +2,7 @@ import 'package:floor/floor.dart';
 
 @Entity(tableName: 'MeasurementUnit')
 class MeasurementUnitEntity {
+  @PrimaryKey()
   final int measurementUnitId;
 
   final String name;
