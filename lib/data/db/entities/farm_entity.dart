@@ -27,6 +27,6 @@ class FarmEntity {
     required this.landTenureId,
     required this.userId,
     required this.uuid,
-    this.departmentId,
+    required this.departmentId,
   });
 }
