@@ -96,6 +96,7 @@ class _InterestScreenState extends State<InterestScreen> {
     final crops = provider.selectedCrops;
     final livestock = provider.selectedBreeds;
     final pastures = provider.selectedPastures;
+    final hasFarmData = provider.farms.isNotEmpty;
 
     final hasAnySelection =
         crops.isNotEmpty || livestock.isNotEmpty || pastures.isNotEmpty;
@@ -105,15 +106,21 @@ class _InterestScreenState extends State<InterestScreen> {
       return;
     }
 
-    final success = await provider.updateUserInterest();
+    final success = await provider.updateUserInterest(hasFarmData);
     if (!success || !mounted) return;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => MainScreen()),
-      );
-    });
+    if (success && mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (_) => hasFarmData
+                ? const MainScreen()
+                : const ChooseFarmLocationScreen(showSuccessModal: true),
+          ),
+          (_) => false,
+        );
+      });
+    }
   }
 
   @override
@@ -145,7 +152,7 @@ class _InterestScreenState extends State<InterestScreen> {
                           child: Text(
                             l10n.interestScreenTitle,
                             style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
@@ -359,7 +366,7 @@ class _InterestScreenState extends State<InterestScreen> {
                     : (i as PastureModel).imageUrl;
 
                 final isSvg = url.toLowerCase().endsWith(".svg");
-            
+
                 return CachedImageWidget(
                   path: url,
                   width: isSvg ? 32 : 50,
@@ -404,7 +411,8 @@ class _InterestScreenState extends State<InterestScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SvgPicture.asset(AppSvg.interestRequired,
+                SvgPicture.asset(
+                  AppSvg.interestRequired,
                   width: 260,
                   height: 160,
                   fit: BoxFit.contain,
@@ -429,7 +437,7 @@ class _InterestScreenState extends State<InterestScreen> {
                 Text(
                   l10n.interestNoSelectionDescription,
                   textAlign: TextAlign.center,
-                  style: textTheme.bodyLarge
+                  style: textTheme.bodyLarge,
                 ),
               ],
             ),
