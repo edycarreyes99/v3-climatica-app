@@ -46,6 +46,17 @@ class UpdateUserInfoScreenProvider extends ChangeNotifier {
 
   int? get departmentIdValue => _departmentIdValue;
 
+  @override
+  void dispose() {
+    firstNameValidator.dispose();
+    lastNameValidator.dispose();
+    birthDayValidator.dispose();
+    departmentController.dispose();
+    emailValidator.dispose();
+    dpiValidator.dispose();
+    super.dispose();
+  }
+
   void configureValidators({
     required String requiredFieldMessage,
     required String invalidEmailMessage,
@@ -205,16 +216,5 @@ class UpdateUserInfoScreenProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-  }
-
-  @override
-  void dispose() {
-    firstNameValidator.dispose();
-    lastNameValidator.dispose();
-    birthDayValidator.dispose();
-    departmentController.dispose();
-    emailValidator.dispose();
-    dpiValidator.dispose();
-    super.dispose();
   }
 }

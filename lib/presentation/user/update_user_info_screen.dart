@@ -34,6 +34,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
         await provider.loadInitialData();
+        print('Departments are: ${provider.departments}');
         _updateGenderController();
         if (mounted) setState(() {});
       }
