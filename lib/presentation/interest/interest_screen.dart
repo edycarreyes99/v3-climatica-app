@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
@@ -109,18 +107,16 @@ class _InterestScreenState extends State<InterestScreen> {
     final success = await provider.updateUserInterest(hasFarmData);
     if (!success || !mounted) return;
 
-    if (success && mounted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (_) => hasFarmData
-                ? const MainScreen()
-                : const ChooseFarmLocationScreen(showSuccessModal: true),
-          ),
-          (_) => false,
-        );
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => hasFarmData
+              ? const MainScreen()
+              : const ChooseFarmLocationScreen(showSuccessModal: true),
+        ),
+        (_) => false,
+      );
+    });
   }
 
   @override

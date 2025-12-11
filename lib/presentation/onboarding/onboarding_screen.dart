@@ -129,7 +129,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         final onboardingData = onboardingProvider.onboardingData;
 
         return AppPageWidget(
-          scroll: true,
+          scroll: false,
           footer: SizedBox(
             width: double.infinity,
             child: ElevatedButton(
