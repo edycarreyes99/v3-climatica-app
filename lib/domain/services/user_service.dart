@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
@@ -118,7 +119,7 @@ class UserService {
       firstName: userModel.firstName,
       lastName: userModel.lastName,
       gender: userModel.gender?.value,
-      birthDate: userModel.birthDate,
+      birthDate: userModel.birthDate.toString(),
       departmentId: userModel.departmentId,
       email: userModel.email,
       dpi: userModel.dpi,
@@ -149,12 +150,13 @@ class UserService {
 
       if (image != null) {
         File compressedImage = await _compressImage(image);
-        String? uploadedUrl = await userController.uploadImageToCdn(
+        final uploadResponse = await userController.uploadImageToCdn(
           compressedImage,
         );
 
-        if (uploadedUrl != null) {
-          finalCdnUrl = uploadedUrl;
+        if (uploadResponse.field != null) {
+          final cdnBaseUrl = dotenv.env['CDN_BASE_URL']!;
+          finalCdnUrl = '$cdnBaseUrl${uploadResponse.field}';
         } else {
           throw Exception("Failed to upload image to CDN");
         }

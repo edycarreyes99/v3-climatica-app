@@ -10,7 +10,7 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/custom_bar_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
-import 'package:v3_climatica_app/presentation/user/update_user_info_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class ManageUserInfoScreen extends StatefulWidget {
@@ -21,21 +21,18 @@ class ManageUserInfoScreen extends StatefulWidget {
 }
 
 class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
-  late final UpdateUserInfoScreenProvider provider;
-  final TextEditingController _genderTextController = TextEditingController();
+  late final UpdateUserInfoProvider provider;
   bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
-    provider = locator<UpdateUserInfoScreenProvider>();
+    provider = locator<UpdateUserInfoProvider>();
     provider.addListener(_providerListener);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
-        await provider.loadInitialData();
-        print('Departments are: ${provider.departments}');
-        _updateGenderController();
+        await provider.loadInitialData(context);
         if (mounted) setState(() {});
       }
     });
@@ -58,16 +55,11 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
   @override
   void dispose() {
     provider.removeListener(_providerListener);
-    _genderTextController.dispose();
     super.dispose();
   }
 
   void _providerListener() {
     if (!mounted) return;
-
-    if (_genderTextController.text.isEmpty && provider.selectedGender != null) {
-      _updateGenderController();
-    }
 
     final notif = locator<NotificationService>();
     final l10n = AppLocalizations.of(context)!;
@@ -82,7 +74,6 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
       case UpdateUserInfoState.loaded:
         notif.hideLoading();
-        _updateGenderController();
         break;
 
       case UpdateUserInfoState.validateError:
@@ -112,17 +103,6 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
     }
   }
 
-  void _updateGenderController() {
-    final l10n = AppLocalizations.of(context)!;
-    if (provider.selectedGender == GenderEnum.male) {
-      _genderTextController.text = l10n.manageUserInfoMaleGender;
-    } else if (provider.selectedGender == GenderEnum.female) {
-      _genderTextController.text = l10n.manageUserInfoFemaleGender;
-    } else {
-      _genderTextController.text = '';
-    }
-  }
-
   void _handleSuccess(String title, String message) async {
     final notif = locator<NotificationService>();
     final l10n = AppLocalizations.of(context)!;
@@ -143,7 +123,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
   }
 
   Future<void> _attemptSave() async {
-    await provider.saveUser();
+    await provider.updateUser();
   }
 
   Future<void> _onWillPop() async {
@@ -320,14 +300,17 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                   ),
                   Text(
                     textAlign: TextAlign.center,
-                    l10n.profileUserNameLabelPlaceholder,
+                    provider.currentUser?.firstName == '' &&
+                            provider.currentUser?.lastName == ''
+                        ? l10n.profileUserNameLabelPlaceholder
+                        : '${provider.currentUser?.firstName ?? ''} ${provider.currentUser?.lastName ?? ''}',
                     style: textTheme.titleLarge?.copyWith(
                       color: AppColors.primary,
                     ),
                   ),
                   Text(
                     textAlign: TextAlign.center,
-                    l10n.profileUserPhoneLabelPlaceholder,
+                    provider.phoneNumber,
                     style: textTheme.titleMedium?.copyWith(
                       color: AppColors.muted,
                     ),
@@ -368,8 +351,9 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
                   const SizedBox(height: AppSpacing.sm),
 
-                  SearchableDropdown(
+                  SearchableDropdown<GenderEnum>(
                     fieldValidator: provider.genreValidator,
+                    initialValue: provider.selectedGender,
                     entries: [
                       DropdownMenuEntry<GenderEnum>(
                         value: GenderEnum.male,
@@ -380,13 +364,12 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                         label: l10n.manageUserInfoFemaleGender,
                       ),
                     ],
-                    controller: _genderTextController,
                     label: l10n.manageUserInfoGenderLabel,
                     hintText: l10n.manageUserInfoGenderHintText,
                     isSearchable: false,
                     onSelected: (value) {
                       if (value != null) {
-                        provider.setGender(value);
+                        provider.setGender(value, context);
                       }
                     },
                   ),
@@ -402,9 +385,8 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
                   const SizedBox(height: AppSpacing.sm),
 
-                  SearchableDropdown(
+                  SearchableDropdown<int>(
                     fieldValidator: provider.departmentValidator,
-                    controller: provider.departmentController,
                     label: l10n.manageUserInfoDepartmentLabel,
                     hintText: l10n.manageUserInfoDepartmentHintText,
                     isSearchable: true,

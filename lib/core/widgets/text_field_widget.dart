@@ -57,7 +57,8 @@ class ClimaticaTextFieldWidget extends FormField<String> {
   }) : super(
     autovalidateMode: AutovalidateMode.onUserInteraction,
     builder: (FormFieldState<String> state) {
-      final effectiveController = fieldValidator?.controller ?? controller;
+      final effectiveController =
+          fieldValidator?.controller ?? controller;
 
       return Builder(
         builder: (context) {
@@ -78,12 +79,12 @@ class ClimaticaTextFieldWidget extends FormField<String> {
               state.didChange(formattedDate);
               onChanged?.call(formattedDate);
               onDateSelected?.call(picked);
-
               fieldValidator?.clearIfValid();
             }
           }
 
-          final displayErrorText = fieldValidator?.error ?? state.errorText;
+          final displayErrorText =
+              fieldValidator?.error ?? state.errorText;
 
           return Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -91,8 +92,7 @@ class ClimaticaTextFieldWidget extends FormField<String> {
             children: [
               Text(
                 labelText,
-                style:
-                textLabelStyle ??
+                style: textLabelStyle ??
                     theme.textTheme.titleMedium?.copyWith(
                       color: theme.primaryColor,
                     ),
@@ -111,9 +111,8 @@ class ClimaticaTextFieldWidget extends FormField<String> {
                 minLines: minLines,
                 readOnly: isDatePickerMode || readOnly,
                 inputFormatters: inputFormatters,
-                onTap: isDatePickerMode
-                    ? () => selectDate(context)
-                    : onTap,
+                onTap:
+                isDatePickerMode ? () => selectDate(context) : onTap,
                 enabled: enabled,
                 decoration: InputDecoration(
                   hintText: hintText,
@@ -138,7 +137,8 @@ class ClimaticaTextFieldWidget extends FormField<String> {
                     Icons.calendar_today,
                     color: theme.primaryColor,
                   )
-                      : (effectiveController != null && effectiveController.text.isNotEmpty
+                      : (effectiveController != null &&
+                      effectiveController.text.isNotEmpty
                       ? IconButton(
                     icon: const Icon(
                       Icons.clear,

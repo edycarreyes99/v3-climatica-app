@@ -80,12 +80,12 @@ class AuthService {
       languageId: sessionModel.languageId,
       languageCode: sessionModel.languageCode,
       status: true,
-      gender: null,
-      birthDate: null,
-      departmentId: null,
-      email: null,
-      dpi: null,
-      profileImageUrl: null,
+      gender: sessionModel.gender,
+      birthDate: sessionModel.birthDate.toString(),
+      departmentId: sessionModel.departmentId,
+      email: sessionModel.email,
+      dpi: sessionModel.dpi,
+      profileImageUrl: sessionModel.profileImageUrl,
       needsSync: false,
     );
 
@@ -96,6 +96,7 @@ class AuthService {
     await prefs.saveLocale(sessionModel.languageCode);
     await prefs.setUserId(sessionModel.userId);
     await prefs.setCountryId(sessionModel.countryId);
+    await prefs.setPhoneNumber(sessionModel.phoneNumber);
 
     //Save user service country
     List<CountryServiceEntity> countryServices = sessionModel.countryServices.map((e) {

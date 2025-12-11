@@ -66,9 +66,10 @@ import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
+import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
-import 'package:v3_climatica_app/presentation/user/update_user_info_screen_provider.dart';
+import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
 
 // Service Locator
 final GetIt locator = GetIt.instance;
@@ -269,7 +270,9 @@ Future<void> setupLocator() async {
         () => LandTenureService(landTenureRepository: locator()),
   );
 
-  locator.registerLazySingleton<UpdateUserInfoScreenProvider>(() => UpdateUserInfoScreenProvider());
+  locator.registerLazySingleton<UpdateUserInfoProvider>(() => UpdateUserInfoProvider());
+
+  locator.registerLazySingleton<ProfileProvider>(() => ProfileProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

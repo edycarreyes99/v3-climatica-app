@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_information_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_interest_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/user/upload_image_to_cdn_response.dart';
 
 class UserController {
   final Dio dio;
@@ -76,7 +79,7 @@ class UserController {
     }
   }
 
-  Future<String?> uploadImageToCdn(File file) async {
+  Future<UploadImageToCdnResponse> uploadImageToCdn(File file) async {
     try {
       final formData = FormData.fromMap({
         'field': await MultipartFile.fromFile(
@@ -85,17 +88,17 @@ class UserController {
         ),
       });
 
+      final cdnBaseUrl = dotenv.env['CDN_BASE_URL']!;
+
       final response = await dio.post(
-        'http://10.5.5.9/prueba',
+        '$cdnBaseUrl/prueba',
         data: formData,
-        options: Options(headers: {'Accept': 'application/json'}),
+        options: Options(
+            responseType: ResponseType.plain,
+            headers: {'Accept': 'application/json'}),
       );
 
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data as Map<String, dynamic>;
-        return data['field'] as String?;
-      }
-      return null;
+      return UploadImageToCdnResponse.fromJson(jsonDecode(response.data));
     } catch (e) {
       throw Exception("Error uploading to CDN: $e");
     }

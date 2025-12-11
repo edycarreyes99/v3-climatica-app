@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
+import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
@@ -12,6 +15,32 @@ class UserInformation extends StatefulWidget {
 }
 
 class _UserInformationState extends State<UserInformation> {
+  late final ProfileProvider provider;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    provider = locator<ProfileProvider>();
+    provider.addListener(_providerListener);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted) {
+        await provider.loadInitialData(context);
+        if (mounted) setState(() {});
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+    }
+  }
+
+  void _providerListener() {}
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -31,7 +60,10 @@ class _UserInformationState extends State<UserInformation> {
           Padding(
             padding: EdgeInsets.only(top: 8.0),
             child: Text(
-              l10n.profileUserNameLabelPlaceholder,
+              provider.currentUser?.firstName == '' &&
+                      provider.currentUser?.lastName == ''
+                  ? l10n.profileUserNameLabelPlaceholder
+                  : '${provider.currentUser?.firstName ?? ''} ${provider.currentUser?.lastName ?? ''}',
               style: textTheme.titleLarge?.copyWith(color: AppColors.primary),
             ),
           ),
@@ -49,7 +81,7 @@ class _UserInformationState extends State<UserInformation> {
                 size: 20,
               ),
               Text(
-                l10n.profileUserPhoneLabelPlaceholder,
+                provider.phoneNumber,
                 style: textTheme.titleMedium?.copyWith(
                   color: AppColors.primary,
                 ),

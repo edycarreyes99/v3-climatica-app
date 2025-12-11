@@ -15,6 +15,7 @@ class AuthPreferences {
   static const String _keyUserId = 'userId';
   static const String _keylocale = 'locale';
   static const String _keyCountryId = 'countryId';
+  static const String _keyPhoneNumber = 'phoneNumber';
 
   final SharedPreferences _prefs;
 
@@ -104,6 +105,10 @@ class AuthPreferences {
     await _prefs.setInt(_keyCountryId, value);
   }
 
+  Future<void> setPhoneNumber(String value) async {
+    await _prefs.setString(_keyPhoneNumber, value);
+  }
+
   /// get countryId value
   int? getCountryId() {
     return _prefs.getInt(_keyCountryId);
@@ -119,6 +124,10 @@ class AuthPreferences {
 
   String? getLocale() {
     return _prefs.getString(_keylocale);
+  }
+
+  String? getPhoneNumber() {
+    return _prefs.getString(_keyPhoneNumber);
   }
 
   Future<void> clearLocale() async {
