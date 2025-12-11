@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
@@ -10,6 +12,7 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
+import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 
@@ -187,6 +190,7 @@ class _InterestScreenState extends State<InterestScreen> {
                       final crops = provider.selectedCrops;
                       final livestock = provider.selectedBreeds;
                       final pastures = provider.selectedPastures;
+                      final hasFarmData = provider.farms.isNotEmpty;
 
                       final hasAnySelection =
                           crops.isNotEmpty ||
@@ -198,17 +202,27 @@ class _InterestScreenState extends State<InterestScreen> {
                         return;
                       }
 
-                      final success = await provider.updateUserInterest();
+                      final success = await provider.updateUserInterest(hasFarmData);
 
                       if (!success && mounted) {
                         return;
                       }
 
                       if (success && mounted) {
+                        final notif = locator<NotificationService>();
+                        notif.hideLoading();
+
                         WidgetsBinding.instance.addPostFrameCallback((_) {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(builder: (_) => MainScreen()),
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                              hasFarmData
+                                  ? const MainScreen()
+                                  : const ChooseFarmLocationScreen(
+                                showSuccessModal: true,
+                              ),
+                            ),
+                            (_) => false,
                           );
                         });
                       }

@@ -169,6 +169,7 @@ class NotificationService {
     String? cancelText,
     VoidCallback? onConfirm,
     VoidCallback? onCancel,
+    bool showCancelButton = true
   }) async {
     return showDialog<bool>(
       context: _context,
@@ -185,16 +186,17 @@ class NotificationService {
           style: _text.bodyMedium?.copyWith(color: _colors.onSurface),
         ),
         actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(_context, false);
-              onCancel?.call();
-            },
-            child: Text(
-              cancelText ?? l10n.btnCancel,
-              style: TextStyle(color: _colors.primary),
+          if(showCancelButton)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(_context, false);
+                onCancel?.call();
+              },
+              child: Text(
+                cancelText ?? l10n.btnCancel,
+                style: TextStyle(color: _colors.primary),
+              ),
             ),
-          ),
           TextButton(
             onPressed: () {
               Navigator.pop(_context, true);

@@ -3,24 +3,34 @@ import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/catalog_sync_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/land_tenure_data_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/measurement_unit_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_information_sync_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/land_tenure_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
@@ -43,6 +53,14 @@ class SyncService {
   final UserLivestockRepository userLivestockRepository;
   final UserPastureRepository userPastureRepository;
 
+  final DepartmentRepository departmentRepository;
+
+  final FarmRepository farmRepository;
+
+  final LandTenureRepository landTenureRepository;
+
+  final MeasurementUnitRepository measurementUnitRepository;
+
   SyncService({
     required this.syncController,
     required this.countryController,
@@ -55,10 +73,13 @@ class SyncService {
     required this.userCropRepository,
     required this.userLivestockRepository,
     required this.userPastureRepository,
+    required this.departmentRepository,
+    required this.farmRepository,
+    required this.landTenureRepository,
+    required this.measurementUnitRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
-
     try {
       final CountrySyncResponse response = await countryController
           .syncCountry();
@@ -184,6 +205,96 @@ class SyncService {
 
     // Persist
     await userTypeRepository.syncUserType(userTypeEntities);
+
+    // -------------------- DEPARTMENT --------------------
+    final departmentsEntities = response.data.departments
+        .map(
+          (e) => DepartmentEntity(
+            departmentId: e.departmentId,
+            countryId: e.countryId,
+            name: e.name,
+            latitude: e.latitude,
+            longitude: e.longitude,
+            code: e.code,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await departmentRepository.syncDepartment(departmentsEntities);
+
+    // -------------------- LAND TENURE --------------------
+    final landTenures = response.data.landTenure.landTenures;
+    final landTenuresTranslations = response.data.landTenure.translations;
+
+    // Convert to JSON
+    final landTenuresRawJson = landTenures.map((e) => e.toJson()).toList();
+
+    // Apply translation
+    final landTenuresTranslatedJson = applyTranslationToData(
+      tableId: TableInfoEnum.landTenure.value,
+      primaryKey: 'landTenureId',
+      data: landTenuresRawJson,
+      translations: landTenuresTranslations,
+    );
+
+    // Back to DTO
+    final landTenureTranslatedDto = landTenuresTranslatedJson
+        .map((e) => LandTenureItemResponse.fromJson(e))
+        .toList();
+
+    // DTO → Entity
+    final landTenuresEntities = landTenureTranslatedDto.map((dto) {
+      return LandTenureEntity(
+        landTenureId: dto.landTenureId,
+        name: dto.name,
+        description: dto.description,
+      );
+    }).toList();
+
+    // Persist
+    await landTenureRepository.syncLandTenure(landTenuresEntities);
+
+    // -------------------- MEASUREMENT UNIT --------------------
+    final measurementUnits = response.data.measurementUnit.measurementUnits;
+    final measurementUnitsTranslations =
+        response.data.measurementUnit.translations;
+
+    // Convert to JSON
+    final measurementUnitsRawJson = measurementUnits
+        .map((e) => e.toJson())
+        .toList();
+
+    // Apply translation
+    final measurementUnitsTranslatedJson = applyTranslationToData(
+      tableId: TableInfoEnum.measurementUnit.value,
+      primaryKey: 'measurementUnitId',
+      data: measurementUnitsRawJson,
+      translations: measurementUnitsTranslations,
+    );
+
+    // Back to DTO
+    final measurementUnitsTranslatedDto = measurementUnitsTranslatedJson
+        .map((e) => MeasurementUnitItemResponse.fromJson(e))
+        .toList();
+
+    // DTO → Entity
+    final measurementUnitEntities = measurementUnitsTranslatedDto.map((dto) {
+      return MeasurementUnitEntity(
+        measurementUnitId: dto.measurementUnitId,
+        name: dto.name,
+        description: dto.description,
+        abbreviation: dto.abbreviation,
+        area: dto.area,
+        weight: dto.weight,
+        weather: dto.weather,
+      );
+    }).toList();
+
+    // Persist
+    await measurementUnitRepository.syncMeasurementUnit(
+      measurementUnitEntities,
+    );
   }
 
   Future<void> syncUserInformation() async {
@@ -219,5 +330,26 @@ class SyncService {
       );
     }).toList();
     await userPastureRepository.syncUserPasture(userPastureEntities);
+
+    // -------------------- FARMS --------------------
+    final farmsEntities = response.data.farms
+        .map(
+          (e) => FarmEntity(
+            farmId: e.farmId,
+            uuid: e.uuid,
+            latitude: e.latitude,
+            longitude: e.longitude,
+            name: e.name,
+            plantingArea: e.plantingArea,
+            measurementUnitId: e.measurementUnitId,
+            landTenureId: e.landTenureId,
+            departmentId: e.departmentId,
+            userId: e.userId,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await farmRepository.syncFarm(farmsEntities);
   }
 }

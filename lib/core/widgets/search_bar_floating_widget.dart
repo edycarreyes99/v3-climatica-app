@@ -5,12 +5,14 @@ class SearchBarFloatingWidget extends StatefulWidget {
   final String hintText;
   final Function(String) onChanged;
   final VoidCallback onClose;
+  final FocusNode? focusNode;
 
   const SearchBarFloatingWidget({
     super.key,
     required this.hintText,
     required this.onChanged,
     required this.onClose,
+    this.focusNode,
   });
 
   @override
@@ -58,6 +60,7 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
             // TEXT FIELD
             Expanded(
               child: TextField(
+                focusNode: widget.focusNode,
                 controller: _controller,
                 onChanged: _onTextChanged,
                 decoration: InputDecoration(
