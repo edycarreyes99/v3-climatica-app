@@ -183,6 +183,8 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
       if (savedFarm && mounted) {
         notif.hideLoading();
 
+        await Future.delayed(const Duration(milliseconds: 150));
+
         await notif.showConfirmDialog(
           title: savedTitle,
           message: savedMessage,
