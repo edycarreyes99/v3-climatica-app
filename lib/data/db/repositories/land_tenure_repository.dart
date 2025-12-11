@@ -11,20 +11,7 @@ class LandTenureRepository {
     return data;
   }
 
-  Future<bool> insert(LandTenureEntity landTenure) async {
-    final insert = await _dao.insert(landTenure);
-    return insert != null;
-  }
-
-  Future<void> clear() {
-    return _dao.clear();
-  }
-
   Future<void> syncLandTenure(List<LandTenureEntity> landTenuresEntities) {
     return _dao.syncLandTenure(landTenuresEntities);
-  }
-
-  Future<LandTenureEntity?> getById(int id) {
-    return _dao.getById(id);
   }
 }

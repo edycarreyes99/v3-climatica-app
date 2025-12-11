@@ -6,9 +6,6 @@ abstract class MeasurementUnitDao {
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertAll(List<MeasurementUnitEntity> measurementUnits);
 
-  @Insert(onConflict: OnConflictStrategy.replace)
-  Future<int?> insert(MeasurementUnitEntity measurementUnit);
-
   @Query('SELECT * FROM MeasurementUnit')
   Future<List<MeasurementUnitEntity>> getAll();
 
@@ -22,7 +19,4 @@ abstract class MeasurementUnitDao {
     await clear();
     await insertAll(measurementUnitsEntities);
   }
-
-  @Query('SELECT * FROM MeasurementUnit WHERE measurementUnitId = :id')
-  Future<MeasurementUnitEntity?> getById(int id);
 }

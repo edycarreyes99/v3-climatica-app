@@ -3,7 +3,6 @@ import 'package:floor/floor.dart';
 
 @Entity(tableName: 'Department')
 class DepartmentEntity {
-  @PrimaryKey(autoGenerate: true)
   final int departmentId;
 
   final int countryId;

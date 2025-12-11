@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
+import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
@@ -13,9 +14,7 @@ import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
-import 'package:v3_climatica_app/domain/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 
 enum ChooseFarmLocationScreenStateEnum {
   idle,
@@ -30,7 +29,6 @@ enum ChooseFarmLocationScreenStateEnum {
 
 class ChooseFarmLocationProvider extends ChangeNotifier {
   final FarmService _farmService = locator<FarmService>();
-  final MainProvider _mainProvider = locator<MainProvider>();
   final usersService = locator<UserService>();
   final departmentService = locator<DepartmentService>();
   final measurementUnitService = locator<MeasurementUnitService>();
@@ -167,7 +165,6 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _mainProvider.loadInitialData();
       _allDepartments = await departmentService.loadDepartments();
       _measurementUnits = await measurementUnitService.loadMeasurementUnits();
       _landTenures = await landTenureService.loadLandTenures();

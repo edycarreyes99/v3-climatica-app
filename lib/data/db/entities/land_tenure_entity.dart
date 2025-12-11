@@ -2,7 +2,6 @@ import 'package:floor/floor.dart';
 
 @Entity(tableName: 'LandTenure')
 class LandTenureEntity {
-  @PrimaryKey(autoGenerate: true)
   final int landTenureId;
 
   final String name;
