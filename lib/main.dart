@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/database_viewer/database_viewer_screen.dart';
@@ -20,7 +19,6 @@ import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.d
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupLocator();
-  await AppInitializer.initializeAppSettings();
   //Language configuration
   locator<LocaleProvider>().loadlocale();
   runApp(const MyApp());
@@ -52,7 +50,7 @@ class _MyAppState extends State<MyApp> {
             '/onboarding': (context) => const OnboardingScreen(),
             '/phoneregistration': (context) => const PhoneRegistrationScreen(),
             '/codeverification': (context) =>
-                const CodeVerificationScreen(countryCode: "", phone: ""),
+            const CodeVerificationScreen(countryCode: "", phone: "", countryIsoAlpha2Code: ""),
             '/sync': (context) => SyncScreen(forceSync: false),
             '/chooseUserType': (context) => ChooseUserTypeScreen(),
             '/main': (context) => MainScreen(),

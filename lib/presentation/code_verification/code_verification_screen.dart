@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
@@ -17,11 +18,13 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dar
 class CodeVerificationScreen extends StatefulWidget {
   final String countryCode;
   final String phone;
+  final String countryIsoAlpha2Code;
 
   const CodeVerificationScreen({
     super.key,
     required this.countryCode,
     required this.phone,
+    required this.countryIsoAlpha2Code,
   });
 
   @override
@@ -61,9 +64,10 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
         await notif.showSuccess(
           title: l10n.codeVerificationDialogSuccessTitle,
           message: l10n.codeVerificationDialogSuccessMessage,
-          onConfirm: () {
+          onConfirm: () async {
             provider.reset();
             locator<LocaleProvider>().setLocale(provider.codeUserLanguage);
+            await AppInitializer.initializeAppSettings(widget.countryIsoAlpha2Code);
             Navigator.pushAndRemoveUntil(
               notif.navigatorKey.currentContext!,
               MaterialPageRoute(builder: (_) => SyncScreen(forceSync: true)),

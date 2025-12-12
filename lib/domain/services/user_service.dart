@@ -178,7 +178,7 @@ class UserService {
         return true;
       }
       return false;
-    } catch (e) {
+    } catch (_) {
       return false;
     }
   }

@@ -289,7 +289,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: 12),
                       if (provider.measurementUnits.isNotEmpty)
                         Expanded(
                           child: TabGroupWidget<MeasurementUnitModel>(

@@ -65,11 +65,13 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     firstNameValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
       minLength: 1,
+      required: true,
     );
 
     lastNameValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
       minLength: 1,
+      required: true,
     );
 
     birthDayValidator = TextFieldValidator(emptyMessage: requiredFieldMessage);
@@ -82,7 +84,7 @@ class UpdateUserInfoProvider extends ChangeNotifier {
 
     dpiValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
-      pattern: RegExp(r'^[0-9]+$'),
+      pattern: RegExp(r'^[a-zA-Z0-9]+$'),
       invalidMessage: invalidDpiMessage,
     );
 
@@ -97,6 +99,7 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     phoneNumber = prefs.getPhoneNumber() ?? '';
     _status = UpdateUserInfoState.loading;
     notifyListeners();
+    isGlobalUser = prefs.getIsGlobalAPP();
 
     try {
       final l10n = AppLocalizations.of(context)!;
@@ -104,15 +107,19 @@ class UpdateUserInfoProvider extends ChangeNotifier {
       currentUser = await _userService.getUser();
 
       if (currentUser != null) {
-        isGlobalUser = currentUser!.userTypeId == 1;
-
         firstNameValidator.controller.text = currentUser!.firstName;
         lastNameValidator.controller.text = currentUser!.lastName;
 
-        if (currentUser!.birthDate != null) {
-          birthDayValidator.controller.text = DateFormat(
-            'dd/MM/yyyy',
-          ).format(DateTime.parse(currentUser!.birthDate!));
+        if (currentUser!.birthDate != null &&
+            currentUser!.birthDate!.isNotEmpty) {
+          try {
+            final date = DateTime.parse(currentUser!.birthDate!);
+            birthDayValidator.controller.text = DateFormat(
+              'dd/MM/yyyy',
+            ).format(date);
+          } catch (e) {
+            birthDayValidator.controller.text = '';
+          }
         } else {
           birthDayValidator.controller.text = '';
         }
@@ -159,8 +166,9 @@ class UpdateUserInfoProvider extends ChangeNotifier {
       genreValidator.controller.text = l10n.manageUserInfoMaleGender;
     } else if (value == GenderEnum.female) {
       genreValidator.controller.text = l10n.manageUserInfoFemaleGender;
+    } else {
+      genreValidator.controller.text = '';
     }
-    genreValidator.clearIfValid();
     notifyListeners();
   }
 
@@ -169,7 +177,6 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     try {
       final department = departments.firstWhere((d) => d.departmentId == id);
       departmentValidator.controller.text = department.name;
-      departmentValidator.clearIfValid();
     } catch (_) {}
 
     notifyListeners();
@@ -183,45 +190,59 @@ class UpdateUserInfoProvider extends ChangeNotifier {
   bool validateForm() {
     bool isValid = true;
 
-    firstNameValidator.validateField();
-    if (!firstNameValidator.isValid) isValid = false;
-
-    lastNameValidator.validateField();
-    if (!lastNameValidator.isValid) isValid = false;
-
-    emailValidator.validateField();
-    if (!emailValidator.isValid) isValid = false;
-
-    birthDayValidator.validateField();
-    if (!birthDayValidator.isValid) isValid = false;
-
-    genreValidator.validateField();
-    if (!genreValidator.isValid) isValid = false;
-
-    departmentValidator.validateField();
-    if (!departmentValidator.isValid) isValid = false;
-
-    if (!isGlobalUser && dpiValidator.controller.text.isNotEmpty) {
-      dpiValidator.validateField();
-      if (!dpiValidator.isValid) isValid = false;
+    if (firstNameValidator.validate(firstNameValidator.controller.text) !=
+        null) {
+      isValid = false;
+    }
+    if (lastNameValidator.validate(lastNameValidator.controller.text) != null) {
+      isValid = false;
+    }
+    if (emailValidator.validate(emailValidator.controller.text) != null) {
+      isValid = true;
+    }
+    if (!isGlobalUser &&
+        dpiValidator.validate(dpiValidator.controller.text) != null) {
+      isValid = true;
+    }
+    if (birthDayValidator.validate(birthDayValidator.controller.text) != null) {
+      isValid = true;
+    }
+    if (genreValidator.validate(genreValidator.controller.text) != null) {
+      isValid = true;
+    }
+    if (departmentValidator.validate(departmentValidator.controller.text) !=
+        null) {
+      isValid = true;
     }
 
     if (!isValid) {
       _status = UpdateUserInfoState.validateError;
       notifyListeners();
+      return false;
     }
 
-    return isValid;
+    return true;
   }
 
   Future<bool> updateUser() async {
-    if (!validateForm()) return false;
+    if (!validateForm()) {
+      return false;
+    }
 
     _status = UpdateUserInfoState.loading;
     notifyListeners();
 
     try {
-      final dateFormat = DateFormat('dd/MM/yyyy');
+      String? birthDateString;
+      if (birthDayValidator.controller.text.isNotEmpty) {
+        final dateFormat = DateFormat('dd/MM/yyyy');
+        try {
+          final date = dateFormat.parseStrict(
+            birthDayValidator.controller.text,
+          );
+          birthDateString = date.toIso8601String().split('T')[0];
+        } catch (_) {}
+      }
 
       final userToUpdate = UserModel(
         userId: currentUser!.userId,
@@ -230,9 +251,7 @@ class UpdateUserInfoProvider extends ChangeNotifier {
         userTypeId: currentUser!.userTypeId,
         userOnboardingState: currentUser!.userOnboardingState,
         gender: selectedGender,
-        birthDate: dateFormat
-            .tryParseStrict(birthDayValidator.controller.text)
-            .toString(),
+        birthDate: birthDateString,
         departmentId: selectedDepartment,
         email: emailValidator.controller.text,
         dpi: (!isGlobalUser) ? dpiValidator.controller.text : null,
@@ -255,7 +274,6 @@ class UpdateUserInfoProvider extends ChangeNotifier {
       }
     } catch (e) {
       _status = UpdateUserInfoState.error;
-      print('error al actualizar usuario: $e');
       notifyListeners();
       return false;
     }

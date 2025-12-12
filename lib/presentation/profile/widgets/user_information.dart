@@ -1,4 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -16,30 +20,25 @@ class UserInformation extends StatefulWidget {
 
 class _UserInformationState extends State<UserInformation> {
   late final ProfileProvider provider;
-  bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
     provider = locator<ProfileProvider>();
     provider.addListener(_providerListener);
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        await provider.loadInitialData(context);
-        if (mounted) setState(() {});
-      }
-    });
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_initialized) {
-      _initialized = true;
-    }
+  void dispose() {
+    provider.removeListener(_providerListener);
+    super.dispose();
   }
 
-  void _providerListener() {}
+  void _providerListener() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,54 +46,75 @@ class _UserInformationState extends State<UserInformation> {
     final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
 
+    if (provider.status == ProfileState.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (provider.status == ProfileState.error) {
+      return Center(child: Text(l10n.unexpectedErrorOccurredTryAgainLater));
+    }
+
+    final currentUser = provider.currentUser;
+    final phoneNumber = provider.phoneNumber;
+
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 30),
+      padding: const EdgeInsets.symmetric(vertical: 30),
       child: Column(
         children: [
           CircleAvatar(
             radius: 50,
             backgroundColor: AppColors.cardColor,
-            child: Icon(Icons.person, color: AppColors.gray, size: 70),
+            backgroundImage:
+                (currentUser?.profileImageUrl != null &&
+                    currentUser!.profileImageUrl!.startsWith('http')
+                ? CachedNetworkImageProvider(currentUser.profileImageUrl!)
+                : null),
+            child: currentUser?.profileImageUrl == null
+                ? const Icon(Icons.person, color: AppColors.gray, size: 70)
+                : null,
           ),
-
           Padding(
-            padding: EdgeInsets.only(top: 8.0),
+            padding: const EdgeInsets.only(top: 8.0),
             child: Text(
-              provider.currentUser?.firstName == '' &&
-                      provider.currentUser?.lastName == ''
+              currentUser?.firstName == '' && currentUser?.lastName == ''
                   ? l10n.profileUserNameLabelPlaceholder
-                  : '${provider.currentUser?.firstName ?? ''} ${provider.currentUser?.lastName ?? ''}',
+                  : '${currentUser?.firstName ?? ''} ${currentUser?.lastName ?? ''}',
               style: textTheme.titleLarge?.copyWith(color: AppColors.primary),
             ),
           ),
-
-          Divider(indent: 100, endIndent: 100, color: AppColors.lightGray),
-
+          const Divider(
+            indent: 100,
+            endIndent: 100,
+            color: AppColors.lightGray,
+          ),
           Row(
-            spacing: 5,
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(
+              const Icon(
                 Icons.local_phone_rounded,
                 color: AppColors.primary,
                 size: 20,
               ),
+              const SizedBox(width: 5),
               Text(
-                provider.phoneNumber,
+                phoneNumber,
                 style: textTheme.titleMedium?.copyWith(
                   color: AppColors.primary,
                 ),
               ),
             ],
           ),
-
           TextButton(
             onPressed: () async {
-              Navigator.push(
+              final result = await Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const ManageUserInfoScreen()),
               );
+
+              if (result == true) {
+                provider.loadInitialData();
+              }
             },
             child: Text(
               l10n.profileEditUserInfoBtnText,
@@ -106,26 +126,24 @@ class _UserInformationState extends State<UserInformation> {
               ),
             ),
           ),
-
           SizedBox(
             width: 220,
             child: FilledButton(
-              onPressed: () {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const MainScreen()),
-                  (route) => false,
+              onPressed: () async {
+                await dotenv.load(fileName: ".env");
+                final googlePlayUrl = dotenv.env['GOOGLE_PLAY_URL'] ?? '';
+                await SharePlus.instance.share(
+                  ShareParams(uri: Uri.parse(googlePlayUrl)),
                 );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.cardColor,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadiusGeometry.circular(50),
+                  borderRadius: BorderRadius.circular(50),
                 ),
               ),
               child: Row(
-                spacing: 5,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -136,7 +154,8 @@ class _UserInformationState extends State<UserInformation> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Icon(Icons.send, color: AppColors.primary),
+                  const SizedBox(width: 5),
+                  const Icon(Icons.send, color: AppColors.primary),
                 ],
               ),
             ),
