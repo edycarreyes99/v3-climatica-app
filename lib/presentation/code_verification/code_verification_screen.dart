@@ -12,6 +12,7 @@ import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class CodeVerificationScreen extends StatefulWidget {
   final String countryCode;
@@ -165,192 +166,176 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final provider = locator<CodeVerificationProvider>();
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SvgPicture.asset(AppSvg.bannerApp, width: 240),
-              const SizedBox(height: 40),
 
-              SvgPicture.asset(AppSvg.smsCodeVerification, width: 80),
-              const SizedBox(height: 24),
+    return AppPageWidget(
+      center: true,
+      scroll: true,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox(height: AppSpacing.sm),
+          SvgPicture.asset(
+            AppSvg.bannerApp,
+            width: MediaQuery.of(context).size.width * 0.6,
+          ),
+          const SizedBox(height: AppSpacing.xl),
 
-              Text(
-                l10n.codeVerificationTitle,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+          SvgPicture.asset(AppSvg.smsCodeVerification, width: 80),
+          const SizedBox(height: AppSpacing.md),
+
+          Text(
+            l10n.codeVerificationTitle,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
+          Text(
+            l10n.codeVerificationSubtitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: List.generate(
+              4,
+              (index) => SizedBox(
+                width: 55,
+                height: 60,
+                child: TextField(
+                  controller: _controllers[index],
+                  focusNode: _focusNodes[index],
+                  textAlign: TextAlign.center,
+                  keyboardType: TextInputType.number,
+                  maxLength: 1,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  enableInteractiveSelection: true,
+                  style: AppTextStyles.displayMedium(AppColors.text),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
+                  ],
+                  decoration: InputDecoration(
+                    counterText: '',
+                    filled: true,
+                    fillColor: theme.inputDecorationTheme.fillColor,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: BorderSide(
+                        color: AppColors.muted.withValues(alpha: 0.3),
+                      ),
+                    ),
+                  ),
+                  onChanged: (value) => _onChanged(value, index, provider),
                 ),
-                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 12),
+            ),
+          ),
 
-              Text(
-                l10n.codeVerificationSubtitle,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.muted,
-                ),
-              ),
-              const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.sm),
 
-              // OTP boxes
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(
-                  4,
-                  (index) => SizedBox(
-                    width: 55,
-                    height: 60,
-                    child: TextField(
-                      controller: _controllers[index],
-                      focusNode: _focusNodes[index],
-                      textAlign: TextAlign.center,
-                      keyboardType: TextInputType.number,
-                      maxLength: 1,
-                      autofillHints: const [AutofillHints.oneTimeCode],
-                      enableInteractiveSelection: true,
-                      style: AppTextStyles.displayMedium(AppColors.text),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-                      ],
-                      decoration: InputDecoration(
-                        counterText: '',
-                        filled: true,
-                        fillColor: theme.inputDecorationTheme.fillColor,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: AppColors.muted.withValues(alpha: 0.3),
-                          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+            child: ValueListenableBuilder<int>(
+              valueListenable: provider.resendCountdown,
+              builder: (_, secondsLeft, __) {
+                final canResend = secondsLeft == 0;
+
+                String mmss(int t) {
+                  final m = (t ~/ 60).toString().padLeft(2, '0');
+                  final s = (t % 60).toString().padLeft(2, '0');
+                  return '$m:$s';
+                }
+
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      l10n.codeVerificationNoCode,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: canResend
+                          ? () async {
+                              await provider.resendCode(
+                                widget.countryCode,
+                                widget.phone,
+                              );
+                            }
+                          : null,
+                      child: Text(
+                        canResend
+                            ? l10n.codeVerificationResend
+                            : mmss(secondsLeft),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: canResend
+                              ? AppColors.primary
+                              : AppColors.muted.withValues(alpha: 0.6),
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      onChanged: (value) => _onChanged(value, index, provider),
                     ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                child: ValueListenableBuilder<int>(
-                  valueListenable: provider.resendCountdown,
-                  builder: (_, secondsLeft, __) {
-                    final canResend = secondsLeft == 0;
-
-                    String mmss(int t) {
-                      final m = (t ~/ 60).toString().padLeft(2, '0');
-                      final s = (t % 60).toString().padLeft(2, '0');
-                      return '$m:$s';
-                    }
-
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l10n.codeVerificationNoCode,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.muted,
-                          ),
-                        ),
-                        //timer "MM:SS"
-                        GestureDetector(
-                          onTap: canResend
-                              ? () async {
-                                  await provider.resendCode(
-                                    widget.countryCode,
-                                    widget.phone,
-                                  );
-                                }
-                              : null,
-                          child: Text(
-                            canResend
-                                ? l10n.codeVerificationResend
-                                : mmss(secondsLeft), // "05:00", "04:59", ...
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: canResend
-                                  ? AppColors.primary
-                                  : AppColors.muted.withValues(alpha: 0.6),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-
-              //  Inline error only for validation
-              if (_errorText != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(
-                    _errorText!,
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-
-              const SizedBox(height: 40),
-
-              // Continue button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: provider.isLoading
-                      ? null
-                      : () async => await _submitCode(provider),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: provider.isLoading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(
-                          l10n.btnContinue,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: theme.colorScheme.onPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Text(
-                  l10n.btnCancel,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: AppColors.error,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: AppSpacing.xxl),
-
-              PrivacyPolicyWidget(),
-            ],
+                  ],
+                );
+              },
+            ),
           ),
-        ),
+
+          if (_errorText != null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xxs),
+              child: Text(
+                _errorText!,
+                style: const TextStyle(
+                  color: Colors.red,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+
+          const SizedBox(height: AppSpacing.xl),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: provider.isLoading
+                  ? null
+                  : () async => await _submitCode(provider),
+              child: provider.isLoading
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(l10n.btnContinue),
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.md),
+
+          GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: Text(
+              l10n.btnCancel,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: AppColors.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.xxl),
+
+          const PrivacyPolicyWidget(),
+        ],
       ),
     );
   }

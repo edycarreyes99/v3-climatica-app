@@ -26,7 +26,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   bool _hasShownModal = false;
   final MapController _mapController = MapController();
   final TextEditingController _searchDepartmentController =
-  TextEditingController();
+      TextEditingController();
   LatLng? _selectedPosition;
 
   bool showSearch = false;
@@ -101,11 +101,11 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   }
 
   void _showSuccessModal(
-      BuildContext context,
-      AppLocalizations l10n,
-      ThemeData theme,
-      TextTheme textTheme,
-      ) {
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    TextTheme textTheme,
+  ) {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -119,15 +119,13 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 child: Text(
                   l10n.chooseFarmSuccessModalTitle,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontSize: 25,
-                  ),
+                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 25),
                 ),
               ),
               Text(
                 l10n.chooseFarmSuccessModalDescription,
                 textAlign: TextAlign.center,
-                style: textTheme.bodyMedium
+                style: textTheme.bodyMedium,
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 20),
@@ -137,9 +135,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                     onPressed: () {
                       Navigator.of(dialogContext).pop();
                     },
-                    child: Text(
-                      l10n.chooseFarmSuccessModalAddFarmButtonText
-                    ),
+                    child: Text(l10n.chooseFarmSuccessModalAddFarmButtonText),
                   ),
                 ),
               ),
@@ -148,18 +144,20 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   Navigator.of(dialogContext).pop();
 
                   final notif = locator<NotificationService>();
-                  notif.showLoading();
+                  await notif.showLoading();
 
                   final success = await provider
                       .setToCompletedOnboardingState();
 
-                  notif.hideLoading();
+                  await notif.hideLoading();
 
                   if (success && mounted) {
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => const MainScreen()),
-                          (route) => false,
-                    );
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (_) => const MainScreen()),
+                        (route) => false,
+                      );
+                    });
                   } else if (mounted) {
                     notif.showSystemError(
                       l10n.unexpectedErrorOccurredTryAgainLater,
@@ -198,39 +196,36 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
             centerTitle: true,
             title: showSearch
                 ? SearchBarFloatingWidget(
-              focusNode: _searchFocusNode,
-              hintText: l10n.searchDepartmentHintInputText,
-              onChanged: (value) {
-                provider.filterDepartments(value);
-              },
-              onClose: () {
-                setState(() {
-                  showSearch = false;
-                  _searchDepartmentController.clear();
-                  provider.filterDepartments('');
-                  FocusScope.of(context).unfocus();
-                });
-              },
-            )
-                : Text(
-              l10n.farmInfo,
-              style: theme.textTheme.titleLarge,
-            ),
+                    focusNode: _searchFocusNode,
+                    hintText: l10n.searchDepartmentHintInputText,
+                    onChanged: (value) {
+                      provider.filterDepartments(value);
+                    },
+                    onClose: () {
+                      setState(() {
+                        showSearch = false;
+                        _searchDepartmentController.clear();
+                        provider.filterDepartments('');
+                        FocusScope.of(context).unfocus();
+                      });
+                    },
+                  )
+                : Text(l10n.farmInfo, style: theme.textTheme.titleLarge),
             actions: !showSearch
                 ? [
-              IconButton(
-                onPressed: () {
-                  setState(() {
-                    showSearch = true;
-                  });
+                    IconButton(
+                      onPressed: () {
+                        setState(() {
+                          showSearch = true;
+                        });
 
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _searchFocusNode.requestFocus();
-                  });
-                },
-                icon: const Icon(Icons.search),
-              ),
-            ]
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          _searchFocusNode.requestFocus();
+                        });
+                      },
+                      icon: const Icon(Icons.search),
+                    ),
+                  ]
                 : null,
           ),
           resizeToAvoidBottomInset: false,
@@ -267,7 +262,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 children: [
                   TileLayer(
                     urlTemplate:
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.climatica',
                   ),
                   MarkerLayer(
@@ -316,10 +311,10 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                               scrollDirection: Axis.horizontal,
                               itemCount: provider.filteredDepartments.length,
                               separatorBuilder: (ctx, index) =>
-                              const SizedBox(width: 8),
+                                  const SizedBox(width: 8),
                               itemBuilder: (context, index) {
                                 final department =
-                                provider.filteredDepartments[index];
+                                    provider.filteredDepartments[index];
                                 return Material(
                                   color: Colors.white,
                                   elevation: 0,

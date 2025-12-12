@@ -15,10 +15,8 @@ class AppTheme {
         primary: AppColors.primary,
         secondary: AppColors.secondary,
         onPrimary: Colors.white,
-        background: AppColors.background,
         surface: AppColors.surface,
         onSurface: AppColors.text,
-        onBackground: AppColors.text,
         error: AppColors.error,
       ),
 
@@ -41,8 +39,11 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white, // ✔ TEXTO BLANCO SIEMPRE
+          foregroundColor: Colors.white,
           textStyle: AppTextStyles.titleLarge(Colors.white),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.4),
+          disabledForegroundColor: Colors.white.withValues(alpha: 0.8),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -78,14 +79,12 @@ class AppTheme {
         primary: AppColors.primaryDark,
         secondary: AppColors.secondary,
         onPrimary: Colors.white,
-        background: AppColors.backgroundDark,
         surface: AppColors.surfaceDark,
         onSurface: AppColors.textDark,
-        onBackground: AppColors.textDark,
       ),
 
       appBarTheme: AppBarTheme(
-        color: AppColors.primaryDark,
+        backgroundColor: AppColors.primaryDark,
         iconTheme: const IconThemeData(color: Colors.white),
         titleTextStyle: AppTextStyles.titleLarge(AppColors.textDark),
         elevation: 0,

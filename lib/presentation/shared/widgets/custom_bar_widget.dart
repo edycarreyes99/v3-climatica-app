@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -19,17 +20,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: backgroundColor ?? Colors.white,
+      backgroundColor: backgroundColor ?? AppColors.background,
       elevation: 0,
       centerTitle: centerTitle,
       leading: IconButton(
-        icon: Icon(Icons.arrow_back, color: iconColor ?? Colors.black),
+        icon: Icon(Icons.arrow_back, color: iconColor ?? AppColors.primary),
         onPressed: () => Navigator.of(context).pop(),
       ),
       title: Text(
         title,
         style: TextStyle(
-          color: titleColor ?? Colors.black,
+          color: titleColor ?? AppColors.primary,
           fontSize: 18,
           fontWeight: FontWeight.w600,
         ),

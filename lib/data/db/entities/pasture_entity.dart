@@ -3,10 +3,9 @@ import 'package:floor/floor.dart';
 /// Represents a pasture stored locally.
 @Entity(tableName: 'Pasture')
 class PastureEntity {
-  @PrimaryKey(autoGenerate: true)
-  final int? id;
 
   /// pastureId from backend
+  @primaryKey
   final int pastureId;
 
   /// pasture name
@@ -19,7 +18,6 @@ class PastureEntity {
   final bool status;
 
   PastureEntity({
-    this.id,
     required this.pastureId,
     required this.name,
     required this.imageUrl,

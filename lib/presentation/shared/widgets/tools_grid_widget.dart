@@ -4,6 +4,7 @@ import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class ToolsGridWidget extends StatelessWidget {
@@ -14,7 +15,7 @@ class ToolsGridWidget extends StatelessWidget {
 
   static const double _gap = 12;
   static const double _cardHeight = 76;
-  static const double _iconSize = 40;
+  static const double _iconSize = 35;
   static const EdgeInsets _cardPadding = EdgeInsets.all(14);
 
   static const List<_ToolConfig> _catalog = [
@@ -44,51 +45,34 @@ class ToolsGridWidget extends StatelessWidget {
       case AppServiceKey.forecast:
         return Text(
           l10n.toolsForecastWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.earlyAlerts:
         return Text(
           l10n.toolsEarlyAlertsWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.sowingCalendar:
         return Text(
           l10n.toolsSowingCalendarWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.library:
-        return Text(
-          l10n.toolsLibraryWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        );
+        return Text(l10n.toolsLibraryWidget, style: theme.textTheme.titleSmall);
       case AppServiceKey.soilDescriptor:
         return Text(
           l10n.toolsSoilDescriptorWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.climateMap:
         return Text(
           l10n.toolsClimateMapWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
       case AppServiceKey.riskScore:
         return Text(
           l10n.toolsRiskScoreWidget,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.titleSmall,
         );
     }
   }
@@ -119,7 +103,7 @@ class ToolsGridWidget extends StatelessWidget {
     if (visible.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -140,15 +124,19 @@ class ToolsGridWidget extends StatelessWidget {
                 alignment: WrapAlignment.center,
                 children: [
                   for (final item in visible)
-                    SizedBox(
-                      width: itemWidth,
-                      height: _cardHeight,
-                      child: _ToolButton(
-                        title: item.title,
-                        iconPath: item.iconPath,
-                        iconSize: _iconSize,
-                        padding: _cardPadding,
-                        onTap: () => onTap?.call(item.service),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: _cardHeight,
+                      ),
+                      child: SizedBox(
+                        width: itemWidth, 
+                        child: _ToolButton(
+                          title: item.title,
+                          iconPath: item.iconPath,
+                          iconSize: _iconSize,
+                          padding: _cardPadding,
+                          onTap: () => onTap?.call(item.service),
+                        ),
                       ),
                     ),
                 ],

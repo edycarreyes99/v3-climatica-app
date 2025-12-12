@@ -3,20 +3,16 @@ import 'package:flutter/material.dart';
 
 class CarouselWidget<T> extends StatefulWidget {
   final List<T> items;
-
-  /// Constructor
   final Widget Function(BuildContext context, T item, int index) itemBuilder;
-
-  /// Callback for update _currentPage
   final Function(int index)? onPageChanged;
-
-  /// Controller for ui
   final PageController? controller;
 
   final bool autoPlay;
   final Duration autoPlayInterval;
   final bool showDots;
   final bool showArrows;
+
+  final double height;
 
   const CarouselWidget({
     super.key,
@@ -28,6 +24,7 @@ class CarouselWidget<T> extends StatefulWidget {
     this.autoPlayInterval = const Duration(seconds: 10),
     this.showDots = true,
     this.showArrows = false,
+    this.height = 440,
   });
 
   @override
@@ -35,26 +32,18 @@ class CarouselWidget<T> extends StatefulWidget {
 }
 
 class _CarouselWidgetState<T> extends State<CarouselWidget<T>> {
-  late PageController _pageController = PageController();
-  final GlobalKey _sizeKey = GlobalKey();
-
-  double? _dynamicHeight;
+  late PageController _pageController;
   int _currentIndex = 0;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-
     _pageController = widget.controller ?? PageController();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _calculateHeight();
-    });
 
     if (widget.autoPlay) {
       _timer = Timer.periodic(widget.autoPlayInterval, (_) {
-        if (!mounted) return;
+        if (!mounted || widget.items.isEmpty) return;
         final next = (_currentIndex + 1) % widget.items.length;
 
         _pageController.animateToPage(
@@ -66,105 +55,78 @@ class _CarouselWidgetState<T> extends State<CarouselWidget<T>> {
     }
   }
 
-  void _calculateHeight() {
-    final context = _sizeKey.currentContext;
-    if (context == null) return;
-
-    final box = context.findRenderObject() as RenderBox?;
-    if (box != null) {
-      setState(() => _dynamicHeight = box.size.height);
-    }
-  }
-
   @override
   void dispose() {
-    if (widget.controller == null) {
-      _pageController.dispose();
-    }
+    if (widget.controller == null) _pageController.dispose();
     _timer?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.items.isEmpty) return const SizedBox.shrink();
+
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        if (_dynamicHeight == null)
-          Opacity(
-            opacity: 0,
-            child: MeasureWidget(
-              key: _sizeKey,
-              child: widget.itemBuilder(context, widget.items[0], 0),
-            ),
-          ),
-        if (_dynamicHeight != null)
-          SizedBox(
-            height: _dynamicHeight!,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                PageView.builder(
-                  controller: _pageController,
-                  itemCount: widget.items.length,
-                  onPageChanged: (i) {
-                    setState(() => _currentIndex = i);
-
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      _calculateHeight();
-                    });
-
-                    /// notify
-                    if (widget.onPageChanged != null) {
-                      widget.onPageChanged!(i);
-                    }
-                  },
-                  itemBuilder: (context, index) {
-                    return widget.itemBuilder(
+        SizedBox(
+          height: widget.height,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              PageView.builder(
+                controller: _pageController,
+                itemCount: widget.items.length,
+                onPageChanged: (i) {
+                  setState(() => _currentIndex = i);
+                  widget.onPageChanged?.call(i);
+                },
+                itemBuilder: (context, index) {
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: widget.itemBuilder(
                       context,
                       widget.items[index],
                       index,
-                    );
-                  },
+                    ),
+                  );
+                },
+              ),
+              if (widget.showArrows)
+                Positioned(
+                  left: 10,
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back_ios),
+                    color: Colors.white,
+                    onPressed: () {
+                      if (_currentIndex > 0) {
+                        _pageController.previousPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      }
+                    },
+                  ),
                 ),
-
-                /// Arrow left
-                if (widget.showArrows)
-                  Positioned(
-                    left: 10,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios),
-                      color: Colors.white,
-                      onPressed: () {
-                        if (_currentIndex > 0) {
-                          _pageController.previousPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.ease,
-                          );
-                        }
-                      },
-                    ),
+              if (widget.showArrows)
+                Positioned(
+                  right: 10,
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_forward_ios),
+                    color: Colors.white,
+                    onPressed: () {
+                      if (_currentIndex < widget.items.length - 1) {
+                        _pageController.nextPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.ease,
+                        );
+                      }
+                    },
                   ),
-
-                /// Arrow Right
-                if (widget.showArrows)
-                  Positioned(
-                    right: 10,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_forward_ios),
-                      color: Colors.white,
-                      onPressed: () {
-                        if (_currentIndex < widget.items.length - 1) {
-                          _pageController.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.ease,
-                          );
-                        }
-                      },
-                    ),
-                  ),
-              ],
-            ),
+                ),
+            ],
           ),
+        ),
         const SizedBox(height: 10),
         if (widget.showDots)
           Row(
@@ -188,12 +150,4 @@ class _CarouselWidgetState<T> extends State<CarouselWidget<T>> {
       ],
     );
   }
-}
-
-class MeasureWidget extends StatelessWidget {
-  final Widget child;
-  const MeasureWidget({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) => child;
 }
