@@ -85,7 +85,7 @@
   "codeVerificationDialogResentMessage": "Se ha enviado un nuevo código de verificación a tu número de teléfono.",
   "codeVerificationResendError": "No se pudo reenviar el código. Inténtalo de nuevo más tarde.",
 
-  "onboardingContinue": "Cotinuar >",
+  "onboardingContinue": "Continuar >",
   "onboardingStart": "Comenzar",
   "onboardingOmit": "Omitir",
 

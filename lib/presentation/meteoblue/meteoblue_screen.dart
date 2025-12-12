@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/custom_bar_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 
@@ -26,18 +26,17 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted);
 
     provider.addListener(_providerListener);
-
     provider.initializeMap();
   }
 
   void _providerListener() async {
     final l10n = notif.l10n;
-
     if (!mounted) return;
 
     switch (provider.status) {
       case MeteoblueStatus.loading:
         break;
+
       case MeteoblueStatus.loaded:
         _controller.loadHtmlString(provider.html!);
         setState(() {});
@@ -99,9 +98,12 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
     return AnimatedBuilder(
       animation: provider,
       builder: (context, _) {
-        return Scaffold(
-          appBar: CustomAppBar(title: l10n.meteoblueScreenTitle),
-          body: _buildBody(provider.status),
+        return AppPageWidget(
+          showAppBar: true,
+          appBarTitle: l10n.meteoblueScreenTitle,
+          padding: EdgeInsets.zero,
+          scroll: false,
+          child: _buildBody(provider.status),
         );
       },
     );

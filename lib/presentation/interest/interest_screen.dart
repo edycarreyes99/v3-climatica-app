@@ -1,7 +1,6 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
@@ -15,6 +14,7 @@ import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class InterestScreen extends StatefulWidget {
   const InterestScreen({super.key});
@@ -25,9 +25,7 @@ class InterestScreen extends StatefulWidget {
 
 class _InterestScreenState extends State<InterestScreen> {
   int currentIndex = 0;
-
   bool showSearch = false;
-
   String query = "";
 
   List<CropModel> selectedCrops = [];
@@ -58,7 +56,6 @@ class _InterestScreenState extends State<InterestScreen> {
 
       case InterestStatus.loaded:
         notif.hideLoading();
-
         setState(() {
           selectedCrops = provider.selectedCrops;
           selectedBreeds = provider.selectedBreeds;
@@ -73,7 +70,6 @@ class _InterestScreenState extends State<InterestScreen> {
 
       case InterestStatus.noInternet:
         notif.hideLoading();
-
         WidgetsBinding.instance.addPostFrameCallback((_) {
           notif.showValidationError(
             title: l10n.noInternet,
@@ -94,6 +90,35 @@ class _InterestScreenState extends State<InterestScreen> {
     super.dispose();
   }
 
+  Future<void> _onContinuePressed() async {
+    final crops = provider.selectedCrops;
+    final livestock = provider.selectedBreeds;
+    final pastures = provider.selectedPastures;
+    final hasFarmData = provider.farms.isNotEmpty;
+
+    final hasAnySelection =
+        crops.isNotEmpty || livestock.isNotEmpty || pastures.isNotEmpty;
+
+    if (!hasAnySelection) {
+      await _showNoSelectionModal();
+      return;
+    }
+
+    final success = await provider.updateUserInterest(hasFarmData);
+    if (!success || !mounted) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => hasFarmData
+              ? const MainScreen()
+              : const ChooseFarmLocationScreen(showSuccessModal: true),
+        ),
+        (_) => false,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -102,136 +127,78 @@ class _InterestScreenState extends State<InterestScreen> {
     return AnimatedBuilder(
       animation: provider,
       builder: (_, __) {
-        return Scaffold(
-          backgroundColor: theme.scaffoldBackgroundColor,
-          body: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  child: SizedBox(
-                    height: 46,
-                    child: Stack(
-                      alignment: Alignment.centerLeft,
+        return AppPageWidget(
+          scroll: false,
+          footer: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _onContinuePressed,
+              child: Text(l10n.btnContinue),
+            ),
+          ),
+          child: Column(
+            children: [
+              SizedBox(
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.interestScreenTitle,
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.search, size: 26),
-                              onPressed: () {
-                                setState(() {
-                                  showSearch = true;
-                                });
-                              },
-                            ),
-                          ],
-                        ),
-                        if (showSearch)
-                          Positioned.fill(
-                            child: SearchBarFloatingWidget(
-                              hintText: currentIndex == 0
-                                  ? l10n.interestScreenSearchCrops
-                                  : currentIndex == 1
-                                  ? l10n.interestScreenSearchBreeds
-                                  : l10n.interestScreenSearchPastures,
-                              onChanged: (value) {
-                                setState(() {
-                                  query = value;
-                                });
-                              },
-                              onClose: () {
-                                setState(() {
-                                  showSearch = false;
-                                  query = "";
-                                });
-                              },
+                        Expanded(
+                          child: Text(
+                            l10n.interestScreenTitle,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.search, size: 26),
+                          onPressed: () {
+                            setState(() {
+                              showSearch = true;
+                            });
+                          },
+                        ),
                       ],
                     ),
+                    if (showSearch)
+                      Positioned.fill(
+                        child: SearchBarFloatingWidget(
+                          hintText: currentIndex == 0
+                              ? l10n.interestScreenSearchCrops
+                              : currentIndex == 1
+                              ? l10n.interestScreenSearchBreeds
+                              : l10n.interestScreenSearchPastures,
+                          onChanged: (value) {
+                            setState(() {
+                              query = value;
+                            });
+                          },
+                          onClose: () {
+                            setState(() {
+                              showSearch = false;
+                              query = "";
+                            });
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _tabs(l10n),
+              const SizedBox(height: AppSpacing.sm),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: KeyedSubtree(
+                    key: ValueKey(currentIndex),
+                    child: _buildSection(currentIndex, l10n),
                   ),
                 ),
-
-                const SizedBox(height: AppSpacing.sm),
-
-                _tabs(l10n),
-
-                const SizedBox(height: AppSpacing.sm),
-
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    child: KeyedSubtree(
-                      key: ValueKey(currentIndex),
-                      child: _buildSection(currentIndex, l10n),
-                    ),
-                  ),
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 55),
-                    ),
-                    onPressed: () async {
-                      final crops = provider.selectedCrops;
-                      final livestock = provider.selectedBreeds;
-                      final pastures = provider.selectedPastures;
-                      final hasFarmData = provider.farms.isNotEmpty;
-
-                      final hasAnySelection =
-                          crops.isNotEmpty ||
-                          livestock.isNotEmpty ||
-                          pastures.isNotEmpty;
-
-                      if (!hasAnySelection) {
-                        await _showNoSelectionModal();
-                        return;
-                      }
-
-                      final success = await provider.updateUserInterest(hasFarmData);
-
-                      if (!success && mounted) {
-                        return;
-                      }
-
-                      if (success && mounted) {
-                        final notif = locator<NotificationService>();
-                        notif.hideLoading();
-
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          Navigator.of(context).pushAndRemoveUntil(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                              hasFarmData
-                                  ? const MainScreen()
-                                  : const ChooseFarmLocationScreen(
-                                showSuccessModal: true,
-                              ),
-                            ),
-                            (_) => false,
-                          );
-                        });
-                      }
-                    },
-                    child: Text(l10n.btnContinue),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
@@ -273,17 +240,14 @@ class _InterestScreenState extends State<InterestScreen> {
   }
 
   Widget _tabs(AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          _tabButton(l10n.interestScreenCrops, 0, selectedCrops.length),
-          const SizedBox(width: 8),
-          _tabButton(l10n.interestScreenCattleBreed, 1, selectedBreeds.length),
-          const SizedBox(width: 8),
-          _tabButton(l10n.interestScreenPasture, 2, selectedPastures.length),
-        ],
-      ),
+    return Row(
+      children: [
+        _tabButton(l10n.interestScreenCrops, 0, selectedCrops.length),
+        const SizedBox(width: AppSpacing.sm),
+        _tabButton(l10n.interestScreenCattleBreed, 1, selectedBreeds.length),
+        const SizedBox(width: AppSpacing.sm),
+        _tabButton(l10n.interestScreenPasture, 2, selectedPastures.length),
+      ],
     );
   }
 
@@ -301,7 +265,6 @@ class _InterestScreenState extends State<InterestScreen> {
             setState(() => selectedCrops = v);
 
             final success = await provider.updateSelectedCrops(v);
-
             if (!success && mounted) {
               locator<NotificationService>().showSystemError(
                 l10n.unexpectedErrorOccurredTryAgainLater,
@@ -323,7 +286,6 @@ class _InterestScreenState extends State<InterestScreen> {
             setState(() => selectedBreeds = v);
 
             final success = await provider.updateSelectedLivestock(v);
-
             if (!success && mounted) {
               locator<NotificationService>().showSystemError(
                 l10n.unexpectedErrorOccurredTryAgainLater,
@@ -345,7 +307,6 @@ class _InterestScreenState extends State<InterestScreen> {
             setState(() => selectedPastures = v);
 
             final success = await provider.updateSelectedPastures(v);
-
             if (!success && mounted) {
               locator<NotificationService>().showSystemError(
                 l10n.unexpectedErrorOccurredTryAgainLater,
@@ -446,60 +407,33 @@ class _InterestScreenState extends State<InterestScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // ---- SVG ----
                 SvgPicture.asset(
-                  'assets/svg/interest_required.svg',
+                  AppSvg.interestRequired,
                   width: 260,
                   height: 160,
                   fit: BoxFit.contain,
                 ),
-
-                const SizedBox(height: 24),
-
-                // ---- TITLE ----
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   l10n.interestNoSelectionTitle,
                   textAlign: TextAlign.center,
                   style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: colors.primary,
                   ),
                 ),
-
-                const SizedBox(height: 22),
-
-                // ---- BUTTON ----
+                const SizedBox(height: AppSpacing.md),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.onPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(40),
-                      ),
-                    ),
                     onPressed: () => Navigator.pop(context),
-                    child: Text(
-                      l10n.interestNoSelectionButton,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colors.onPrimary,
-                      ),
-                    ),
+                    child: Text(l10n.interestNoSelectionButton),
                   ),
                 ),
-
                 const SizedBox(height: 22),
-
-                // ---- DESCRIPTION ----
                 Text(
                   l10n.interestNoSelectionDescription,
                   textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurface.withValues(alpha: 0.6),
-                  ),
+                  style: textTheme.bodyLarge,
                 ),
               ],
             ),

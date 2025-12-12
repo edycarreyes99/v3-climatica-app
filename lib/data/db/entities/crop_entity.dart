@@ -3,10 +3,9 @@ import 'package:floor/floor.dart';
 /// Represents a crop stored locally.
 @Entity(tableName: 'Crop')
 class CropEntity {
-  @PrimaryKey(autoGenerate: true)
-  final int? id;
 
   /// cropId from backend
+  @primaryKey
   final int cropId;
 
   /// crop name
@@ -19,7 +18,6 @@ class CropEntity {
   final bool status;
 
   CropEntity({
-    this.id,
     required this.cropId,
     required this.name,
     required this.imageUrl,

@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -29,7 +30,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void initState() {
     super.initState();
     onboardingProvider.fetchOnboardingData();
-
     onboardingProvider.addListener(_providerListener);
   }
 
@@ -43,27 +43,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
 
-        int userOnboardingState = onboardingProvider.userOnboardingState;
+        final userOnboardingState = onboardingProvider.userOnboardingState;
 
         if (userOnboardingState == UserOnboardingStateEnum.resgister.value ||
             userOnboardingState ==
                 UserOnboardingStateEnum.chooseUserType.value) {
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),
+            MaterialPageRoute(builder: (_) => const ChooseUserTypeScreen()),
           );
+          return;
         }
 
         if (userOnboardingState == UserOnboardingStateEnum.interest.value) {
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => InterestScreen()),
+            MaterialPageRoute(builder: (_) => const InterestScreen()),
           );
           return;
         }
 
         if (userOnboardingState == UserOnboardingStateEnum.completed.value) {
-          Navigator.of(
-            context,
-          ).pushReplacement(MaterialPageRoute(builder: (_) => MainScreen()));
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const MainScreen()),
+          );
           return;
         }
       });
@@ -83,6 +84,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void onClickContinue() {
     final onboardingData = onboardingProvider.onboardingData;
+    if (onboardingData.isEmpty) return;
+
     if (_currentPage == onboardingData.length - 1) {
       onboardingProvider.skipOnboarding();
     } else {
@@ -107,114 +110,114 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
+    final screenH = MediaQuery.of(context).size.height;
+    final carouselHeight = (screenH * 0.58).clamp(420.0, 560.0);
+
     return AnimatedBuilder(
       animation: onboardingProvider,
       builder: (context, _) {
         if (onboardingProvider.isLoading &&
             onboardingProvider.onboardingData.isEmpty) {
-          return Center(
+          return AppPageWidget(
+            center: true,
+            scroll: false,
+            padding: EdgeInsets.zero,
             child: CircularProgressIndicator(color: colorScheme.primary),
           );
         }
 
         final onboardingData = onboardingProvider.onboardingData;
 
-        return Scaffold(
-          backgroundColor: theme.scaffoldBackgroundColor,
-          body: SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  const SizedBox(height: AppSpacing.xxl),
-                  SvgPicture.asset(
-                    AppSvg.bannerApp,
-                    width: MediaQuery.of(context).size.width * 0.6,
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 20, top: 8),
-                      child: _currentPage != onboardingData.length - 1
-                          ? TextButton(
-                              onPressed: () =>
-                                  onboardingProvider.skipOnboarding(),
-                              child: Text(
-                                l10n.onboardingOmit,
-                                style: textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: colorScheme.primary,
-                                ),
-                              ),
-                            )
-                          : const SizedBox(height: AppSpacing.xxl),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  CarouselWidget<Map<String, String>>(
-                    controller: _pageController,
-                    items: onboardingData,
-                    onPageChanged: (i) {
-                      setState(() => _currentPage = i);
-                    },
-                    itemBuilder: (context, item, index) {
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CachedImageWidget(
-                            path: item['image']!,
-                            width: MediaQuery.of(context).size.width * 0.8,
-                            height: 260,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          const SizedBox(height: 24),
-                          Text(
-                            item['title']!,
-                            textAlign: TextAlign.center,
-                            style: textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          Text(
-                            item['description']!,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: AppSpacing.xxl),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20.0,
-                      vertical: 10.0,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: double.infinity,
-                        minHeight: 58,
+        return AppPageWidget(
+          scroll: false,
+          footer: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: onClickContinue,
+              child: Text(
+                _currentPage == onboardingData.length - 1
+                    ? l10n.onboardingStart
+                    : l10n.onboardingContinue,
+              ),
+            ),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: AppSpacing.xxl),
+              SvgPicture.asset(
+                AppSvg.bannerApp,
+                width: MediaQuery.of(context).size.width * 0.6,
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: IgnorePointer(
+                  ignoring: _currentPage == onboardingData.length - 1,
+                  child: Opacity(
+                    opacity: _currentPage == onboardingData.length - 1
+                        ? 0.0
+                        : 1.0,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 0),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: ElevatedButton(
-                        onPressed: onClickContinue,
-                        child: Text(
-                          _currentPage == onboardingData.length - 1
-                              ? l10n.onboardingStart
-                              : l10n.onboardingContinue,
-                          style: textTheme.titleLarge?.copyWith(
-                            color: theme.colorScheme.onPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      onPressed: () => onboardingProvider.skipOnboarding(),
+                      child: Text(
+                        l10n.onboardingOmit,
+                        style: textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ),
-
-                  const SizedBox(height: 25),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(height: AppSpacing.sm),
+
+              SizedBox(
+                height: carouselHeight,
+                child: CarouselWidget<Map<String, String>>(
+                  controller: _pageController,
+                  items: onboardingData,
+                  onPageChanged: (i) => setState(() => _currentPage = i),
+                  itemBuilder: (context, item, index) {
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        final screenH = MediaQuery.of(context).size.height;
+                        final imageH = (screenH * 0.32).clamp(200.0, 280.0);
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CachedImageWidget(
+                              path: item['image']!,
+                              width: MediaQuery.of(context).size.width * 0.85,
+                              height: imageH,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              item['title']!,
+                              textAlign: TextAlign.center,
+                              style: textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              item['description']!,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         );
       },

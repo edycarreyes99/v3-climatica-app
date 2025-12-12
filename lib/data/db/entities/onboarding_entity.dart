@@ -5,7 +5,7 @@ import 'package:floor/floor.dart';
 @Entity(tableName: 'Onboarding')
 class OnboardingEntity {
   // onboardingId
-  @PrimaryKey(autoGenerate: true)
+  @primaryKey
   final int onboardingId;
 
   /// is Titlte of boarding

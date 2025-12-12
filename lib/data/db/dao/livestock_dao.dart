@@ -16,7 +16,7 @@ abstract class LivestockDao {
     await insertAll(list);
   }
 
-  @Query('SELECT * FROM Livestock ORDER BY id ASC')
+  @Query('SELECT * FROM Livestock ORDER BY livestockId ASC')
   Future<List<LivestockEntity>> getAll();
 
   @Query('''
