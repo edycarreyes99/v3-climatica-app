@@ -90,9 +90,10 @@ class UserController {
       });
 
       final cdnBaseUrl = dotenv.env['CDN_BASE_URL']!;
+      final cdnImagesController = dotenv.env['CDN_IMAGES_CONTROLLER']!;
 
       final response = await dio.post(
-        cdnBaseUrl,
+        '$cdnBaseUrl/$cdnImagesController',
         data: formData,
         options: Options(
             responseType: ResponseType.plain,
