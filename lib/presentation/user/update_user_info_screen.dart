@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:v3_climatica_app/core/enums/gender_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/searchable_dropdown_widget.dart';
+import 'package:v3_climatica_app/core/widgets/text_field_date_picker_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -62,7 +63,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
     super.dispose();
   }
 
-  void _providerListener() {
+  void _providerListener() async {
     if (!mounted) return;
 
     final notif = locator<NotificationService>();
@@ -73,20 +74,20 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
     switch (status) {
       case UpdateUserInfoState.loading:
-        notif.showLoading(message: l10n.manageUserInfoSavingUserInfoText);
+        await notif.showLoading(message: l10n.manageUserInfoSavingUserInfoText);
         break;
 
       case UpdateUserInfoState.loaded:
-        notif.hideLoading();
+        await notif.hideLoading();
         break;
 
       case UpdateUserInfoState.validateError:
-        notif.hideLoading();
+        await notif.hideLoading();
         _updateUserFormKey.currentState?.validate();
         break;
 
       case UpdateUserInfoState.success:
-        notif.hideLoading();
+        await notif.hideLoading();
         _handleSuccess(
           l10n.manageUserInfoUserInfoSavedTitle,
           l10n.manageUserInfoUserInfoSavedMessage,
@@ -94,12 +95,12 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
         break;
 
       case UpdateUserInfoState.successOffline:
-        notif.hideLoading();
+        await notif.hideLoading();
         _handleSuccess(l10n.confirm, l10n.recordSavedSuccessfully);
         break;
 
       case UpdateUserInfoState.error:
-        notif.hideLoading();
+        await notif.hideLoading();
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
         break;
 
@@ -335,7 +336,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
                     const SizedBox(height: AppSpacing.sm),
 
-                    ClimaticaTextFieldWidget(
+                    TextFieldWidget(
                       fieldValidator: provider.firstNameValidator,
                       enabled: true,
                       labelText: l10n.manageUserInfoNameLabel,
@@ -346,7 +347,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
                     const SizedBox(height: AppSpacing.sm),
 
-                    ClimaticaTextFieldWidget(
+                    TextFieldWidget(
                       fieldValidator: provider.lastNameValidator,
                       labelText: l10n.manageUserInfoLastNameLabel,
                       hintText: l10n.manageUserInfoLastNameHintText,
@@ -356,7 +357,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
                     const SizedBox(height: AppSpacing.sm),
 
-                    ClimaticaTextFieldWidget(
+                    TextFieldWidget(
                       fieldValidator: provider.emailValidator,
                       labelText: l10n.manageUserInfoEmailLabel,
                       hintText: l10n.manageUserInfoEmailHintText,
@@ -367,7 +368,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
                     if (!provider.isGlobalUser) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      ClimaticaTextFieldWidget(
+                      TextFieldWidget(
                         fieldValidator: provider.dpiValidator,
                         labelText: l10n.manageUserInfoDpiLabel,
                         hintText: l10n.manageUserInfoDpiHintText,
@@ -414,11 +415,10 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
                     const SizedBox(height: AppSpacing.sm),
 
-                    ClimaticaTextFieldWidget(
+                    TextFieldDatePickerWidget(
                       fieldValidator: provider.birthDayValidator,
                       labelText: l10n.manageUserInfoBirthdateLabel,
                       hintText: l10n.manageUserInfoBirthdateHintText,
-                      isDatePickerMode: true,
                     ),
 
                     const SizedBox(height: AppSpacing.sm),
@@ -452,16 +452,8 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                 padding: const EdgeInsets.all(15),
                 child: ElevatedButton(
                   onPressed: _attemptSave,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
                   child: Text(
-                    l10n.manageUserInfoUpdateBtnText,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.onPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    l10n.manageUserInfoUpdateBtnText
                   ),
                 ),
               ),

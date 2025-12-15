@@ -1,5 +1,6 @@
 import 'base_validator.dart';
 
+/// Validator for text fields with customizable rules.
 class TextFieldValidator extends BaseValidator<String> {
   int? minLength;
   int? maxLength;

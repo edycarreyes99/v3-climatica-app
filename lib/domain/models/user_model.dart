@@ -7,7 +7,7 @@ class UserModel {
   final int userTypeId;
   final int userOnboardingState;
 
-  final GenderEnum? gender;
+  final String? gender;
   final String? birthDate;
   final int? departmentId;
   final String? email;
@@ -35,7 +35,7 @@ class UserModel {
       lastName: json['lastName'] ?? '',
       userTypeId: json['userTypeId'] ?? 0,
       userOnboardingState: json['userOnboardingState'] ?? 0,
-      gender: GenderEnum.fromValue(json['gender']),
+      gender: GenderEnum.fromValue(json['gender'])?.value ?? GenderEnum.male.value,
       birthDate: json['birthDate'],
       departmentId: json['departmentId'],
       email: json['email'],
@@ -51,7 +51,7 @@ class UserModel {
       'lastName': lastName,
       'userTypeId': userTypeId,
       'userOnboardingState': userOnboardingState,
-      'gender': gender?.value,
+      'gender': gender,
       'birthDate': birthDate,
       'departmentId': departmentId,
       'email': email,

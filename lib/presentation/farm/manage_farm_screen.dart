@@ -248,7 +248,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                 ),
                 children: [
                   const SizedBox(height: AppSpacing.sm),
-                  ClimaticaTextFieldWidget(
+                  TextFieldWidget(
                     fieldValidator: provider.farmNameValidator,
                     focusNode: _nameFocusNode,
                     hintText: l10n.chooseFarmChooseNewFarmNameHint,
@@ -261,7 +261,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: ClimaticaTextFieldWidget(
+                        child: TextFieldWidget(
                           fieldValidator: provider.farmAreaValidator,
                           focusNode: _areaFocusNode,
                           hintText: l10n.chooseFarmNewFarmAreaHint,
@@ -289,7 +289,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.xxs * 2),
                       if (provider.measurementUnits.isNotEmpty)
                         Expanded(
                           child: TabGroupWidget<MeasurementUnitModel>(

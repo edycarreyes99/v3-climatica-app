@@ -68,7 +68,7 @@ class AuthService {
   }
 
   Future<bool> saveUserSession({required SessionModel sessionModel}) async {
-
+    // Build User Entity
     final UserEntity newUser = UserEntity(
       userId: sessionModel.userId,
       firstName: sessionModel.firstName,

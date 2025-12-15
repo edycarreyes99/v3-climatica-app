@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_information_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_interest_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/user/update_user_profile_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/upload_image_to_cdn_response.dart';
 
 class UserController {
@@ -91,7 +92,7 @@ class UserController {
       final cdnBaseUrl = dotenv.env['CDN_BASE_URL']!;
 
       final response = await dio.post(
-        '$cdnBaseUrl/prueba',
+        cdnBaseUrl,
         data: formData,
         options: Options(
             responseType: ResponseType.plain,
@@ -104,7 +105,7 @@ class UserController {
     }
   }
 
-  Future<UpdateInformationResponse> updateProfile({
+  Future<UpdateUserProfileResponse> updateUserProfile({
     required String firstName,
     required String lastName,
     required String? gender,
@@ -127,7 +128,7 @@ class UserController {
       };
 
       final response = await dio.put(
-        '/user/updateProfile',
+        '/user/updateUserProfile',
         data: data,
         options: Options(
           headers: {
@@ -137,7 +138,7 @@ class UserController {
         ),
       );
 
-      return UpdateInformationResponse.fromJson(response.data);
+      return UpdateUserProfileResponse.fromJson(response.data);
     } on DioException catch (error) {
       final status = error.response?.statusCode;
       throw Exception(

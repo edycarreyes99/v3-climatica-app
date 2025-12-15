@@ -49,7 +49,7 @@ class UserService {
       lastName: userEntity.lastName,
       userOnboardingState: userEntity.userOnboardingState,
       userTypeId: userEntity.userTypeId,
-      gender: GenderEnum.fromValue(userEntity.gender),
+      gender: GenderEnum.fromValue(userEntity.gender)?.value ?? GenderEnum.male.value,
       birthDate: userEntity.birthDate,
       departmentId: userEntity.departmentId,
       email: userEntity.email,
@@ -118,7 +118,7 @@ class UserService {
       userId: currentUserEntity.userId,
       firstName: userModel.firstName,
       lastName: userModel.lastName,
-      gender: userModel.gender?.value,
+      gender: userModel.gender ?? GenderEnum.male.value,
       birthDate: userModel.birthDate.toString(),
       departmentId: userModel.departmentId,
       email: userModel.email,
@@ -162,10 +162,10 @@ class UserService {
         }
       }
 
-      final response = await userController.updateProfile(
+      final response = await userController.updateUserProfile(
         firstName: userModel.firstName,
         lastName: userModel.lastName,
-        gender: userModel.gender?.value,
+        gender: userModel.gender ?? GenderEnum.male.value,
         birthDate: userModel.birthDate,
         departmentId: userModel.departmentId,
         email: userModel.email,

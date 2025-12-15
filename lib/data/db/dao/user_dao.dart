@@ -10,7 +10,7 @@ abstract class UserDao {
   Future<UserEntity?> getById(int id);
 
   @Query(
-    "UPDATE User SET userTypeId = :userTypeId, userOnboardingState = :userOnboardingState WHERE userId = :userId",
+    "UPDATE User SET userTypeId = :userTypeId, userOnboardingState = :userOnboardingState  WHERE userId = :userId"
   )
   Future<void> updateUserInformation(
     int userTypeId,

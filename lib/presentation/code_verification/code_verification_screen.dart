@@ -67,7 +67,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
           onConfirm: () async {
             provider.reset();
             locator<LocaleProvider>().setLocale(provider.codeUserLanguage);
-            await AppInitializer.initializeAppSettings(widget.countryIsoAlpha2Code);
+            await AppInitializer.initializeAppSettings(countryIsoAlpha2Code: widget.countryIsoAlpha2Code);
             Navigator.pushAndRemoveUntil(
               notif.navigatorKey.currentContext!,
               MaterialPageRoute(builder: (_) => SyncScreen(forceSync: true)),
