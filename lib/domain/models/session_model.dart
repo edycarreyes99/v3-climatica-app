@@ -12,6 +12,7 @@ class SessionModel {
   final int userOnboardingState;
   final int countryId;
   final List<CountryServiceModel> countryServices;
+  final String isoAlpha2Code;
 
   final String? gender;
   final String? birthDate;
@@ -32,6 +33,7 @@ class SessionModel {
     required this.userOnboardingState,
     required this.countryId,
     required this.countryServices,
+    required this.isoAlpha2Code,
     this.gender,
     this.birthDate,
     this.departmentId,
@@ -61,6 +63,7 @@ class SessionModel {
       email: json['email'],
       dpi: json['dpi'],
       profileImageUrl: json['profileImageUrl'],
+      isoAlpha2Code: json['isoAlpha2Code'] ?? '',
     );
   }
 
@@ -83,6 +86,7 @@ class SessionModel {
       'email': email,
       'dpi': dpi,
       'profileImageUrl': profileImageUrl,
+      'isoAlpha2Code': isoAlpha2Code,
     };
   }
 }

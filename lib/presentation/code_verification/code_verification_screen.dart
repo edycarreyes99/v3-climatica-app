@@ -18,13 +18,11 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dar
 class CodeVerificationScreen extends StatefulWidget {
   final String countryCode;
   final String phone;
-  final String countryIsoAlpha2Code;
 
   const CodeVerificationScreen({
     super.key,
     required this.countryCode,
     required this.phone,
-    required this.countryIsoAlpha2Code,
   });
 
   @override
@@ -67,7 +65,6 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
           onConfirm: () async {
             provider.reset();
             locator<LocaleProvider>().setLocale(provider.codeUserLanguage);
-            await AppInitializer.initializeAppSettings(countryIsoAlpha2Code: widget.countryIsoAlpha2Code);
             Navigator.pushAndRemoveUntil(
               notif.navigatorKey.currentContext!,
               MaterialPageRoute(builder: (_) => SyncScreen(forceSync: true)),

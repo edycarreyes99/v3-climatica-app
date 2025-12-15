@@ -341,7 +341,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                       enabled: true,
                       labelText: l10n.manageUserInfoNameLabel,
                       hintText: l10n.manageUserInfoNameHintText,
-                      maxLength: 50,
+                      maxLength: provider.firstNameValidator.maxLength,
                       showMaxString: false,
                     ),
 
@@ -351,7 +351,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                       fieldValidator: provider.lastNameValidator,
                       labelText: l10n.manageUserInfoLastNameLabel,
                       hintText: l10n.manageUserInfoLastNameHintText,
-                      maxLength: 50,
+                      maxLength: provider.lastNameValidator.maxLength,
                       showMaxString: false,
                     ),
 
@@ -362,7 +362,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                       labelText: l10n.manageUserInfoEmailLabel,
                       hintText: l10n.manageUserInfoEmailHintText,
                       keyboardType: TextInputType.emailAddress,
-                      maxLength: 50,
+                      maxLength: provider.emailValidator.maxLength,
                       showMaxString: false,
                     ),
 
@@ -373,7 +373,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                         labelText: l10n.manageUserInfoDpiLabel,
                         hintText: l10n.manageUserInfoDpiHintText,
                         keyboardType: TextInputType.text,
-                        maxLength: 20,
+                        maxLength: provider.dpiValidator.maxLength,
                         showMaxString: false,
                         inputFormatters: [
                           TextInputFormatter.withFunction((oldValue, newValue) {

@@ -70,7 +70,6 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                 builder: (_) => CodeVerificationScreen(
                   countryCode: provider.selectedCountry?.phoneCode ?? '',
                   phone: provider.phoneValidator.controller.text,
-                  countryIsoAlpha2Code: provider.selectedCountry?.isoAlpha2Code ?? '',
                 ),
               ),
             );

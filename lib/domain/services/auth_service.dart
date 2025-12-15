@@ -1,3 +1,4 @@
+import 'package:v3_climatica_app/core/enums/country_code_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_status_enum.dart';
 import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/get_session_response.dart';
@@ -97,6 +98,9 @@ class AuthService {
     await prefs.setUserId(sessionModel.userId);
     await prefs.setCountryId(sessionModel.countryId);
     await prefs.setPhoneNumber(sessionModel.phoneNumber);
+    bool isGlobal = sessionModel.isoAlpha2Code.toUpperCase() != CountryCodeEnum.GT.value;
+    await prefs.setIsGlobalAPP(isGlobal);
+
 
     //Save user service country
     List<CountryServiceEntity> countryServices = sessionModel.countryServices.map((e) {

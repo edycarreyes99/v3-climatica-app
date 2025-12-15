@@ -57,12 +57,14 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     firstNameValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
       minLength: 1,
+      maxLength: 50,
       required: true,
     );
 
     lastNameValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
       minLength: 1,
+      maxLength: 50,
       required: true,
     );
 
@@ -71,12 +73,14 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     emailValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
       pattern: RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$'),
+      maxLength: 50,
       invalidMessage: invalidEmailMessage,
     );
 
     dpiValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
       pattern: RegExp(r'^[a-zA-Z0-9]+$'),
+      maxLength: 20,
       invalidMessage: invalidDpiMessage,
     );
 
