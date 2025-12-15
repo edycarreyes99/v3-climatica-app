@@ -4,7 +4,7 @@ import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 
 class AppInitializer {
   /// Executes the app’s initial configuration.
-  static Future<void> initializeAppSettings({String? countryIsoAlpha2Code}) async {
+  static Future<void> initializeAppSettings() async {
     try {
       // Get SharedPreferences instance
       final authPrefs = await AuthPreferences.getInstance();
