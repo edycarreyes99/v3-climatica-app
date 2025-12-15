@@ -9,6 +9,9 @@ class AppInitializer {
       // Gets the system locale, e.g., "es_GT"
       String? locale = await Devicelocale.currentLocale;
 
+      // Determine if the app should run in global mode
+      bool isGlobal = true;
+
       // Extracts the country code (if available)
       String countryCode = ""; // default value
       if (locale != null && locale.contains('_')) {
@@ -20,18 +23,12 @@ class AppInitializer {
       // Get SharedPreferences instance
       final authPrefs = await AuthPreferences.getInstance();
       final isSessionValid = authPrefs.isSessionValid();
-      if (isSessionValid) {
+
+      if (isSessionValid && countryIsoAlpha2Code == null) {
         return;
       }
 
-      // Determine if the app should run in global mode
-      bool isGlobal = true;
-
-      if (countryIsoAlpha2Code != null) {
-        isGlobal = countryIsoAlpha2Code.toUpperCase() != CountryCodeEnum.GT.value;
-      } else {
-        isGlobal = countryCode.toUpperCase() != CountryCodeEnum.GT.value;
-      }
+      isGlobal = (countryIsoAlpha2Code ?? countryCode).toUpperCase() != CountryCodeEnum.GT.value;
 
       // Save the value in SharedPreferences
       await authPrefs.setIsGlobalAPP(isGlobal);
