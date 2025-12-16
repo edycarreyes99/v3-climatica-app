@@ -12,7 +12,7 @@ class LivestockEntity {
   final String name;
 
   /// image URL
-  final String imageUrl;
+  final String iconUrl;
 
   /// status of livestock
   final bool status;
@@ -20,7 +20,7 @@ class LivestockEntity {
   LivestockEntity({
     required this.livestockId,
     required this.name,
-    required this.imageUrl,
+    required this.iconUrl,
     required this.status,
   });
 }

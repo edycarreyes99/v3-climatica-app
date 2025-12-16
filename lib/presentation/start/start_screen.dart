@@ -31,17 +31,17 @@ class StartScreenState extends State<StartScreen> {
 
     items.addAll(
       provider.userCrop.map(
-        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.imageUrl),
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl),
       ),
     );
     items.addAll(
       provider.userPasture.map(
-        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.imageUrl),
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl),
       ),
     );
     items.addAll(
       provider.userLivestock.map(
-        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.imageUrl),
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl),
       ),
     );
 

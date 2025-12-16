@@ -1,13 +1,13 @@
 class PastureSyncItemResponse {
   final int pastureId;
   final String name;
-  final String imageUrl;
+  final String iconUrl;
   final bool status;
 
   PastureSyncItemResponse({
     required this.pastureId,
     required this.name,
-    required this.imageUrl,
+    required this.iconUrl,
     required this.status,
   });
 
@@ -15,14 +15,14 @@ class PastureSyncItemResponse {
       PastureSyncItemResponse(
         pastureId: json['pastureId'] ?? 0,
         name: json['name'] ?? '',
-        imageUrl: json['imageUrl'] ?? '',
+        iconUrl: json['iconUrl'] ?? '',
         status: json['status'] ?? false,
       );
 
   Map<String, dynamic> toJson() => {
     'pastureId': pastureId,
     'name': name,
-    'imageUrl': imageUrl,
+    'iconUrl': iconUrl,
     'status': status,
   };
 }

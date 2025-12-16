@@ -12,7 +12,7 @@ class PastureEntity {
   final String name;
 
   /// image URL
-  final String imageUrl;
+  final String iconUrl;
 
   /// status of pasture
   final bool status;
@@ -20,7 +20,7 @@ class PastureEntity {
   PastureEntity({
     required this.pastureId,
     required this.name,
-    required this.imageUrl,
+    required this.iconUrl,
     required this.status,
   });
 }
