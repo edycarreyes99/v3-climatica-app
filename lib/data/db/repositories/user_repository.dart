@@ -25,4 +25,8 @@ class UserRepository {
   ) {
     return _dao.updateUserInformation(userTypeId, userOnboardingState, userId);
   }
+
+  Future<void> updateProfile(UserEntity user) {
+    return _dao.updateProfile(user);
+  }
 }

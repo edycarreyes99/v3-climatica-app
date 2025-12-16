@@ -6,6 +6,15 @@ class AppInitializer {
   /// Executes the app’s initial configuration.
   static Future<void> initializeAppSettings() async {
     try {
+      // Get SharedPreferences instance
+      final authPrefs = await AuthPreferences.getInstance();
+      final isSessionValid = authPrefs.isSessionValid();
+
+      // Validate if the session is valid
+      if (isSessionValid) {
+        return;
+      }
+
       // Gets the system locale, e.g., "es_GT"
       String? locale = await Devicelocale.currentLocale;
 
@@ -17,15 +26,11 @@ class AppInitializer {
         countryCode = locale.split('-').last;
       }
 
-      // Get SharedPreferences instance
-      final authPrefs = await AuthPreferences.getInstance();
-
       // Determine if the app should run in global mode
       bool isGlobal = countryCode.toUpperCase() != CountryCodeEnum.GT.value;
 
       // Save the value in SharedPreferences
       await authPrefs.setIsGlobalAPP(isGlobal);
-
     } catch (e) {
       // Handle initialization errors if needed
     }

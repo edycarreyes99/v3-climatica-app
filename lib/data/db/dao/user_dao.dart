@@ -18,6 +18,9 @@ abstract class UserDao {
     int userId,
   );
 
+  @Update(onConflict: OnConflictStrategy.replace)
+  Future<void> updateProfile(UserEntity user);
+
   @Query("SELECT userOnboardingState FROM User WHERE userId = :id")
   Future<int?> getUserOboardingState(int id);
 }

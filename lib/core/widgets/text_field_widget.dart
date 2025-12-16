@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
-class ClimaticaTextFieldWidget extends StatelessWidget {
+class TextFieldWidget extends FormField<String> {
   final String labelText;
   final String? hintText;
   final FocusNode? focusNode;
@@ -26,7 +26,7 @@ class ClimaticaTextFieldWidget extends StatelessWidget {
   final bool enabled;
   final bool showCharCounter;
 
-  const ClimaticaTextFieldWidget({
+  TextFieldWidget({
     super.key,
     this.controller,
     required this.labelText,
@@ -48,56 +48,93 @@ class ClimaticaTextFieldWidget extends StatelessWidget {
     this.showMaxString = true,
     this.fieldValidator,
     this.enabled = true,
-    this.showCharCounter = false
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final effectiveController = fieldValidator?.controller ?? controller;
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(labelText, style: textLabelStyle ?? theme.textTheme.titleMedium),
-        SizedBox(height: spacing),
-        TextField(
-          controller: effectiveController,
-          focusNode: focusNode,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          obscureText: obscureText,
-          onEditingComplete: onEditingComplete,
-          onSubmitted: onSubmitted,
-          maxLength: maxLength,
-          maxLines: maxLines,
-          minLines: minLines,
-          readOnly: readOnly,
-          inputFormatters: inputFormatters,
-          onTap: onTap,
-          enabled: enabled,
-          decoration: InputDecoration(
-            hintText: hintText,
-            errorText: fieldValidator?.error,
-            suffixIcon:
-                effectiveController != null &&
-                    effectiveController.text.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(Icons.clear, color: Colors.grey),
-                    onPressed: () {
-                      effectiveController.clear();
-                      fieldValidator?.clearIfValid();
-                    },
-                  )
-                : null,
-            counterText: showCharCounter ? null : '',
-          ),
-          onChanged: (value) {
-            fieldValidator?.clearIfValid();
-          },
-        ),
-      ],
-    );
-  }
+    this.showCharCounter = false,
+    ValueChanged<String>? onChanged,
+  }) : super(
+         validator: (value) {
+           if (fieldValidator != null) {
+             fieldValidator.validateField();
+             return fieldValidator.error;
+           }
+           return null;
+         },
+         autovalidateMode: AutovalidateMode.onUserInteraction,
+         builder: (FormFieldState<String> state) {
+           final effectiveController = fieldValidator?.controller ?? controller;
+           return Builder(
+             builder: (context) {
+               final theme = Theme.of(context);
+               final displayErrorText = fieldValidator?.error ?? state.errorText;
+               return Column(
+                 mainAxisAlignment: MainAxisAlignment.center,
+                 crossAxisAlignment: CrossAxisAlignment.start,
+                 children: [
+                   Text(
+                     labelText,
+                     style:
+                         textLabelStyle ??
+                         theme.textTheme.titleMedium?.copyWith(color: theme.primaryColor),
+                   ),
+                   SizedBox(height: spacing),
+                   TextField(
+                     controller: effectiveController,
+                     focusNode: focusNode,
+                     keyboardType: keyboardType,
+                     textInputAction: textInputAction,
+                     obscureText: obscureText,
+                     onEditingComplete: onEditingComplete,
+                     onSubmitted: onSubmitted,
+                     maxLength: maxLength,
+                     maxLines: maxLines,
+                     minLines: minLines,
+                     readOnly: readOnly,
+                     inputFormatters: inputFormatters,
+                     onTap: onTap,
+                     enabled: enabled,
+                     decoration: InputDecoration(
+                       hintText: hintText,
+                       errorText: displayErrorText,
+                       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                       enabledBorder: OutlineInputBorder(
+                         borderRadius: BorderRadius.circular(15),
+                         borderSide: BorderSide(color: theme.primaryColor, width: 1),
+                       ),
+                       border: OutlineInputBorder(
+                         borderRadius: BorderRadius.circular(15),
+                         borderSide: BorderSide(color: theme.primaryColor),
+                       ),
+                       suffixIcon:
+                           effectiveController != null && effectiveController.text.isNotEmpty
+                           ? IconButton(
+                               icon: const Icon(Icons.clear, color: Colors.grey),
+                               onPressed: () {
+                                 effectiveController.clear();
+                                 state.didChange('');
+                                 onChanged?.call('');
+                                 fieldValidator?.clearIfValid();
+                               },
+                             )
+                           : null,
+                       counterText: showCharCounter ? null : '',
+                     ),
+                     onChanged: (value) {
+                       state.didChange(value);
+                       onChanged?.call(value);
+                       fieldValidator?.clearIfValid();
+                     },
+                   ),
+                   if (maxLength != null && showMaxString && !showCharCounter)
+                     Padding(
+                       padding: const EdgeInsets.only(left: 15, top: 5),
+                       child: Text(
+                         'Max: $maxLength',
+                         style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+                       ),
+                     ),
+                 ],
+               );
+             },
+           );
+         },
+       );
 }

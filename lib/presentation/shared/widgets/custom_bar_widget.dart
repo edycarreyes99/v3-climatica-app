@@ -7,6 +7,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Color? backgroundColor;
   final Color? iconColor;
   final Color? titleColor;
+  final VoidCallback? onBackButtonPressed;
 
   const CustomAppBar({
     super.key,
@@ -15,6 +16,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.backgroundColor,
     this.iconColor,
     this.titleColor,
+    this.onBackButtonPressed,
   });
 
   @override
@@ -25,7 +27,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: centerTitle,
       leading: IconButton(
         icon: Icon(Icons.arrow_back, color: iconColor ?? AppColors.primary),
-        onPressed: () => Navigator.of(context).pop(),
+        onPressed: onBackButtonPressed ?? () => Navigator.of(context).pop(),
       ),
       title: Text(
         title,

@@ -60,7 +60,7 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
 
   bool get isLoading =>
       _status == ChooseFarmLocationScreenStateEnum.loadingLocation ||
-      _status == ChooseFarmLocationScreenStateEnum.loadingInitialData;
+          _status == ChooseFarmLocationScreenStateEnum.loadingInitialData;
 
   List<DepartmentModel> get filteredDepartments => _filteredDepartments;
 
@@ -185,7 +185,7 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
       _filteredDepartments = _allDepartments
           .where(
             (dept) => dept.name.toLowerCase().contains(query.toLowerCase()),
-          )
+      )
           .toList();
     }
     notifyListeners();

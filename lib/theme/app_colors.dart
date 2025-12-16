@@ -24,6 +24,9 @@ class AppColors {
 
   //misc
   static const Color cardColor = Color(0xFFEFF3F6);
+  static const Color gray = Color(0xFF9EABB0);
+  static const Color lightGray = Color(0xFFDCEAE8);
+  static const Color orange = Color(0xFFDB8746);
 
   // Helper gradient for usage
   static LinearGradient primaryGradient = const LinearGradient(

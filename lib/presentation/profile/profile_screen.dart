@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
+import 'package:v3_climatica_app/presentation/profile/widgets/user_information.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -8,9 +11,13 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class ProfileScreenState extends State<ProfileScreen> {
+  late final ProfileProvider provider;
+
   @override
   void initState() {
     super.initState();
+    provider = locator<ProfileProvider>();
+    provider.loadInitialData();
   }
 
   @override
@@ -20,16 +27,6 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Text(
-          'Profile screen',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-    );
+    return Scaffold(body: ListView(children: const [UserInformation()]));
   }
 }
