@@ -10,7 +10,7 @@ class DioClient {
           BaseOptions(
             baseUrl: baseUrl,
             // ⏱️ Config the timeout global
-            connectTimeout: const Duration(seconds: 3), 
+            connectTimeout: const Duration(seconds: 15),
             receiveTimeout: const Duration(seconds: 3),
             sendTimeout: const Duration(seconds: 3),    
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
@@ -28,6 +29,7 @@ class MainProvider extends ChangeNotifier {
   final serviceService = locator<CountryServiceService>();
   final measurementUnitsService = locator<MeasurementUnitService>();
   final landTenuresService = locator<LandTenureService>();
+  BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
 
 
   List<CropModel> userCrop = [];
@@ -41,7 +43,7 @@ class MainProvider extends ChangeNotifier {
 
     try {
       UserModel userModel = await userService.getUser();
-      userName = userModel.name;
+      userName = '${userModel.firstName} ${userModel.lastName}';
 
       userCrop = await cropService.loadUserCrop(userModel.userId);
       userLivestock = await livestockService.loadUserLivestock(
@@ -55,6 +57,11 @@ class MainProvider extends ChangeNotifier {
       status = LoadingStatusEnum.error;
     }
 
+    notifyListeners();
+  }
+
+  void updateBottomNavigationSelection(BottomNavigationEnum selection) {
+    bottomNavigationSelection = selection;
     notifyListeners();
   }
 }

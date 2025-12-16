@@ -1,3 +1,4 @@
+import 'package:v3_climatica_app/core/enums/country_code_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_status_enum.dart';
 import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/get_session_response.dart';
@@ -71,7 +72,8 @@ class AuthService {
     // Build User Entity
     final UserEntity newUser = UserEntity(
       userId: sessionModel.userId,
-      name: sessionModel.name,
+      firstName: sessionModel.firstName,
+      lastName: sessionModel.lastName,
       phoneNumber: sessionModel.phoneNumber,
       userTypeId: sessionModel.userTypeId,
       userStateId: UserStatusEnum.verification.value,
@@ -79,6 +81,13 @@ class AuthService {
       languageId: sessionModel.languageId,
       languageCode: sessionModel.languageCode,
       status: true,
+      gender: sessionModel.gender,
+      birthDate: sessionModel.birthDate.toString(),
+      departmentId: sessionModel.departmentId,
+      email: sessionModel.email,
+      dpi: sessionModel.dpi,
+      profileImageUrl: sessionModel.profileImageUrl,
+      needsSync: false,
     );
 
     // Save user locally
@@ -88,6 +97,10 @@ class AuthService {
     await prefs.saveLocale(sessionModel.languageCode);
     await prefs.setUserId(sessionModel.userId);
     await prefs.setCountryId(sessionModel.countryId);
+    await prefs.setPhoneNumber(sessionModel.phoneNumber);
+    bool isGlobal = sessionModel.isoAlpha2Code.toUpperCase() != CountryCodeEnum.GT.value;
+    await prefs.setIsGlobalAPP(isGlobal);
+
 
     //Save user service country
     List<CountryServiceEntity> countryServices = sessionModel.countryServices.map((e) {
@@ -99,7 +112,6 @@ class AuthService {
     }).toList();
     await countryServiceRepository.syncContryService(countryServices);
 
-    // Return Session Model
     return true;
   }
 }

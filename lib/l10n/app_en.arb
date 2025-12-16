@@ -162,6 +162,38 @@
   "toolsRiskScoreWidget": "Risk score",
   "toolsDefaultWidget": "Tool",
 
-  "meteoblueScreenTitle": "Climate map"
-  
+  "meteoblueScreenTitle": "Climate map",
+
+  "profileEditUserInfoBtnText": "Edit user information",
+  "profileShareAppBtnText": "Share the app",
+  "profileUserNameLabelPlaceholder": "User Name",
+  "profileUserPhoneLabelPlaceholder": "Phone Number",
+
+  "manageUserInfoAppBarTitle": "Update User Info",
+  "manageUserInfoNameLabel": "Name",
+  "manageUserInfoNameHintText": "Enter your name",
+  "manageUserInfoLastNameLabel": "Last Name",
+  "manageUserInfoLastNameHintText": "Enter your last name",
+  "manageUserInfoGenderLabel": "Gender",
+  "manageUserInfoGenderHintText": "Select your gender",
+  "manageUserInfoBirthdateLabel": "Birthdate",
+  "manageUserInfoBirthdateHintText": "Select your birthdate",
+  "manageUserInfoDepartmentLabel": "Department",
+  "manageUserInfoDepartmentHintText": "Select your department",
+  "manageUserInfoUpdateBtnText": "Update",
+  "manageUserInfoMaleGender": "Male",
+  "manageUserInfoFemaleGender": "Female",
+  "manageUserInfoSavingUserInfoText": "Updating user info...",
+  "manageUserInfoUserInfoSavedTitle": "User info updated",
+  "manageUserInfoUserInfoSavedMessage": "User info updated correctly",
+  "manageUserInfoImageTooLargeTitle": "File too large",
+  "manageUserInfoImageTooLargeMessage": "File size should be lower than or equal to {maxSize} MB.",
+  "manageUserInfoGallery": "Choose from Gallery",
+  "manageUserInfoCamera": "Take photo from Camera",
+  "manageUserInfoEmailLabel": "Email",
+  "manageUserInfoEmailHintText": "Enter your email",
+  "manageUserInfoDpiLabel": "DPI",
+  "manageUserInfoDpiHintText": "Enter your DPI",
+  "manageUserInfoInvalidEmail": "Invalid email",
+  "manageUserInfoInvalidDpi": "Invalid DPI"
 }

@@ -1,0 +1,1 @@
+enum DrawerSelection { home, databaseViewer }

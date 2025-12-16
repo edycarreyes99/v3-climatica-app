@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
@@ -61,7 +62,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
         await notif.showSuccess(
           title: l10n.codeVerificationDialogSuccessTitle,
           message: l10n.codeVerificationDialogSuccessMessage,
-          onConfirm: () {
+          onConfirm: () async {
             provider.reset();
             locator<LocaleProvider>().setLocale(provider.codeUserLanguage);
             Navigator.pushAndRemoveUntil(
