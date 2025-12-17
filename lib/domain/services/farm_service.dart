@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
+import 'package:v3_climatica_app/data/api/dtos/farm/farm_highlight_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
@@ -73,4 +74,5 @@ class FarmService extends ChangeNotifier {
         )
         .toList();
   }
+
 }

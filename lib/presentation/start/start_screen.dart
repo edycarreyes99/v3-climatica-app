@@ -80,6 +80,10 @@ class StartScreenState extends State<StartScreen> {
                 ListHorizontalWidget(items: items, onTap: (item) {}),
 
                 const SizedBox(height: AppSpacing.sm),
+
+                
+
+                const SizedBox(height: AppSpacing.sm),
                 ToolsGridWidget(
                   services: mainProvider.serviceList,
                   onTap: (service) {
