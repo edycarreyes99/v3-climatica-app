@@ -5,8 +5,10 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_highlight.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
+import 'package:v3_climatica_app/presentation/start/start_provider.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
@@ -19,11 +21,16 @@ class StartScreen extends StatefulWidget {
 
 class StartScreenState extends State<StartScreen> {
   late final MainProvider mainProvider;
+  late final StartProvider startProvider;
 
   @override
   void initState() {
     super.initState();
     mainProvider = locator<MainProvider>();
+    startProvider = locator<StartProvider>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      startProvider.fetchHighlights();
+    });
   }
 
   List<ItemHorizontalModel> buildInterestList(MainProvider provider) {
@@ -79,9 +86,37 @@ class StartScreenState extends State<StartScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 ListHorizontalWidget(items: items, onTap: (item) {}),
 
-                const SizedBox(height: AppSpacing.sm),
+                AnimatedBuilder(
+                  animation: startProvider,
+                  builder: (context, _) {
+                    if (startProvider.isLoading) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppDimens.paddingBody,
+                        ),
+                        child: SizedBox(
+                          height: 220,
+                          child: Center(child: CircularProgressIndicator()),
+                        ),
+                      );
+                    }
 
-                
+                    if (startProvider.error != null) {
+                      return const SizedBox.shrink();
+                    }
+
+                    if (startProvider.highlights.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      child: FarmHighlightCarouselWidget(
+                        items: startProvider.highlights,
+                      ),
+                    );
+                  },
+                ),
 
                 const SizedBox(height: AppSpacing.sm),
                 ToolsGridWidget(
@@ -90,7 +125,9 @@ class StartScreenState extends State<StartScreen> {
                     if (service.nameKey == AppServiceKey.climateMap.value) {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const MeteoblueScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const MeteoblueScreen(),
+                        ),
                       );
                     }
                   },

@@ -3,17 +3,14 @@ import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_highlight_response.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_highlight_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_highlight_repository.dart';
-import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/farm_highlight_model.dart';
 
 class FarmHighlightService extends ChangeNotifier {
   final FarmHighlightRepository farmHighlightRepository;
   final FarmController farmController;
-  final AuthPreferences authPreferences;
 
   FarmHighlightService({
     required this.farmHighlightRepository,
-    required this.authPreferences,
     required this.farmController,
   });
 

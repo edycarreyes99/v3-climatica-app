@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/farm_highlight_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/land_tenure_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/measurement_unit_dao.dart';
@@ -19,6 +20,7 @@ import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_highlight_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
@@ -55,6 +57,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     FarmEntity,
     LandTenureEntity,
     MeasurementUnitEntity,
+    FarmHighlightEntity
   ],
   views: [],
 )
@@ -74,4 +77,5 @@ abstract class AppDatabase extends FloorDatabase {
   FarmDao get farmDao;
   LandTenureDao get landTenureDao;
   MeasurementUnitDao get measurementUnitDao;
+  FarmHighlightDao get farmHighlightDao;
 }
