@@ -22,10 +22,7 @@ class FarmHighlightCarouselWidget extends StatelessWidget {
       autoPlay: true,
       showDots: true,
       itemBuilder: (context, item, index) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: _HighlightCard(item: item),
-        );
+        return _HighlightCard(item: item);
       },
     );
   }
@@ -38,56 +35,96 @@ class _HighlightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPest = item.type == 1;
-
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      margin: EdgeInsets.zero, 
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(0), 
+      ),
+      child: Stack(
         children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: item.imageUrl.isEmpty
-                  ? Container(color: Colors.grey.shade200)
-                  : Image.network(
-                      item.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade200),
-                    ),
+          Positioned.fill(
+            child: item.imageUrl.isEmpty
+                ? Container(color: Colors.grey.shade300)
+                : Image.network(
+                    item.imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) =>
+                        Container(color: Colors.grey.shade300),
+                  ),
+          ),
+
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Colors.black.withOpacity(0.8)],
+                  stops: const [0.6, 1.0],
+                ),
+              ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(12),
+
+          Positioned(
+            bottom: 12,
+            left: 12,
+            right: 12,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  item.name,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                  item.name, 
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.description, // "Podredumbre de tallo y raíz"
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  item.description,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Chip(
-                    label: Text(isPest ? 'Pest' : 'Disease'),
-                  ),
+                    ),
+                    Row(
+                      children: const [
+                        Text(
+                          "Saber más",
+                          style: TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),
+          ),
+
+          const Positioned(
+            left: 5,
+            top: 0,
+            bottom: 0,
+            child: Icon(Icons.chevron_left, color: Colors.white, size: 30),
+          ),
+          const Positioned(
+            right: 5,
+            top: 0,
+            bottom: 0,
+            child: Icon(Icons.chevron_right, color: Colors.white, size: 30),
           ),
         ],
       ),

@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/models/farm_highlight_model.dart';
 import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';

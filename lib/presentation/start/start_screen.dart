@@ -61,80 +61,80 @@ class StartScreenState extends State<StartScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: AnimatedBuilder(
-          animation: mainProvider,
-          builder: (context, _) {
-            final items = buildInterestList(mainProvider);
+        child: SingleChildScrollView(
+          child: AnimatedBuilder(
+            animation: mainProvider,
+            builder: (context, _) {
+              final items = buildInterestList(mainProvider);
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: AppSpacing.sm),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: AppSpacing.sm),
 
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.paddingBody,
-                  ),
-                  child: Text(
-                    l10n.startScreenMyCropsLiveStockPastureTitle,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimens.paddingBody,
+                    ),
+                    child: Text(
+                      l10n.startScreenMyCropsLiveStockPastureTitle,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
 
-                const SizedBox(height: AppSpacing.sm),
-                ListHorizontalWidget(items: items, onTap: (item) {}),
+                  const SizedBox(height: AppSpacing.sm),
+                  ListHorizontalWidget(items: items, onTap: (item) {}),
 
-                AnimatedBuilder(
-                  animation: startProvider,
-                  builder: (context, _) {
-                    if (startProvider.isLoading) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppDimens.paddingBody,
-                        ),
-                        child: SizedBox(
-                          height: 220,
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
+                  AnimatedBuilder(
+                    animation: startProvider,
+                    builder: (context, _) {
+                      if (startProvider.isLoading) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppDimens.paddingBody,
+                          ),
+                          child: SizedBox(
+                            height: 220,
+                            child: Center(child: CircularProgressIndicator()),
+                          ),
+                        );
+                      }
+
+                      if (startProvider.error != null) {
+                        return const SizedBox.shrink();
+                      }
+
+                      if (startProvider.highlights.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      return FarmHighlightCarouselWidget(
+                          items: startProvider.highlights,
+                          height: 200,                       
                       );
-                    }
+                    },
+                  ),
 
-                    if (startProvider.error != null) {
-                      return const SizedBox.shrink();
-                    }
-
-                    if (startProvider.highlights.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-
-                    return Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: FarmHighlightCarouselWidget(
-                        items: startProvider.highlights,
-                      ),
-                    );
-                  },
-                ),
-
-                const SizedBox(height: AppSpacing.sm),
-                ToolsGridWidget(
-                  services: mainProvider.serviceList,
-                  onTap: (service) {
-                    if (service.nameKey == AppServiceKey.climateMap.value) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MeteoblueScreen(),
-                        ),
-                      );
-                    }
-                  },
-                ),
-              ],
-            );
-          },
+                  const SizedBox(height: AppSpacing.sm),
+                  ToolsGridWidget(
+                    services: mainProvider.serviceList,
+                    onTap: (service) {
+                      if (service.nameKey == AppServiceKey.climateMap.value) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MeteoblueScreen(),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
