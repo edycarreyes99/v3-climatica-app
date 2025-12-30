@@ -16,6 +16,9 @@ class LivestockService {
         name: e.name,
         iconUrl: e.iconUrl,
         status: e.status,
+        purposeId: e.purposeId,
+        climateDescription: e.climateDescription,
+        code: e.code,
       );
     }).toList();
   }
@@ -29,6 +32,9 @@ class LivestockService {
         name: e.name,
         iconUrl: e.iconUrl,
         status: e.status,
+        purposeId: e.purposeId,
+        climateDescription: e.climateDescription,
+        code: e.code,
       );
     }).toList();
   }

@@ -11,26 +11,48 @@ import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dar
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/crop_disease_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_crop_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pest_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pest_crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pest_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_livestock_favorite_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_pest_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/crop_disease_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_crop_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/land_tenure_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pest_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pest_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_livestock_favorite_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_pest_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
@@ -61,6 +83,21 @@ class SyncService {
 
   final MeasurementUnitRepository measurementUnitRepository;
 
+  final PurposeRepository purposeRepository;
+
+  final UserLivestockFavoriteRepository userLivestockFavoriteRepository;
+
+  final FarmCropRepository farmCropRepository;
+
+  final PestRepository pestRepository;
+  final PestCropRepository pestCropRepository;
+  final DiseaseCropRepository diseaseCropRepository;
+  final CropDiseaseCropRepository cropDiseaseCropRepository;
+  final UserPestFavoriteRepository userPestFavoriteRepository;
+  final UserDiseaseCropFavoriteRepository userDiseaseCropFavoriteRepository;
+  final PestFileRepository pestFileRepository;
+  final DiseaseCropFileRepository diseaseCropFileRepository;
+
   SyncService({
     required this.syncController,
     required this.countryController,
@@ -77,6 +114,17 @@ class SyncService {
     required this.farmRepository,
     required this.landTenureRepository,
     required this.measurementUnitRepository,
+    required this.purposeRepository,
+    required this.userLivestockFavoriteRepository,
+    required this.farmCropRepository,
+    required this.pestRepository,
+    required this.pestCropRepository,
+    required this.diseaseCropRepository,
+    required this.cropDiseaseCropRepository,
+    required this.userPestFavoriteRepository,
+    required this.userDiseaseCropFavoriteRepository,
+    required this.pestFileRepository,
+    required this.diseaseCropFileRepository
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -124,6 +172,9 @@ class SyncService {
         name: dto.name,
         iconUrl: dto.iconUrl,
         status: dto.status,
+        purposeId: dto.purposeId,
+        climateDescription: dto.climateDescription,
+        code: dto.code
       );
     }).toList();
     await livestockRepository.syncLivestock(livestockEntities);
@@ -295,6 +346,82 @@ class SyncService {
     await measurementUnitRepository.syncMeasurementUnit(
       measurementUnitEntities,
     );
+
+    // ---------------- Purposes ----------------
+    final purposeEntities = response.data.purposes.map((dto) {
+      return PurposeEntity(
+        purposeId: dto.purposeId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await purposeRepository.syncPurpose(purposeEntities);
+
+    // ---------------- PESTS ----------------
+    final pestEntities = response.data.pests.map((dto) {
+      return PestEntity(
+        pestId: dto.pestId,
+        name: dto.name,
+        description: dto.description,
+        scientificallyName: dto.scientificallyName,
+        damageCause: dto.damageCause,
+        controlMeasures: dto.controlMeasures,
+        status: dto.status,
+      );
+    }).toList();
+    await pestRepository.syncPest(pestEntities);
+
+    // ---------------- PEST CROP ----------------
+    final pestCropEntities = response.data.pestCrops.map((dto) {
+      return PestCropEntity(
+        pestId: dto.pestId,
+        cropId: dto.cropId,
+      );
+    }).toList();
+    await pestCropRepository.syncPestCrop(pestCropEntities);
+
+    // ---------------- DISEASE CROP ----------------
+    final diseaseCropEntities = response.data.diseaseCrops.map((dto) {
+      return DiseaseCropEntity(
+        diseaseCropId: dto.diseaseCropId,
+        name: dto.name,
+        scientificallyName: dto.scientificallyName,
+        description: dto.description,
+        symptom: dto.symptom,
+        controlMeasure: dto.controlMeasure,
+        status: dto.status,
+      );
+    }).toList();
+    await diseaseCropRepository.syncDiseaseCrop(diseaseCropEntities);
+
+    // ---------------- CROP DISEASE CROP ----------------
+    final cropDiseaseCropEntities = response.data.cropDiseaseCrops.map((dto) {
+      return CropDiseaseCropEntity(
+        cropId: dto.cropId,
+        diseaseCropId: dto.diseaseCropId,
+      );
+    }).toList();
+    await cropDiseaseCropRepository.syncCropDiseaseCrop(cropDiseaseCropEntities);
+
+    // ---------------- PEST FILES ----------------
+    final pestFileEntities = response.data.pestFiles.map((dto) {
+      return PestFileEntity(
+        pestId: dto.pestFileId,
+        fileId: dto.fileId,
+        imageUrl: dto.imageUrl,
+      );
+    }).toList();
+    await pestFileRepository.syncPestFile(pestFileEntities);
+
+    // ---------------- DISEASE CROP FILES ----------------
+    final diseaseCropFileEntities = response.data.diseaseCropFiles.map((dto) {
+      return DiseaseCropFileEntity(
+        diseaseCropId: dto.diseaseCropId,
+        fileId: dto.fileId,
+        imageUrl: dto.imageUrl,
+      );
+    }).toList();
+    await diseaseCropFileRepository.syncDiseaseCropFile(diseaseCropFileEntities);
   }
 
   Future<void> syncUserInformation() async {
@@ -351,5 +478,42 @@ class SyncService {
 
     // Persist
     await farmRepository.syncFarm(farmsEntities);
+
+    // -------------------- User Livestock Favorites --------------------
+    final userLivestockFavorites = response.data.userLivestockFavorites
+        .map((e) => UserLivestockFavoriteEntity(userId: e.userId, livestockId: e.livestockId))
+        .toList();
+
+    // Persist
+    await userLivestockFavoriteRepository.syncUserLivestockFavorite(userLivestockFavorites);
+
+    // -------------------- Farm Crops --------------------
+    final farmCrops = response.data.farmCrops
+        .map((e) =>
+        FarmCropEntity(
+          farmCropId: e.farmCropId,
+          farmId: e.farmId,
+          cropId: e.cropId,
+          cropVarietyId: e.cropVarietyId,
+        )).toList();
+
+    // Persist
+    await farmCropRepository.syncFarmCrop(farmCrops);
+
+    // -------------------- User Pest Favorites --------------------
+    final userPestFavorites = response.data.userPestFavorites
+        .map((e) => UserPestFavoriteEntity(userId: e.userId, pestId: e.pestId))
+        .toList();
+
+    // Persist
+    await userPestFavoriteRepository.syncUserPestFavorite(userPestFavorites);
+
+    // -------------------- User Disease Crop Favorites --------------------
+    final userDiseaseCropFavorites = response.data.userDiseaseCropFavorites
+        .map((e) => UserDiseaseCropFavoriteEntity(userId: e.userId, diseaseCropId: e.diseaseCropId))
+        .toList();
+
+    // Persist
+    await userDiseaseCropFavoriteRepository.syncUserDiseaseCropFavorite(userDiseaseCropFavorites);
   }
 }

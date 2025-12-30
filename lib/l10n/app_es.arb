@@ -17,6 +17,8 @@
   "confirm": "Confirmar",
   "saving": "Guardando...",
   "notification": "Notificación",
+  "filterBy": "Filtrar por:",
+  "orderBy": "Ordenar",
 
   "retry": "Reintentar",
   "exit": "Salir",
@@ -33,6 +35,7 @@
   "selectAnOption" : "Seleccione una opción...",
   "requiredField": "Este campo es requerido",
   "confirmNavigationMessage": "¿Está seguro que quiere salir sin guardar los cambios?",
+  "itemsNotFound": "No se encontraron resultados",
 
   "locationPermissionTitle": "Ubicación requerida",
   "locationPermissionMessage": "Necesitamos acceder a tu ubicación para continuar.",
@@ -224,5 +227,26 @@
   "manageUserInfoDpiLabel": "DPI",
   "manageUserInfoDpiHintText": "Ingrese su DPI",
   "manageUserInfoInvalidEmail": "Correo electrónico no válido",
-  "manageUserInfoInvalidDpi": "DPI no válido"
+  "manageUserInfoInvalidDpi": "DPI no válido",
+
+  "libraryCropTabLabel": "Cultivos",
+  "libraryLivestockTabLabel": "Ganado",
+  "libraryLivestockDescription": "Puedes buscar por razas, pastos, parasitos y enfermedades",
+  "libraryLivestockBreedTabLabel": "Razas",
+  "libraryLivestockPastureTabLabel": "Pastos & forrajes",
+  "libraryLivestockParasiteTabLabel": "Parásitos",
+  "libraryLivestockDiseaseTabLabel": "Enfermedades",
+  "libraryLivestockPurposeLabel": "Propósito",
+  "libraryCropSearchPestCropHintText": "Buscar plagas por su nombre",
+  "libraryCropSearchDiseaseCropHintText": "Buscar enfermedades por su nombre",
+  "libraryLivestockSearchLivestockBreedsHintText": "Buscar razas por su nombre",
+  "libraryLivestockSearchLivestockPasturesHintText": "Buscar pastos por su nombre",
+  "libraryLivestockSearchLivestockParasitesHintText": "Buscar parásitos por su nombre",
+  "libraryLivestockSearchLivestockDiseasesHintText": "Buscar enfermedades por su nombre",
+  "libraryCropMyCropsTitle": "Mis cultivos sembrados",
+  "libraryCropMyCropsDescription": "Descubre consejos prácticos sobre el manejo de plagas y enfermedades",
+  "libraryCropFavoritesTitle": "Favoritos",
+  "libraryCropPestTabLabel": "Plagas",
+  "libraryCropDiseaseTabLabel": "Enfermedades",
+  "libraryAffectedCropsLabel": "Cultivos afectados:"
 }

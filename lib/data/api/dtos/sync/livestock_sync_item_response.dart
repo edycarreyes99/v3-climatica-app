@@ -3,12 +3,18 @@ class LivestockSyncItemResponse {
   final String name;
   final String iconUrl;
   final bool status;
+  final String climateDescription;
+  final String code;
+  final int purposeId;
 
   LivestockSyncItemResponse({
     required this.livestockId,
     required this.name,
     required this.iconUrl,
     required this.status,
+    required this.climateDescription,
+    required this.code,
+    required this.purposeId,
   });
 
   factory LivestockSyncItemResponse.fromJson(Map<String, dynamic> json) =>
@@ -17,6 +23,9 @@ class LivestockSyncItemResponse {
         name: json['name'] ?? '',
         iconUrl: json['iconUrl'] ?? '',
         status: json['status'] ?? false,
+        climateDescription: json['climateDescription'] ?? '',
+        code: json['code'] ?? '',
+        purposeId: json['purposeId'] ?? 0,
       );
 
   Map<String, dynamic> toJson() => {
@@ -24,5 +33,8 @@ class LivestockSyncItemResponse {
     'name': name,
     'iconUrl': iconUrl,
     'status': status,
+    'climateDescription': climateDescription,
+    'code': code,
+    'purposeId': purposeId,
   };
 }
