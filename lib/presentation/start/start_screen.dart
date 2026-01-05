@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
+import 'package:v3_climatica_app/core/enums/type_highlight_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/library_disease_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/farm_highlight.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_highlight_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
@@ -111,8 +114,33 @@ class StartScreenState extends State<StartScreen> {
                       }
 
                       return FarmHighlightCarouselWidget(
-                          items: startProvider.highlights,
-                          height: 200,                       
+                        items: startProvider.highlights,
+                        height: 200,
+                        actionText: l10n.startScreenHighlightActionText,
+                        onTap: (itemSeleccionado) {
+
+                          final typeEnum =
+                              TypeHighlightEnum.values[itemSeleccionado.type];
+
+                          switch (typeEnum) {
+                            case TypeHighlightEnum.pest:
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const LibraryPestScreen(),
+                                ),
+                              );
+                              break;
+                            case TypeHighlightEnum.disease:
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const LibraryDiseaseScreen(),
+                                ),
+                              );
+                              break;
+                          }
+                        },
                       );
                     },
                   ),
