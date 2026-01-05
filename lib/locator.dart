@@ -13,6 +13,7 @@ import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
 import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/farm_highlight_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/land_tenure_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/measurement_unit_dao.dart';
@@ -27,6 +28,7 @@ import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_highlight_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/land_tenure_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
@@ -43,6 +45,7 @@ import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
@@ -68,6 +71,7 @@ import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dar
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
+import 'package:v3_climatica_app/presentation/start/start_provider.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
 
@@ -121,9 +125,16 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<UserPastureDao>(() => database.userPastureDao);
   locator.registerLazySingleton<DepartmentDao>(() => database.departmentDao);
   locator.registerLazySingleton<FarmDao>(() => database.farmDao);
-  locator.registerLazySingleton<CountryServiceDao>(() => database.countryServiceDao);
+  locator.registerLazySingleton<CountryServiceDao>(
+    () => database.countryServiceDao,
+  );
   locator.registerLazySingleton<LandTenureDao>(() => database.landTenureDao);
-  locator.registerLazySingleton<MeasurementUnitDao>(() => database.measurementUnitDao);
+  locator.registerLazySingleton<MeasurementUnitDao>(
+    () => database.measurementUnitDao,
+  );
+  locator.registerLazySingleton<FarmHighlightDao>(
+    () => database.farmHighlightDao,
+  );
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -143,6 +154,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => FarmRepository(locator()));
   locator.registerLazySingleton(() => LandTenureRepository(locator()));
   locator.registerLazySingleton(() => MeasurementUnitRepository(locator()));
+  locator.registerLazySingleton(() => FarmHighlightRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -237,6 +249,19 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => CountryServiceService(countryServiceRepository: locator()),
   );
+  locator.registerLazySingleton<MeasurementUnitService>(
+    () => MeasurementUnitService(measurementUnitRepository: locator()),
+  );
+  locator.registerLazySingleton<LandTenureService>(
+    () => LandTenureService(landTenureRepository: locator()),
+  );
+
+  locator.registerLazySingleton<FarmHighlightService>(
+    () => FarmHighlightService(
+      farmHighlightRepository: locator(),
+      farmController: locator(),
+    ),
+  );
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************
@@ -261,14 +286,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<ChooseFarmLocationProvider>(
     () => ChooseFarmLocationProvider(),
   );
-
-  locator.registerLazySingleton<MeasurementUnitService>(
-        () => MeasurementUnitService(measurementUnitRepository: locator()),
-  );
-
-  locator.registerLazySingleton<LandTenureService>(
-        () => LandTenureService(landTenureRepository: locator()),
-  );
+  locator.registerLazySingleton<StartProvider>(() => StartProvider());
 
   locator.registerLazySingleton<UpdateUserInfoProvider>(() => UpdateUserInfoProvider());
 

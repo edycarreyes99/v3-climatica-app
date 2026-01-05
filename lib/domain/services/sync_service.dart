@@ -111,7 +111,7 @@ class SyncService {
       return CropEntity(
         cropId: dto.cropId,
         name: dto.name,
-        imageUrl: dto.imageUrl,
+        iconUrl: dto.iconUrl,
         status: dto.status,
       );
     }).toList();
@@ -122,7 +122,7 @@ class SyncService {
       return LivestockEntity(
         livestockId: dto.livestockId,
         name: dto.name,
-        imageUrl: dto.imageUrl,
+        iconUrl: dto.iconUrl,
         status: dto.status,
       );
     }).toList();
@@ -133,7 +133,7 @@ class SyncService {
       return PastureEntity(
         pastureId: dto.pastureId,
         name: dto.name,
-        imageUrl: dto.imageUrl,
+        iconUrl: dto.iconUrl,
         status: dto.status,
       );
     }).toList();

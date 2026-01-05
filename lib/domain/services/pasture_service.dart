@@ -14,7 +14,7 @@ class PastureService {
       return PastureModel(
         pastureId: e.pastureId,
         name: e.name,
-        imageUrl: e.imageUrl,
+        iconUrl: e.iconUrl,
         status: e.status,
       );
     }).toList();
@@ -27,7 +27,7 @@ class PastureService {
       return PastureModel(
         pastureId: e.pastureId,
         name: e.name,
-        imageUrl: e.imageUrl,
+        iconUrl: e.iconUrl,
         status: e.status,
       );
     }).toList();

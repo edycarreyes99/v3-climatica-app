@@ -1,8 +1,6 @@
 import 'package:floor/floor.dart';
 
-@Entity(
-  tableName: 'Farm'
-)
+@Entity(tableName: 'Farm')
 class FarmEntity {
   @primaryKey
   final int? farmId;

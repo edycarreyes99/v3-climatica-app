@@ -133,7 +133,8 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-            builder: (_) => ChooseFarmLocationScreen(showSuccessModal: true)),
+          builder: (_) => ChooseFarmLocationScreen(showSuccessModal: true),
+        ),
       );
       return;
     }
@@ -193,39 +194,41 @@ class _SplashScreenState extends State<SplashScreen> {
         return Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
           body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: Column(
-                children: [
-                  const SizedBox(height: AppSpacing.xxl),
-                  SvgPicture.asset(AppSvg.bannerApp, width: 240),
-                  const SizedBox(height: AppSpacing.lg),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                    child: Image.asset(
-                      AppImages.splashBannerOnboarding,
-                      width: double.infinity,
-                      fit: BoxFit.contain,
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: Column(
+                  children: [
+                    const SizedBox(height: AppSpacing.xxl),
+                    SvgPicture.asset(AppSvg.bannerApp, width: 240),
+                    const SizedBox(height: AppSpacing.lg),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                      child: Image.asset(
+                        AppImages.splashBannerOnboarding,
+                        width: double.infinity,
+                        fit: BoxFit.contain,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
+                    const SizedBox(height: AppSpacing.xl),
 
-                  if (!showSponsor)
-                    Image.asset(AppImages.sponsorGT, height: 90),
+                    if (!showSponsor)
+                      Image.asset(AppImages.sponsorGT, height: 90),
 
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.titleLarge(textColor!),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  LinearProgressIndicator(
-                    minHeight: 8,
-                    backgroundColor: AppColors.muted.withValues(alpha: 0.2),
-                    valueColor: AlwaysStoppedAnimation(primary),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                ],
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.titleLarge(textColor!),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    LinearProgressIndicator(
+                      minHeight: 8,
+                      backgroundColor: AppColors.muted.withValues(alpha: 0.2),
+                      valueColor: AlwaysStoppedAnimation(primary),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                ),
               ),
             ),
           ),

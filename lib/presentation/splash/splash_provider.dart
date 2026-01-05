@@ -24,7 +24,6 @@ class SplashProvider extends ChangeNotifier {
   bool initialSyncCompleted = false;
 
   Future<void> init() async {
-
     _updateStatus(SyncStatusEnum.checkingConnection);
     final prefs = await AuthPreferences.getInstance();
     isGlobalApp = prefs.getIsGlobalAPP();
@@ -34,13 +33,18 @@ class SplashProvider extends ChangeNotifier {
       isSessionValid = true;
       _updateStatus(SyncStatusEnum.validatingSession);
 
-      //Update UserSession if session is valid
-      await authService.refreshUserSession();
+      if (await NetworkUtil.hasConnection()) {
+        //Update UserSession if session is valid
+        await authService.refreshUserSession();
 
-      // Sync user information on splash
-      await syncService.syncUserInformation();
+        // Sync user information on splash
+        await syncService.syncUserInformation();
+        
+      }
 
-      userOnboardingState = await userService.getUserOnboardingState() ?? UserOnboardingStateEnum.resgister.value;
+      userOnboardingState =
+          await userService.getUserOnboardingState() ??
+          UserOnboardingStateEnum.resgister.value;
 
       _updateStatus(SyncStatusEnum.success);
       return;

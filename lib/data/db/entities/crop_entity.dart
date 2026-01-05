@@ -12,7 +12,7 @@ class CropEntity {
   final String name;
 
   /// image URL
-  final String imageUrl;
+  final String iconUrl;
 
   /// status of crop
   final bool status;
@@ -20,7 +20,7 @@ class CropEntity {
   CropEntity({
     required this.cropId,
     required this.name,
-    required this.imageUrl,
+    required this.iconUrl,
     required this.status,
   });
 }

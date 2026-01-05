@@ -356,10 +356,10 @@ class _InterestScreenState extends State<InterestScreen> {
               },
               getImage: (i) {
                 final url = (i is CropModel)
-                    ? i.imageUrl
+                    ? i.iconUrl
                     : (i is LivestockModel)
-                    ? i.imageUrl
-                    : (i as PastureModel).imageUrl;
+                    ? i.iconUrl
+                    : (i as PastureModel).iconUrl;
 
                 final isSvg = url.toLowerCase().endsWith(".svg");
 

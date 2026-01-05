@@ -19,4 +19,5 @@ class FarmRepository {
   Future<void> syncFarm(List<FarmEntity> farms) {
     return _dao.syncFarm(farms);
   }
+
 }
