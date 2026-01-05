@@ -14,7 +14,7 @@ class CropService {
       return CropModel(
         cropId: e.cropId,
         name: e.name,
-        imageUrl: e.imageUrl,
+        iconUrl: e.iconUrl,
         status: e.status,
       );
     }).toList();
@@ -27,7 +27,7 @@ class CropService {
       return CropModel(
         cropId: e.cropId,
         name: e.name,
-        imageUrl: e.imageUrl,
+        iconUrl: e.iconUrl,
         status: e.status,
       );
     }).toList();

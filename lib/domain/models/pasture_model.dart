@@ -1,14 +1,14 @@
 class PastureModel {
   final int pastureId;
   final String name;
-  final String imageUrl;
+  final String iconUrl;
   final String? code;
   final bool status;
 
   PastureModel({
     required this.pastureId,
     required this.name,
-    required this.imageUrl,
+    required this.iconUrl,
     this.code,
     required this.status,
   });
@@ -17,7 +17,7 @@ class PastureModel {
     return PastureModel(
       pastureId: json["pastureId"] ?? 0,
       name: json["name"] ?? "",
-      imageUrl: json["imageUrl"] ?? "",
+      iconUrl: json["iconUrl"] ?? "",
       code: json["code"],
       status: json["status"] ?? false,
     );
@@ -27,7 +27,7 @@ class PastureModel {
     return {
       "pastureId": pastureId,
       "name": name,
-      "imageUrl": imageUrl,
+      "iconUrl": iconUrl,
       "code": code,
       "status": status,
     };

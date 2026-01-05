@@ -1,13 +1,13 @@
 class LivestockSyncItemResponse {
   final int livestockId;
   final String name;
-  final String imageUrl;
+  final String iconUrl;
   final bool status;
 
   LivestockSyncItemResponse({
     required this.livestockId,
     required this.name,
-    required this.imageUrl,
+    required this.iconUrl,
     required this.status,
   });
 
@@ -15,14 +15,14 @@ class LivestockSyncItemResponse {
       LivestockSyncItemResponse(
         livestockId: json['livestockId'] ?? 0,
         name: json['name'] ?? '',
-        imageUrl: json['imageUrl'] ?? '',
+        iconUrl: json['iconUrl'] ?? '',
         status: json['status'] ?? false,
       );
 
   Map<String, dynamic> toJson() => {
     'livestockId': livestockId,
     'name': name,
-    'imageUrl': imageUrl,
+    'iconUrl': iconUrl,
     'status': status,
   };
 }

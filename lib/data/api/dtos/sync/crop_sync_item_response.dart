@@ -1,13 +1,13 @@
 class CropSyncItemResponse {
   final int cropId;
   final String name;
-  final String imageUrl;
+  final String iconUrl;
   final bool status;
 
   CropSyncItemResponse({
     required this.cropId,
     required this.name,
-    required this.imageUrl,
+    required this.iconUrl,
     required this.status,
   });
 
@@ -15,14 +15,14 @@ class CropSyncItemResponse {
       CropSyncItemResponse(
         cropId: json['cropId'] ?? 0,
         name: json['name'] ?? '',
-        imageUrl: json['imageUrl'] ?? '',
+        iconUrl: json['iconUrl'] ?? '',
         status: json['status'] ?? false,
       );
 
   Map<String, dynamic> toJson() => {
     'cropId': cropId,
     'name': name,
-    'imageUrl': imageUrl,
+    'iconUrl': iconUrl,
     'status': status,
   };
 }
