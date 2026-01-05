@@ -46,6 +46,7 @@ import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_weather_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
@@ -263,6 +264,10 @@ Future<void> setupLocator() async {
     ),
   );
 
+  locator.registerLazySingleton<FarmWeatherService>(
+    () => FarmWeatherService(farmController: locator()),
+  );
+
   // ******************************************************************
   // ************************** PROVIDERS *****************************
   // ******************************************************************
@@ -288,7 +293,9 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton<StartProvider>(() => StartProvider());
 
-  locator.registerLazySingleton<UpdateUserInfoProvider>(() => UpdateUserInfoProvider());
+  locator.registerLazySingleton<UpdateUserInfoProvider>(
+    () => UpdateUserInfoProvider(),
+  );
 
   locator.registerLazySingleton<ProfileProvider>(() => ProfileProvider());
 

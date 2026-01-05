@@ -9,9 +9,6 @@ abstract class FarmDao {
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<int?> insert(FarmEntity farm);
 
-  @Query('SELECT * FROM Farm')
-  Future<List<FarmEntity>> getAll();
-
   @Query('DELETE FROM Farm')
   Future<void> clear();
 
@@ -20,4 +17,8 @@ abstract class FarmDao {
     await clear();
     await insertAll(farms);
   }
+
+  @Query('SELECT * FROM Farm WHERE userId = :userId')
+  Future<List<FarmEntity>> getAllByUserId(int userId);
+  
 }

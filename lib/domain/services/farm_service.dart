@@ -53,8 +53,9 @@ class FarmService extends ChangeNotifier {
     }
   }
 
-  Future<List<FarmModel>> loadFarm() async {
-    final farmEntities = await farmRepository.getAll();
+  Future<List<FarmModel>> loadFarm(int userId) async {
+
+    final farmEntities = await farmRepository.getAllByUserId(userId);
 
     return farmEntities
         .map(
@@ -73,5 +74,4 @@ class FarmService extends ChangeNotifier {
         )
         .toList();
   }
-
 }

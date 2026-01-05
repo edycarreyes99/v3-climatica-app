@@ -8,6 +8,7 @@ import 'package:v3_climatica_app/presentation/library/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_forecast_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_highlight_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
@@ -90,6 +91,27 @@ class StartScreenState extends State<StartScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   ListHorizontalWidget(items: items, onTap: (item) {}),
 
+                  FarmForecastCardWidget(
+                    farms: mainProvider.farms,
+                    weatherByFarmId: mainProvider.farmWeatherById,
+                    locationBuilder: (farm, weather) =>
+                        "Managua", //  weather?.region,
+                    onTapForecast: (farm) {
+                      /* Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ForecastScreen(
+                            farmId: farm.farmId,
+                            farmName: farm.name,
+                            lat: farm.latitude,
+                            lon: farm.longitude,
+                          ),
+                        ),
+                      );*/
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+
                   AnimatedBuilder(
                     animation: startProvider,
                     builder: (context, _) {
@@ -118,7 +140,6 @@ class StartScreenState extends State<StartScreen> {
                         height: 200,
                         actionText: l10n.startScreenHighlightActionText,
                         onTap: (itemSeleccionado) {
-
                           final typeEnum =
                               TypeHighlightEnum.values[itemSeleccionado.type];
 
