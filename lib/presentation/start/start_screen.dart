@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/type_highlight_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -8,6 +9,7 @@ import 'package:v3_climatica_app/presentation/library/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_forecast_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_highlight_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
@@ -90,6 +92,23 @@ class StartScreenState extends State<StartScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   ListHorizontalWidget(items: items, onTap: (item) {}),
 
+                  if (mainProvider.hasService(AppServiceKey.forecast)) ...[
+                    FarmForecastCardWidget(
+                      farms: mainProvider.farms,
+                      weatherByFarmId: mainProvider.farmWeatherById,
+                      departamentName: (farm, weather) =>
+                          weather?.departmentName,
+                      title: l10n.startScreenFarmWeatherTitle,
+                      accionText: l10n.startScreenFarmWeatherActionText,
+                      onTapForecast: (farm) {
+                        mainProvider.updateBottomNavigationSelection(
+                          BottomNavigationEnum.weather,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+
                   AnimatedBuilder(
                     animation: startProvider,
                     builder: (context, _) {
@@ -118,10 +137,11 @@ class StartScreenState extends State<StartScreen> {
                         height: 200,
                         actionText: l10n.startScreenHighlightActionText,
                         onTap: (itemSeleccionado) {
-
-                          final typeEnum =
-                              TypeHighlightEnum.values[itemSeleccionado.type];
-
+                          final typeEnum = TypeHighlightEnum.fromValue(
+                            itemSeleccionado.type,
+                          );
+                          if (typeEnum == null) return;
+                          
                           switch (typeEnum) {
                             case TypeHighlightEnum.pest:
                               Navigator.push(

@@ -152,6 +152,8 @@
 
   "startScreenMyCropsLiveStockPastureTitle": "My livestock, pastures, and crops of interest",
   "startScreenHighlightActionText": "Learn more",
+  "startScreenFarmWeatherTitle": "Check the weather forecast for your plots.",
+  "startScreenFarmWeatherActionText": "See forecast",
 
   "toolsSectionTitleWidget": "Tools to maximize your production",
   "toolsForecastWidget": "Forecasts",

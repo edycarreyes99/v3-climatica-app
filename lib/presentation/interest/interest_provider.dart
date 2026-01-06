@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -31,6 +32,7 @@ class InterestProvider extends ChangeNotifier {
   final userLivestockService = locator<UserLivestockService>();
   final userPastureService = locator<UserPastureService>();
   final userService = locator<UserService>();
+  final AuthPreferences authPreferences = locator<AuthPreferences>();
 
   InterestStatus _status = InterestStatus.idle;
   InterestStatus get status => _status;
@@ -55,8 +57,9 @@ class InterestProvider extends ChangeNotifier {
       crops = await cropService.loadCrop();
       livestock = await livestockService.loadLivestock();
       pastures = await pastureService.loadPasture();
-      farms = await farmsService.loadFarm();
 
+      final userId = authPreferences.getUserId();
+      farms = await farmsService.loadFarm(userId!);
 
       List<UserCropModel> userCrop = await userCropService.loadUserCrop();
       List<UserLivestockModel> userLivestock = await userLivestockService

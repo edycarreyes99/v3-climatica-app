@@ -152,6 +152,8 @@
 
   "startScreenMyCropsLiveStockPastureTitle": "Mis razas, pastos y cultivos de interés",
   "startScreenHighlightActionText": "Saber más",
+  "startScreenFarmWeatherTitle": "Conoce el pronóstico del clima para tus parcelas",
+  "startScreenFarmWeatherActionText": "Ver pronóstico",
 
   "toolsSectionTitleWidget": "Herramientas para maximizar tu producción",
   "toolsForecastWidget": "Pronósticos",

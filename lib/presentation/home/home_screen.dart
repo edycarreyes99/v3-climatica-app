@@ -21,8 +21,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
-
   final GlobalKey<StartScreenState> _startKey = GlobalKey();
   final GlobalKey<ForecastScreenState> _forecastKey = GlobalKey();
   final GlobalKey<LibraryScreenState> _libraryKey = GlobalKey();
@@ -34,26 +32,31 @@ class HomeScreenState extends State<HomeScreen> {
     final pages = _buildPages();
     final navItems = _buildNavItems(context);
 
-    return Scaffold(
-      body: pages[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        items: navItems,
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-            mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.values[index]);
-          });
-          widget.onTabChanged?.call(index);
-        },
-        selectedItemColor: Theme.of(context).colorScheme.primary,
-        unselectedItemColor: Theme.of(context).unselectedWidgetColor,
-        showUnselectedLabels: true,
-      ),
+    return AnimatedBuilder(
+      animation: mainProvider,
+      builder: (context, _) {
+        final currentIndex = mainProvider.bottomNavigationSelection.index;
+
+        return Scaffold(
+          body: pages[currentIndex],
+          bottomNavigationBar: BottomNavigationBar(
+            type: BottomNavigationBarType.fixed,
+            items: navItems,
+            currentIndex: currentIndex,
+            onTap: (index) {
+              mainProvider.updateBottomNavigationSelection(
+                BottomNavigationEnum.values[index],
+              );
+              widget.onTabChanged?.call(index);
+            },
+            selectedItemColor: Theme.of(context).colorScheme.primary,
+            unselectedItemColor: Theme.of(context).unselectedWidgetColor,
+            showUnselectedLabels: true,
+          ),
+        );
+      },
     );
   }
-
   // ------------------------------
   // PAGES
   // ------------------------------
@@ -66,7 +69,6 @@ class HomeScreenState extends State<HomeScreen> {
       ProfileScreen(key: _profileKey),
     ];
   }
-
 
   List<BottomNavigationBarItem> _buildNavItems(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

@@ -6,18 +6,19 @@ class FarmRepository {
 
   FarmRepository(this._dao);
 
-  Future<List<FarmEntity>> getAll() {
-    final data = _dao.getAll();
-    return data;
+  Future<int> insert(FarmEntity farm) async {
+    return await _dao.insert(farm);
   }
 
-  Future<bool> insert(FarmEntity farm) async {
-    final insert = await _dao.insert(farm);
-    return insert != null;
+  Future<void> updateFarmId(int remoteFarmId, int localFarmId) async {
+    return await _dao.updateFarmId(remoteFarmId, localFarmId);
   }
 
   Future<void> syncFarm(List<FarmEntity> farms) {
     return _dao.syncFarm(farms);
   }
 
+  Future<List<FarmEntity>> getAllByUserId(int userId) {
+    return _dao.getAllByUserId(userId);
+  }
 }

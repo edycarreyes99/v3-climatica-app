@@ -110,9 +110,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final screenH = MediaQuery.of(context).size.height;
-    final carouselHeight = (screenH * 0.58).clamp(420.0, 560.0);
-
     return AnimatedBuilder(
       animation: onboardingProvider,
       builder: (context, _) {

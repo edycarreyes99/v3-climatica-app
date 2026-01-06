@@ -5,4 +5,12 @@ enum TypeHighlightEnum {
   final int value;
 
   const TypeHighlightEnum(this.value);
+
+  static TypeHighlightEnum? fromValue(int v) {
+    try {
+      return TypeHighlightEnum.values.firstWhere((e) => e.value == v);
+    } catch (_) {
+      return null;
+    }
+  }
 }
