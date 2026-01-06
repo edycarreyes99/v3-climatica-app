@@ -35,15 +35,20 @@ class FarmService extends ChangeNotifier {
         uuid: farmToInsert.uuid,
       );
 
-      final localSaveResult = await farmRepository.insert(farmEntity);
+      final localFarmId = await farmRepository.insert(farmEntity);
 
-      if (!localSaveResult) return false;
+      if (localFarmId == 0) return false;
 
       if (await NetworkUtil.hasConnection()) {
         final remoteSaveResponse = await farmController.insert(farmToInsert);
         if (!remoteSaveResponse.success) return false;
         if (remoteSaveResponse.data == null) return false;
         if (remoteSaveResponse.errorCode != null) return false;
+
+        // Update local farm with remote farm ID
+        final remoteFarmId = remoteSaveResponse.data!;
+        await farmRepository.updateFarmId(remoteFarmId, localFarmId);
+        
       } else {
         return false;
       }
@@ -54,7 +59,6 @@ class FarmService extends ChangeNotifier {
   }
 
   Future<List<FarmModel>> loadFarm(int userId) async {
-
     final farmEntities = await farmRepository.getAllByUserId(userId);
 
     return farmEntities

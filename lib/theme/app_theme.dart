@@ -28,6 +28,7 @@ class AppTheme {
       ),
 
       textTheme: TextTheme(
+        displaySmall: AppTextStyles.displaySmall(AppColors.text),
         displayLarge: AppTextStyles.displayLarge(AppColors.text),
         displayMedium: AppTextStyles.displayMedium(AppColors.text),
         titleLarge: AppTextStyles.titleLarge(AppColors.text),

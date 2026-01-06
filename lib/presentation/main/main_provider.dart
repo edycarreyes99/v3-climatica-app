@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
@@ -11,7 +12,7 @@ import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
-import 'package:v3_climatica_app/domain/services/farm_weather_service.dart';
+import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
@@ -30,9 +31,10 @@ class MainProvider extends ChangeNotifier {
   final departmentService = locator<DepartmentService>();
   final serviceService = locator<CountryServiceService>();
   final farmService = locator<FarmService>();
-  final farmWeatherService = locator<FarmWeatherService>();
+  final openWeatherService = locator<OpenweatherService>();
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
+  int get currentIndex => bottomNavigationSelection.index;
 
   List<CropModel> userCrop = [];
   List<LivestockModel> userLivestock = [];
@@ -56,7 +58,8 @@ class MainProvider extends ChangeNotifier {
       userPasture = await pastureService.loadUserPasture(userModel.userId);
       serviceList = await serviceService.loadCountryService();
       farms = await farmService.loadFarm(userModel.userId);
-      await loadWeatherForFarms();
+
+      if (hasService(AppServiceKey.forecast)) await loadWeatherForFarms();
 
       status = LoadingStatusEnum.loaded;
     } catch (_) {
@@ -79,13 +82,12 @@ class MainProvider extends ChangeNotifier {
     final results = await Future.wait(
       farms.map((f) async {
         try {
-          final w = await farmWeatherService.weather(f.farmId);
+          final w = await openWeatherService.getFarmWeather(f.farmId);
           return FarmWeatherModel(
             farmId: f.farmId,
             temperature: w.temperature,
-            description: w.description,
             icon: w.icon,
-            //region: w.region,
+            departmentName: w.departmentName,
           );
         } catch (_) {
           return null;
@@ -98,5 +100,9 @@ class MainProvider extends ChangeNotifier {
         farmWeatherById[w.farmId] = w;
       }
     }
+  }
+
+  bool hasService(AppServiceKey serviceKey) {
+    return serviceList.any((service) => service.nameKey == serviceKey.value);
   }
 }

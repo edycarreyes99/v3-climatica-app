@@ -52,23 +52,4 @@ class FarmController {
     }
   }
 
-  Future<FarmWeatherResponse> weather(int farmId) async {
-    try {
-      final response = await dio.get(
-        '/farm/weather/$farmId',
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-          },
-        ),
-      );
-      return FarmWeatherResponse.fromJson(response.data);
-    } on DioException catch (error) {
-      final status = error.response?.statusCode;
-      throw Exception("Failed to insert farm (HTTP $status): ${error.message}");
-    } catch (error) {
-      throw Exception("Parsing failed: $error");
-    }
-  }
 }

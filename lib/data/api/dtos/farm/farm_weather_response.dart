@@ -17,21 +17,21 @@ class FarmWeatherResponse {
 
 class FarmWeatherData {
   final double temperature;
-  final String? description;
   final String? icon;
+  final String? departamentName;
 
-  FarmWeatherData({required this.temperature, this.description, this.icon});
+  FarmWeatherData({required this.temperature, this.icon, this.departamentName});
 
   factory FarmWeatherData.fromJson(Map<String, dynamic> json) =>
       FarmWeatherData(
         temperature: (json['temperature'] as num).toDouble(),
-        description: json['description'],
         icon: json['icon'],
+        departamentName: json['departamentName'],
       );
 
   Map<String, dynamic> toJson() => {
     'temperature': temperature,
-    'description': description,
     'icon': icon,
+    'departamentName': departamentName,
   };
 }

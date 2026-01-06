@@ -6,8 +6,11 @@ abstract class FarmDao {
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertAll(List<FarmEntity> list);
 
-  @Insert(onConflict: OnConflictStrategy.replace)
-  Future<int?> insert(FarmEntity farm);
+  @Insert(onConflict: OnConflictStrategy.ignore)
+  Future<int> insert(FarmEntity farm);
+
+  @Query('UPDATE Farm SET farmId = :remoteFarmId WHERE id = :localFarmId')
+  Future<void> updateFarmId(int remoteFarmId, int localFarmId);
 
   @Query('DELETE FROM Farm')
   Future<void> clear();
@@ -20,5 +23,4 @@ abstract class FarmDao {
 
   @Query('SELECT * FROM Farm WHERE userId = :userId')
   Future<List<FarmEntity>> getAllByUserId(int userId);
-  
 }
