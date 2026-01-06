@@ -13,6 +13,12 @@ class AppTextStyles {
         color: color,
       );
 
+  static TextStyle displaySmall(Color color) => TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w500,
+        color: color,
+      ); 
+
   static TextStyle titleLarge(Color color) => TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w600,

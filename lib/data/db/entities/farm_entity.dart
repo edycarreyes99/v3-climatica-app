@@ -1,10 +1,15 @@
 import 'package:floor/floor.dart';
 
-@Entity(tableName: 'Farm')
+@Entity(
+  tableName: 'Farm',
+  indices: [
+    Index(value: ['uuid'], unique: true),
+  ],
+)
 class FarmEntity {
-  @primaryKey
-  final int? farmId;
-
+  @PrimaryKey(autoGenerate: true)
+  final int? id; // Local database ID
+  final int? farmId; // Remote server ID
   final double latitude;
   final double longitude;
   final String name;
@@ -16,6 +21,7 @@ class FarmEntity {
   final String uuid;
 
   FarmEntity({
+    this.id,
     this.farmId,
     required this.latitude,
     required this.longitude,
