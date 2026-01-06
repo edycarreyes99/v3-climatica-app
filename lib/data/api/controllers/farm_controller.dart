@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_highlight_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert_response.dart';
-import 'package:v3_climatica_app/data/api/dtos/farm/farm_weather_response.dart';
 
 class FarmController {
   final Dio dio;
@@ -34,6 +33,7 @@ class FarmController {
 
   Future<FarmHighlightResponse> highlightFarm() async {
     try {
+
       final response = await dio.get(
         '/farm/highlightFarm',
         options: Options(
@@ -51,5 +51,4 @@ class FarmController {
       throw Exception("Parsing failed: $error");
     }
   }
-
 }
