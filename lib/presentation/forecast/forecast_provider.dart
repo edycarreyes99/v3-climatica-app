@@ -1,13 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-// importa tus servicios de 10 días y 3 meses aquí
 
 enum ForecastTab { today, tenDays, threeMonths }
 
 class ForecastProvider extends ChangeNotifier {
-  // final TenDaysService tenDaysService;
-  // final ThreeMonthsService threeMonthsService;
   final meteoblueService = locator<MeteoblueService>();
 
   int? _farmId;
@@ -18,23 +15,23 @@ class ForecastProvider extends ChangeNotifier {
   bool todayLoading = false;
   Object? todayError;
 
-  // ---- 10 DÍAS ----
+  // ---- 10 DAYS ----
   dynamic tenDaysData;
   bool tenDaysLoading = false;
   Object? tenDaysError;
 
-  // ---- 3 MESES ----
+  // ---- 3 MONTHS ----
   dynamic threeMonthsData;
   bool threeMonthsLoading = false;
   Object? threeMonthsError;
 
-  /// Llamar cuando el usuario entra a Forecast o cambia la finca.
-  /// Esto dispara las 3 peticiones separadas.
+  /// Call this when entering a farm.
   Future<void> enterFarm(int farmId, {bool force = false}) async {
     final farmChanged = _farmId != farmId;
     _farmId = farmId;
 
     if (farmChanged) {
+      // clear old data
       todayHtml = null;
       todayError = null;
       todayLoading = true;
@@ -50,25 +47,25 @@ class ForecastProvider extends ChangeNotifier {
       notifyListeners();
     }
 
-    loadToday(force: force);
-    loadTenDays(force: force);
-    loadThreeMonths(force: force);
+    // if changed farm, always force reload
+    final effectiveForce = force || farmChanged;
+
+    // load all data separately
+    loadToday(force: effectiveForce);
+    loadTenDays(force: effectiveForce);
+    loadThreeMonths(force: effectiveForce);
   }
 
-  // ---------- CARGAS REUTILIZABLES ----------
   Future<void> loadToday({bool force = false}) async {
     final id = _farmId;
     if (id == null) return;
-
-    // evita duplicados si ya está cargando
-    if (todayLoading) return;
+    if (todayLoading && !force) return;
 
     todayLoading = true;
     todayError = null;
     notifyListeners();
 
     try {
-      // ✅ HTML viene del servicio, pero el Provider decide cuándo llamarlo
       todayHtml = await meteoblueService.getDailyHtml(id, force: force);
     } catch (e) {
       todayError = e;
@@ -81,16 +78,13 @@ class ForecastProvider extends ChangeNotifier {
   Future<void> loadTenDays({bool force = false}) async {
     final id = _farmId;
     if (id == null) return;
-    if (tenDaysLoading) return;
+    if (tenDaysLoading && !force) return;
 
     tenDaysLoading = true;
     tenDaysError = null;
     notifyListeners();
-
     try {
-      // TODO: aquí llamas tu servicio real
-      // tenDaysData = await tenDaysService.getTenDays(id, force: force);
-      tenDaysData = {"farmId": id, "mock": "10 days"};
+      tenDaysData = {};
     } catch (e) {
       tenDaysError = e;
     } finally {
@@ -102,16 +96,14 @@ class ForecastProvider extends ChangeNotifier {
   Future<void> loadThreeMonths({bool force = false}) async {
     final id = _farmId;
     if (id == null) return;
-    if (threeMonthsLoading) return;
+    if (threeMonthsLoading && !force) return;
 
     threeMonthsLoading = true;
     threeMonthsError = null;
     notifyListeners();
 
     try {
-      // TODO: aquí llamas tu servicio real
-      // threeMonthsData = await threeMonthsService.getThreeMonths(id, force: force);
-      threeMonthsData = {"farmId": id, "mock": "3 months"};
+      threeMonthsData = {};
     } catch (e) {
       threeMonthsError = e;
     } finally {
@@ -120,12 +112,28 @@ class ForecastProvider extends ChangeNotifier {
     }
   }
 
-  /// Refresh global (pull-to-refresh de toda la pantalla)
-  Future<void> refreshAll() async {
-    await Future.wait([
-      loadToday(force: true),
-      loadTenDays(force: true),
-      loadThreeMonths(force: true),
-    ]);
+  void refreshAllFireAndForget({bool clearOld = true}) {
+    final id = _farmId;
+    if (id == null) return;
+
+    if (clearOld) {
+      todayHtml = null;
+      tenDaysData = null;
+      threeMonthsData = null;
+    }
+
+    todayError = null;
+    tenDaysError = null;
+    threeMonthsError = null;
+
+    todayLoading = true;
+    tenDaysLoading = true;
+    threeMonthsLoading = true;
+
+    notifyListeners();
+
+    loadToday(force: true);
+    loadTenDays(force: true);
+    loadThreeMonths(force: true);
   }
 }

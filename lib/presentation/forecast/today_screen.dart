@@ -1,10 +1,14 @@
+// ========================= today_screen.dart =========================
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/climatica_card_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/climatica_card_info_widget.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
@@ -22,18 +26,15 @@ class _TodayScreenState extends State<TodayScreen>
 
   late final WebViewController _webController;
 
-  // evita recargar webview por rebuilds
   String? _lastHtmlLoaded;
-
-  // detectar cambio de finca y limpiar webview local
   int? _lastFarmIdSeen;
 
-  // altura (si no te interesa dinámica, deja fijo)
   double _webHeight = 420;
 
   @override
   void initState() {
     super.initState();
+
     _webController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.transparent);
@@ -43,70 +44,87 @@ class _TodayScreenState extends State<TodayScreen>
   Widget build(BuildContext context) {
     super.build(context);
 
-    final cards = _buildCards();
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    final cards = _buildCards(l10n);
 
     return AnimatedBuilder(
       animation: fp,
       builder: (_, __) {
-        // ✅ si cambió la finca, limpiar webview YA (para no ver contenido viejo)
         final currentFarmId = fp.farmId;
         if (_lastFarmIdSeen != currentFarmId) {
           _lastFarmIdSeen = currentFarmId;
           _lastHtmlLoaded = null;
-
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _webController.loadHtmlString(
-              '<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>'
-              '<body style="margin:0;padding:0;background:transparent;"></body></html>',
-            );
-          });
-        }
-
-        // loader propio del tab HOY
-        if (fp.todayLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        // error propio del tab HOY
-        if (fp.todayError != null) {
-          return Center(child: Text('Error cargando HOY: ${fp.todayError}'));
+          WidgetsBinding.instance.addPostFrameCallback((_) => _clearWebView());
         }
 
         final html = fp.todayHtml;
-        if (html == null || html.isEmpty) {
-          // si el provider todavía no tiene html
-          return const Center(child: CircularProgressIndicator());
+
+        final canShowWeb =
+            fp.todayError == null &&
+            html != null &&
+            html.isNotEmpty &&
+            !fp.todayLoading;
+
+        if (canShowWeb) {
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (_lastHtmlLoaded == html) return;
+            _lastHtmlLoaded = html;
+
+            await _webController.loadHtmlString(html);
+
+            await _updateWebViewHeight();
+            await Future.delayed(const Duration(milliseconds: 250));
+            await _updateWebViewHeight();
+          });
         }
 
-        // ✅ cargar webview solo cuando cambia el HTML
-        WidgetsBinding.instance.addPostFrameCallback((_) async {
-          if (_lastHtmlLoaded == html) return;
-          _lastHtmlLoaded = html;
-
-          await _webController.loadHtmlString(html);
-
-          // opcional: medir altura (si te sirve)
-          await _updateWebViewHeight();
-          await Future.delayed(const Duration(milliseconds: 300));
-          await _updateWebViewHeight();
-        });
-
         return CustomScrollView(
-          physics:
-              const AlwaysScrollableScrollPhysics(), // ✅ necesario para refresh
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: SizedBox(
                 height: _webHeight,
                 child: Stack(
                   children: [
-                    WebViewWidget(controller: _webController),
+                    if (canShowWeb) WebViewWidget(controller: _webController),
 
-                    // bloquear interacción del webview
-                    Positioned.fill(
+                    if (fp.todayLoading)
+                      const Center(child: CircularProgressIndicator()),
+
+                    if (fp.todayError != null && !fp.todayLoading)
+                      Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(AppSpacing.lg),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                l10n.forecastScreenWebViewError,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                              SizedBox(height: AppSpacing.sm),
+                              Text(
+                                l10n.forecastScreenWebViewRetryHint,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                    const Positioned.fill(
                       child: AbsorbPointer(
                         absorbing: true,
-                        child: Container(color: Colors.transparent),
+                        child: SizedBox.expand(),
                       ),
                     ),
                   ],
@@ -114,20 +132,24 @@ class _TodayScreenState extends State<TodayScreen>
               ),
             ),
 
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.listViewHorizontalPadding,
+                ),
                 child: Text(
-                  'Simbología de variables climáticas',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  l10n.forecastScreenLegendTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                  ),
                 ),
               ),
             ),
 
             SliverPadding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
               sliver: SliverGrid(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) => ClimateInfoCardWidget(item: cards[index]),
@@ -137,63 +159,25 @@ class _TodayScreenState extends State<TodayScreen>
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 1.05,
+                  childAspectRatio: 0.70,
                 ),
               ),
             ),
 
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           ],
         );
       },
     );
   }
 
-  List<ClimateCardModel> _buildCards() {
-    return [
-      ClimateCardModel(
-        title: 'Nubosidad',
-        value: '%',
-        iconPath: AppSvg.cloud,
-        subTitle: 'Porcentaje',
-      ),
-      ClimateCardModel(
-        title: 'Temperatura máxima',
-        value: '℃',
-        iconPath: null,
-        subTitle: 'Centígrados',
-      ),
-      ClimateCardModel(
-        title: 'Temperatura mínima',
-        value: '℃',
-        iconPath: null,
-        subTitle: 'Centígrados',
-      ),
-      ClimateCardModel(
-        title: 'Velocidad media de los vientos',
-        value: 'km/h',
-        iconPath: AppSvg.wind,
-        subTitle: 'Kilómetros por hora',
-      ),
-      ClimateCardModel(
-        title: 'Humedad relativa',
-        value: '%',
-        iconPath: AppSvg.humidity,
-        subTitle: 'Porcentaje',
-      ),
-      ClimateCardModel(
-        title: 'Acumulado lluvia día',
-        value: 'mm',
-        iconPath: AppSvg.rain,
-        subTitle: 'Milímetros',
-      ),
-      ClimateCardModel(
-        title: 'Probabilidad de lluvia',
-        value: '%',
-        iconPath: AppSvg.waterDrop,
-        subTitle: 'Porcentaje',
-      ),
-    ];
+  void _clearWebView() {
+    _webController.loadHtmlString(
+      '<html>'
+      '<head><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>'
+      '<body style="margin:0;padding:0;background:transparent;"></body>'
+      '</html>',
+    );
   }
 
   Future<void> _updateWebViewHeight() async {
@@ -217,8 +201,53 @@ class _TodayScreenState extends State<TodayScreen>
           setState(() => _webHeight = height);
         }
       }
-    } catch (_) {
-      // noop
-    }
+    } catch (_) {}
+  }
+
+  List<ClimateCardModel> _buildCards(AppLocalizations l10n) {
+    return [
+      ClimateCardModel(
+        title: l10n.forecastScreenCloudiness,
+        value: '%',
+        iconPath: AppSvg.cloud,
+        subTitle: l10n.forecastScreenPercentage,
+      ),
+      ClimateCardModel(
+        title: l10n.forecastScreenMaxTemperature,
+        value: '℃',
+        iconPath: null,
+        subTitle: l10n.forecastScreenCelsius,
+      ),
+      ClimateCardModel(
+        title: l10n.forecastScreenMinTemperature,
+        value: '℃',
+        iconPath: null,
+        subTitle: l10n.forecastScreenCelsius,
+      ),
+      ClimateCardModel(
+        title: l10n.forecastScreenWindSpeed,
+        value: 'km/h',
+        iconPath: AppSvg.wind,
+        subTitle: l10n.forecastScreenKilometersPerHour,
+      ),
+      ClimateCardModel(
+        title: l10n.forecastScreenHumidity,
+        value: '%',
+        iconPath: AppSvg.humidity,
+        subTitle: l10n.forecastScreenPercentage,
+      ),
+      ClimateCardModel(
+        title: l10n.forecastScreenRainAccumulation,
+        value: 'mm',
+        iconPath: AppSvg.rain,
+        subTitle: l10n.forecastScreenMillimeters,
+      ),
+      ClimateCardModel(
+        title: l10n.forecastScreenRainProbability,
+        value: '%',
+        iconPath: AppSvg.waterDrop,
+        subTitle: l10n.forecastScreenPercentage,
+      ),
+    ];
   }
 }

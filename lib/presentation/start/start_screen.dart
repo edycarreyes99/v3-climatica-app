@@ -182,6 +182,12 @@ class StartScreenState extends State<StartScreen> {
                           ),
                         );
                       }
+
+                      if (service.nameKey == AppServiceKey.forecast.value) {
+                        mainProvider.updateBottomNavigationSelection(
+                          BottomNavigationEnum.forecast,
+                        );
+                      }
                     },
                   ),
                 ],

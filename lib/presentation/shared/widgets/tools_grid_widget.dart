@@ -22,7 +22,7 @@ class ToolsGridWidget extends StatelessWidget {
     _ToolConfig(
       key: AppServiceKey.forecast,
       iconPath: AppSvg.forecast,
-      disabled: true,
+      disabled: false,
     ),
     _ToolConfig(
       key: AppServiceKey.earlyAlerts,

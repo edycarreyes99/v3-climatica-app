@@ -155,6 +155,29 @@
   "startScreenFarmWeatherTitle": "Check the weather forecast for your plots.",
   "startScreenFarmWeatherActionText": "See forecast",
 
+  
+  "forecastScreenTabToday": "Today",
+  "forecastScreenTabTenDays": "10 days",
+  "forecastScreenTabThreeMonths": "3 months",
+
+  "forecastScreenWebViewError": "Weather forecast could not be loaded.",
+  "forecastScreenWebViewRetryHint": "Pull down to refresh.",
+
+  "forecastScreenLegendTitle": "Climate variable legend",
+
+  "forecastScreenCloudiness": "Cloudiness",
+  "forecastScreenMaxTemperature": "Maximum temperature",
+  "forecastScreenMinTemperature": "Minimum temperature",
+  "forecastScreenWindSpeed": "Average wind speed",
+  "forecastScreenHumidity": "Relative humidity",
+  "forecastScreenRainAccumulation": "Daily rainfall accumulation",
+  "forecastScreenRainProbability": "Rain probability",
+
+  "forecastScreenPercentage": "Percentage",
+  "forecastScreenCelsius": "Celsius",
+  "forecastScreenKilometersPerHour": "Kilometers per hour",
+  "forecastScreenMillimeters": "Millimeters",
+
   "toolsSectionTitleWidget": "Tools to maximize your production",
   "toolsForecastWidget": "Forecasts",
   "toolsEarlyAlertsWidget": "Early warnings",

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/presentation/shared/models/climatica_card_model.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class ClimateInfoCardWidget extends StatelessWidget {
   final ClimateCardModel item;
@@ -9,59 +11,58 @@ class ClimateInfoCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final text = theme.textTheme;
+
     final hasTitle = item.title.trim().isNotEmpty;
 
+    final bgColor = hasTitle ? colors.surfaceContainerHighest : colors.surface;
+
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: hasTitle ? const Color(0xFFE9ECEF) : Colors.white, // gris suave
-        borderRadius: BorderRadius.circular(10),
+        color: bgColor,
+        borderRadius: BorderRadius.circular(AppSpacing.sm),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Título
           Text(
             item.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFFB45309), // naranja
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
+            style: text.labelMedium?.copyWith(
+              color: AppColors.orange,
+              fontWeight: FontWeight.w700,
             ),
           ),
 
-          // Unidad / valor
           if (item.value != null)
             Text(
               item.value!,
-              style: const TextStyle(
-                fontSize: 14,
+              style: text.bodyMedium?.copyWith(
+                color: colors.onSurface,
                 height: 1.2,
-                color: Color(0xFF2F2F2F),
               ),
             ),
 
-          // Icono svg por path
           if (item.iconPath != null)
             SizedBox(
-              height: 25,
-              width: 25,
+              height: AppSpacing.xl, // ~24
+              width: AppSpacing.xl,
               child: SvgPicture.asset(
                 item.iconPath!,
-                // si tus svgs ya vienen naranjas, no pongas colorFilter
-                // si vienen negros y quieres teñirlos:
-                // colorFilter: const ColorFilter.mode(Color(0xFFB45309), BlendMode.srcIn),
                 fit: BoxFit.contain,
+                // Si quieres que el SVG herede color del tema:
+                // colorFilter: ColorFilter.mode(colors.primary, BlendMode.srcIn),
               ),
             ),
 
-          // Subtítulo
           if (item.subTitle != null)
             Text(
               item.subTitle!,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 10, color: Color(0xFF6B7280)),
+              style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
             ),
         ],
       ),

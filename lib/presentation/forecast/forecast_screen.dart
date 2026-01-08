@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
+import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 
 import 'today_screen.dart';
 import 'ten_days_screen.dart';
@@ -25,11 +26,10 @@ class ForecastScreenState extends State<ForecastScreen>
   @override
   void initState() {
     super.initState();
+
     _tabController = TabController(length: 3, vsync: this);
 
-    // solo cambios globales (finca / bottom nav)
     mainProvider.addListener(_maybeEnterForecast);
-
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeEnterForecast());
   }
 
@@ -41,67 +41,57 @@ class ForecastScreenState extends State<ForecastScreen>
   }
 
   void _maybeEnterForecast() {
-    // no cargar si no está visible forecast
     if (!mainProvider.isForecastVisible) return;
 
     final farmId = mainProvider.selectedFarmId;
     if (farmId == null) return;
 
-    // ✅ NO recargar por cambiar tab interno
     if (_lastFarmId == farmId) return;
     _lastFarmId = farmId;
 
-    // opcional: al cambiar finca, volver a HOY
     _tabController.index = 0;
-
-    // ✅ dispara 3 requests separadas (hoy/10d/3m) desde el provider
     forecastProvider.enterFarm(farmId);
   }
 
   Future<void> _onGlobalRefresh() async {
-    // ✅ esto evita “hold infinito” SIEMPRE
-    try {
-      await forecastProvider.refreshAll().timeout(const Duration(seconds: 15));
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se pudo actualizar. Intenta de nuevo.'),
-        ),
-      );
-    }
+    forecastProvider.refreshAllFireAndForget(clearOld: true);
+    await Future.delayed(const Duration(milliseconds: 600));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return AnimatedBuilder(
       animation: Listenable.merge([mainProvider, forecastProvider]),
       builder: (_, __) {
         final farmId = mainProvider.selectedFarmId;
 
         if (farmId == null) {
-          return const Center(
-            child: Text('Selecciona una finca para ver el pronóstico.'),
-          );
+          return const SizedBox.shrink();
         }
 
         return Column(
           children: [
-            const SizedBox(height: 8),
-
             TabBar(
               controller: _tabController,
-              tabs: const [
-                Tab(text: 'Hoy'),
-                Tab(text: '10 días'),
-                Tab(text: '3 meses'),
+              labelColor: colorScheme.primary,
+              unselectedLabelColor: colorScheme.onSurfaceVariant,
+              labelStyle: theme.textTheme.labelLarge,
+              unselectedLabelStyle: theme.textTheme.labelLarge,
+              tabs: [
+                Tab(text: l10n.forecastScreenTabToday),
+                Tab(text: l10n.forecastScreenTabTenDays),
+                Tab(text: l10n.forecastScreenTabThreeMonths),
               ],
             ),
-
-            // ✅ Refresh global (en ForecastScreen)
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _onGlobalRefresh,
+                notificationPredicate: (notification) =>
+                    notification.metrics.axis == Axis.vertical,
                 child: TabBarView(
                   controller: _tabController,
                   children: const [

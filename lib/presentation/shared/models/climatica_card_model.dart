@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 class ClimateCardModel {
   final String title;
   final String? value;
