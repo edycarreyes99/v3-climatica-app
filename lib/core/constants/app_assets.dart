@@ -27,4 +27,10 @@ class AppSvg {
   static const sowingCalendar = 'assets/svg/sowing_calendar.svg';
   static const interestRequired = 'assets/svg/interest_required.svg';
   static const location = 'assets/svg/location.svg';
+  static const cloud = 'assets/svg/cloud.svg';
+  static const humidity = 'assets/svg/humidity.svg';
+  static const rain = 'assets/svg/rain.svg';
+  static const waterDrop = 'assets/svg/water_drop.svg';
+  static const wind = 'assets/svg/wind.svg';
+  
 }

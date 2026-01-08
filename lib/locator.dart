@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/meteoblue_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
@@ -47,6 +48,7 @@ import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';
+import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
@@ -74,6 +76,7 @@ import 'package:v3_climatica_app/presentation/phone_registration/phone_registrat
 import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
+import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
 
@@ -167,6 +170,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => AuthController(dio: locator()));
   locator.registerLazySingleton(() => FarmController(dio: locator()));
   locator.registerLazySingleton(() => OpenWeatherController(dio: locator()));
+  locator.registerLazySingleton(() => MeteoblueController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -270,6 +274,10 @@ Future<void> setupLocator() async {
     () => OpenweatherService(openWeatherController: locator()),
   );
 
+  locator.registerLazySingleton<MeteoblueService>(
+    () => MeteoblueService(meteoblueController: locator()),
+  );
+
   // ******************************************************************
   // ************************** PROVIDERS *****************************
   // ******************************************************************
@@ -294,6 +302,7 @@ Future<void> setupLocator() async {
     () => ChooseFarmLocationProvider(),
   );
   locator.registerLazySingleton<StartProvider>(() => StartProvider());
+  locator.registerLazySingleton<ForecastProvider>(() => ForecastProvider());
 
   locator.registerLazySingleton<UpdateUserInfoProvider>(
     () => UpdateUserInfoProvider(),

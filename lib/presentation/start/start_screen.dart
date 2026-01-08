@@ -101,8 +101,13 @@ class StartScreenState extends State<StartScreen> {
                       title: l10n.startScreenFarmWeatherTitle,
                       accionText: l10n.startScreenFarmWeatherActionText,
                       onTapForecast: (farm) {
+
+                        //update selected farm ID in provider
+                        mainProvider.setSelectedFarmId(farm.farmId);
+
+                        //navigate to forecast screen
                         mainProvider.updateBottomNavigationSelection(
-                          BottomNavigationEnum.weather,
+                          BottomNavigationEnum.forecast,
                         );
                       },
                     ),
@@ -141,7 +146,7 @@ class StartScreenState extends State<StartScreen> {
                             itemSeleccionado.type,
                           );
                           if (typeEnum == null) return;
-                          
+
                           switch (typeEnum) {
                             case TypeHighlightEnum.pest:
                               Navigator.push(
@@ -175,6 +180,12 @@ class StartScreenState extends State<StartScreen> {
                           MaterialPageRoute(
                             builder: (_) => const MeteoblueScreen(),
                           ),
+                        );
+                      }
+
+                      if (service.nameKey == AppServiceKey.forecast.value) {
+                        mainProvider.updateBottomNavigationSelection(
+                          BottomNavigationEnum.forecast,
                         );
                       }
                     },

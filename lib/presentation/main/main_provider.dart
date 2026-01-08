@@ -35,6 +35,7 @@ class MainProvider extends ChangeNotifier {
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
   int get currentIndex => bottomNavigationSelection.index;
+  int? selectedFarmId; // Currently selected farm ID
 
   List<CropModel> userCrop = [];
   List<LivestockModel> userLivestock = [];
@@ -59,6 +60,12 @@ class MainProvider extends ChangeNotifier {
       serviceList = await serviceService.loadCountryService();
       farms = await farmService.loadFarm(userModel.userId);
 
+      if( farms.isNotEmpty && selectedFarmId == null) {
+        selectedFarmId = farms.first.farmId;
+      }else {
+        selectedFarmId = null;
+      }
+
       if (hasService(AppServiceKey.forecast)) await loadWeatherForFarms();
 
       status = LoadingStatusEnum.loaded;
@@ -69,11 +76,13 @@ class MainProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Update the bottom navigation selection
   void updateBottomNavigationSelection(BottomNavigationEnum selection) {
     bottomNavigationSelection = selection;
     notifyListeners();
   }
 
+  // Load weather data for all farms
   Future<void> loadWeatherForFarms() async {
     if (farms.isEmpty) return;
 
@@ -102,7 +111,27 @@ class MainProvider extends ChangeNotifier {
     }
   }
 
+  // Check if a specific service is available
   bool hasService(AppServiceKey serviceKey) {
     return serviceList.any((service) => service.nameKey == serviceKey.value);
   }
+
+  // Set the selected farm ID
+  void setSelectedFarmId(int? farmId) {
+    if (selectedFarmId == farmId) return;
+    selectedFarmId = farmId;
+    notifyListeners();
+  }
+
+  int _forecastRefreshTick = 0;
+  int get forecastRefreshTick => _forecastRefreshTick;
+
+  void triggerForecastRefresh() {
+    _forecastRefreshTick++;
+    notifyListeners();
+  }
+
+  // Convenience getters for specific bottom navigation selections
+  bool get isForecastVisible =>
+      bottomNavigationSelection == BottomNavigationEnum.forecast;
 }

@@ -40,7 +40,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
           case BottomNavigationEnum.home:
             title = l10n.mainScreenHomeTab;
             break;
-          case BottomNavigationEnum.weather:
+          case BottomNavigationEnum.forecast:
             title = l10n.mainScreenForecastTab;
             break;
           case BottomNavigationEnum.library:
