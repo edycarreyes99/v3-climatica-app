@@ -21,15 +21,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class HomeScreenState extends State<HomeScreen> {
-  final GlobalKey<StartScreenState> _startKey = GlobalKey();
-  final GlobalKey<ForecastScreenState> _forecastKey = GlobalKey();
-  final GlobalKey<LibraryScreenState> _libraryKey = GlobalKey();
-  final GlobalKey<ProfileScreenState> _profileKey = GlobalKey();
   final mainProvider = locator<MainProvider>();
 
   @override
   Widget build(BuildContext context) {
-    final pages = _buildPages();
     final navItems = _buildNavItems(context);
 
     return AnimatedBuilder(
@@ -38,7 +33,15 @@ class HomeScreenState extends State<HomeScreen> {
         final currentIndex = mainProvider.bottomNavigationSelection.index;
 
         return Scaffold(
-          body: pages[currentIndex],
+          body: IndexedStack(
+            index: mainProvider.currentIndex,
+            children: [
+              StartScreen(),
+              ForecastScreen(),
+              LibraryScreen(),
+              ProfileScreen(),
+            ],
+          ),
           bottomNavigationBar: BottomNavigationBar(
             type: BottomNavigationBarType.fixed,
             items: navItems,
@@ -57,66 +60,54 @@ class HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-  // ------------------------------
-  // PAGES
-  // ------------------------------
-
-  List<Widget> _buildPages() {
-    return [
-      StartScreen(key: _startKey),
-      ForecastScreen(key: _forecastKey),
-      LibraryScreen(key: _libraryKey),
-      ProfileScreen(key: _profileKey),
-    ];
-  }
 
   List<BottomNavigationBarItem> _buildNavItems(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return [
       BottomNavigationBarItem(
         icon: SvgPicture.asset(AppIcons.home, height: 24),
-        activeIcon: SvgPicture.asset(
-          AppIcons.home,
-          height: 24,
-          colorFilter: _selectedColor,
-        ),
+        activeIcon: _activeIconWithIndicator(AppIcons.home),
         label: l10n.mainScreenHomeTab,
       ),
       BottomNavigationBarItem(
         icon: SvgPicture.asset(AppIcons.forecast, height: 24),
-        activeIcon: SvgPicture.asset(
-          AppIcons.forecast,
-          height: 24,
-          colorFilter: _selectedColor,
-        ),
+        activeIcon: _activeIconWithIndicator(AppIcons.forecast),
         label: l10n.mainScreenForecastTab,
       ),
       BottomNavigationBarItem(
         icon: SvgPicture.asset(AppIcons.library, height: 24),
-        activeIcon: SvgPicture.asset(
-          AppIcons.library,
-          height: 24,
-          colorFilter: _selectedColor,
-        ),
+        activeIcon: _activeIconWithIndicator(AppIcons.library),
         label: l10n.mainScreenLibraryTab,
       ),
       BottomNavigationBarItem(
         icon: SvgPicture.asset(AppIcons.profile, height: 24),
-        activeIcon: SvgPicture.asset(
-          AppIcons.profile,
-          height: 24,
-          colorFilter: _selectedColor,
-        ),
+        activeIcon: _activeIconWithIndicator(AppIcons.profile),
         label: l10n.mainScreenProfileTab,
       ),
     ];
   }
 
-  // color filter helper for selected icons
-  ColorFilter get _selectedColor {
-    return ColorFilter.mode(
-      Theme.of(context).colorScheme.primary,
-      BlendMode.srcIn,
+  Widget _activeIconWithIndicator(String assetPath) {
+    final color = Theme.of(context).colorScheme.primary;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 18,
+          height: 3,
+          margin: const EdgeInsets.only(bottom: 4),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        SvgPicture.asset(
+          assetPath,
+          height: 24,
+          colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+        ),
+      ],
     );
   }
 }

@@ -155,6 +155,32 @@
   "startScreenFarmWeatherTitle": "Conoce el pronóstico del clima para tus parcelas",
   "startScreenFarmWeatherActionText": "Ver pronóstico",
 
+  "forecastScreenTabToday": "Hoy",
+  "forecastScreenTabTenDays": "10 días",
+  "forecastScreenTabThreeMonths": "3 meses",
+
+  "forecastScreenWebViewError": "No se pudo cargar el pronóstico.",
+  "forecastScreenWebViewRetryHint": "Desliza hacia abajo para reintentar.",
+
+  "forecastScreenLegendTitle": "Simbología de variables climáticas",
+
+  "forecastScreenCloudiness": "Nubosidad",
+  "forecastScreenMaxTemperature": "Temperatura máxima",
+  "forecastScreenMinTemperature": "Temperatura mínima",
+  "forecastScreenWindSpeed": "Velocidad media del viento",
+  "forecastScreenHumidity": "Humedad relativa",
+  "forecastScreenRainAccumulation": "Acumulado de lluvia diaria",
+  "forecastScreenRainProbability": "Probabilidad de lluvia",
+
+  "forecastScreenPercentage": "Porcentaje",
+  "forecastScreenCelsius": "Centígrados",
+  "forecastScreenKilometersPerHour": "Kilómetros por hora",
+  "forecastScreenMillimeters": "Milímetros",
+
+  "forecastScreenNoFarmTitle": "No plots added",
+  "forecastScreenNoFarmMessage": "Add a plot to view the weather forecast.",
+  "forecastScreenAddFarmButton": "Add plot",
+
   "toolsSectionTitleWidget": "Herramientas para maximizar tu producción",
   "toolsForecastWidget": "Pronósticos",
   "toolsEarlyAlertsWidget": "Alertas tempranas",
