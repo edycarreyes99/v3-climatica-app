@@ -12,7 +12,6 @@ class ClimateInfoCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final text = theme.textTheme;
 
 

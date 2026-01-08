@@ -10,7 +10,7 @@ class ForecastProvider extends ChangeNotifier {
   int? _farmId;
   int? get farmId => _farmId;
 
-  // ---- HOY (HTML) ----
+  // ---- TODAY----
   String? todayHtml;
   bool todayLoading = false;
   Object? todayError;
