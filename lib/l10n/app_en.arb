@@ -178,6 +178,10 @@
   "forecastScreenKilometersPerHour": "Kilometers per hour",
   "forecastScreenMillimeters": "Millimeters",
 
+  "forecastScreenNoFarmTitle": "No farms added",
+  "forecastScreenNoFarmMessage": "Add a farm to view the weather forecast.",
+  "forecastScreenAddFarmButton": "Add farm",
+
   "toolsSectionTitleWidget": "Tools to maximize your production",
   "toolsForecastWidget": "Forecasts",
   "toolsEarlyAlertsWidget": "Early warnings",

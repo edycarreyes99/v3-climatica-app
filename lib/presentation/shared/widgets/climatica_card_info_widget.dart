@@ -15,9 +15,8 @@ class ClimateInfoCardWidget extends StatelessWidget {
     final colors = theme.colorScheme;
     final text = theme.textTheme;
 
-    final hasTitle = item.title.trim().isNotEmpty;
 
-    final bgColor = hasTitle ? colors.surfaceContainerHighest : colors.surface;
+    final bgColor = AppColors.cardColor;
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.sm),
@@ -41,20 +40,16 @@ class ClimateInfoCardWidget extends StatelessWidget {
             Text(
               item.value!,
               style: text.bodyMedium?.copyWith(
-                color: colors.onSurface,
-                height: 1.2,
               ),
             ),
 
           if (item.iconPath != null)
             SizedBox(
-              height: AppSpacing.xl, // ~24
-              width: AppSpacing.xl,
+              height: 40,
+              width: 40,
               child: SvgPicture.asset(
                 item.iconPath!,
                 fit: BoxFit.contain,
-                // Si quieres que el SVG herede color del tema:
-                // colorFilter: ColorFilter.mode(colors.primary, BlendMode.srcIn),
               ),
             ),
 
@@ -62,7 +57,7 @@ class ClimateInfoCardWidget extends StatelessWidget {
             Text(
               item.subTitle!,
               textAlign: TextAlign.center,
-              style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+              style: text.bodySmall,
             ),
         ],
       ),

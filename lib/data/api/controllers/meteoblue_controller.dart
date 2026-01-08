@@ -5,10 +5,10 @@ class MeteoblueController {
 
   MeteoblueController({required this.dio});
 
-  Future<String> getDailyHtml(int farmId) async {
+  Future<String> getFarmDailyWidget(int farmId) async {
     try {
       final response = await dio.get<String>(
-        '/meteoblue/daily/$farmId',
+        '/meteoblue/getFarmDailyWidget/$farmId',
         options: Options(
           responseType: ResponseType.plain,
           headers: {'Accept': 'text/html'},

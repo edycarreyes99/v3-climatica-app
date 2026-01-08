@@ -66,48 +66,48 @@ class HomeScreenState extends State<HomeScreen> {
     return [
       BottomNavigationBarItem(
         icon: SvgPicture.asset(AppIcons.home, height: 24),
-        activeIcon: SvgPicture.asset(
-          AppIcons.home,
-          height: 24,
-          colorFilter: _selectedColor,
-        ),
+        activeIcon: _activeIconWithIndicator(AppIcons.home),
         label: l10n.mainScreenHomeTab,
       ),
       BottomNavigationBarItem(
         icon: SvgPicture.asset(AppIcons.forecast, height: 24),
-        activeIcon: SvgPicture.asset(
-          AppIcons.forecast,
-          height: 24,
-          colorFilter: _selectedColor,
-        ),
+        activeIcon: _activeIconWithIndicator(AppIcons.forecast),
         label: l10n.mainScreenForecastTab,
       ),
       BottomNavigationBarItem(
         icon: SvgPicture.asset(AppIcons.library, height: 24),
-        activeIcon: SvgPicture.asset(
-          AppIcons.library,
-          height: 24,
-          colorFilter: _selectedColor,
-        ),
+        activeIcon: _activeIconWithIndicator(AppIcons.library),
         label: l10n.mainScreenLibraryTab,
       ),
       BottomNavigationBarItem(
         icon: SvgPicture.asset(AppIcons.profile, height: 24),
-        activeIcon: SvgPicture.asset(
-          AppIcons.profile,
-          height: 24,
-          colorFilter: _selectedColor,
-        ),
+        activeIcon: _activeIconWithIndicator(AppIcons.profile),
         label: l10n.mainScreenProfileTab,
       ),
     ];
   }
 
-  // color filter helper for selected icons
-  ColorFilter get _selectedColor {
-    return ColorFilter.mode(
-      Theme.of(context).colorScheme.primary,
-      BlendMode.srcIn,
+  Widget _activeIconWithIndicator(String assetPath) {
+    final color = Theme.of(context).colorScheme.primary;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 18,
+          height: 3,
+          margin: const EdgeInsets.only(bottom: 4),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        SvgPicture.asset(
+          assetPath,
+          height: 24,
+          colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+        ),
+      ],
     );
   }
 }

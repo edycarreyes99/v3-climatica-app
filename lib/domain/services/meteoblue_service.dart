@@ -21,7 +21,7 @@ class MeteoblueService extends ChangeNotifier {
     final inflight = _inFlight[farmId];
     if (inflight != null) return inflight;
 
-    final future = meteoblueController.getDailyHtml(farmId);
+    final future = meteoblueController.getFarmDailyWidget(farmId);
     _inFlight[farmId] = future;
 
     try {
