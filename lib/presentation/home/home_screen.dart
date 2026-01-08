@@ -21,15 +21,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class HomeScreenState extends State<HomeScreen> {
-  final GlobalKey<StartScreenState> _startKey = GlobalKey();
-  final GlobalKey<ForecastScreenState> _forecastKey = GlobalKey();
-  final GlobalKey<LibraryScreenState> _libraryKey = GlobalKey();
-  final GlobalKey<ProfileScreenState> _profileKey = GlobalKey();
   final mainProvider = locator<MainProvider>();
 
   @override
   Widget build(BuildContext context) {
-    final pages = _buildPages();
     final navItems = _buildNavItems(context);
 
     return AnimatedBuilder(
@@ -38,7 +33,15 @@ class HomeScreenState extends State<HomeScreen> {
         final currentIndex = mainProvider.bottomNavigationSelection.index;
 
         return Scaffold(
-          body: pages[currentIndex],
+          body: IndexedStack(
+            index: mainProvider.currentIndex,
+            children: [
+              StartScreen(),
+              ForecastScreen(),
+              LibraryScreen(),
+              ProfileScreen(),
+            ],
+          ),
           bottomNavigationBar: BottomNavigationBar(
             type: BottomNavigationBarType.fixed,
             items: navItems,
@@ -56,18 +59,6 @@ class HomeScreenState extends State<HomeScreen> {
         );
       },
     );
-  }
-  // ------------------------------
-  // PAGES
-  // ------------------------------
-
-  List<Widget> _buildPages() {
-    return [
-      StartScreen(key: _startKey),
-      ForecastScreen(key: _forecastKey),
-      LibraryScreen(key: _libraryKey),
-      ProfileScreen(key: _profileKey),
-    ];
   }
 
   List<BottomNavigationBarItem> _buildNavItems(BuildContext context) {

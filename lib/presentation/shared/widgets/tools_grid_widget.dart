@@ -19,19 +19,41 @@ class ToolsGridWidget extends StatelessWidget {
   static const EdgeInsets _cardPadding = EdgeInsets.all(14);
 
   static const List<_ToolConfig> _catalog = [
-    _ToolConfig(key: AppServiceKey.forecast, iconPath: AppSvg.forecast),
-    _ToolConfig(key: AppServiceKey.earlyAlerts, iconPath: AppSvg.earlyWarnings),
+    _ToolConfig(
+      key: AppServiceKey.forecast,
+      iconPath: AppSvg.forecast,
+      disabled: true,
+    ),
+    _ToolConfig(
+      key: AppServiceKey.earlyAlerts,
+      iconPath: AppSvg.earlyWarnings,
+      disabled: false,
+    ),
     _ToolConfig(
       key: AppServiceKey.sowingCalendar,
       iconPath: AppSvg.sowingCalendar,
+      disabled: false,
     ),
-    _ToolConfig(key: AppServiceKey.library, iconPath: AppSvg.library),
+    _ToolConfig(
+      key: AppServiceKey.library,
+      iconPath: AppSvg.library,
+      disabled: false,
+    ),
     _ToolConfig(
       key: AppServiceKey.soilDescriptor,
       iconPath: AppSvg.descriptionSoil,
+      disabled: false,
     ),
-    _ToolConfig(key: AppServiceKey.climateMap, iconPath: AppSvg.climaticaMap),
-    _ToolConfig(key: AppServiceKey.riskScore, iconPath: AppSvg.riskScore),
+    _ToolConfig(
+      key: AppServiceKey.climateMap,
+      iconPath: AppSvg.climaticaMap,
+      disabled: false,
+    ),
+    _ToolConfig(
+      key: AppServiceKey.riskScore,
+      iconPath: AppSvg.riskScore,
+      disabled: false,
+    ),
   ];
 
   Text _fallbackTitle(
@@ -96,6 +118,7 @@ class ToolsGridWidget extends StatelessWidget {
           service: service,
           title: _fallbackTitle(l10n, cfg.key, context),
           iconPath: cfg.iconPath,
+          disabled: cfg.disabled,
         ),
       );
     }
@@ -125,17 +148,18 @@ class ToolsGridWidget extends StatelessWidget {
                 children: [
                   for (final item in visible)
                     ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: _cardHeight,
-                      ),
+                      constraints: const BoxConstraints(minHeight: _cardHeight),
                       child: SizedBox(
-                        width: itemWidth, 
+                        width: itemWidth,
                         child: _ToolButton(
                           title: item.title,
                           iconPath: item.iconPath,
                           iconSize: _iconSize,
                           padding: _cardPadding,
-                          onTap: () => onTap?.call(item.service),
+                          disabled: item.disabled,
+                          onTap: item.disabled
+                              ? null
+                              : () => onTap?.call(item.service),
                         ),
                       ),
                     ),
@@ -155,12 +179,14 @@ class _ToolButton extends StatefulWidget {
   final double iconSize;
   final EdgeInsets padding;
   final VoidCallback? onTap;
+  final bool disabled;
 
   const _ToolButton({
     required this.title,
     required this.iconPath,
     required this.iconSize,
     required this.padding,
+    required this.disabled,
     this.onTap,
   });
 
@@ -180,39 +206,45 @@ class _ToolButtonState extends State<_ToolButton> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    Container(color: theme.cardColor);
-    Color bg = theme.cardColor;
     final splash = theme.colorScheme.primary.withValues(alpha: 0.12);
     final highlight = theme.colorScheme.primary.withValues(alpha: 0.07);
 
-    return AnimatedScale(
-      scale: _pressed ? 0.98 : 1.0,
-      duration: const Duration(milliseconds: 90),
-      curve: Curves.easeOut,
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppSpacing.radius),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppSpacing.radius),
-          splashColor: splash,
-          highlightColor: highlight,
-          onTap: widget.onTap,
-          onTapDown: (_) => _setPressed(true),
-          onTapCancel: () => _setPressed(false),
-          onTapUp: (_) => _setPressed(false),
-          child: Padding(
-            padding: widget.padding,
-            child: Row(
-              children: [
-                CachedImageWidget(
-                  path: widget.iconPath,
-                  width: widget.iconSize,
-                  height: widget.iconSize,
-                  svgScale: 1,
+    return IgnorePointer(
+      ignoring: widget.disabled,
+      child: Opacity(
+        opacity: widget.disabled ? 0.45 : 1.0,
+        child: AnimatedScale(
+          scale: _pressed && !widget.disabled ? 0.98 : 1.0,
+          duration: const Duration(milliseconds: 90),
+          curve: Curves.easeOut,
+          child: Material(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(AppSpacing.radius),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppSpacing.radius),
+              splashColor: widget.disabled ? Colors.transparent : splash,
+              highlightColor: widget.disabled ? Colors.transparent : highlight,
+              onTap: widget.onTap,
+              onTapDown: (_) {
+                if (!widget.disabled) _setPressed(true);
+              },
+              onTapCancel: () => _setPressed(false),
+              onTapUp: (_) => _setPressed(false),
+              child: Padding(
+                padding: widget.padding,
+                child: Row(
+                  children: [
+                    CachedImageWidget(
+                      path: widget.iconPath,
+                      width: widget.iconSize,
+                      height: widget.iconSize,
+                      svgScale: 1,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: widget.title),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Expanded(child: widget.title),
-              ],
+              ),
             ),
           ),
         ),
@@ -224,18 +256,25 @@ class _ToolButtonState extends State<_ToolButton> {
 class _ToolConfig {
   final AppServiceKey key;
   final String iconPath;
+  final bool disabled;
 
-  const _ToolConfig({required this.key, required this.iconPath});
+  const _ToolConfig({
+    required this.key,
+    required this.iconPath,
+    required this.disabled,
+  });
 }
 
 class _ResolvedTool {
   final CountryServiceModel service;
   final Text title;
   final String iconPath;
+  final bool disabled;
 
   const _ResolvedTool({
     required this.service,
     required this.title,
     required this.iconPath,
+    required this.disabled,
   });
 }
