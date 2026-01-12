@@ -71,7 +71,7 @@ class FarmService extends ChangeNotifier {
             plantingArea: e.plantingArea,
             measurementUnitId: e.measurementUnitId,
             landTenureId: e.landTenureId,
-            departmentId: e.departmentId!,
+            departmentId: e.departmentId,
             userId: e.userId,
             uuid: e.uuid,
           ),

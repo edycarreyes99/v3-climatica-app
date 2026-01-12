@@ -30,7 +30,7 @@ class _TodayScreenState extends State<TodayScreen>
   String? _lastHtmlLoaded;
   int? _lastFarmIdSeen;
 
-  double _webHeight = 420;
+  final double _webHeight = 420;
 
   @override
   void initState() {
@@ -75,10 +75,6 @@ class _TodayScreenState extends State<TodayScreen>
             _lastHtmlLoaded = html;
 
             await _webController.loadHtmlString(html);
-
-            await _updateWebViewHeight();
-            await Future.delayed(const Duration(milliseconds: 250));
-            await _updateWebViewHeight();
           });
         }
 
@@ -182,30 +178,6 @@ class _TodayScreenState extends State<TodayScreen>
       '<body style="margin:0;padding:0;background:transparent;"></body>'
       '</html>',
     );
-  }
-
-  Future<void> _updateWebViewHeight() async {
-    try {
-      final result = await _webController.runJavaScriptReturningResult(r'''
-        (function() {
-          const body = document.body;
-          const html = document.documentElement;
-          return Math.max(
-            body.scrollHeight, body.offsetHeight,
-            html.clientHeight, html.scrollHeight, html.offsetHeight
-          );
-        })();
-      ''');
-
-      final parsed = result.toString().replaceAll('"', '');
-      final height = double.tryParse(parsed);
-
-      if (height != null && height > 200 && mounted) {
-        if ((height - _webHeight).abs() > 8) {
-          setState(() => _webHeight = height);
-        }
-      }
-    } catch (_) {}
   }
 
   List<ClimateCardModel> _buildCards(AppLocalizations l10n) {
