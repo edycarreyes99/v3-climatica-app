@@ -1,6 +1,7 @@
 // ========================= today_screen.dart =========================
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -29,7 +30,7 @@ class _TodayScreenState extends State<TodayScreen>
   String? _lastHtmlLoaded;
   int? _lastFarmIdSeen;
 
-  double _webHeight = 420;
+  final double _webHeight = 420;
 
   @override
   void initState() {
@@ -74,10 +75,6 @@ class _TodayScreenState extends State<TodayScreen>
             _lastHtmlLoaded = html;
 
             await _webController.loadHtmlString(html);
-
-            await _updateWebViewHeight();
-            await Future.delayed(const Duration(milliseconds: 250));
-            await _updateWebViewHeight();
           });
         }
 
@@ -85,59 +82,62 @@ class _TodayScreenState extends State<TodayScreen>
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
-              child: SizedBox(
-                height: _webHeight,
-                child: Stack(
-                  children: [
-                    if (canShowWeb) WebViewWidget(controller: _webController),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: AppDimens.paddingBody,
+                  horizontal: AppDimens.paddingBody,
+                ),
+                child: SizedBox(
+                  height: _webHeight,
+                  child: Stack(
+                    children: [
+                      if (canShowWeb) WebViewWidget(controller: _webController),
 
-                    if (fp.todayLoading)
-                      const Center(child: CircularProgressIndicator()),
+                      if (fp.todayLoading)
+                        const Center(child: CircularProgressIndicator()),
 
-                    if (fp.todayError != null && !fp.todayLoading)
-                      Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(AppSpacing.lg),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                l10n.forecastScreenWebViewError,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.onSurface,
+                      if (fp.todayError != null && !fp.todayLoading)
+                        Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(AppSpacing.lg),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  l10n.forecastScreenWebViewError,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurface,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: AppSpacing.sm),
-                              Text(
-                                l10n.forecastScreenWebViewRetryHint,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
+                                SizedBox(height: AppSpacing.sm),
+                                Text(
+                                  l10n.forecastScreenWebViewRetryHint,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
 
-                    const Positioned.fill(
-                      child: AbsorbPointer(
-                        absorbing: true,
-                        child: SizedBox.expand(),
+                      const Positioned.fill(
+                        child: AbsorbPointer(
+                          absorbing: true,
+                          child: SizedBox.expand(),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.listViewHorizontalPadding,
+                  horizontal: AppDimens.paddingBody,
                 ),
                 child: Text(
                   l10n.forecastScreenLegendTitle,
@@ -178,30 +178,6 @@ class _TodayScreenState extends State<TodayScreen>
       '<body style="margin:0;padding:0;background:transparent;"></body>'
       '</html>',
     );
-  }
-
-  Future<void> _updateWebViewHeight() async {
-    try {
-      final result = await _webController.runJavaScriptReturningResult(r'''
-        (function() {
-          const body = document.body;
-          const html = document.documentElement;
-          return Math.max(
-            body.scrollHeight, body.offsetHeight,
-            html.clientHeight, html.scrollHeight, html.offsetHeight
-          );
-        })();
-      ''');
-
-      final parsed = result.toString().replaceAll('"', '');
-      final height = double.tryParse(parsed);
-
-      if (height != null && height > 200 && mounted) {
-        if ((height - _webHeight).abs() > 8) {
-          setState(() => _webHeight = height);
-        }
-      }
-    } catch (_) {}
   }
 
   List<ClimateCardModel> _buildCards(AppLocalizations l10n) {
