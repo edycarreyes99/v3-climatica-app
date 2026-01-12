@@ -6,7 +6,7 @@ class FarmModel {
   final double plantingArea;
   final int measurementUnitId;
   final int landTenureId;
-  final int departmentId;
+  final int? departmentId;
   final int userId;
   final String uuid;
 
@@ -18,7 +18,7 @@ class FarmModel {
     required this.plantingArea,
     required this.measurementUnitId,
     required this.landTenureId,
-    required this.departmentId,
+    this.departmentId,
     required this.userId,
     required this.uuid,
   });
