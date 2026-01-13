@@ -10,12 +10,12 @@ class AuthController {
 
   /// Sends OTP code to the specified phone number.
   Future<SendOtpResponse> sendOtp({
-    required String countryCode,
+    required int entryNumber,
     required String phone,
   }) async {
     try {
       final data = {
-        'countryCode': countryCode,
+        'entryNumber': entryNumber,
         'phoneNumber': phone,
       };
 
@@ -41,13 +41,13 @@ class AuthController {
 
   /// Verifies OTP code for the specified phone number.
   Future<VerifyOtpResponse> verifyOtp({
-    required String countryCode,
+    required int entryNumber,
     required String phone,
     required String code,
   }) async {
     try {
       final data = {
-        'countryCode': countryCode,
+        'entryNumber': entryNumber,
         'phoneNumber': phone,
         'codeOtp': code,
       };
