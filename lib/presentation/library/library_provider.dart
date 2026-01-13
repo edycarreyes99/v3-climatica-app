@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/crop_favorite_section_enum.dart';
@@ -430,7 +429,7 @@ class LibraryProvider extends ChangeNotifier {
           try {
             await toggleUserLivestockFavorite(value);
           } catch (error) {
-            _showError(context);
+            _showError();
           }
         },
         description: '${l10n.libraryLivestockPurposeLabel}: ${getPurposeNameById(item.purposeId)}',
@@ -455,7 +454,7 @@ class LibraryProvider extends ChangeNotifier {
           try {
             await manageUserPestFavorite(value);
           } catch (error) {
-            _showError(context);
+            _showError();
           }
         },
         description: '${l10n.libraryAffectedCropsLabel} $affectedCropsNames',
@@ -480,7 +479,7 @@ class LibraryProvider extends ChangeNotifier {
           try {
             await manageUserDiseaseFavorite(value);
           } catch (error) {
-            _showError(context);
+            _showError();
           }
         },
         description: '${l10n.libraryAffectedCropsLabel} $affectedCropsNames',
@@ -488,9 +487,9 @@ class LibraryProvider extends ChangeNotifier {
     }).toList();
   }
 
-  void _showError(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    locator<NotificationService>().showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+  void _showError() {
+    _status = LibraryStateEnum.error;
+    notifyListeners();
   }
 
   // Helpers

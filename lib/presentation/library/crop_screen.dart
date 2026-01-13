@@ -200,7 +200,7 @@ class _CropScreenState extends State<CropScreen> {
                     if (isProcessing)
                       Container(
                         height: 200,
-                        color: Colors.white.withOpacity(0.5),
+                        color: Colors.white.withValues(alpha: 0.5),
                         child: const Center(child: CircularProgressIndicator()),
                       ),
                   ],
