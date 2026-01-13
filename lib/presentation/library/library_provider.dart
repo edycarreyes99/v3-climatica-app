@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/crop_favorite_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/livestock_section_enum.dart';
@@ -117,6 +118,7 @@ class LibraryProvider extends ChangeNotifier {
   int? _selectedPurposeId;
   String _searchQuery = '';
   OrderEnum _currentOrder = OrderEnum.asc;
+  OrderEnum livestockOrder = OrderEnum.asc;
 
   // Getters
   LibraryStateEnum get status => _status;
@@ -563,6 +565,19 @@ class LibraryProvider extends ChangeNotifier {
         return l10n.libraryLivestockParasiteTabLabel;
       case LivestockSectionEnum.diseases:
         return l10n.libraryLivestockDiseaseTabLabel;
+    }
+  }
+
+  String buildLivestockSectionIcon(LivestockSectionEnum livestockSection) {
+    switch (livestockSection) {
+      case LivestockSectionEnum.breed:
+        return AppIcons.breed;
+      case LivestockSectionEnum.pastures:
+        return AppIcons.pasture;
+      case LivestockSectionEnum.parasites:
+        return AppIcons.parasite;
+      case LivestockSectionEnum.diseases:
+        return AppIcons.disease;
     }
   }
 }

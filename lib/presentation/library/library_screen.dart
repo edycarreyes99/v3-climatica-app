@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
@@ -46,6 +48,7 @@ class LibraryScreenState extends State<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -60,7 +63,7 @@ class LibraryScreenState extends State<LibraryScreen> {
                     return TabGroupButtonWidget<LibraryActivityTypeEnum>(
                       label: provider.buildLibraryTypeLabel(libraryType, l10n),
                       value: libraryType,
-                      icon: libraryType.buildIcon(context),
+                      icon: _buildLibraryTypeIcon(libraryType, theme),
                       verticalPadding: 2,
                     );
                   }).toList(),
@@ -90,6 +93,23 @@ class LibraryScreenState extends State<LibraryScreen> {
         return const CropScreen();
       case LibraryActivityTypeEnum.livestock:
         return const LivestockScreen();
+    }
+  }
+
+  Widget? _buildLibraryTypeIcon(LibraryActivityTypeEnum libraryType, ThemeData theme) {
+    switch (libraryType) {
+      case LibraryActivityTypeEnum.crop:
+        return SvgPicture.asset(
+          AppIcons.crop,
+          height: 40,
+          colorFilter: ColorFilter.mode(theme.colorScheme.primary, BlendMode.srcIn),
+        );
+      case LibraryActivityTypeEnum.livestock:
+        return SvgPicture.asset(
+          AppIcons.livestock,
+          height: 40,
+          colorFilter: ColorFilter.mode(theme.colorScheme.primary, BlendMode.srcIn),
+        );
     }
   }
 }

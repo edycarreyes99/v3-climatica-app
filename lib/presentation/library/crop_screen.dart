@@ -5,11 +5,11 @@ import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/library/crop_disease_screen.dart';
-import 'package:v3_climatica_app/presentation/library/crop_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
+import 'package:v3_climatica_app/presentation/shared/models/library_card_model.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
@@ -22,59 +22,111 @@ class CropScreen extends StatefulWidget {
 
 class _CropScreenState extends State<CropScreen> {
   late final LibraryProvider libraryProvider;
+  late final MainProvider mainProvider;
+  bool _isInit = true;
 
   @override
   void initState() {
     super.initState();
     libraryProvider = locator<LibraryProvider>();
+    mainProvider = locator<MainProvider>();
+
     libraryProvider.addListener(_providerListener);
+
+    mainProvider.searchBarController.addListener(_onSearchChanged);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      libraryProvider.fetchInitialData();
+    });
+  }
+
+  void _onSearchChanged() {
+    libraryProvider.setSearchQuery(mainProvider.searchBarController.text);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_isInit) {
+      _updateSearchHint();
+      _isInit = false;
+    }
   }
 
   @override
   void dispose() {
+    mainProvider.searchBarController.removeListener(_onSearchChanged);
     libraryProvider.removeListener(_providerListener);
     super.dispose();
   }
 
   void _providerListener() {
-    if (mounted) {
-      setState(() {});
+    if (mounted) setState(() {});
+  }
+
+  void _updateSearchHint() {
+    final l10n = AppLocalizations.of(context)!;
+    String hint = '';
+
+    if (libraryProvider.selectedCropSection == CropFavoriteSectionEnum.pests) {
+      hint = l10n.libraryCropSearchPestCropHintText;
+    } else {
+      hint = l10n.libraryLivestockSearchLivestockDiseasesHintText;
     }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && mainProvider.searchBarHintText != hint) {
+        mainProvider.setSearchBarHintText(hint);
+        mainProvider.setShowSearchButton(true);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
       animation: libraryProvider,
       builder: (context, _) {
-        final l10n = AppLocalizations.of(context)!;
-        final items = buildPlantedCrops();
+        final plantedCropsItems = _buildPlantedCropsList();
+
+        List<LibraryCardModel> gridItems = [];
+        bool isListEmpty = false;
+
+        if (libraryProvider.selectedCropSection == CropFavoriteSectionEnum.pests) {
+          gridItems = libraryProvider.buildPestCards(context);
+          isListEmpty = libraryProvider.pests.isEmpty;
+        } else {
+          gridItems = libraryProvider.buildDiseaseCards(context);
+          isListEmpty = libraryProvider.diseases.isEmpty;
+        }
+
+        final isProcessing = libraryProvider.status == LibraryStateEnum.processing;
+        final isLoadingInitial =
+            libraryProvider.status == LibraryStateEnum.loadingInitialData ||
+            libraryProvider.status == LibraryStateEnum.loading;
+
         return SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text(
-                l10n.libraryCropMyCropsTitle,
-                style: textTheme.titleLarge,
-                textAlign: TextAlign.start,
-              ),
+              Text(l10n.libraryCropMyCropsTitle, style: textTheme.titleLarge),
 
-              SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.sm),
 
-              ListHorizontalWidget(padding: 0, items: items, onTap: (item) {}),
+              ListHorizontalWidget(padding: 0, items: plantedCropsItems, onTap: (item) {}),
 
               Text(l10n.libraryCropMyCropsDescription, style: textTheme.titleMedium),
 
-              SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.sm),
 
               Text(l10n.libraryCropFavoritesTitle, style: textTheme.displayMedium),
 
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
@@ -83,16 +135,16 @@ class _CropScreenState extends State<CropScreen> {
                       offset: const Offset(0, -AppSpacing.sm),
                       child: TabGroupWidget<CropFavoriteSectionEnum>(
                         initialSelectedValue: libraryProvider.selectedCropSection,
-                        children: CropFavoriteSectionEnum.values
-                            .map(
-                              (cfs) => TabGroupButtonWidget<CropFavoriteSectionEnum>(
-                                label: libraryProvider.buildCropFavoriteSectionLabel(cfs, l10n),
-                                value: cfs,
-                              ),
-                            )
-                            .toList(),
+                        children: CropFavoriteSectionEnum.values.map((cfs) {
+                          return TabGroupButtonWidget<CropFavoriteSectionEnum>(
+                            label: libraryProvider.buildCropFavoriteSectionLabel(cfs, l10n),
+                            value: cfs,
+                          );
+                        }).toList(),
                         onSelectionChange: (value) {
                           libraryProvider.selectedCropSection = value;
+                          libraryProvider.resetFilters();
+                          _updateSearchHint();
                         },
                       ),
                     ),
@@ -112,7 +164,47 @@ class _CropScreenState extends State<CropScreen> {
                 ],
               ),
 
-              _buildFavoriteCropSection(),
+              if (isLoadingInitial)
+                const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()))
+              else
+                Stack(
+                  children: [
+                    if (isListEmpty && !isProcessing)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.md),
+                        child: Center(
+                          child: Text(
+                            l10n.itemsNotFound,
+                            style: textTheme.titleLarge,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      )
+                    else if (!isProcessing)
+                      GridView.count(
+                        crossAxisCount: 2,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        childAspectRatio: 0.75,
+                        children: gridItems.map((model) {
+                          return LibraryCardWidget(
+                            title: model.title,
+                            description: Text(model.description),
+                            imageUrl: model.imageUrl,
+                            isFavorite: model.isFavorite,
+                            onFavoriteToggle: () => model.upsertFavorite(model.id),
+                          );
+                        }).toList(),
+                      ),
+
+                    if (isProcessing)
+                      Container(
+                        height: 200,
+                        color: Colors.white.withOpacity(0.5),
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
+                  ],
+                ),
             ],
           ),
         );
@@ -120,24 +212,10 @@ class _CropScreenState extends State<CropScreen> {
     );
   }
 
-  List<ItemHorizontalModel> buildPlantedCrops() {
-    final List<ItemHorizontalModel> items = [];
-    final mainProvider = locator<MainProvider>();
-    items.addAll(
-      libraryProvider.plantedCrops.map((pc) {
-        final crop = mainProvider.userCrop.firstWhere((c) => c.cropId == pc.cropId);
-        return ItemHorizontalModel(name: crop.name, imageUrl: crop.iconUrl);
-      }),
-    );
-    return items;
-  }
-
-  _buildFavoriteCropSection() {
-    switch (libraryProvider.selectedCropSection) {
-      case CropFavoriteSectionEnum.pests:
-        return const CropPestScreen();
-      case CropFavoriteSectionEnum.diseases:
-        return const CropDiseaseScreen();
-    }
+  List<ItemHorizontalModel> _buildPlantedCropsList() {
+    return libraryProvider.plantedCrops.map((pc) {
+      final crop = mainProvider.userCrop.firstWhere((c) => c.cropId == pc.cropId);
+      return ItemHorizontalModel(name: crop.name, imageUrl: crop.iconUrl);
+    }).toList();
   }
 }
