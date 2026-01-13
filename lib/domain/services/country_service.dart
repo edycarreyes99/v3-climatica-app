@@ -19,7 +19,7 @@ class CountryService {
       return CountryModel(
         name: e.name,
         isoAlpha2Code: e.isoAlpha2Code,
-        phoneCode: e.entryNumber.toString(),
+        entryNumber: e.entryNumber,
         phoneDigits: e.phoneDigits,
       );
     }).toList();

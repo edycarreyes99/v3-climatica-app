@@ -24,11 +24,11 @@ class AuthService {
 
   /// Send OTP
   Future<bool> sendOtp({
-    required String countryCode,
+    required int entryNumber,
     required String phone,
   }) async {
     final SendOtpResponse response = await controller.sendOtp(
-      countryCode: countryCode,
+      entryNumber: entryNumber,
       phone: phone,
     );
     return response.success;
@@ -36,12 +36,12 @@ class AuthService {
 
   /// Verify OTP
   Future<bool> verifyOtp({
-    required String countryCode,
+    required int entryNumber,
     required String phone,
     required String code,
   }) async {
     final VerifyOtpResponse response = await controller.verifyOtp(
-      countryCode: countryCode,
+      entryNumber: entryNumber,
       phone: phone,
       code: code,
     );
