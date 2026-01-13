@@ -106,7 +106,7 @@ class PhoneRegistrationProvider extends ChangeNotifier {
 
     try {
       final success = await authService.sendOtp(
-        countryCode: selectedCountry!.phoneCode,
+        entryNumber: selectedCountry!.entryNumber,
         phone: phoneValidator.controller.text.trim(),
       );
 

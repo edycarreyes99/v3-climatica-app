@@ -15,12 +15,12 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class CodeVerificationScreen extends StatefulWidget {
-  final String countryCode;
+  final int entryNumber;
   final String phone;
 
   const CodeVerificationScreen({
     super.key,
-    required this.countryCode,
+    required this.entryNumber,
     required this.phone,
   });
 
@@ -147,7 +147,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
       return;
     }
 
-    await provider.verifyCode(widget.countryCode, widget.phone, code);
+    await provider.verifyCode(widget.entryNumber, widget.phone, code);
   }
 
   @override
@@ -262,7 +262,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                       onTap: canResend
                           ? () async {
                               await provider.resendCode(
-                                widget.countryCode,
+                                widget.entryNumber,
                                 widget.phone,
                               );
                             }

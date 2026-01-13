@@ -68,7 +68,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
               notif.navigatorKey.currentContext!,
               MaterialPageRoute(
                 builder: (_) => CodeVerificationScreen(
-                  countryCode: provider.selectedCountry?.phoneCode ?? '',
+                  entryNumber: provider.selectedCountry?.entryNumber ?? 0,
                   phone: provider.phoneValidator.controller.text,
                 ),
               ),
@@ -167,7 +167,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                       if (flagPath != null)
                         SvgPicture.asset(flagPath, height: 20, width: 28),
                       const SizedBox(width: 8),
-                      Text('${country.name} (${country.phoneCode})'),
+                      Text('${country.name} (${country.entryNumber})'),
                     ],
                   ),
                 );

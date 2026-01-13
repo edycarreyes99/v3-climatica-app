@@ -32,13 +32,13 @@ class CodeVerificationProvider extends ChangeNotifier {
 
   bool get isLoading => _status == CodeVerificationStatus.loading;
 
-  Future<void> verifyCode(String countryCode, phone, String codeOtp) async {
+  Future<void> verifyCode(int entryNumber, phone, String codeOtp) async {
     _status = CodeVerificationStatus.loading;
     notifyListeners();
 
     try {
       final session = await authService.verifyOtp(
-        countryCode: countryCode,
+        entryNumber: entryNumber,
         phone: phone,
         code: codeOtp,
       );
@@ -56,10 +56,10 @@ class CodeVerificationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> resendCode(String countryCode, String phone) async {
+  Future<void> resendCode(int entryNumber, String phone) async {
     try {
       final success = await authService.sendOtp(
-        countryCode: countryCode,
+        entryNumber: entryNumber,
         phone: phone,
       );
 
