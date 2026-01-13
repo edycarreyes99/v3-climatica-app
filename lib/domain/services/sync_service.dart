@@ -15,10 +15,31 @@ import 'package:v3_climatica_app/data/db/entities/crop_disease_crop_entity.dart'
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_classification_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_prevention_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_symptom_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_transmission_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_treatment_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/gender_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_birth_weight_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_characteristic_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_characteristic_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_management_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_productivity_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/orientation_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_classification_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_type_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_damage_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_crop_entity.dart';
@@ -26,8 +47,11 @@ import 'package:v3_climatica_app/data/db/entities/pest_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_disease_livestock_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_favorite_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_parasite_livestock_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pest_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
@@ -39,10 +63,31 @@ import 'package:v3_climatica_app/data/db/repositories/crop_disease_crop_reposito
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_classification_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_prevention_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_symptom_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_transmission_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_treatment_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/gender_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/land_tenure_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_birth_weight_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_characteristic_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_characteristic_type_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_management_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_productivity_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/orientation_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_classification_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_type_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_damage_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
@@ -50,8 +95,11 @@ import 'package:v3_climatica_app/data/db/repositories/pest_crop_repository.dart'
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/technology_level_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_disease_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_favorite_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_parasite_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pest_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
@@ -98,6 +146,34 @@ class SyncService {
   final PestFileRepository pestFileRepository;
   final DiseaseCropFileRepository diseaseCropFileRepository;
 
+  final GenderRepository genderRepository;
+  final LivestockBirthWeightRepository livestockBirthWeightRepository;
+  final LivestockCharacteristicRepository livestockCharacteristicRepository;
+  final LivestockCharacteristicTypeRepository livestockCharacteristicTypeRepository;
+  final LivestockManagementRepository livestockManagementRepository;
+  final LivestockProductivityRepository livestockProductivityRepository;
+  final OrientationRepository orientationRepository;
+  final TechnologyLevelRepository technologyLevelRepository;
+  final LivestockFileRepository livestockFileRepository;
+
+  final ParasiteFileRepository parasiteFileRepository;
+  final ParasiteLivestockRepository parasiteLivestockRepository;
+  final ParasiteLivestockClassificationRepository parasiteLivestockClassificationRepository;
+  final ParasiteLivestockControlRepository parasiteLivestockControlRepository;
+  final ParasiteLivestockControlTypeRepository parasiteLivestockControlTypeRepository;
+  final ParasiteLivestockDamageRepository parasiteLivestockDamageRepository;
+
+  final DiseaseLivestockRepository diseaseLivestockRepository;
+  final DiseaseLivestockClassificationRepository diseaseLivestockClassificationRepository;
+  final DiseaseLivestockFileRepository diseaseLivestockFileRepository;
+  final DiseaseLivestockPreventionRepository diseaseLivestockPreventionRepository;
+  final DiseaseLivestockSymptomRepository diseaseLivestockSymptomRepository;
+  final DiseaseLivestockTransmissionRepository diseaseLivestockTransmissionRepository;
+  final DiseaseLivestockTreatmentRepository diseaseLivestockTreatmentRepository;
+
+  final UserParasiteLivestockFavoriteRepository userParasiteLivestockFavoriteRepository;
+  final UserDiseaseLivestockFavoriteRepository userDiseaseLivestockFavoriteRepository;
+
   SyncService({
     required this.syncController,
     required this.countryController,
@@ -124,7 +200,31 @@ class SyncService {
     required this.userPestFavoriteRepository,
     required this.userDiseaseCropFavoriteRepository,
     required this.pestFileRepository,
-    required this.diseaseCropFileRepository
+    required this.diseaseCropFileRepository,
+    required this.genderRepository,
+    required this.livestockBirthWeightRepository,
+    required this.livestockCharacteristicRepository,
+    required this.livestockCharacteristicTypeRepository,
+    required this.livestockManagementRepository,
+    required this.livestockProductivityRepository,
+    required this.orientationRepository,
+    required this.technologyLevelRepository,
+    required this.livestockFileRepository,
+    required this.parasiteFileRepository,
+    required this.parasiteLivestockRepository,
+    required this.parasiteLivestockClassificationRepository,
+    required this.parasiteLivestockControlRepository,
+    required this.parasiteLivestockControlTypeRepository,
+    required this.parasiteLivestockDamageRepository,
+    required this.diseaseLivestockRepository,
+    required this.diseaseLivestockClassificationRepository,
+    required this.diseaseLivestockFileRepository,
+    required this.diseaseLivestockPreventionRepository,
+    required this.diseaseLivestockSymptomRepository,
+    required this.diseaseLivestockTransmissionRepository,
+    required this.diseaseLivestockTreatmentRepository,
+    required this.userParasiteLivestockFavoriteRepository,
+    required this.userDiseaseLivestockFavoriteRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -422,6 +522,260 @@ class SyncService {
       );
     }).toList();
     await diseaseCropFileRepository.syncDiseaseCropFile(diseaseCropFileEntities);
+
+    // ---------------- GENDERS ----------------
+    final genderEntities = response.data.genders.map((dto) {
+      return GenderEntity(
+        genderId: dto.genderId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await genderRepository.syncGender(genderEntities);
+
+    // ---------------- LIVESTOCK BIRTH WEIGHTS ----------------
+    final livestockBirthWeightEntities = response.data.livestockBirthWeights.map((dto) {
+      return LivestockBirthWeightEntity(
+        livestockId: dto.livestockId,
+        genderId: dto.genderId,
+        min: dto.min,
+        max: dto.max,
+      );
+    }).toList();
+    await livestockBirthWeightRepository.syncLivestockBirthWeight(livestockBirthWeightEntities);
+
+    // ---------------- LIVESTOCK CHARACTERISTICS ----------------
+    final livestockCharacteristicEntities = response.data.livestockCharacteristics.map((dto) {
+      return LivestockCharacteristicEntity(
+        livestockCharacteristicId: dto.livestockCharacteristicId,
+        livestockId: dto.livestockId,
+        livestockCharacteristicTypeId: dto.livestockCharacteristicTypeId,
+        description: dto.description,
+        status: dto.status,
+      );
+    }).toList();
+    await livestockCharacteristicRepository.syncLivestockCharacteristic(livestockCharacteristicEntities);
+
+    // ---------------- LIVESTOCK CHARACTERISTIC TYPES ----------------
+    final livestockCharacteristicTypeEntities = response.data.livestockCharacteristicTypes.map((dto) {
+      return LivestockCharacteristicTypeEntity(
+        livestockCharacteristicTypeId: dto.livestockCharacteristicTypeId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await livestockCharacteristicTypeRepository.syncLivestockCharacteristicType(livestockCharacteristicTypeEntities);
+
+    // ---------------- LIVESTOCK MANAGEMENTS ----------------
+    final livestockManagementEntities = response.data.livestockManagements.map((dto) {
+      return LivestockManagementEntity(
+        livestockManagementId: dto.livestockManagementId,
+        livestockId: dto.livestockId,
+        technologyLevelId: dto.technologyLevelId,
+        orientationId: dto.orientationId,
+        position: dto.position,
+        description: dto.description,
+      );
+    }).toList();
+    await livestockManagementRepository.syncLivestockManagement(livestockManagementEntities);
+
+    // ---------------- LIVESTOCK PRODUCTIVITY ----------------
+    final livestockProductivityEntities = response.data.livestockProductivity.map((dto) {
+      return LivestockProductivityEntity(
+        livestockId: dto.livestockId,
+        purposeId: dto.purposeId,
+        measurementUnitId: dto.measurementUnitId,
+        genderId: dto.genderId,
+        min: dto.min,
+        max: dto.max,
+      );
+    }).toList();
+    await livestockProductivityRepository.syncLivestockProductivity(livestockProductivityEntities);
+
+    // ---------------- ORIENTATIONS ----------------
+    final orientationEntities = response.data.orientations.map((dto) {
+      return OrientationEntity(
+        orientationId: dto.orientationId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await orientationRepository.syncOrientation(orientationEntities);
+
+    // ---------------- TECHNOLOGY LEVELS ----------------
+    final technologyLevelEntities = response.data.technologyLevels.map((dto) {
+      return TechnologyLevelEntity(
+        technologyLevelId: dto.technologyLevelId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await technologyLevelRepository.syncTechnologyLevel(technologyLevelEntities);
+
+    // ---------------- LIVESTOCK FILES ----------------
+    final livestockFileEntities = response.data.livestockFiles.map((dto) {
+      return LivestockFileEntity(
+        livestockId: dto.livestockId,
+        fileId: dto.fileId,
+        imageUrl: dto.imageUrl,
+      );
+    }).toList();
+    await livestockFileRepository.syncLivestockFile(livestockFileEntities);
+
+    // ---------------- PARASITE FILES ----------------
+    final parasiteFileEntities = response.data.parasiteFiles.map((dto) {
+      return ParasiteFileEntity(
+        parasiteId: dto.parasiteId,
+        fileId: dto.fileId,
+        imageUrl: dto.imageUrl,
+      );
+    }).toList();
+    await parasiteFileRepository.syncParasiteFile(parasiteFileEntities);
+
+    // ---------------- PARASITE LIVESTOCK ----------------
+    final parasiteLivestockEntities = response.data.parasiteLivestock.map((dto) {
+      return ParasiteLivestockEntity(
+        parasiteLivestockId: dto.parasiteLivestockId,
+        name: dto.name,
+        parasiteLivestockClassificationId: dto.parasiteLivestockClassificationId,
+        scientificallyName: dto.scientificallyName,
+        status: dto.status,
+      );
+    }).toList();
+    await parasiteLivestockRepository.syncParasiteLivestock(parasiteLivestockEntities);
+
+    // ---------------- PARASITE LIVESTOCK CLASSIFICATIONS ----------------
+    final parasiteLivestockClassificationEntities = response.data.parasiteLivestockClassifications.map((dto) {
+      return ParasiteLivestockClassificationEntity(
+        parasiteLivestockClassificationId: dto.parasiteLivestockClassificationId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await parasiteLivestockClassificationRepository.syncParasiteLivestockClassification(parasiteLivestockClassificationEntities);
+
+    // ---------------- PARASITE LIVESTOCK CONTROLS ----------------
+    final parasiteLivestockControlEntities = response.data.parasiteLivestockControls.map((dto) {
+      return ParasiteLivestockControlEntity(
+        parasiteLivestockControl: dto.parasiteLivestockControl,
+        parasiteLivestockId: dto.parasiteLivestockId,
+        parasiteLivestockControlTypeId: dto.parasiteLivestockControlTypeId,
+        description: dto.description,
+        position: dto.position,
+      );
+    }).toList();
+    await parasiteLivestockControlRepository.syncParasiteLivestockControl(parasiteLivestockControlEntities);
+
+    // ---------------- PARASITE LIVESTOCK CONTROL TYPES ----------------
+    final parasiteLivestockControlTypeEntities = response.data.parasiteLivestockControlTypes.map((dto) {
+      return ParasiteLivestockControlTypeEntity(
+        parasiteLivestockControlTypeId: dto.parasiteLivestockControlTypeId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await parasiteLivestockControlTypeRepository.syncParasiteLivestockControlType(parasiteLivestockControlTypeEntities);
+
+    // ---------------- PARASITE LIVESTOCK DAMAGES ----------------
+    final parasiteLivestockDamageEntities = response.data.parasiteLivestockDamages.map((dto) {
+      return ParasiteLivestockDamageEntity(
+        parasiteLivestockDamageId: dto.parasiteLivestockDamageId,
+        parasiteLivestockId: dto.parasiteLivestockId,
+        description: dto.description,
+        position: dto.position,
+      );
+    }).toList();
+    await parasiteLivestockDamageRepository.syncParasiteLivestockDamage(parasiteLivestockDamageEntities);
+
+    // ---------------- DISEASE LIVESTOCK ----------------
+    final diseaseLivestockEntities = response.data.diseaseLivestock.map((dto) {
+      return DiseaseLivestockEntity(
+        diseaseLivestockId: dto.diseaseLivestockId,
+        diseaseLivestockClassificationId: dto.diseaseLivestockClassificationId,
+        name: dto.name,
+        causalAgent: dto.causalAgent,
+        status: dto.status,
+      );
+    }).toList();
+    await diseaseLivestockRepository.syncDiseaseLivestock(diseaseLivestockEntities);
+
+    // ---------------- DISEASE LIVESTOCK CLASSIFICATIONS ----------------
+    final diseaseLivestockClassificationEntities = response.data.diseaseLivestockClassifications
+        .map((dto) {
+          return DiseaseLivestockClassificationEntity(
+            diseaseLivestockClassificationId: dto.diseaseLivestockClassificationId,
+            name: dto.name,
+            status: dto.status,
+          );
+        })
+        .toList();
+    await diseaseLivestockClassificationRepository.syncDiseaseLivestockClassification(
+      diseaseLivestockClassificationEntities,
+    );
+
+    // ---------------- DISEASE LIVESTOCK FILES ----------------
+    final diseaseLivestockFileEntities = response.data.diseaseLivestockFiles.map((dto) {
+      return DiseaseLivestockFileEntity(
+        diseaseLivestockId: dto.diseaseLivestockId,
+        fileId: dto.fileId,
+        imageUrl: dto.imageUrl,
+      );
+    }).toList();
+    await diseaseLivestockFileRepository.syncDiseaseLivestockFile(diseaseLivestockFileEntities);
+
+    // ---------------- DISEASE LIVESTOCK PREVENTIONS ----------------
+    final diseaseLivestockPreventionEntities = response.data.diseaseLivestockPreventions.map((dto) {
+      return DiseaseLivestockPreventionEntity(
+        diseaseLivestockPreventionId: dto.diseaseLivestockPreventionId,
+        diseaseLivestockId: dto.diseaseLivestockId,
+        description: dto.description,
+        position: dto.position,
+      );
+    }).toList();
+    await diseaseLivestockPreventionRepository.syncDiseaseLivestockPrevention(
+      diseaseLivestockPreventionEntities,
+    );
+
+    // ---------------- DISEASE LIVESTOCK SYMPTOMS ----------------
+    final diseaseLivestockSymptomEntities = response.data.diseaseLivestockSymptoms.map((dto) {
+      return DiseaseLivestockSymptomEntity(
+        diseaseLivestockSymptomId: dto.diseaseLivestockSymptomId,
+        diseaseLivestockId: dto.diseaseLivestockId,
+        description: dto.description,
+        position: dto.position,
+      );
+    }).toList();
+    await diseaseLivestockSymptomRepository.syncDiseaseLivestockSymptom(
+      diseaseLivestockSymptomEntities,
+    );
+
+    // ---------------- DISEASE LIVESTOCK TRANSMISSIONS ----------------
+    final diseaseLivestockTransmissionEntities = response.data.diseaseLivestockTransmissions.map((
+      dto,
+    ) {
+      return DiseaseLivestockTransmissionEntity(
+        diseaseLivestockTransmissionId: dto.diseaseLivestockTransmissionId,
+        diseaseLivestockId: dto.diseaseLivestockId,
+        description: dto.description,
+        position: dto.position,
+      );
+    }).toList();
+    await diseaseLivestockTransmissionRepository.syncDiseaseLivestockTransmission(
+      diseaseLivestockTransmissionEntities,
+    );
+
+    // ---------------- DISEASE LIVESTOCK TREATMENTS ----------------
+    final diseaseLivestockTreatmentEntities = response.data.diseaseLivestockTreatments.map((dto) {
+      return DiseaseLivestockTreatmentEntity(
+        diseaseLivestockTreatmentId: dto.diseaseLivestockTreatmentId,
+        diseaseLivestockId: dto.diseaseLivestockId,
+        description: dto.description,
+        position: dto.position,
+      );
+    }).toList();
+    await diseaseLivestockTreatmentRepository.syncDiseaseLivestockTreatment(
+      diseaseLivestockTreatmentEntities,
+    );
   }
 
   Future<void> syncUserInformation() async {
@@ -515,5 +869,35 @@ class SyncService {
 
     // Persist
     await userDiseaseCropFavoriteRepository.syncUserDiseaseCropFavorite(userDiseaseCropFavorites);
+
+    // -------------------- User Parasite Livestock Favorites --------------------
+    final userParasiteLivestockFavorites = response.data.userParasiteLivestockFavorites
+        .map(
+          (e) => UserParasiteLivestockFavoriteEntity(
+            userId: e.userId,
+            parasiteLivestockId: e.parasiteLivestockId,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await userParasiteLivestockFavoriteRepository.syncUserParasiteLivestockFavorite(
+      userParasiteLivestockFavorites,
+    );
+
+    // -------------------- User Disease Livestock Favorites --------------------
+    final userDiseaseLivestockFavorites = response.data.userDiseaseLivestockFavorites
+        .map(
+          (e) => UserDiseaseLivestockFavoriteEntity(
+            userId: e.userId,
+            diseaseLivestockId: e.diseaseLivestockId,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await userDiseaseLivestockFavoriteRepository.syncUserDiseaseLivestockFavorite(
+      userDiseaseLivestockFavorites,
+    );
   }
 }

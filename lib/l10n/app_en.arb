@@ -249,5 +249,16 @@
   "libraryCropFavoritesTitle": "Favorites",
   "libraryCropPestTabLabel": "Pests",
   "libraryCropDiseaseTabLabel": "Diseases",
-  "libraryAffectedCropsLabel": "Affected crops:"
+  "libraryAffectedCropsLabel": "Affected crops:",
+  "libraryLivestockDescriptionTabLabel": "Description",
+  "libraryLivestockCharacteristicsTabLabel": "Characteristics",
+  "libraryLivestockManagementTabLabel": "Management",
+  "libraryLivestockDescriptionPerformanceLabel": "Performance",
+  "libraryLivestockDescriptionBirthWeightLabel": "Birth weight",
+  "libraryLivestockDescriptionClimateLabel": "Climate",
+  "libraryLivestockInfoBreedTabLabel": "Breed",
+  "libraryLivestockInfoParasitesTabLabel": "Parasites",
+  "libraryLivestockInfoDiseasesTabLabel": "Diseases",
+  "libraryLivestockParasiteParasiteClassificationLabel": "Classification",
+  "libraryLivestockParasiteDiseaseClassificationLabel": "Classification"
 }

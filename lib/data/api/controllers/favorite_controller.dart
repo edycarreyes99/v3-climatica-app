@@ -1,8 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_disease_crop_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_disease_crop_favorite_upsert_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_disease_livestock_favorite/user_disease_livestock_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_disease_livestock_favorite/user_disease_livestock_favorite_upsert_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_livestock_favorite_upsert_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_parasite_livestock_favorite/user_parasite_livestock_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_parasite_livestock_favorite/user_parasite_livestock_favorite_upsert_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert_response.dart';
 
@@ -72,6 +76,52 @@ class FavoriteController {
     } on DioException catch (error) {
       final status = error.response?.statusCode;
       throw Exception("Failed to insert User Disease Favorite (HTTP $status): ${error.message}");
+    } catch (error) {
+      throw Exception("Parsing failed: $error");
+    }
+  }
+
+  Future<UserParasiteLivestockFavoriteUpsertResponse> upsertUserParasiteLivestockFavorite(
+    UserParasiteLivestockFavoriteUpsert userParasiteInsert,
+  ) async {
+    try {
+      final data = userParasiteInsert.toJson();
+
+      final response = await dio.put(
+        '/favorite/upsertUserParasiteLivestockFavorite',
+        data: data,
+        options: Options(
+          headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        ),
+      );
+      return UserParasiteLivestockFavoriteUpsertResponse.fromJson(response.data);
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      throw Exception("Failed to insert User Parasite Favorite (HTTP $status): ${error.message}");
+    } catch (error) {
+      throw Exception("Parsing failed: $error");
+    }
+  }
+
+  Future<UserDiseaseLivestockFavoriteUpsertResponse> upsertUserDiseaseLivestockFavorite(
+    UserDiseaseLivestockFavoriteUpsert userDiseaseInsert,
+  ) async {
+    try {
+      final data = userDiseaseInsert.toJson();
+
+      final response = await dio.put(
+        '/favorite/upsertUserDiseaseLivestockFavorite',
+        data: data,
+        options: Options(
+          headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        ),
+      );
+      return UserDiseaseLivestockFavoriteUpsertResponse.fromJson(response.data);
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      throw Exception(
+        "Failed to insert User Disease Livestock Favorite (HTTP $status): ${error.message}",
+      );
     } catch (error) {
       throw Exception("Parsing failed: $error");
     }

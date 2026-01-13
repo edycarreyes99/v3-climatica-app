@@ -1,22 +1,32 @@
 import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_disease_crop_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_disease_livestock_favorite/user_disease_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_livestock_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_parasite_livestock_favorite/user_parasite_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
 import 'package:v3_climatica_app/domain/models/user_disease_crop_favorite_model.dart';
+import 'package:v3_climatica_app/domain/models/user_disease_livestock_favorite_model.dart';
 import 'package:v3_climatica_app/domain/models/user_livestock_favorite_model.dart';
+import 'package:v3_climatica_app/domain/models/user_parasite_livestock_favorite_model.dart';
 import 'package:v3_climatica_app/domain/models/user_pest_favorite_model.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_disease_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_livestock_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_parasite_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
 
 class FavoriteService {
   final UserLivestockFavoriteService userLivestockFavoriteService;
   final UserPestFavoriteService userPestFavoriteService;
   final UserDiseaseCropFavoriteService userDiseaseCropFavoriteService;
+  final UserParasiteLivestockFavoriteService userParasiteLivestockFavoriteService;
+  final UserDiseaseLivestockFavoriteService userDiseaseLivestockFavoriteService;
 
   FavoriteService({
     required this.userLivestockFavoriteService,
     required this.userPestFavoriteService,
     required this.userDiseaseCropFavoriteService,
+    required this.userParasiteLivestockFavoriteService,
+    required this.userDiseaseLivestockFavoriteService,
   });
 
   // --- LIVESTOCK ---
@@ -33,9 +43,7 @@ class FavoriteService {
   }
 
   // --- PESTS ---
-  Future<bool> upsertUserPestFavorite(
-    UserPestFavoriteUpsert userPestFavoriteInsert,
-  ) async {
+  Future<bool> upsertUserPestFavorite(UserPestFavoriteUpsert userPestFavoriteInsert) async {
     return await userPestFavoriteService.upsertUserPestFavorite(userPestFavoriteInsert);
   }
 
@@ -43,7 +51,7 @@ class FavoriteService {
     return await userPestFavoriteService.loadUserPestFavorites();
   }
 
-  // --- DISEASES ---
+  // --- DISEASES CROP ---
   Future<bool> upsertUserDiseaseCropFavorite(
     UserDiseaseCropFavoriteUpsert userDiseaseCropFavoriteInsert,
   ) async {
@@ -54,5 +62,31 @@ class FavoriteService {
 
   Future<List<UserDiseaseCropFavoriteModel>> loadUserDiseaseCropFavorites() async {
     return await userDiseaseCropFavoriteService.loadUserDiseaseCropFavorites();
+  }
+
+  // --- PARASITES LIVESTOCK ---
+  Future<bool> upsertUserParasiteLivestockFavorite(
+    UserParasiteLivestockFavoriteUpsert userParasiteLivestockFavoriteInsert,
+  ) async {
+    return await userParasiteLivestockFavoriteService.upsertUserParasiteLivestockFavorite(
+      userParasiteLivestockFavoriteInsert,
+    );
+  }
+
+  Future<List<UserParasiteLivestockFavoriteModel>> loadUserParasiteLivestockFavorites() async {
+    return await userParasiteLivestockFavoriteService.loadUserParasiteLivestockFavorites();
+  }
+
+  // --- DISEASES LIVESTOCK ---
+  Future<bool> upsertUserDiseaseLivestockFavorite(
+    UserDiseaseLivestockFavoriteUpsert userDiseaseLivestockFavoriteInsert,
+  ) async {
+    return await userDiseaseLivestockFavoriteService.upsertUserDiseaseLivestockFavorite(
+      userDiseaseLivestockFavoriteInsert,
+    );
+  }
+
+  Future<List<UserDiseaseLivestockFavoriteModel>> loadUserDiseaseLivestockFavorites() async {
+    return await userDiseaseLivestockFavoriteService.loadUserDiseaseLivestockFavorites();
   }
 }
