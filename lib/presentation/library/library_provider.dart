@@ -4,7 +4,6 @@ import 'package:v3_climatica_app/core/enums/crop_favorite_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/livestock_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/order_enum.dart';
-import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_disease_crop_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
@@ -311,110 +310,81 @@ class LibraryProvider extends ChangeNotifier {
     _filteredDiseases = temp;
   }
 
+  Future<bool> _toggleFavorite({
+    required int id,
+    required Set<int> favoriteSet,
+    required Future<bool> Function() apiCall,
+    VoidCallback? onUpdateFilters,
+  }) async {
+    final isFav = favoriteSet.contains(id);
+
+    if (isFav) {
+      favoriteSet.remove(id);
+    } else {
+      favoriteSet.add(id);
+    }
+
+    onUpdateFilters?.call();
+    notifyListeners();
+
+    try {
+      final success = await apiCall();
+
+      if (!success) {
+        _revertFavoriteChange(id, favoriteSet, isFav);
+        onUpdateFilters?.call();
+        notifyListeners();
+        return false;
+      }
+
+      return true;
+    } catch (_) {
+      _revertFavoriteChange(id, favoriteSet, isFav);
+      onUpdateFilters?.call();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  void _revertFavoriteChange(int id, Set<int> set, bool wasFav) {
+    if (wasFav) {
+      set.add(id);
+    } else {
+      set.remove(id);
+    }
+  }
+
   // Favorite Management
   Future<bool> toggleUserLivestockFavorite(int livestockId) async {
-    final isFav = _favoriteLivestockIds.contains(livestockId);
-    if (isFav) {
-      _favoriteLivestockIds.remove(livestockId);
-    } else {
-      _favoriteLivestockIds.add(livestockId);
-    }
-    notifyListeners();
-    try {
-      final result = await _favoriteService.upsertUserLivestockFavorite(
+    return _toggleFavorite(
+      id: livestockId,
+      favoriteSet: _favoriteLivestockIds,
+      onUpdateFilters: _applyLivestockFilters,
+      apiCall: () => _favoriteService.upsertUserLivestockFavorite(
         UserLivestockFavoriteUpsert(livestockId: livestockId),
-      );
-      if (!result) {
-        if (isFav) {
-          _favoriteLivestockIds.add(livestockId);
-        } else {
-          _favoriteLivestockIds.remove(livestockId);
-        }
-        notifyListeners();
-        return false;
-      }
-      return true;
-    } catch (_) {
-      if (isFav) {
-        _favoriteLivestockIds.add(livestockId);
-      } else {
-        _favoriteLivestockIds.remove(livestockId);
-      }
-      notifyListeners();
-      return false;
-    }
+      ),
+    );
   }
 
-  Future<bool> manageUserPestFavorite(int pestId) async {
-    final isFav = _favoritePestIds.contains(pestId);
-    if (isFav) {
-      _favoritePestIds.remove(pestId);
-    } else {
-      _favoritePestIds.add(pestId);
-    }
-    _applyPestFilters();
-    notifyListeners();
-    try {
-      final result = await _favoriteService.upsertUserPestFavorite(
-        UserPestFavoriteUpsert(pestId: pestId),
-      );
-      if (!result) {
-        if (isFav) {
-          _favoritePestIds.add(pestId);
-        } else {
-          _favoritePestIds.remove(pestId);
-        }
-        _applyPestFilters();
-        notifyListeners();
-        return false;
-      }
-      return true;
-    } catch (_) {
-      if (isFav) {
-        _favoritePestIds.add(pestId);
-      } else {
-        _favoritePestIds.remove(pestId);
-      }
-      _applyPestFilters();
-      notifyListeners();
-      return false;
-    }
+  Future<bool> toggleUserPestFavorite(int pestId) async {
+    return _toggleFavorite(
+      id: pestId,
+      favoriteSet: _favoritePestIds,
+      onUpdateFilters: _applyPestFilters,
+      apiCall: () =>
+          _favoriteService.upsertUserPestFavorite(UserPestFavoriteUpsert(pestId: pestId)),
+    );
   }
 
-  Future<bool> manageUserDiseaseFavorite(int diseaseId) async {
-    final isFav = _favoriteDiseaseIds.contains(diseaseId);
-    if (isFav) {
-      _favoriteDiseaseIds.remove(diseaseId);
-    } else {
-      _favoriteDiseaseIds.add(diseaseId);
-    }
-    _applyDiseaseFilters();
-    notifyListeners();
-    try {
-      final result = await _favoriteService.upsertUserDiseaseCropFavorite(
+  Future<bool> toggleUserDiseaseFavorite(int diseaseId) async {
+    return _toggleFavorite(
+      id: diseaseId,
+      favoriteSet: _favoriteDiseaseIds,
+      onUpdateFilters: _applyDiseaseFilters,
+      apiCall: () => _favoriteService.upsertUserDiseaseCropFavorite(
         UserDiseaseCropFavoriteUpsert(diseaseCropId: diseaseId),
-      );
-      if (!result) {
-        if (isFav) {
-          _favoriteDiseaseIds.add(diseaseId);
-        } else {
-          _favoriteDiseaseIds.remove(diseaseId);
-        }
-        _applyDiseaseFilters();
-        notifyListeners();
-        return false;
-      }
-      return true;
-    } catch (_) {
-      if (isFav) {
-        _favoriteDiseaseIds.add(diseaseId);
-      } else {
-        _favoriteDiseaseIds.remove(diseaseId);
-      }
-      _applyDiseaseFilters();
-      notifyListeners();
-      return false;
-    }
+      ),
+    );
   }
 
   List<LibraryCardModel> buildLivestockCards(BuildContext context) {
@@ -452,7 +422,7 @@ class LibraryProvider extends ChangeNotifier {
         isFavorite: isPestFavorite(pest.pestId),
         upsertFavorite: (value) async {
           try {
-            await manageUserPestFavorite(value);
+            await toggleUserPestFavorite(value);
           } catch (error) {
             _showError();
           }
@@ -477,7 +447,7 @@ class LibraryProvider extends ChangeNotifier {
         isFavorite: isDiseaseFavorite(disease.diseaseCropId),
         upsertFavorite: (value) async {
           try {
-            await manageUserDiseaseFavorite(value);
+            await toggleUserDiseaseFavorite(value);
           } catch (error) {
             _showError();
           }
