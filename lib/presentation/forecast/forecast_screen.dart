@@ -77,7 +77,7 @@ class ForecastScreenState extends State<ForecastScreen>
     _lastFarmId = farmId.farmId;
 
     _tabController.index = 0;
-    forecastProvider.enterFarm(farmId);
+    forecastProvider.enterFarm(farmId.farmId);
   }
 
   Future<void> _onGlobalRefresh() async {
@@ -95,7 +95,7 @@ class ForecastScreenState extends State<ForecastScreen>
     final farmId = mainProvider.selectedFarm;
     if (farmId != null) {
       _tabController.index = 0;
-      forecastProvider.enterFarm(farmId, force: true);
+      forecastProvider.enterFarm(farmId.farmId, force: true);
     }
   }
 
