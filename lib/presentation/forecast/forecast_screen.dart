@@ -47,14 +47,14 @@ class ForecastScreenState extends State<ForecastScreen>
   void _maybeEnterForecast() {
     if (!mainProvider.isForecastVisible) return;
 
-    final farmId = mainProvider.selectedFarmId;
+    final farmId = mainProvider.selectedFarm;
     if (farmId == null) return;
 
-    if (_lastFarmId == farmId) return;
-    _lastFarmId = farmId;
+    if (_lastFarmId == farmId.farmId) return;
+    _lastFarmId = farmId.farmId;
 
     _tabController.index = 0;
-    forecastProvider.enterFarm(farmId);
+    forecastProvider.enterFarm(farmId.farmId);
   }
 
   Future<void> _onGlobalRefresh() async {
@@ -71,10 +71,10 @@ class ForecastScreenState extends State<ForecastScreen>
       ),
     );
     await mainProvider.loadInitialData();
-    final farmId = mainProvider.selectedFarmId;
+    final farmId = mainProvider.selectedFarm;
     if (farmId != null) {
       _tabController.index = 0;
-      forecastProvider.enterFarm(farmId, force: true);
+      forecastProvider.enterFarm(farmId.farmId, force: true);
     }
   }
 
@@ -87,7 +87,7 @@ class ForecastScreenState extends State<ForecastScreen>
     return AnimatedBuilder(
       animation: Listenable.merge([mainProvider, forecastProvider]),
       builder: (_, __) {
-        final farmId = mainProvider.selectedFarmId;
+        final farmId = mainProvider.selectedFarm;
 
         if (farmId == null) {
           return Center(

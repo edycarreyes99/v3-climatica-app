@@ -35,7 +35,7 @@ class MainProvider extends ChangeNotifier {
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
   int get currentIndex => bottomNavigationSelection.index;
-  int? selectedFarmId; // Currently selected farm ID
+  FarmModel? selectedFarm; // Currently selected farm ID
 
   List<CropModel> userCrop = [];
   List<LivestockModel> userLivestock = [];
@@ -60,10 +60,10 @@ class MainProvider extends ChangeNotifier {
       serviceList = await serviceService.loadCountryService();
       farms = await farmService.loadFarm(userModel.userId);
 
-      if( farms.isNotEmpty && selectedFarmId == null) {
-        selectedFarmId = farms.first.farmId;
-      }else {
-        selectedFarmId = null;
+      if (farms.isNotEmpty && selectedFarm == null) {
+        selectedFarm = farms.first;
+      } else {
+        selectedFarm = null;
       }
 
       if (hasService(AppServiceKey.forecast)) await loadWeatherForFarms();
@@ -118,8 +118,11 @@ class MainProvider extends ChangeNotifier {
 
   // Set the selected farm ID
   void setSelectedFarmId(int? farmId) {
-    if (selectedFarmId == farmId) return;
-    selectedFarmId = farmId;
+    final farmModel = farms.firstWhere((farm) => farm.farmId == farmId);
+
+    if (selectedFarm == farmModel) return;
+
+    selectedFarm = farmModel;
     notifyListeners();
   }
 
