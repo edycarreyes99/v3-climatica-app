@@ -220,7 +220,7 @@
   "forecastScreenPrecipitationProbability": "Probabilidad de precipitación",
   "forecastScreenRelativeHumidity": "Humedad relativa",
   "forecastScreenSoilTemperature": "Temperatura de suelo",
-  
+
   "forecastScreenCharPrecipitationTitle": "Precipitación",
   "forecastScreenCharPrecipitationLegend": "Acumulada",
   "forecastScreenCharPrecipitationLabel": "Fechas de la decena",
@@ -257,7 +257,7 @@
 
   "forecastNoDataTitle": "Pronóstico no disponible",
   "forecastNoDataMessage": "No hay datos de pronóstico disponibles para esta ubicación.",
-  
+
   "windCardinalS": "Sur",
   "windCardinalSS": "Sur",
   "windCardinalSSE": "Sur sureste",
@@ -380,6 +380,26 @@
   "libraryLivestockInfoDiseasesTabLabel": "Enfermedades",
   "libraryLivestockParasiteParasiteClassificationLabel": "Clasificación",
   "libraryLivestockParasiteDiseaseClassificationLabel": "Clasificación",
+  "libraryCropInfoCropTabLabel": "Cultivo",
+  "libraryCropInfoPestsTabLabel": "Plagas",
+  "libraryCropInfoDiseasesTabLabel": "Enfermedades",
+  "libraryCropInfoGoodPracticesTabLabel": "Buenas prácticas",
+  "libraryCropInfoVarietiesLabel": "Variedades",
+  "libraryCropInfoClimateLabel": "Clima",
+  "libraryCropInfoTemperatureLabel": "Temperatura",
+  "libraryCropInfoRelativeHumidityLabel": "Humedad relativa",
+  "libraryCropInfoRainLabel": "Lluvia",
+  "libraryCropInfoSoilLabel": "Suelo",
+  "libraryCropInfoSlopeLabel": "Pendiente",
+  "libraryCropInfoElevationLabel": "Elevación",
+  "libraryCropInfoDepthLabel": "Profundidad",
+  "libraryCropInfoAboveLabel": "Superior a",
+  "libraryCropInfoGoodPracticesDescriptionText": "Selecciona la etapa para la cual deseas ver las recomendaciones de buenas práctivas agrícolas.",
+  "libraryDiseaseCropDescriptionSectionTabLabel" : "Descripción",
+  "libraryDiseaseCropSymptomsSectionTabLabel" : "Síntomas",
+  "libraryDiseaseCropControlMeasurementSectionTabLabel" : "Medidas de control",
+  "libraryDiseaseCropHostCropsLabel": "Cultivos hospederos",
+  "libraryDiseaseCropSearchHostCropsHintText": "Buscar cultivos hospederos",
 
   "marketPriceScreenTitle": "Precios de mercado",
   "marketPriceScreenSearchCrops": "Buscar cultivo...",
@@ -409,26 +429,5 @@
   "marketPriceScreenEmptyTitle": "Sin datos",
   "marketPriceScreenEmptyMessage": "No hay información disponible por el momento.",
   "marketPriceScreenErrorTitle": "Ocurrió un error",
-  "marketPriceScreenErrorMessage": "No pudimos cargar los datos. Intenta nuevamente.",
-  
-  "libraryCropInfoCropTabLabel": "Cultivo",
-  "libraryCropInfoPestsTabLabel": "Plagas",
-  "libraryCropInfoDiseasesTabLabel": "Enfermedades",
-  "libraryCropInfoGoodPracticesTabLabel": "Buenas prácticas",
-  "libraryCropInfoVarietiesLabel": "Variedades",
-  "libraryCropInfoClimateLabel": "Clima",
-  "libraryCropInfoTemperatureLabel": "Temperatura",
-  "libraryCropInfoRelativeHumidityLabel": "Humedad relativa",
-  "libraryCropInfoRainLabel": "Lluvia",
-  "libraryCropInfoSoilLabel": "Suelo",
-  "libraryCropInfoSlopeLabel": "Pendiente",
-  "libraryCropInfoElevationLabel": "Elevación",
-  "libraryCropInfoDepthLabel": "Profundidad",
-  "libraryCropInfoAboveLabel": "Superior a",
-  "libraryCropInfoGoodPracticesDescriptionText": "Selecciona la etapa para la cual deseas ver las recomendaciones de buenas práctivas agrícolas.",
-  "libraryDiseaseCropDescriptionSectionTabLabel" : "Descripción",
-  "libraryDiseaseCropSymptomsSectionTabLabel" : "Síntomas",
-  "libraryDiseaseCropControlMeasurementSectionTabLabel" : "Medidas de control",
-  "libraryDiseaseCropHostCropsLabel": "Cultivos hospederos",
-  "libraryDiseaseCropSearchHostCropsHintText": "Buscar cultivos hospederos"
+  "marketPriceScreenErrorMessage": "No pudimos cargar los datos. Intenta nuevamente."
 }
