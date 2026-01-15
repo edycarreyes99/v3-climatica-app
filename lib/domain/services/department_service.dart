@@ -30,7 +30,22 @@ class DepartmentService {
     }
   }
 
-  void clear() {
-    departments = [];
+
+  Future<DepartmentModel?> getDepartmentById(int departmentId) async {
+    try {
+      final entity = await repository.getById(departmentId);
+      if (entity == null) return null;
+
+      return DepartmentModel(
+        departmentId: entity.departmentId,
+        countryId: entity.countryId,
+        name: entity.name,
+        code: entity.code,
+        latitude: entity.latitude,
+        longitude: entity.longitude,
+      );
+    } catch (error) {
+      rethrow;
+    }
   }
 }

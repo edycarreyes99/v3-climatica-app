@@ -38,5 +38,5 @@ class AppSvg {
   static const rain = 'assets/svg/rain.svg';
   static const waterDrop = 'assets/svg/water_drop.svg';
   static const wind = 'assets/svg/wind.svg';
-  
+  static const temperature = 'assets/svg/temperature.svg'; 
 }

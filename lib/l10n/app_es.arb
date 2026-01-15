@@ -184,6 +184,25 @@
   "forecastScreenNoFarmMessage": "Add a plot to view the weather forecast.",
   "forecastScreenAddFarmButton": "Add plot",
 
+  "forecastScreenLocation": "Ubicación",
+  "forecastScreenStartDate": "Fecha de inicio",
+  "forecastScreenEndDate": "Fecha final",
+
+  "forecastScreenRain": "Lluvia",
+  "forecastScreenAccumulatedPrecipitation": "Precipitación acumulada",
+  "forecastScreenMinPrecipitation": "Precipitación mínima",
+  "forecastScreenMaxPrecipitation": "Precipitación máxima",
+
+  "forecastScreenTemperature": "Temperatura",
+  "forecastScreenAverageTemperature": "Temperatura media",
+  "forecastScreenAvgDewPoint": "Temperatura punto de rocío promedio",
+  "forecastScreenAvgSoilTemperature": "Temperatura de suelo promedio",
+  "forecastScreenDegreesCentigrade": "Grados centígrados",
+
+  "forecastScreenTenScreenRain": "Lluvia",
+  "forecastScreenTenScreenTemperature": "Temperatura",
+  "forecastScreenTenScreenHumidity": "Humedad",
+
   "toolsSectionTitleWidget": "Herramientas para maximizar tu producción",
   "toolsForecastWidget": "Pronósticos",
   "toolsEarlyAlertsWidget": "Alertas tempranas",
