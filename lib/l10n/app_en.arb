@@ -1,5 +1,5 @@
 {
-  "@@locale": "en", 
+  "@@locale": "en",
   "recordSavedSuccessfully": "The changes have been saved successfully.",
   "authenticationErrorCodeInvalidUser": "Invalid user.",
   "authenticationErrorCodeUserSuspended": "User has been deactivated, can't login.",
@@ -17,6 +17,8 @@
   "confirm": "Confirm",
   "saving": "Saving...",
   "notification": "Notification",
+  "filterBy": "Filter by:",
+  "orderBy": "Order",
 
   "retry": "Retry",
   "exit": "Exit",
@@ -33,6 +35,7 @@
   "selectAnOption" : "Select an option...",
   "requiredField": "This field is required",
   "confirmNavigationMessage": "Are you sure you want to leave without saving changes?",
+  "itemsNotFound": "No se encontraron resultados",
 
   "locationPermissionTitle": "Location required",
   "locationPermissionMessage": "We need access to your location to continue.",
@@ -225,5 +228,26 @@
   "manageUserInfoDpiLabel": "DPI",
   "manageUserInfoDpiHintText": "Enter your DPI",
   "manageUserInfoInvalidEmail": "Invalid email",
-  "manageUserInfoInvalidDpi": "Invalid DPI"
+  "manageUserInfoInvalidDpi": "Invalid DPI",
+
+  "libraryCropTabLabel": "Crop",
+  "libraryLivestockTabLabel": "Livestock",
+  "libraryLivestockDescription": "You can search by breeds, pastures, parasites, and diseases",
+  "libraryLivestockBreedTabLabel": "Breeds",
+  "libraryLivestockPastureTabLabel": "Pastures & forage",
+  "libraryLivestockParasiteTabLabel": "Parasites",
+  "libraryLivestockDiseaseTabLabel": "Diseases",
+  "libraryLivestockPurposeLabel": "Purpose",
+  "libraryCropSearchPestCropHintText": "Search pest crops by name",
+  "libraryCropSearchDiseaseCropHintText": "Search disease crops by name",
+  "libraryLivestockSearchLivestockBreedsHintText": "Search breeds by name",
+  "libraryLivestockSearchLivestockPasturesHintText": "Search pastures by name",
+  "libraryLivestockSearchLivestockParasitesHintText": "Search parasites by name",
+  "libraryLivestockSearchLivestockDiseasesHintText": "Search diseases by name",
+  "libraryCropMyCropsTitle": "My planted crops",
+  "libraryCropMyCropsDescription": "Discover practical tips on pest and disease management",
+  "libraryCropFavoritesTitle": "Favorites",
+  "libraryCropPestTabLabel": "Pests",
+  "libraryCropDiseaseTabLabel": "Diseases",
+  "libraryAffectedCropsLabel": "Affected crops:"
 }

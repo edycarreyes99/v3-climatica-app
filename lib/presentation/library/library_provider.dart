@@ -1,0 +1,552 @@
+import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/crop_favorite_section_enum.dart';
+import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
+import 'package:v3_climatica_app/core/enums/livestock_section_enum.dart';
+import 'package:v3_climatica_app/core/enums/order_enum.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_disease_crop_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_livestock_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
+import 'package:v3_climatica_app/domain/models/crop_disease_crop_model.dart';
+import 'package:v3_climatica_app/domain/models/crop_model.dart';
+import 'package:v3_climatica_app/domain/models/disease_crop_file_model.dart';
+import 'package:v3_climatica_app/domain/models/disease_crop_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_crop_model.dart';
+import 'package:v3_climatica_app/domain/models/livestock_model.dart';
+import 'package:v3_climatica_app/domain/models/pest_crop_model.dart';
+import 'package:v3_climatica_app/domain/models/pest_file_model.dart';
+import 'package:v3_climatica_app/domain/models/pest_model.dart';
+import 'package:v3_climatica_app/domain/models/purpose_model.dart';
+import 'package:v3_climatica_app/domain/services/crop_disease_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/crop_service.dart';
+import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
+import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/pest_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/pest_file_service.dart';
+import 'package:v3_climatica_app/domain/services/pest_service.dart';
+import 'package:v3_climatica_app/domain/services/purpose_service.dart';
+import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/shared/models/library_card_model.dart';
+
+enum LibraryStateEnum { idle, loadingInitialData, loading, loaded, processing, error }
+
+class LibraryProvider extends ChangeNotifier {
+  LibraryActivityTypeEnum _selectedLibraryActivityTypeEnum = LibraryActivityTypeEnum.crop;
+  LivestockSectionEnum _selectedLivestockSection = LivestockSectionEnum.breed;
+  CropFavoriteSectionEnum _selectedCropSection = CropFavoriteSectionEnum.pests;
+  LibraryStateEnum _status = LibraryStateEnum.idle;
+
+  LibraryActivityTypeEnum get selectedLibraryActivityTypeEnum => _selectedLibraryActivityTypeEnum;
+
+  set selectedLibraryActivityTypeEnum(LibraryActivityTypeEnum value) {
+    if (_selectedLibraryActivityTypeEnum != value) {
+      _selectedLibraryActivityTypeEnum = value;
+      resetFilters();
+      notifyListeners();
+    }
+  }
+
+  LivestockSectionEnum get selectedLivestockSection => _selectedLivestockSection;
+
+  set selectedLivestockSection(LivestockSectionEnum value) {
+    if (_selectedLivestockSection != value) {
+      _selectedLivestockSection = value;
+      resetFilters();
+      notifyListeners();
+    }
+  }
+
+  CropFavoriteSectionEnum get selectedCropSection => _selectedCropSection;
+
+  set selectedCropSection(CropFavoriteSectionEnum value) {
+    if (_selectedCropSection != value) {
+      _selectedCropSection = value;
+      resetFilters();
+      notifyListeners();
+    }
+  }
+
+  // Services
+  final _purposeService = locator<PurposeService>();
+  final _livestockService = locator<LivestockService>();
+  final _favoriteService = locator<FavoriteService>();
+  final _pestService = locator<PestService>();
+  final _pestFileService = locator<PestFileService>();
+  final _pestCropService = locator<PestCropService>();
+  final _cropService = locator<CropService>();
+  final _diseaseService = locator<DiseaseCropService>();
+  final _diseaseFileService = locator<DiseaseCropFileService>();
+  final _cropDiseaseCropService = locator<CropDiseaseCropService>();
+  final _userPestFavoriteService = locator<UserPestFavoriteService>();
+  final _userDiseaseFavoriteService = locator<UserDiseaseCropFavoriteService>();
+  final _farmCropService = locator<FarmCropService>();
+  final mainProvider = locator<MainProvider>();
+
+  // Data Lists
+  List<PurposeModel> _purposes = [];
+  List<LivestockModel> _allLivestock = [];
+  List<LivestockModel> _filteredLivestock = [];
+
+  List<PestModel> _allPests = [];
+  List<PestModel> _filteredPests = [];
+  List<PestFileModel> _pestFiles = [];
+  List<PestCropModel> _pestCrops = [];
+
+  List<DiseaseCropModel> _allDiseases = [];
+  List<DiseaseCropModel> _filteredDiseases = [];
+  List<DiseaseCropFileModel> _diseaseFiles = [];
+  List<CropDiseaseCropModel> _cropsDiseaseCrops = [];
+
+  List<CropModel> _crops = [];
+  List<FarmCropModel> _plantedCrops = [];
+
+  // Favorites
+  Set<int> _favoriteLivestockIds = {};
+  Set<int> _favoritePestIds = {};
+  Set<int> _favoriteDiseaseIds = {};
+
+  // Filters & State
+  int? _selectedPurposeId;
+  String _searchQuery = '';
+  OrderEnum _currentOrder = OrderEnum.asc;
+  OrderEnum livestockOrder = OrderEnum.asc;
+
+  // Getters
+  LibraryStateEnum get status => _status;
+
+  List<PurposeModel> get purposes => _purposes;
+
+  List<LivestockModel> get livestock => _filteredLivestock;
+
+  List<PestModel> get pests => _filteredPests;
+
+  List<DiseaseCropModel> get diseases => _filteredDiseases;
+
+  List<FarmCropModel> get plantedCrops => _plantedCrops;
+
+  int? get selectedPurposeId => _selectedPurposeId;
+
+  String get searchQuery => _searchQuery;
+
+  OrderEnum get currentOrder => _currentOrder;
+
+  Future<void> fetchInitialData() async {
+    _status = LibraryStateEnum.loadingInitialData;
+    notifyListeners();
+
+    try {
+      await Future.wait([
+        _loadPurposes(),
+        _loadLivestock(),
+        _loadUserLivestockFavorites(),
+        _loadCrops(),
+        _loadPlantedCrops(),
+        _loadPests(),
+        _loadPestCrops(),
+        _loadUserPestFavorites(),
+        _loadPestFiles(),
+        _loadDiseases(),
+        _loadCropDiseaseCrops(),
+        _loadUserDiseaseFavorites(),
+        _loadDiseaseFiles(),
+      ]);
+
+      _applyFiltersSync();
+      _status = LibraryStateEnum.loaded;
+    } catch (error) {
+      _status = LibraryStateEnum.error;
+      rethrow;
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  // Loaders
+  Future<void> _loadPurposes() async => _purposes = await _purposeService.loadPurposes();
+
+  Future<void> _loadLivestock() async => _allLivestock = await _livestockService.loadLivestock();
+
+  Future<void> _loadUserLivestockFavorites() async {
+    final favs = await _favoriteService.loadUserLivestockFavorites();
+    _favoriteLivestockIds = favs.map((e) => e.livestockId).toSet();
+  }
+
+  Future<void> _loadCrops() async => _crops = await _cropService.loadCrop();
+
+  Future<void> _loadPlantedCrops() async {
+    final rawCrops = await _farmCropService.loadFarmCrops();
+    final seenCropIds = <int>{};
+    _plantedCrops = rawCrops.where((crop) => seenCropIds.add(crop.cropId)).toList();
+  }
+
+  Future<void> _loadPests() async => _allPests = await _pestService.loadPests();
+
+  Future<void> _loadPestFiles() async => _pestFiles = await _pestFileService.loadPestFiles();
+
+  Future<void> _loadPestCrops() async => _pestCrops = await _pestCropService.loadPestCrops();
+
+  Future<void> _loadUserPestFavorites() async {
+    final favs = await _userPestFavoriteService.loadUserPestFavorites();
+    _favoritePestIds = favs.map((e) => e.pestId).toSet();
+  }
+
+  Future<void> _loadDiseases() async => _allDiseases = await _diseaseService.loadDiseaseCrops();
+
+  Future<void> _loadDiseaseFiles() async =>
+      _diseaseFiles = await _diseaseFileService.loadDiseaseCropFiles();
+
+  Future<void> _loadCropDiseaseCrops() async =>
+      _cropsDiseaseCrops = await _cropDiseaseCropService.loadCropDiseaseCrops();
+
+  Future<void> _loadUserDiseaseFavorites() async {
+    final favs = await _userDiseaseFavoriteService.loadUserDiseaseCropFavorites();
+    _favoriteDiseaseIds = favs.map((e) => e.diseaseCropId).toSet();
+  }
+
+  // Search & Filter Actions
+  void setSearchQuery(String query) {
+    if (_searchQuery == query) return;
+    _searchQuery = query;
+    _triggerFilterUpdate();
+  }
+
+  void setPurposeFilter(int? purposeId) {
+    _selectedPurposeId = (_selectedPurposeId == purposeId) ? null : purposeId;
+    _triggerFilterUpdate();
+  }
+
+  void setOrder(OrderEnum order) {
+    if (_currentOrder == order) return;
+    _currentOrder = order;
+    _triggerFilterUpdate();
+  }
+
+  void resetFilters() {
+    _searchQuery = '';
+    _selectedPurposeId = null;
+    _currentOrder = OrderEnum.asc;
+    mainProvider.searchBarController.clear();
+    _applyFiltersSync();
+  }
+
+  Future<void> _triggerFilterUpdate() async {
+    _status = LibraryStateEnum.processing;
+    notifyListeners();
+    await Future.delayed(const Duration(milliseconds: 50));
+    _applyFiltersSync();
+    _status = LibraryStateEnum.loaded;
+    notifyListeners();
+  }
+
+  void _applyFiltersSync() {
+    _applyLivestockFilters();
+    _applyPestFilters();
+    _applyDiseaseFilters();
+  }
+
+  void _applyLivestockFilters() {
+    List<LivestockModel> temp = List.from(_allLivestock);
+    if (_selectedPurposeId != null) {
+      temp = temp.where((element) => element.purposeId == _selectedPurposeId).toList();
+    }
+    if (_searchQuery.isNotEmpty) {
+      final queryLower = _searchQuery.toLowerCase();
+      temp = temp.where((element) {
+        final name = element.name.toLowerCase();
+        final code = element.code?.toLowerCase() ?? '';
+        return name.contains(queryLower) || code.contains(queryLower);
+      }).toList();
+    }
+    temp.sort((a, b) {
+      final nameA = a.name.toLowerCase();
+      final nameB = b.name.toLowerCase();
+      return _currentOrder == OrderEnum.asc ? nameA.compareTo(nameB) : nameB.compareTo(nameA);
+    });
+    _filteredLivestock = temp;
+  }
+
+  void _applyPestFilters() {
+    List<PestModel> temp = List.from(_allPests);
+    temp = temp.where((element) => _favoritePestIds.contains(element.pestId)).toList();
+    if (_searchQuery.isNotEmpty) {
+      final queryLower = _searchQuery.toLowerCase();
+      temp = temp.where((element) {
+        final name = element.name.toLowerCase();
+        final scientificallyName = element.scientificallyName.toLowerCase();
+        return name.contains(queryLower) || scientificallyName.contains(queryLower);
+      }).toList();
+    }
+    temp.sort((a, b) {
+      final nameA = a.name.toLowerCase();
+      final nameB = b.name.toLowerCase();
+      return _currentOrder == OrderEnum.asc ? nameA.compareTo(nameB) : nameB.compareTo(nameA);
+    });
+    _filteredPests = temp;
+  }
+
+  void _applyDiseaseFilters() {
+    List<DiseaseCropModel> temp = List.from(_allDiseases);
+    temp = temp.where((element) => _favoriteDiseaseIds.contains(element.diseaseCropId)).toList();
+    if (_searchQuery.isNotEmpty) {
+      final queryLower = _searchQuery.toLowerCase();
+      temp = temp.where((element) {
+        final name = element.name.toLowerCase();
+        final scientificallyName = element.scientificallyName.toLowerCase();
+        return name.contains(queryLower) || scientificallyName.contains(queryLower);
+      }).toList();
+    }
+    temp.sort((a, b) {
+      final nameA = a.name.toLowerCase();
+      final nameB = b.name.toLowerCase();
+      return _currentOrder == OrderEnum.asc ? nameA.compareTo(nameB) : nameB.compareTo(nameA);
+    });
+    _filteredDiseases = temp;
+  }
+
+  Future<bool> _toggleFavorite({
+    required int id,
+    required Set<int> favoriteSet,
+    required Future<bool> Function() apiCall,
+    VoidCallback? onUpdateFilters,
+  }) async {
+    final isFav = favoriteSet.contains(id);
+
+    if (isFav) {
+      favoriteSet.remove(id);
+    } else {
+      favoriteSet.add(id);
+    }
+
+    onUpdateFilters?.call();
+    notifyListeners();
+
+    try {
+      final success = await apiCall();
+
+      if (!success) {
+        _revertFavoriteChange(id, favoriteSet, isFav);
+        onUpdateFilters?.call();
+        notifyListeners();
+        return false;
+      }
+
+      return true;
+    } catch (_) {
+      _revertFavoriteChange(id, favoriteSet, isFav);
+      onUpdateFilters?.call();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  void _revertFavoriteChange(int id, Set<int> set, bool wasFav) {
+    if (wasFav) {
+      set.add(id);
+    } else {
+      set.remove(id);
+    }
+  }
+
+  // Favorite Management
+  Future<bool> toggleUserLivestockFavorite(int livestockId) async {
+    return _toggleFavorite(
+      id: livestockId,
+      favoriteSet: _favoriteLivestockIds,
+      onUpdateFilters: _applyLivestockFilters,
+      apiCall: () => _favoriteService.upsertUserLivestockFavorite(
+        UserLivestockFavoriteUpsert(livestockId: livestockId),
+      ),
+    );
+  }
+
+  Future<bool> toggleUserPestFavorite(int pestId) async {
+    return _toggleFavorite(
+      id: pestId,
+      favoriteSet: _favoritePestIds,
+      onUpdateFilters: _applyPestFilters,
+      apiCall: () =>
+          _favoriteService.upsertUserPestFavorite(UserPestFavoriteUpsert(pestId: pestId)),
+    );
+  }
+
+  Future<bool> toggleUserDiseaseFavorite(int diseaseId) async {
+    return _toggleFavorite(
+      id: diseaseId,
+      favoriteSet: _favoriteDiseaseIds,
+      onUpdateFilters: _applyDiseaseFilters,
+      apiCall: () => _favoriteService.upsertUserDiseaseCropFavorite(
+        UserDiseaseCropFavoriteUpsert(diseaseCropId: diseaseId),
+      ),
+    );
+  }
+
+  List<LibraryCardModel> buildLivestockCards(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return livestock.map((item) {
+      return LibraryCardModel(
+        id: item.livestockId,
+        title: item.name,
+        imageUrl: item.iconUrl ?? '',
+        isFavorite: isLivestockFavorite(item.livestockId),
+        upsertFavorite: (value) async {
+          try {
+            await toggleUserLivestockFavorite(value);
+          } catch (error) {
+            _showError();
+          }
+        },
+        description: '${l10n.libraryLivestockPurposeLabel}: ${getPurposeNameById(item.purposeId)}',
+      );
+    }).toList();
+  }
+
+  List<LibraryCardModel> buildPestCards(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return pests.map((pest) {
+      final affectedCropsNames = getPestCropsByPestId(
+        pest.pestId,
+      ).map((pc) => getCropByCropId(pc.cropId).name).join(', ');
+
+      return LibraryCardModel(
+        id: pest.pestId,
+        title: pest.name,
+        imageUrl: getUserPestFavoriteImageUrl(pest.pestId) ?? '',
+        isFavorite: isPestFavorite(pest.pestId),
+        upsertFavorite: (value) async {
+          try {
+            await toggleUserPestFavorite(value);
+          } catch (error) {
+            _showError();
+          }
+        },
+        description: '${l10n.libraryAffectedCropsLabel} $affectedCropsNames',
+      );
+    }).toList();
+  }
+
+  List<LibraryCardModel> buildDiseaseCards(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return diseases.map((disease) {
+      final affectedCropsNames = getCropDiseaseCropByDiseaseCropId(
+        disease.diseaseCropId,
+      ).map((cdc) => getCropByCropId(cdc.cropId).name).join(', ');
+
+      return LibraryCardModel(
+        id: disease.diseaseCropId,
+        title: disease.name,
+        imageUrl: getUserDiseaseFavoriteImageUrl(disease.diseaseCropId) ?? '',
+        isFavorite: isDiseaseFavorite(disease.diseaseCropId),
+        upsertFavorite: (value) async {
+          try {
+            await toggleUserDiseaseFavorite(value);
+          } catch (error) {
+            _showError();
+          }
+        },
+        description: '${l10n.libraryAffectedCropsLabel} $affectedCropsNames',
+      );
+    }).toList();
+  }
+
+  void _showError() {
+    _status = LibraryStateEnum.error;
+    notifyListeners();
+  }
+
+  // Helpers
+  String getPurposeNameById(int purposeId) => _purposes
+      .firstWhere(
+        (e) => e.purposeId == purposeId,
+        orElse: () => PurposeModel(purposeId: 0, name: '', status: false),
+      )
+      .name;
+
+  bool isLivestockFavorite(int livestockId) => _favoriteLivestockIds.contains(livestockId);
+
+  bool isPestFavorite(int pestId) => _favoritePestIds.contains(pestId);
+
+  bool isDiseaseFavorite(int diseaseId) => _favoriteDiseaseIds.contains(diseaseId);
+
+  String? getUserPestFavoriteImageUrl(int pestId) {
+    try {
+      return _pestFiles.firstWhere((f) => f.pestFile == pestId).imageUrl;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String? getUserDiseaseFavoriteImageUrl(int diseaseId) {
+    try {
+      return _diseaseFiles.firstWhere((f) => f.diseaseCropId == diseaseId).imageUrl;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  List<PestCropModel> getPestCropsByPestId(int pestId) =>
+      _pestCrops.where((c) => c.pestId == pestId).toList();
+
+  List<CropDiseaseCropModel> getCropDiseaseCropByDiseaseCropId(int diseaseCropId) =>
+      _cropsDiseaseCrops.where((c) => c.diseaseCropId == diseaseCropId).toList();
+
+  CropModel getCropByCropId(int cropId) => _crops.firstWhere((c) => c.cropId == cropId);
+
+  void setSearchBarHintText(String hintText) {
+    if (mainProvider.searchBarHintText != hintText) {
+      mainProvider.setSearchBarHintText(hintText);
+    }
+  }
+
+  String buildCropFavoriteSectionLabel(CropFavoriteSectionEnum cfs, AppLocalizations l10n) {
+    switch (cfs) {
+      case CropFavoriteSectionEnum.pests:
+        return l10n.libraryCropPestTabLabel;
+      case CropFavoriteSectionEnum.diseases:
+        return l10n.libraryCropDiseaseTabLabel;
+    }
+  }
+
+  String buildLibraryTypeLabel(LibraryActivityTypeEnum type, AppLocalizations l10n) {
+    switch (type) {
+      case LibraryActivityTypeEnum.crop:
+        return l10n.libraryCropTabLabel;
+      case LibraryActivityTypeEnum.livestock:
+        return l10n.libraryLivestockTabLabel;
+    }
+  }
+
+  String buildLivestockSectionLabel(LivestockSectionEnum livestockSection, AppLocalizations l10n) {
+    switch (livestockSection) {
+      case LivestockSectionEnum.breed:
+        return l10n.libraryLivestockBreedTabLabel;
+      case LivestockSectionEnum.pastures:
+        return l10n.libraryLivestockPastureTabLabel;
+      case LivestockSectionEnum.parasites:
+        return l10n.libraryLivestockParasiteTabLabel;
+      case LivestockSectionEnum.diseases:
+        return l10n.libraryLivestockDiseaseTabLabel;
+    }
+  }
+
+  String buildLivestockSectionIcon(LivestockSectionEnum livestockSection) {
+    switch (livestockSection) {
+      case LivestockSectionEnum.breed:
+        return AppIcons.breed;
+      case LivestockSectionEnum.pastures:
+        return AppIcons.pasture;
+      case LivestockSectionEnum.parasites:
+        return AppIcons.parasite;
+      case LivestockSectionEnum.diseases:
+        return AppIcons.disease;
+    }
+  }
+}

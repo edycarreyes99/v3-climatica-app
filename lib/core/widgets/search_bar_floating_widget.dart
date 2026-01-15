@@ -6,6 +6,7 @@ class SearchBarFloatingWidget extends StatefulWidget {
   final Function(String) onChanged;
   final VoidCallback onClose;
   final FocusNode? focusNode;
+  final TextEditingController? controller;
 
   const SearchBarFloatingWidget({
     super.key,
@@ -13,18 +14,23 @@ class SearchBarFloatingWidget extends StatefulWidget {
     required this.onChanged,
     required this.onClose,
     this.focusNode,
+    this.controller,
   });
 
   @override
-  State<SearchBarFloatingWidget> createState() =>
-      _SearchBarFloatingWidgetState();
+  State<SearchBarFloatingWidget> createState() => _SearchBarFloatingWidgetState();
 }
 
 class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
-  final TextEditingController _controller = TextEditingController();
+  late TextEditingController _internalController;
   Timer? _debounce;
 
-  // Debounce 250 ms
+  @override
+  void initState() {
+    super.initState();
+    _internalController = widget.controller ?? TextEditingController();
+  }
+
   void _onTextChanged(String value) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 250), () {
@@ -35,7 +41,9 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
   @override
   void dispose() {
     _debounce?.cancel();
-    _controller.dispose();
+    if (widget.controller == null) {
+      _internalController.dispose();
+    }
     super.dispose();
   }
 
@@ -57,11 +65,10 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
             const Icon(Icons.search, color: Colors.black54, size: 20),
             const SizedBox(width: 8),
 
-            // TEXT FIELD
             Expanded(
               child: TextField(
                 focusNode: widget.focusNode,
-                controller: _controller,
+                controller: _internalController,
                 onChanged: _onTextChanged,
                 decoration: InputDecoration(
                   hintText: widget.hintText,
@@ -72,10 +79,10 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
               ),
             ),
 
-            // CLEAR BUTTON
             GestureDetector(
               onTap: () {
-                _controller.clear();
+                _internalController.clear();
+                widget.onChanged('');
                 widget.onClose();
               },
               child: Container(

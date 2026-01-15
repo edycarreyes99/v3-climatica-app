@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/favorite_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/meteoblue_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
@@ -14,22 +15,37 @@ import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
 import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
 import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/crop_disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_crop_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/farm_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_highlight_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/land_tenure_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/measurement_unit_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pest_crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pest_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pest_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/purpose_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_disease_crop_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_livestock_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
+import 'package:v3_climatica_app/data/db/repositories/crop_disease_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_crop_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_highlight_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/land_tenure_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
@@ -37,17 +53,29 @@ import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repositor
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_service_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pest_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pest_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_pest_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
+import 'package:v3_climatica_app/domain/services/crop_disease_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
+import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
+import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';
+import 'package:v3_climatica_app/domain/services/favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
@@ -56,11 +84,18 @@ import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/onboarding_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
+import 'package:v3_climatica_app/domain/services/pest_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/pest_file_service.dart';
+import 'package:v3_climatica_app/domain/services/pest_service.dart';
+import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pasture_service.dart';
+import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/domain/services/user_type_service.dart';
 import 'package:v3_climatica_app/locale_provider.dart';
@@ -69,6 +104,7 @@ import 'package:v3_climatica_app/presentation/code_verification/code_verificatio
 import 'package:v3_climatica_app/presentation/farm/choose_farm_location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
@@ -140,6 +176,17 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<FarmHighlightDao>(
     () => database.farmHighlightDao,
   );
+  locator.registerLazySingleton<PurposeDao>(() => database.purposeDao);
+  locator.registerLazySingleton<UserLivestockFavoriteDao>(() => database.userLivestockFavoriteDao);
+  locator.registerLazySingleton<FarmCropDao>(() => database.farmCropDao);
+  locator.registerLazySingleton<PestDao>(() => database.pestDao);
+  locator.registerLazySingleton<PestCropDao>(() => database.pestCropDao);
+  locator.registerLazySingleton<DiseaseCropDao>(() => database.diseaseCropDao);
+  locator.registerLazySingleton<CropDiseaseCropDao>(() => database.cropDiseaseCropDao);
+  locator.registerLazySingleton<UserPestFavoriteDao>(() => database.userPestFavoriteDao);
+  locator.registerLazySingleton<UserDiseaseCropFavoriteDao>(() => database.userDiseaseCropFavoriteDao);
+  locator.registerLazySingleton<PestFileDao>(() => database.pestFileDao);
+  locator.registerLazySingleton<DiseaseCropFileDao>(() => database.diseaseCropFileDao);
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -160,6 +207,17 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => LandTenureRepository(locator()));
   locator.registerLazySingleton(() => MeasurementUnitRepository(locator()));
   locator.registerLazySingleton(() => FarmHighlightRepository(locator()));
+  locator.registerLazySingleton(() => PurposeRepository(locator()));
+  locator.registerLazySingleton(() => UserLivestockFavoriteRepository(locator()));
+  locator.registerLazySingleton(() => FarmCropRepository(locator()));
+  locator.registerLazySingleton(() => PestRepository(locator()));
+  locator.registerLazySingleton(() => PestCropRepository(locator()));
+  locator.registerLazySingleton(() => DiseaseCropRepository(locator()));
+  locator.registerLazySingleton(() => CropDiseaseCropRepository(locator()));
+  locator.registerLazySingleton(() => UserPestFavoriteRepository(locator()));
+  locator.registerLazySingleton(() => UserDiseaseCropFavoriteRepository(locator()));
+  locator.registerLazySingleton(() => PestFileRepository(locator()));
+  locator.registerLazySingleton(() => DiseaseCropFileRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -169,6 +227,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => SyncController(dio: locator()));
   locator.registerLazySingleton(() => AuthController(dio: locator()));
   locator.registerLazySingleton(() => FarmController(dio: locator()));
+  locator.registerLazySingleton(() => FavoriteController(dio: locator()));
   locator.registerLazySingleton(() => OpenWeatherController(dio: locator()));
   locator.registerLazySingleton(() => MeteoblueController(dio: locator()));
 
@@ -192,6 +251,17 @@ Future<void> setupLocator() async {
       farmRepository: locator(),
       landTenureRepository: locator(),
       measurementUnitRepository: locator(),
+      purposeRepository: locator(),
+      userLivestockFavoriteRepository: locator(),
+      farmCropRepository: locator(),
+      pestRepository: locator(),
+      pestCropRepository: locator(),
+      diseaseCropRepository: locator(),
+      cropDiseaseCropRepository: locator(),
+      userPestFavoriteRepository: locator(),
+      userDiseaseCropFavoriteRepository: locator(),
+      pestFileRepository: locator(),
+      diseaseCropFileRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -270,6 +340,37 @@ Future<void> setupLocator() async {
     ),
   );
 
+  locator.registerLazySingleton(() => PurposeService(purposeRepository: locator()));
+  locator.registerLazySingleton(() =>
+      UserLivestockFavoriteService(
+          userLivestockFavoriteRepository: locator(),
+          authPreferences: locator(),
+          favoriteController: locator()
+      ));
+  locator.registerLazySingleton(() =>
+      FavoriteService(userLivestockFavoriteService: locator(),
+          userPestFavoriteService: locator(),
+          userDiseaseCropFavoriteService: locator()));
+  locator.registerLazySingleton(() => FarmCropService(farmCropRepository: locator()));
+  locator.registerLazySingleton(() => PestService(pestRepository: locator()));
+  locator.registerLazySingleton(() => PestCropService(pestCropRepository: locator()));
+  locator.registerLazySingleton(() => DiseaseCropService(diseaseCropRepository: locator()));
+  locator.registerLazySingleton(() => CropDiseaseCropService(cropDiseaseCropRepository: locator()));
+  locator.registerLazySingleton(() =>
+      UserPestFavoriteService(
+          userPestFavoriteRepository: locator(),
+          authPreferences: locator(),
+          favoriteController: locator()
+      ));
+  locator.registerLazySingleton(() =>
+      UserDiseaseCropFavoriteService(
+          userDiseaseCropFavoriteRepository: locator(),
+          authPreferences: locator(),
+          favoriteController: locator()
+      ));
+  locator.registerLazySingleton(() => PestFileService(pestFileRepository: locator()));
+  locator.registerLazySingleton(() => DiseaseCropFileService(diseaseCropFileRepository: locator()));
+
   locator.registerLazySingleton<OpenweatherService>(
     () => OpenweatherService(openWeatherController: locator()),
   );
@@ -309,6 +410,8 @@ Future<void> setupLocator() async {
   );
 
   locator.registerLazySingleton<ProfileProvider>(() => ProfileProvider());
+
+  locator.registerLazySingleton<LibraryProvider>(() => LibraryProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

@@ -1,10 +1,17 @@
+import 'package:v3_climatica_app/data/api/dtos/sync/crop_disease_crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/department_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_file_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/land_tenure_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/measurement_unit_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pest_crop_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pest_file_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pest_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/purpose_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
 
 class CatalogSyncResponse {
@@ -33,6 +40,13 @@ class CatalogsSyncData {
   final List<DepartmentSyncItemResponse> departments;
   final MeasurementUnitDataResponse measurementUnit;
   final LandTenureDataResponse landTenure;
+  final List<PurposeSyncItemResponse> purposes;
+  final List<PestSyncItemResponse> pests;
+  final List<PestCropSyncItemResponse> pestCrops;
+  final List<DiseaseCropSyncItemResponse> diseaseCrops;
+  final List<CropDiseaseCropSyncItemResponse> cropDiseaseCrops;
+  final List<PestFileSyncItemResponse> pestFiles;
+  final List<DiseaseCropFileSyncItemResponse> diseaseCropFiles;
 
   CatalogsSyncData({
     required this.cropList,
@@ -43,6 +57,13 @@ class CatalogsSyncData {
     required this.departments,
     required this.measurementUnit,
     required this.landTenure,
+    required this.purposes,
+    required this.pests,
+    required this.pestCrops,
+    required this.diseaseCrops,
+    required this.cropDiseaseCrops,
+    required this.pestFiles,
+    required this.diseaseCropFiles,
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -65,6 +86,27 @@ class CatalogsSyncData {
         json['measurementUnit'] ?? {},
       ),
       landTenure: LandTenureDataResponse.fromJson(json['landTenure'] ?? {}),
+      purposes: (json['purposes'] as List? ?? [])
+          .map((e) => PurposeSyncItemResponse.fromJson(e))
+          .toList(),
+      pests: (json['pests'] as List? ?? [])
+          .map((e) => PestSyncItemResponse.fromJson(e))
+          .toList(),
+      pestCrops: (json['pestCrops'] as List? ?? [])
+          .map((e) => PestCropSyncItemResponse.fromJson(e))
+          .toList(),
+      diseaseCrops: (json['diseaseCrops'] as List? ?? [])
+          .map((e) => DiseaseCropSyncItemResponse.fromJson(e))
+          .toList(),
+      cropDiseaseCrops: (json['cropDiseaseCrops'] as List? ?? [])
+          .map((e) => CropDiseaseCropSyncItemResponse.fromJson(e))
+          .toList(),
+      pestFiles: (json['pestFiles'] as List? ?? [])
+          .map((e) => PestFileSyncItemResponse.fromJson(e))
+          .toList(),
+      diseaseCropFiles: (json['diseaseCropFiles'] as List? ?? [])
+          .map((e) => DiseaseCropFileSyncItemResponse.fromJson(e))
+          .toList(),
     );
   }
 }

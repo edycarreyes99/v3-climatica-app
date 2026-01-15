@@ -5,6 +5,12 @@ class AppIcons {
   static const forecast = 'assets/icons/forecast.svg';
   static const library = 'assets/icons/library.svg';
   static const profile = 'assets/icons/profile.svg';
+  static const crop = 'assets/icons/crop.svg';
+  static const livestock = 'assets/icons/livestock.svg';
+  static const breed = 'assets/icons/breed.svg';
+  static const pasture = 'assets/icons/pasture.svg';
+  static const parasite = 'assets/icons/parasite.svg';
+  static const disease = 'assets/icons/disease.svg';
 }
 
 class AppImages {

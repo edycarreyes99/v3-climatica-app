@@ -3,10 +3,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
+import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/alert/alert_screen.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 
 class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final String? title;
@@ -25,17 +27,13 @@ class _AppBarWidgetState extends State<AppBarWidget> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final mainProvider = locator<MainProvider>();
-
     final locale = Localizations.localeOf(context).toLanguageTag();
     final formattedDate = DateFormat.yMMMMEEEEd(locale).format(DateTime.now());
     final theme = Theme.of(context);
 
     Widget buildAppBarTitle() {
-      String title = '';
-
-      if (widget.title != null) {
-        title = widget.title!;
-      } else {
+      String title = widget.title ?? '';
+      if (title.isEmpty) {
         switch (mainProvider.bottomNavigationSelection) {
           case BottomNavigationEnum.home:
             title = l10n.mainScreenHomeTab;
@@ -51,7 +49,6 @@ class _AppBarWidgetState extends State<AppBarWidget> {
             break;
         }
       }
-
       return Text(title);
     }
 
@@ -66,58 +63,78 @@ class _AppBarWidgetState extends State<AppBarWidget> {
           elevation: 0,
           centerTitle: !isHomeScreen,
           toolbarHeight: 60,
-
           automaticallyImplyLeading: false,
+
           leadingWidth: isHomeScreen ? 52 : 0,
           leading: isHomeScreen
               ? Builder(
-            builder: (context) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: IconButton(
-                icon: const Icon(Icons.menu),
-                tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                onPressed: () => Scaffold.of(context).openDrawer(),
-              ),
-            ),
-          )
+                  builder: (context) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: IconButton(
+                      icon: const Icon(Icons.menu),
+                      tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () => Scaffold.of(context).openDrawer(),
+                    ),
+                  ),
+                )
               : null,
 
           titleSpacing: 0,
           title: isHomeScreen
               ? Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.welcomeWidgetText(mainProvider.userName),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                formattedDate,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall,
-              ),
-            ],
-          )
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.welcomeWidgetText(mainProvider.userName),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      formattedDate,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ],
+                )
+              : mainProvider.showSearchBar
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                  child: SearchBarFloatingWidget(
+                    focusNode: mainProvider.searchFocusNode,
+                    hintText: mainProvider.searchBarHintText,
+                    controller: mainProvider.searchBarController,
+                    onChanged: (value) {},
+                    onClose: () {
+                      mainProvider.setShowSearchBar(false);
+                      FocusScope.of(context).unfocus();
+                    },
+                  ),
+                )
               : buildAppBarTitle(),
-          actions: [
-            IconButton(
-              padding: isHomeScreen ? const EdgeInsets.only(right: 8.0) : EdgeInsets.zero,
-              icon: SvgPicture.asset(AppIcons.alert, height: 24, width: 24),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AlertScreen()),
-                );
-              },
-            ),
-          ],
+
+          actions: mainProvider.showSearchBar
+              ? []
+              : [
+                  if (mainProvider.showSearchButton)
+                    IconButton(
+                      onPressed: () => mainProvider.setShowSearchBar(true),
+                      icon: const Icon(Icons.search),
+                    ),
+                  IconButton(
+                    padding: isHomeScreen ? const EdgeInsets.only(right: 8.0) : EdgeInsets.zero,
+                    icon: SvgPicture.asset(AppIcons.alert, height: 24, width: 24),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const AlertScreen()),
+                    ),
+                  ),
+                ],
         );
       },
     );
