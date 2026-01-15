@@ -6,12 +6,14 @@ class ListHorizontalWidget extends StatelessWidget {
   final List<ItemHorizontalModel> items;
   final double itemSize;
   final Function(ItemHorizontalModel)? onTap;
+  final double padding;
 
   const ListHorizontalWidget({
     super.key,
     required this.items,
     this.itemSize = 65,
     this.onTap,
+    this.padding = 16,
   });
 
   @override
@@ -20,7 +22,7 @@ class ListHorizontalWidget extends StatelessWidget {
       height: itemSize + 45,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: padding),
         itemCount: items.length,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (_, index) {
@@ -33,16 +35,9 @@ class ListHorizontalWidget extends StatelessWidget {
                 Container(
                   width: itemSize,
                   height: itemSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.grey.shade200,
-                  ),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey.shade200),
                   clipBehavior: Clip.hardEdge,
-                  child: CachedImageWidget(
-                    path: item.imageUrl,
-                    fit: BoxFit.cover,
-                    svgScale: 0.75,
-                  ),
+                  child: CachedImageWidget(path: item.imageUrl, fit: BoxFit.cover, svgScale: 0.75),
                 ),
                 const SizedBox(height: 6),
                 SizedBox(

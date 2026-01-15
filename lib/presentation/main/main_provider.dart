@@ -14,10 +14,13 @@ import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
+
 
 class MainProvider extends ChangeNotifier {
   LoadingStatusEnum status = LoadingStatusEnum.idle;
@@ -30,6 +33,9 @@ class MainProvider extends ChangeNotifier {
   final pastureService = locator<PastureService>();
   final departmentService = locator<DepartmentService>();
   final serviceService = locator<CountryServiceService>();
+  final measurementUnitsService = locator<MeasurementUnitService>();
+  final landTenuresService = locator<LandTenureService>();
+
   final farmService = locator<FarmService>();
   final openWeatherService = locator<OpenweatherService>();
 
@@ -37,12 +43,24 @@ class MainProvider extends ChangeNotifier {
   int get currentIndex => bottomNavigationSelection.index;
   FarmModel? selectedFarm; // Currently selected farm ID
 
+
   List<CropModel> userCrop = [];
   List<LivestockModel> userLivestock = [];
   List<PastureModel> userPasture = [];
   List<CountryServiceModel> serviceList = [];
   List<FarmModel> farms = [];
   final Map<int, FarmWeatherModel> farmWeatherById = {};
+
+  bool _showSearchButton = false;
+  bool _showSearchBar = false;
+
+  bool get showSearchButton => _showSearchButton;
+
+  bool get showSearchBar => _showSearchBar;
+
+  final TextEditingController searchBarController = TextEditingController();
+  final FocusNode searchFocusNode = FocusNode();
+  String searchBarHintText = '';
 
   Future<void> loadInitialData() async {
     status = LoadingStatusEnum.loading;
@@ -53,9 +71,7 @@ class MainProvider extends ChangeNotifier {
       userName = '${userModel.firstName} ${userModel.lastName}';
 
       userCrop = await cropService.loadUserCrop(userModel.userId);
-      userLivestock = await livestockService.loadUserLivestock(
-        userModel.userId,
-      );
+      userLivestock = await livestockService.loadUserLivestock(userModel.userId);
       userPasture = await pastureService.loadUserPasture(userModel.userId);
       serviceList = await serviceService.loadCountryService();
       farms = await farmService.loadFarm(userModel.userId);
@@ -79,7 +95,38 @@ class MainProvider extends ChangeNotifier {
   /// Update the bottom navigation selection
   void updateBottomNavigationSelection(BottomNavigationEnum selection) {
     bottomNavigationSelection = selection;
+
+    _showSearchButton = false;
+    _showSearchBar = false;
+    searchBarController.clear();
+
     notifyListeners();
+  }
+
+  void setShowSearchButton(bool value) {
+    if (showSearchButton != value) {
+      _showSearchButton = value;
+      notifyListeners();
+    }
+  }
+
+  void setShowSearchBar(bool value) {
+    if (showSearchBar != value) {
+      _showSearchBar = value;
+      if (showSearchBar) {
+        searchFocusNode.requestFocus();
+      } else {
+        searchBarController.clear();
+      }
+      notifyListeners();
+    }
+  }
+
+  void setSearchBarHintText(String hintText) {
+    if (searchBarHintText != hintText) {
+      searchBarHintText = hintText;
+      notifyListeners();
+    }
   }
 
   // Load weather data for all farms

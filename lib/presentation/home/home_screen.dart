@@ -51,6 +51,9 @@ class HomeScreenState extends State<HomeScreen> {
                 BottomNavigationEnum.values[index],
               );
               widget.onTabChanged?.call(index);
+              mainProvider.setShowSearchButton(
+                mainProvider.bottomNavigationSelection == BottomNavigationEnum.library,
+              );
             },
             selectedItemColor: Theme.of(context).colorScheme.primary,
             unselectedItemColor: Theme.of(context).unselectedWidgetColor,

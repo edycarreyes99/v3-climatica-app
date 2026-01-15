@@ -361,7 +361,7 @@ class _InterestScreenState extends State<InterestScreen> {
                     ? i.iconUrl
                     : (i as PastureModel).iconUrl;
 
-                final isSvg = url.toLowerCase().endsWith(".svg");
+                final isSvg = url!.toLowerCase().endsWith(".svg");
 
                 return CachedImageWidget(
                   path: url,
