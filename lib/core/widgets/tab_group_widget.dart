@@ -10,16 +10,20 @@ class TabGroupWidget<T> extends StatefulWidget {
   final List<TabGroupButtonWidget<T>> children;
   final ValueChanged<T> onSelectionChange;
   final T? initialSelectedValue;
+  final bool showLabel;
+  final bool scrollable;
 
   const TabGroupWidget({
     super.key,
-    required this.label,
+    this.label = '',
     required this.children,
     required this.onSelectionChange,
     this.initialSelectedValue,
     this.labelSpacing = AppSpacing.tabGroupLabelSpacing,
     this.buttonsSpacing = AppSpacing.buttonGroupBetweenSpacing,
     this.labelStyle,
+    this.showLabel = true,
+    this.scrollable = false,
   });
 
   @override
@@ -57,29 +61,44 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: widget.labelSpacing,
-      children: [
-        Text(
-          widget.label,
-          style: widget.labelStyle ??
-              textTheme.titleMedium?.copyWith(color: theme.primaryColor),
-        ),
-        Row(
-          spacing: widget.buttonsSpacing,
-          children: widget.children.map((child) {
-            return Expanded(
-              child: TabGroupButtonWidget<T>(
-                label: child.label,
-                value: child.value,
-                active: child.value == selectedValue,
-                onSelect: _onButtonSelect,
-              ),
-            );
-          }).toList(),
-        ),
-      ],
+    final buttons = widget.children.map((child) {
+      final button = TabGroupButtonWidget<T>(
+        label: child.label,
+        value: child.value,
+        active: child.value == selectedValue,
+        icon: child.icon,
+        onSelect: _onButtonSelect,
+        verticalPadding: child.verticalPadding,
+        horizontalPadding: child.horizontalPadding,
+      );
+
+      if (widget.scrollable) {
+        return button;
+      }
+      return Expanded(child: button);
+    }).toList();
+
+    Widget buttonsRow = Row(spacing: widget.buttonsSpacing, children: buttons);
+
+    if (widget.scrollable) {
+      buttonsRow = SingleChildScrollView(scrollDirection: Axis.horizontal, child: buttonsRow);
+    }
+
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: widget.labelSpacing,
+        children: [
+          if (widget.showLabel)
+            Text(
+              widget.label,
+              style:
+                  widget.labelStyle ?? textTheme.titleMedium,
+            ),
+          buttonsRow,
+        ],
+      ),
     );
   }
 }

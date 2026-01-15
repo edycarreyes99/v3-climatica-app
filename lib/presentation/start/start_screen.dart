@@ -53,7 +53,7 @@ class StartScreenState extends State<StartScreen> {
     );
     items.addAll(
       provider.userLivestock.map(
-        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl),
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl!),
       ),
     );
 

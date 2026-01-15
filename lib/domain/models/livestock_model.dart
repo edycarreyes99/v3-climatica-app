@@ -1,16 +1,20 @@
 class LivestockModel {
   final int livestockId;
   final String name;
-  final String iconUrl;
+  final String? iconUrl;
   final String? code;
   final bool status;
+  final int purposeId;
+  final String climateDescription;
 
   LivestockModel({
     required this.livestockId,
     required this.name,
     required this.iconUrl,
-    this.code,
+    required this.code,
     required this.status,
+    required this.purposeId,
+    required this.climateDescription,
   });
 
   factory LivestockModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +24,8 @@ class LivestockModel {
       iconUrl: json["iconUrl"] ?? "",
       code: json["code"],
       status: json["status"] ?? false,
+      purposeId: json["purposeId"] ?? 0,
+      climateDescription: json["climateDescription"] ?? "",
     );
   }
 
@@ -30,6 +36,8 @@ class LivestockModel {
       "iconUrl": iconUrl,
       "code": code,
       "status": status,
+      "purposeId": purposeId,
+      "climateDescription": climateDescription,
     };
   }
 }
