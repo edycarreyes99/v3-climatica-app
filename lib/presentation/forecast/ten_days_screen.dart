@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/domain/helpers/date_helper.dart';
+import 'package:v3_climatica_app/domain/models/forecast_ten_day_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/climatica_card_model.dart';
+import 'package:v3_climatica_app/presentation/shared/models/line_series_input_model.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_line_chart_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/climatica_card_info_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_chart_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/wind_gust_chart_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
@@ -45,6 +50,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
 
     final rainCards = _buildRainCards(l10n);
     final tempCards = _buildTempCards(l10n);
+    final humidityCards = _buildHumidityCards(l10n);
 
     return AnimatedBuilder(
       animation: fp,
@@ -55,7 +61,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
         if (fp.tenDaysError != null) {
           return Center(child: Text('${fp.tenDaysError}'));
         }
-        if (fp.tenDaysData == null) {
+        if (fp.forecastTenDayModel == null) {
           return const SizedBox.shrink();
         }
 
@@ -108,7 +114,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
               ),
             ),
 
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
 
             // --- RAIN ---
             SliverPadding(
@@ -138,8 +144,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
               ),
             ),
 
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
-
             // --- TEMP ---
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
@@ -168,9 +172,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
               ),
             ),
 
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
-
-             // --- HUMIDITY ---
+            // --- HUMIDITY ---
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
               sliver: SliverToBoxAdapter(
@@ -186,8 +188,8 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
               sliver: SliverGrid(
                 delegate: SliverChildBuilderDelegate(
                   (context, index) =>
-                      ClimateInfoCardWidget(item: tempCards[index]),
-                  childCount: tempCards.length,
+                      ClimateInfoCardWidget(item: humidityCards[index]),
+                  childCount: humidityCards.length,
                 ),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
@@ -198,6 +200,14 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
               ),
             ),
 
+            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+              sliver: SliverToBoxAdapter(
+                child: _buildCharts(fp.forecastTenDayModel!, l10n),
+              ),
+            ),
+            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           ],
         );
       },
@@ -213,16 +223,9 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
 
     return Row(
       children: [
-        SvgPicture.asset(
-          iconPath,
-          width: 18,
-          height: 18,
-        ),
+        SvgPicture.asset(iconPath, width: 18, height: 18),
         const SizedBox(width: AppSpacing.sm),
-        Text(
-          title,
-          style: theme.textTheme.titleMedium
-        ),
+        Text(title, style: theme.textTheme.titleMedium),
       ],
     );
   }
@@ -239,75 +242,226 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
           color: colorScheme.onSurface,
         ),
         children: [
-          TextSpan(
-            text: '$label ',
-            style: theme.textTheme.bodyMedium,
-          ),
-          TextSpan(
-            text: value,
-            style: theme.textTheme.bodyMedium,
-          ),
+          TextSpan(text: '$label ', style: theme.textTheme.bodyMedium),
+          TextSpan(text: value, style: theme.textTheme.bodyMedium),
         ],
       ),
     );
   }
 
-  // Cards de lluvia (texto/unidades igual a tu estilo de Today)
+  String toTwoDecimalsNoRound(num value) {
+    final s = value.toString();
+    if (!s.contains('.')) return '$s.00';
+
+    final parts = s.split('.');
+    final decimals = parts[1].padRight(2, '0');
+
+    return '${parts[0]}.${decimals.substring(0, 2)}';
+  }
+
+  //build rain cards
   List<ClimateCardModel> _buildRainCards(AppLocalizations l10n) {
     return [
       ClimateCardModel(
-        title: l10n
-            .forecastScreenAccumulatedPrecipitation, // si no existe, cambiá por string
-        value: '10 mm', 
+        title: l10n.forecastScreenAccumulatedPrecipitation,
+        value:
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.rain.accumulated)} mm',
         subTitle: l10n.forecastScreenMillimeters,
       ),
       ClimateCardModel(
-        title: l10n
-            .forecastScreenMinPrecipitation, // si no existe, cambiá por string
-        value: '20 mm',
+        title: l10n.forecastScreenMinPrecipitation,
+        value: '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.rain.min)} mm',
         subTitle: l10n.forecastScreenMillimeters,
       ),
       ClimateCardModel(
-        title: l10n
-            .forecastScreenMaxPrecipitation,
-        value: '80 mm',
+        title: l10n.forecastScreenMaxPrecipitation,
+        value: '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.rain.max)} mm',
         subTitle: l10n.forecastScreenMillimeters,
       ),
     ];
   }
 
+  //build temp cards
   List<ClimateCardModel> _buildTempCards(AppLocalizations l10n) {
     return [
       ClimateCardModel(
-        title: l10n
-            .forecastScreenAverageTemperature, 
-        value: '°C',
+        title: l10n.forecastScreenAverageTemperature,
+        value:
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.mean)}°C',
         subTitle: l10n.forecastScreenDegreesCentigrade,
       ),
       ClimateCardModel(
-        title: l10n
-            .forecastScreenMinTemperature, 
-        value: '°C',
+        title: l10n.forecastScreenMinTemperature,
+        value:
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.min)}°C',
         subTitle: l10n.forecastScreenDegreesCentigrade,
       ),
       ClimateCardModel(
-        title: l10n
-            .forecastScreenMaxTemperature,
-        value: '°C',
+        title: l10n.forecastScreenMaxTemperature,
+        value:
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.max)}°C',
         subTitle: l10n.forecastScreenDegreesCentigrade,
       ),
       ClimateCardModel(
-        title:
-            l10n.forecastScreenAvgDewPoint, 
-        value: '°C',
+        title: l10n.forecastScreenAvgDewPoint,
+        value:
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.dewPoint)}°C',
         subTitle: l10n.forecastScreenDegreesCentigrade,
       ),
       ClimateCardModel(
-        title: l10n
-            .forecastScreenAvgSoilTemperature, 
-        value: '°C',
+        title: l10n.forecastScreenAvgSoilTemperature,
+        value:
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.soil)}°C',
         subTitle: l10n.forecastScreenDegreesCentigrade,
-      )
+      ),
     ];
   }
+
+  //build humitity card
+  List<ClimateCardModel> _buildHumidityCards(AppLocalizations l10n) {
+    final humidity = fp.forecastTenDayModel!.humidity;
+
+    return [
+      ClimateCardModel(
+        title: l10n.forecastScreenAvgRelativeHumidity,
+        value: '${toTwoDecimalsNoRound(humidity.mean)} %',
+        subTitle: l10n.forecastScreenPercentage,
+      ),
+      ClimateCardModel(
+        title: l10n.forecastScreenMinRelativeHumidity,
+        value: '${toTwoDecimalsNoRound(humidity.min)} %',
+        subTitle: l10n.forecastScreenPercentage,
+      ),
+      ClimateCardModel(
+        title: l10n.forecastScreenMaxRelativeHumidity,
+        value: '${toTwoDecimalsNoRound(humidity.max)} %',
+        subTitle: l10n.forecastScreenPercentage,
+      ),
+      ClimateCardModel(
+        title: l10n.forecastScreenAvgSoilHumidity,
+        value: '${toTwoDecimalsNoRound(humidity.soil)} %',
+        subTitle: l10n.forecastScreenPercentage,
+      ),
+    ];
+  }
+
+  //build charts
+
+  Widget _buildCharts(ForecastTenDayModel model, AppLocalizations l10n) {
+  final chart = model.charts.precipitationAccumulated;
+  final prob = model.charts.precipitationProbability;
+  final t = model.charts.temperature;
+  final h = model.charts.humidity;
+  final soilT = model.charts.soilTemperature;
+  final soil = model.charts.soilMoisture;
+  final wg = model.charts.windGust;
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      //  Precipitation
+      AppBarChart(
+        title: l10n.forecastScreenCharPrecipitationTitle,
+        unitLabel: l10n.forecastScreenCharPrecipitationUnit,
+        legend: l10n.forecastScreenCharPrecipitationLegend,
+        categories: chart.categories,
+        values: chart.series.first.values,
+        xAxisLabel: l10n.forecastScreenCharPrecipitationLabel,
+      ),
+      const SizedBox(height: AppSpacing.md),
+
+      // Probality Precipitation
+      AppLineChart(
+        title: l10n.forecastScreenCharPrecipitationProbabilityTitle,
+        unitLabel: l10n.forecastScreenCharPrecipitationProbabilityUnit,
+        categories: prob.categories,
+        series: [
+          LineSeriesInputModel(
+            name: l10n.forecastScreenCharPrecipitationProbabilityLegend,
+            values: prob.series.first.values,
+          ),
+        ],
+        minYOverride: 0,
+        maxYOverride: 100,
+        showDots: true,
+        lineColors: const [Colors.green],
+      ),
+      const SizedBox(height: AppSpacing.md),
+
+      // Temp
+      AppLineChart(
+        title: l10n.forecastScreenCharTemperatureTitle,
+        unitLabel: l10n.forecastScreenCharTemperatureUnit,
+        categories: t.categories,
+        series: t.series
+            .map((s) => LineSeriesInputModel(name: s.name, values: s.values))
+            .toList(),
+        showDots: true,
+        lineColors: const [
+          Colors.orange,   // Max
+          Colors.green,    // Mean
+          Colors.blueGrey, // Min
+        ],
+      ),
+      const SizedBox(height: AppSpacing.md),
+
+      // (WIND/GUST)
+      AppWindGustChartWidget(
+        title: l10n.forecastScreenCharWindTitle,
+        unitLabel: l10n.forecastScreenCharWindUnit,
+        yAxisLabel: l10n.forecastScreenCharWindYAxisLabel,
+        categories: wg.categories,
+        wind: wg.wind.map((e) => WindPoint(name: e.name, value: e.value)).toList(),
+        gust: wg.gust.map((e) => WindPoint(name: e.name, value: e.value)).toList(),
+      ),
+      const SizedBox(height: AppSpacing.md),
+
+      // Humidiy
+      AppLineChart(
+        title: l10n.forecastScreenCharRelativeHumidityTitle,
+        unitLabel: l10n.forecastScreenCharRelativeHumidityUnit,
+        categories: h.categories,
+        series: h.series
+            .map((s) => LineSeriesInputModel(name: s.name, values: s.values))
+            .toList(),
+        minYOverride: 0,
+        maxYOverride: 100,
+        showDots: true,
+        lineColors: const [
+          Colors.orange,   // Max
+          Colors.green,    // Mean
+          Colors.blueGrey, // Min
+        ],
+      ),
+      const SizedBox(height: AppSpacing.md),
+
+      // Temp Soil
+      AppLineChart(
+        title: l10n.forecastScreenCharSoilTemperatureTitle,
+        unitLabel: l10n.forecastScreenCharSoilTemperatureUnit,
+        categories: soilT.categories,
+        series: [
+          LineSeriesInputModel(
+            name: l10n.forecastScreenCharSoilTemperatureLegend,
+            values: soilT.series.first.values,
+          ),
+        ],
+        showDots: true,
+        lineColors: const [Colors.blueGrey],
+      ),
+      const SizedBox(height: AppSpacing.md),
+
+      // Humidity Soil
+      AppBarChart(
+        title: l10n.forecastScreenCharSoilMoistureTitle,
+        unitLabel: l10n.forecastScreenCharSoilMoistureUnit,
+        legend: l10n.forecastScreenCharSoilMoistureLegend,
+        categories: soil.categories,
+        values: soil.series.first.values,
+        xAxisLabel: l10n.forecastScreenCharSoilMoistureLabel,
+      ),
+    ],
+  );
+}
+
 }

@@ -204,6 +204,49 @@
   "forecastScreenTenScreenTemperature": "Temperature",
   "forecastScreenTenScreenHumidity": "Humidity",
 
+  "forecastScreenAvgRelativeHumidity": "Average relative humidity",
+  "forecastScreenMinRelativeHumidity": "Minimum relative humidity",
+  "forecastScreenMaxRelativeHumidity": "Maximum relative humidity",
+  "forecastScreenAvgSoilHumidity": "Average soil humidity",
+
+  "forecastScreenPrecipitationProbability": "Precipitation probability",
+  "forecastScreenRelativeHumidity": "Relative humidity",
+  "forecastScreenSoilTemperature": "Soil temperature",
+
+  "forecastScreenCharPrecipitationTitle": "Precipitation",
+  "forecastScreenCharPrecipitationLegend": "Accumulated",
+  "forecastScreenCharPrecipitationLabel": "Decennial dates",
+  "forecastScreenCharPrecipitationUnit": "Millimeters (mm)",
+
+  "forecastScreenCharPrecipitationProbabilityTitle": "Precipitation probability",
+  "forecastScreenCharPrecipitationProbabilityLegend": "Probability",
+  "forecastScreenCharPrecipitationProbabilityLabel": "Decennial dates",
+  "forecastScreenCharPrecipitationProbabilityUnit": "Percentage (%)",
+
+  "forecastScreenCharTemperatureTitle": "Temperature",
+  "forecastScreenCharTemperatureLabel": "Decennial dates",
+  "forecastScreenCharTemperatureUnit": "Degrees centigrade (°C)",
+
+  "forecastScreenCharWindTitle": "Winds",
+  "forecastScreenCharWindUnit": "Kilometers per hour (km/h)",
+  "forecastScreenCharWindYAxisLabel": "Decennial dates",
+  "forecastScreenCharWindLegendGust": "Gust",
+  "forecastScreenCharWindLegendWind": "Wind",
+
+  "forecastScreenCharRelativeHumidityTitle": "Relative humidity",
+  "forecastScreenCharRelativeHumidityLabel": "Decennial dates",
+  "forecastScreenCharRelativeHumidityUnit": "Percentage (%)",
+
+  "forecastScreenCharSoilTemperatureTitle": "Soil temperature",
+  "forecastScreenCharSoilTemperatureLegend": "Soil temperature",
+  "forecastScreenCharSoilTemperatureLabel": "Decennial dates",
+  "forecastScreenCharSoilTemperatureUnit": "Degrees centigrade (°C)",
+
+  "forecastScreenCharSoilMoistureTitle": "Soil moisture",
+  "forecastScreenCharSoilMoistureLegend": "Soil moisture",
+  "forecastScreenCharSoilMoistureLabel": "Decennial dates",
+  "forecastScreenCharSoilMoistureUnit": "Percentage (%)",
+
   "toolsSectionTitleWidget": "Tools to maximize your production",
   "toolsForecastWidget": "Forecasts",
   "toolsEarlyAlertsWidget": "Early warnings",

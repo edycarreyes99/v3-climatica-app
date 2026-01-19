@@ -5,6 +5,7 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/favorite_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/forecast_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/meteoblue_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
@@ -76,6 +77,7 @@ import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/forecast_service.dart';
 import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
@@ -230,6 +232,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => FavoriteController(dio: locator()));
   locator.registerLazySingleton(() => OpenWeatherController(dio: locator()));
   locator.registerLazySingleton(() => MeteoblueController(dio: locator()));
+  locator.registerLazySingleton(() => ForecastController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -370,13 +373,14 @@ Future<void> setupLocator() async {
       ));
   locator.registerLazySingleton(() => PestFileService(pestFileRepository: locator()));
   locator.registerLazySingleton(() => DiseaseCropFileService(diseaseCropFileRepository: locator()));
-
   locator.registerLazySingleton<OpenweatherService>(
     () => OpenweatherService(openWeatherController: locator()),
   );
-
   locator.registerLazySingleton<MeteoblueService>(
     () => MeteoblueService(meteoblueController: locator()),
+  );
+  locator.registerLazySingleton<ForecastService>(
+    () => ForecastService(forecastController: locator()),
   );
 
   // ******************************************************************

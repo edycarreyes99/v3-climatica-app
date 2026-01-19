@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
+import 'package:v3_climatica_app/domain/models/forecast_ten_day_model.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
+import 'package:v3_climatica_app/domain/services/forecast_service.dart';
 import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
@@ -10,6 +12,7 @@ enum ForecastTab { today, tenDays, threeMonths }
 class ForecastProvider extends ChangeNotifier {
   final meteoblueService = locator<MeteoblueService>();
   final departmentService = locator<DepartmentService>();
+  final forecastService = locator<ForecastService>();
 
   FarmModel? _farm;
   FarmModel? get farm => _farm;
@@ -22,7 +25,7 @@ class ForecastProvider extends ChangeNotifier {
   Object? todayError;
 
   // ---- 10 DAYS ----
-  dynamic tenDaysData;
+  ForecastTenDayModel? forecastTenDayModel;
   bool tenDaysLoading = false;
   Object? tenDaysError;
 
@@ -38,12 +41,14 @@ class ForecastProvider extends ChangeNotifier {
     _farm = farm;
 
     if (farmChanged) {
+      
+      _departmentModel = null;
       // clear old data
       todayHtml = null;
       todayError = null;
       todayLoading = true;
 
-      tenDaysData = null;
+      forecastTenDayModel = null;
       tenDaysError = null;
       tenDaysLoading = true;
 
@@ -94,7 +99,7 @@ class ForecastProvider extends ChangeNotifier {
     tenDaysError = null;
     notifyListeners();
     try {
-      tenDaysData = {};
+      forecastTenDayModel = await forecastService.getFarmTenDay(_farm!.farmId);
     } catch (e) {
       tenDaysError = e;
     } finally {
@@ -127,7 +132,7 @@ class ForecastProvider extends ChangeNotifier {
 
     if (clearOld) {
       todayHtml = null;
-      tenDaysData = null;
+      forecastTenDayModel = null;
       threeMonthsData = null;
     }
 

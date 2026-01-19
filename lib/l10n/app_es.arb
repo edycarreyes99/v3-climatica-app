@@ -203,6 +203,49 @@
   "forecastScreenTenScreenTemperature": "Temperatura",
   "forecastScreenTenScreenHumidity": "Humedad",
 
+  "forecastScreenAvgRelativeHumidity": "Humedad relativa promedio",
+  "forecastScreenMinRelativeHumidity": "Humedad relativa mínima",
+  "forecastScreenMaxRelativeHumidity": "Humedad relativa máxima",
+  "forecastScreenAvgSoilHumidity": "Humedad de suelo promedio",
+
+  "forecastScreenPrecipitationProbability": "Probabilidad de precipitación",
+  "forecastScreenRelativeHumidity": "Humedad relativa",
+  "forecastScreenSoilTemperature": "Temperatura de suelo",
+  
+  "forecastScreenCharPrecipitationTitle": "Precipitación",
+  "forecastScreenCharPrecipitationLegend": "Acumulada",
+  "forecastScreenCharPrecipitationLabel": "Fechas de la decena",
+  "forecastScreenCharPrecipitationUnit": "Milímetros (mm)",
+
+  "forecastScreenCharPrecipitationProbabilityTitle": "Probabilidad de precipitación",
+  "forecastScreenCharPrecipitationProbabilityLegend": "Probabilidad",
+  "forecastScreenCharPrecipitationProbabilityLabel": "Fechas de la decena",
+  "forecastScreenCharPrecipitationProbabilityUnit": "Porcentaje (%)",
+
+  "forecastScreenCharTemperatureTitle": "Temperatura",
+  "forecastScreenCharTemperatureLabel": "Fechas de la decena",
+  "forecastScreenCharTemperatureUnit": "Grados centígrados (°C)",
+
+  "forecastScreenCharWindTitle": "Vientos",
+  "forecastScreenCharWindUnit": "Kilómetros por hora (km/h)",
+  "forecastScreenCharWindYAxisLabel": "Fechas de la decena",
+  "forecastScreenCharWindLegendGust": "Ráfaga",
+  "forecastScreenCharWindLegendWind": "Viento",
+
+  "forecastScreenCharRelativeHumidityTitle": "Humedad relativa",
+  "forecastScreenCharRelativeHumidityLabel": "Fechas de la decena",
+  "forecastScreenCharRelativeHumidityUnit": "Porcentaje (%)",
+
+  "forecastScreenCharSoilTemperatureTitle": "Temperatura de suelo",
+  "forecastScreenCharSoilTemperatureLegend": "Temperatura de suelo",
+  "forecastScreenCharSoilTemperatureLabel": "Fechas de la decena",
+  "forecastScreenCharSoilTemperatureUnit": "Grados centígrados (°C)",
+
+  "forecastScreenCharSoilMoistureTitle": "Humedad de suelo",
+  "forecastScreenCharSoilMoistureLegend": "Humedad de suelo",
+  "forecastScreenCharSoilMoistureLabel": "Fechas de la decena",
+  "forecastScreenCharSoilMoistureUnit": "Porcentaje (%)",
+
   "toolsSectionTitleWidget": "Herramientas para maximizar tu producción",
   "toolsForecastWidget": "Pronósticos",
   "toolsEarlyAlertsWidget": "Alertas tempranas",
