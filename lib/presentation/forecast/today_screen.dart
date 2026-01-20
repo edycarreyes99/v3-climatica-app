@@ -161,7 +161,7 @@ class _TodayScreenState extends State<TodayScreen>
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.70,
+                  childAspectRatio: 0.7,
                 ),
               ),
             ),

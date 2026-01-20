@@ -2,37 +2,25 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 class WindPoint {
-  final String name; // cardinal
+  final String name; // cardinal (ej: "SSO", "S", "E", "OSO")
   final num value;
   const WindPoint({required this.name, required this.value});
 }
 
-const Map<String, String> _windRose = {
-  'SSE': 'Sur sureste',
-  'SS': 'Sur',
-  'S': 'Sur',
-  'SSO': 'Sur suroeste',
-  'SO': 'Suroeste',
-  'OSO': 'Oeste suroeste',
-  'O': 'Oeste',
-  'ONO': 'Oeste noroeste',
-  'NO': 'Noroeste',
-  'NNO': 'Norte noroeste',
-  'N': 'Norte',
-  'NNE': 'Norte nordeste',
-  'NE': 'Nordeste',
-  'ENE': 'Este nordeste',
-  'E': 'Este',
-  'ESE': 'Este sudeste',
-  'SE': 'Sudeste',
-};
+/// Normaliza cardinal: trim + uppercase.
+/// (✅ ya NO reemplaza W->O)
+String _normalizeCardinal(String c) => c.trim().toUpperCase();
 
-String _normalizeCardinal(String c) =>
-    c.trim().toUpperCase().replaceAll('W', 'O');
-
+/// Construye el subtítulo tipo:
+/// "SSO: Sur suroeste, SO: Suroeste, OSO: Oeste suroeste"
+///
+/// ✅ Ahora recibe windRose como parámetro
+/// ✅ Y también cuántos items máximo querés mostrar
 String buildWindSubtitleFromSeries({
   required List<WindPoint> wind,
-  required List<WindPoint> gust
+  required List<WindPoint> gust,
+  required Map<String, String> windRose,
+  int maxItems = 3,
 }) {
   final freq = <String, int>{};
 
@@ -42,22 +30,20 @@ String buildWindSubtitleFromSeries({
     freq[c] = (freq[c] ?? 0) + 1;
   }
 
-  for (final p in wind) {
-    addCard(p.name);
-  }
-  for (final p in gust) {
-    addCard(p.name);
-  }
+  for (final p in wind) addCard(p.name);
+  for (final p in gust) addCard(p.name);
 
+  // Ordenar por frecuencia desc
   final sorted = freq.keys.toList()
     ..sort((a, b) => (freq[b] ?? 0).compareTo(freq[a] ?? 0));
 
-  final selected = sorted.toList();
+  // Tomar top N
+  final selected = sorted.take(maxItems).toList();
 
   return selected
       .map((c) {
-        final desc = _windRose[c];
-        if (desc == null || desc.isEmpty) return '';
+        final desc = windRose[c];
+        if (desc == null || desc.trim().isEmpty) return '';
         return '$c: $desc';
       })
       .where((s) => s.isNotEmpty)
@@ -65,19 +51,26 @@ String buildWindSubtitleFromSeries({
 }
 
 class AppWindGustChartWidget extends StatefulWidget {
-  final String title;       // "Vientos"
-  final String unitLabel;   // "Kilómetros por hora (km/h)"
-  final String yAxisLabel;  // "Fechas de la decena"
+  final String title;       // "Winds" / "Vientos"
+  final String unitLabel;   // "Kilometers per hour (km/h)"
+  final String yAxisLabel;  // "Decennial dates" / "Fechas de la decena"
 
   final List<String> categories; // ["19","20"...]
   final List<WindPoint> wind;    // valores + cardinal por día
   final List<WindPoint> gust;    // valores + cardinal por día
 
+  /// ✅ Nuevo: diccionario cardinal -> descripción
+  /// Ej: {"SSO":"Sur suroeste", "S":"Sur", ...}
+  final Map<String, String> windRose;
+
+  /// ✅ Nuevo: cuántos elementos mostrar en el subtítulo
+  final int subtitleMaxItems;
+
   final Color gustColor;
   final Color windColor;
 
-  final String gustLegend; // "Ráfaga"
-  final String windLegend; // "Viento"
+  final String gustLegend; // "Gust" / "Ráfaga"
+  final String windLegend; // "Wind" / "Viento"
 
   const AppWindGustChartWidget({
     super.key,
@@ -87,10 +80,12 @@ class AppWindGustChartWidget extends StatefulWidget {
     required this.categories,
     required this.wind,
     required this.gust,
+    required this.windRose,
+    this.subtitleMaxItems = 3,
     this.gustColor = const Color(0xFFE6953A),
     this.windColor = const Color(0xFF245A63),
-    this.gustLegend = 'Ráfaga',
-    this.windLegend = 'Viento'
+    required this.gustLegend,
+    required this.windLegend,
   });
 
   @override
@@ -115,13 +110,13 @@ class _AppWindGustChartWidgetState extends State<AppWindGustChartWidget> {
 
     final nothingSelected = !showWind && !showGust;
 
-    // subtitle: basado en series visibles (si ambas OFF, subtitle queda vacío)
     final subtitle = buildWindSubtitleFromSeries(
       wind: showWind ? wind : const [],
       gust: showGust ? gust : const [],
+      windRose: widget.windRose,
+      maxItems: widget.subtitleMaxItems,
     );
 
-    // ✅ maxX basado en lo visible, pero NO rompe si nada está seleccionado
     double maxVal = 1.0;
     for (int i = 0; i < len; i++) {
       final a = showWind ? wind[i].value.toDouble() : 0.0;
@@ -129,10 +124,7 @@ class _AppWindGustChartWidgetState extends State<AppWindGustChartWidget> {
       final m = max(a, b);
       if (m > maxVal) maxVal = m;
     }
-    if (nothingSelected) {
-      // mantiene escala estable si apagas ambas
-      maxVal = maxVal < 1 ? 1 : maxVal;
-    }
+    maxVal = max(maxVal, 1.0);
     final maxX = maxVal * 1.35;
 
     const rowHeight = 30.0;
@@ -161,7 +153,6 @@ class _AppWindGustChartWidgetState extends State<AppWindGustChartWidget> {
 
         const SizedBox(height: 10),
 
-        // ✅ Animación global suave al togglear
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 220),
           switchInCurve: Curves.easeOut,
@@ -170,7 +161,6 @@ class _AppWindGustChartWidgetState extends State<AppWindGustChartWidget> {
             key: ValueKey('$showWind-$showGust'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ✅ label vertical centrado con el alto real de filas
               SizedBox(
                 width: 26,
                 height: chartRowsHeight.toDouble(),
@@ -197,8 +187,7 @@ class _AppWindGustChartWidgetState extends State<AppWindGustChartWidget> {
 
                     return Column(
                       children: List.generate(len, (idx) {
-                        // ✅ para que el último día quede arriba (como tu imagen)
-                        final i = len - 1 - idx;
+                        final i = len - 1 - idx; // 28 arriba
 
                         return _WindGustRow(
                           width: width,
@@ -355,6 +344,7 @@ class _WindGustRow extends StatelessWidget {
                     child: CustomPaint(painter: _VerticalGridPainter()),
                   ),
 
+                  // Gust (arriba)
                   Positioned(
                     top: 0,
                     left: 0,
@@ -379,6 +369,7 @@ class _WindGustRow extends StatelessWidget {
                     ),
                   ),
 
+                  // Wind (abajo)
                   Positioned(
                     bottom: 0,
                     left: 0,
@@ -442,6 +433,7 @@ class _VerticalGridPainter extends CustomPainter {
     final paint = Paint()
       ..color = Colors.grey.shade300
       ..strokeWidth = 1;
+
     const divisions = 5;
     for (int i = 1; i <= divisions; i++) {
       final x = (size.width / (divisions + 1)) * i;

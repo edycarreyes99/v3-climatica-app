@@ -15,8 +15,6 @@ class AppLineChart extends StatefulWidget {
 
   final bool showDots;
   final List<Color>? lineColors;
-
-  /// Label debajo del eje X (ej: "Fechas de la decena")
   final String? xAxisLabel;
 
   const AppLineChart({
@@ -77,7 +75,6 @@ class _AppLineChartState extends State<AppLineChart> {
 
   @override
   Widget build(BuildContext context) {
-    // safety length: menor tamaño entre categorías y cada serie
     final int minLenBySeries = widget.series.isEmpty
         ? 0
         : widget.series.map((s) => s.values.length).reduce(min);
@@ -85,7 +82,6 @@ class _AppLineChartState extends State<AppLineChart> {
     final int len = min(widget.categories.length, minLenBySeries);
     final xCats = widget.categories.take(len).toList();
 
-    // valores visibles (para auto min/max)
     final visible = <double>[];
     for (int i = 0; i < widget.series.length; i++) {
       if (!_enabled[i]) continue;
@@ -96,32 +92,28 @@ class _AppLineChartState extends State<AppLineChart> {
 
     final bool hasVisible = visible.isNotEmpty;
 
-    // Si no hay visibles, mantenemos un rango estable (no se rompe el grid)
     final double dataMin = hasVisible ? visible.reduce(min) : 0.0;
     final double dataMax = hasVisible ? visible.reduce(max) : 1.0;
 
     final double range = (dataMax - dataMin).abs();
     final double safeRange = range < 1 ? 1 : range;
 
-    // padding 10% del rango (mínimo 1)
+
     final double pad = max(1.0, safeRange * 0.10);
 
     double minY = widget.minYOverride ?? (dataMin - pad);
     double maxY = widget.maxYOverride ?? (dataMax + pad);
 
-    // Si es porcentaje, clamp
     final bool isPercent = widget.unitLabel.contains('%');
     if (isPercent) {
       minY = minY.clamp(0.0, 100.0);
       maxY = maxY.clamp(0.0, 100.0);
     }
 
-    // Step/interval bonito (5 líneas aprox)
     final double targetSteps = 5;
     final double rawStep = (maxY - minY) / targetSteps;
     final double step = _niceStep(rawStep);
 
-    // redondeo de límites al step
     minY = _floorTo(minY, step);
     maxY = _ceilTo(maxY, step);
 
@@ -129,7 +121,6 @@ class _AppLineChartState extends State<AppLineChart> {
       maxY = minY + step;
     }
 
-    // colores default
     final defaultColors = <Color>[
       Colors.orange,
       Colors.green,
@@ -139,7 +130,6 @@ class _AppLineChartState extends State<AppLineChart> {
     ];
     final colors = widget.lineColors ?? defaultColors;
 
-    // construir líneas (no quitamos series para no perder grid)
     final lines = <LineChartBarData>[];
     for (int si = 0; si < widget.series.length; si++) {
       final s = widget.series[si];
@@ -189,8 +179,6 @@ class _AppLineChartState extends State<AppLineChart> {
             LineChartData(
               minY: minY,
               maxY: maxY,
-
-              // ✅ grid como AppBarChart: solo horizontales sólidas
               gridData: FlGridData(
                 show: true,
                 drawVerticalLine: false,
@@ -219,7 +207,6 @@ class _AppLineChartState extends State<AppLineChart> {
                     reservedSize: 36,
                     interval: step,
                     getTitlesWidget: (value, meta) {
-                      // Mostrar valores de la grilla (5 en 5, 2 en 2, etc)
                       final isInt =
                           (value - value.roundToDouble()).abs() < 0.0001;
                       final txt = isInt
@@ -305,7 +292,6 @@ class _AppLineChartState extends State<AppLineChart> {
     );
   }
 
-  // leyenda —○— igual a RN
   Widget _legendIcon(Color color, {double lineW = 26}) {
     return SizedBox(
       width: lineW,

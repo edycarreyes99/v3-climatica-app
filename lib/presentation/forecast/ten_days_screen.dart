@@ -12,6 +12,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_line_chart_widg
 import 'package:v3_climatica_app/presentation/shared/widgets/climatica_card_info_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_chart_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/wind_gust_chart_widget.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
@@ -29,8 +30,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   void initState() {
     super.initState();
     fp = locator<ForecastProvider>();
-    // Si querés disparar carga acá (si no se hace al cambiar de tab):
-    // WidgetsBinding.instance.addPostFrameCallback((_) => fp.loadTenDays());
   }
 
   @override
@@ -70,20 +69,18 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
             // Header spacing
             SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
-            // Info card (Ubicación + fechas)
+            // Info card
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
               sliver: SliverToBoxAdapter(
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest,
+                    color: AppColors.cardColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DefaultTextStyle(
-                    style: theme.textTheme.bodyMedium!.copyWith(
-                      color: colorScheme.onSurface,
-                    ),
+                    style: theme.textTheme.bodyMedium!,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -93,14 +90,14 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                           theme: theme,
                           colorScheme: colorScheme,
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenStartDate}:',
                           value: startDate,
                           theme: theme,
                           colorScheme: colorScheme,
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenEndDate}:',
                           value: endDate,
@@ -139,7 +136,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.70,
+                  childAspectRatio: 0.9,
                 ),
               ),
             ),
@@ -167,7 +164,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.70,
+                  childAspectRatio: 0.9,
                 ),
               ),
             ),
@@ -195,7 +192,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.70,
+                  childAspectRatio: 0.9,
                 ),
               ),
             ),
@@ -346,122 +343,172 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   }
 
   //build charts
-
   Widget _buildCharts(ForecastTenDayModel model, AppLocalizations l10n) {
-  final chart = model.charts.precipitationAccumulated;
-  final prob = model.charts.precipitationProbability;
-  final t = model.charts.temperature;
-  final h = model.charts.humidity;
-  final soilT = model.charts.soilTemperature;
-  final soil = model.charts.soilMoisture;
-  final wg = model.charts.windGust;
+    final chart = model.charts.precipitationAccumulated;
+    final prob = model.charts.precipitationProbability;
+    final t = model.charts.temperature;
+    final h = model.charts.humidity;
+    final soilT = model.charts.soilTemperature;
+    final soil = model.charts.soilMoisture;
+    final wg = model.charts.windGust;
 
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      //  Precipitation
-      AppBarChart(
-        title: l10n.forecastScreenCharPrecipitationTitle,
-        unitLabel: l10n.forecastScreenCharPrecipitationUnit,
-        legend: l10n.forecastScreenCharPrecipitationLegend,
-        categories: chart.categories,
-        values: chart.series.first.values,
-        xAxisLabel: l10n.forecastScreenCharPrecipitationLabel,
-      ),
-      const SizedBox(height: AppSpacing.md),
+    final windRose = {
+      'S': l10n.windCardinalS,
+      'SS': l10n.windCardinalSS,
+      'SSE': l10n.windCardinalSSE,
+      'SSO': l10n.windCardinalSSO,
+      'SO': l10n.windCardinalSO,
+      'OSO': l10n.windCardinalOSO,
+      'O': l10n.windCardinalO,
+      'ONO': l10n.windCardinalONO,
+      'NO': l10n.windCardinalNO,
+      'NNO': l10n.windCardinalNNO,
+      'N': l10n.windCardinalN,
+      'NNE': l10n.windCardinalNNE,
+      'NE': l10n.windCardinalNE,
+      'ENE': l10n.windCardinalENE,
+      'E': l10n.windCardinalE,
+      'ESE': l10n.windCardinalESE,
+      'SE': l10n.windCardinalSE,
+    };
 
-      // Probality Precipitation
-      AppLineChart(
-        title: l10n.forecastScreenCharPrecipitationProbabilityTitle,
-        unitLabel: l10n.forecastScreenCharPrecipitationProbabilityUnit,
-        categories: prob.categories,
-        series: [
-          LineSeriesInputModel(
-            name: l10n.forecastScreenCharPrecipitationProbabilityLegend,
-            values: prob.series.first.values,
-          ),
-        ],
-        minYOverride: 0,
-        maxYOverride: 100,
-        showDots: true,
-        lineColors: const [Colors.green],
-      ),
-      const SizedBox(height: AppSpacing.md),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        //  Precipitation
+        AppBarChart(
+          title: l10n.forecastScreenCharPrecipitationTitle,
+          unitLabel: l10n.forecastScreenCharPrecipitationUnit,
+          legend: l10n.forecastScreenCharPrecipitationLegend,
+          categories: chart.categories,
+          values: chart.series.first.values,
+          xAxisLabel: l10n.forecastScreenCharPrecipitationLabel,
+        ),
+        const SizedBox(height: AppSpacing.md),
 
-      // Temp
-      AppLineChart(
-        title: l10n.forecastScreenCharTemperatureTitle,
-        unitLabel: l10n.forecastScreenCharTemperatureUnit,
-        categories: t.categories,
-        series: t.series
-            .map((s) => LineSeriesInputModel(name: s.name, values: s.values))
-            .toList(),
-        showDots: true,
-        lineColors: const [
-          Colors.orange,   // Max
-          Colors.green,    // Mean
-          Colors.blueGrey, // Min
-        ],
-      ),
-      const SizedBox(height: AppSpacing.md),
+        // Probality Precipitation
+        AppLineChart(
+          title: l10n.forecastScreenCharPrecipitationProbabilityTitle,
+          unitLabel: l10n.forecastScreenCharPrecipitationProbabilityUnit,
+          xAxisLabel: l10n.forecastScreenCharPrecipitationProbabilityLabel,
+          categories: prob.categories,
+          series: [
+            LineSeriesInputModel(
+              name: l10n.forecastScreenCharPrecipitationProbabilityLegend,
+              values: prob.series.first.values,
+            ),
+          ],
+          showDots: true,
+          lineColors: const [Colors.green],
+        ),
+        const SizedBox(height: AppSpacing.md),
 
-      // (WIND/GUST)
-      AppWindGustChartWidget(
-        title: l10n.forecastScreenCharWindTitle,
-        unitLabel: l10n.forecastScreenCharWindUnit,
-        yAxisLabel: l10n.forecastScreenCharWindYAxisLabel,
-        categories: wg.categories,
-        wind: wg.wind.map((e) => WindPoint(name: e.name, value: e.value)).toList(),
-        gust: wg.gust.map((e) => WindPoint(name: e.name, value: e.value)).toList(),
-      ),
-      const SizedBox(height: AppSpacing.md),
+        // Temp
+        AppLineChart(
+          title: l10n.forecastScreenCharTemperatureTitle,
+          unitLabel: l10n.forecastScreenCharTemperatureUnit,
+          xAxisLabel: l10n.forecastScreenCharTemperatureLabel,
+          categories: t.categories,
+          series: h.series
+              .map(
+                (s) => LineSeriesInputModel(
+                  name: _translateSeriesName(l10n, s.name),
+                  values: s.values,
+                ),
+              )
+              .toList(),
+          showDots: true,
+          lineColors: const [
+            Colors.orange, // Max
+            Colors.green, // Mean
+            Colors.blueGrey, // Min
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
 
-      // Humidiy
-      AppLineChart(
-        title: l10n.forecastScreenCharRelativeHumidityTitle,
-        unitLabel: l10n.forecastScreenCharRelativeHumidityUnit,
-        categories: h.categories,
-        series: h.series
-            .map((s) => LineSeriesInputModel(name: s.name, values: s.values))
-            .toList(),
-        minYOverride: 0,
-        maxYOverride: 100,
-        showDots: true,
-        lineColors: const [
-          Colors.orange,   // Max
-          Colors.green,    // Mean
-          Colors.blueGrey, // Min
-        ],
-      ),
-      const SizedBox(height: AppSpacing.md),
+        // (WIND/GUST)
+        AppWindGustChartWidget(
+          title: l10n.forecastScreenCharWindTitle,
+          unitLabel: l10n.forecastScreenCharWindUnit,
+          yAxisLabel: l10n.forecastScreenCharWindYAxisLabel,
+          categories: wg.categories,
+          wind: wg.wind
+              .map((e) => WindPoint(name: e.name, value: e.value))
+              .toList(),
+          gust: wg.gust
+              .map((e) => WindPoint(name: e.name, value: e.value))
+              .toList(),
+          gustLegend: l10n.forecastScreenCharWindLegendGust,
+          windLegend: l10n.forecastScreenCharWindLegendWind,
+          windRose: windRose,
+        ),
+        const SizedBox(height: AppSpacing.md),
 
-      // Temp Soil
-      AppLineChart(
-        title: l10n.forecastScreenCharSoilTemperatureTitle,
-        unitLabel: l10n.forecastScreenCharSoilTemperatureUnit,
-        categories: soilT.categories,
-        series: [
-          LineSeriesInputModel(
-            name: l10n.forecastScreenCharSoilTemperatureLegend,
-            values: soilT.series.first.values,
-          ),
-        ],
-        showDots: true,
-        lineColors: const [Colors.blueGrey],
-      ),
-      const SizedBox(height: AppSpacing.md),
+        // Humidiy
+        AppLineChart(
+          title: l10n.forecastScreenCharRelativeHumidityTitle,
+          unitLabel: l10n.forecastScreenCharRelativeHumidityUnit,
+          xAxisLabel: l10n.forecastScreenCharRelativeHumidityLabel,
+          categories: h.categories,
+          series: h.series
+              .map(
+                (s) => LineSeriesInputModel(
+                  name: _translateSeriesName(l10n, s.name),
+                  values: s.values,
+                ),
+              )
+              .toList(),
+          showDots: true,
+          lineColors: const [
+            Colors.orange, // Max
+            Colors.green, // Mean
+            Colors.blueGrey, // Min
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
 
-      // Humidity Soil
-      AppBarChart(
-        title: l10n.forecastScreenCharSoilMoistureTitle,
-        unitLabel: l10n.forecastScreenCharSoilMoistureUnit,
-        legend: l10n.forecastScreenCharSoilMoistureLegend,
-        categories: soil.categories,
-        values: soil.series.first.values,
-        xAxisLabel: l10n.forecastScreenCharSoilMoistureLabel,
-      ),
-    ],
-  );
-}
+        // Temp Soil
+        AppLineChart(
+          title: l10n.forecastScreenCharSoilTemperatureTitle,
+          unitLabel: l10n.forecastScreenCharSoilTemperatureUnit,
+          xAxisLabel: l10n.forecastScreenCharSoilTemperatureLabel,
+          categories: soilT.categories,
+          series: [
+            LineSeriesInputModel(
+              name: l10n.forecastScreenCharSoilTemperatureLegend,
+              values: soilT.series.first.values,
+            ),
+          ],
+          showDots: true,
+          lineColors: const [Colors.blueGrey],
+        ),
+        const SizedBox(height: AppSpacing.md),
 
+        // Humidity Soil
+        AppBarChart(
+          title: l10n.forecastScreenCharSoilMoistureTitle,
+          unitLabel: l10n.forecastScreenCharSoilMoistureUnit,
+          legend: l10n.forecastScreenCharSoilMoistureLegend,
+          categories: soil.categories,
+          values: soil.series.first.values,
+          xAxisLabel: l10n.forecastScreenCharSoilMoistureLabel,
+        ),
+      ],
+    );
+  }
+
+  String _translateSeriesName(AppLocalizations l10n, String raw) {
+    switch (raw.trim().toLowerCase()) {
+      case 'mean':
+        return l10n.forecastScreenSeriesMean;
+      case 'min':
+        return l10n.forecastScreenSeriesMin;
+      case 'max':
+        return l10n.forecastScreenSeriesMax;
+      case 'probability':
+        return l10n.forecastScreenSeriesProbability;
+      default:
+        return raw;
+    }
+  }
 }
