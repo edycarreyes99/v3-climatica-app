@@ -30,8 +30,12 @@ String buildWindSubtitleFromSeries({
     freq[c] = (freq[c] ?? 0) + 1;
   }
 
-  for (final p in wind) addCard(p.name);
-  for (final p in gust) addCard(p.name);
+  for (final p in wind) {
+    addCard(p.name);
+  }
+  for (final p in gust) {
+    addCard(p.name);
+  }
 
   // Ordenar por frecuencia desc
   final sorted = freq.keys.toList()
@@ -51,26 +55,23 @@ String buildWindSubtitleFromSeries({
 }
 
 class AppWindGustChartWidget extends StatefulWidget {
-  final String title;       // "Winds" / "Vientos"
-  final String unitLabel;   // "Kilometers per hour (km/h)"
-  final String yAxisLabel;  // "Decennial dates" / "Fechas de la decena"
+  final String title;  
+  final String unitLabel;
+  final String yAxisLabel;
 
-  final List<String> categories; // ["19","20"...]
-  final List<WindPoint> wind;    // valores + cardinal por día
-  final List<WindPoint> gust;    // valores + cardinal por día
+  final List<String> categories;
+  final List<WindPoint> wind;
+  final List<WindPoint> gust;
 
-  /// ✅ Nuevo: diccionario cardinal -> descripción
-  /// Ej: {"SSO":"Sur suroeste", "S":"Sur", ...}
   final Map<String, String> windRose;
 
-  /// ✅ Nuevo: cuántos elementos mostrar en el subtítulo
   final int subtitleMaxItems;
 
   final Color gustColor;
   final Color windColor;
 
-  final String gustLegend; // "Gust" / "Ráfaga"
-  final String windLegend; // "Wind" / "Viento"
+  final String gustLegend; // "Gust" 
+  final String windLegend; // "Wind"
 
   const AppWindGustChartWidget({
     super.key,
@@ -107,9 +108,7 @@ class _AppWindGustChartWidgetState extends State<AppWindGustChartWidget> {
     final cats = widget.categories.take(len).toList();
     final wind = widget.wind.take(len).toList();
     final gust = widget.gust.take(len).toList();
-
-    final nothingSelected = !showWind && !showGust;
-
+    
     final subtitle = buildWindSubtitleFromSeries(
       wind: showWind ? wind : const [],
       gust: showGust ? gust : const [],
