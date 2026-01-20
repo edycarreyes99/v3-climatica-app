@@ -36,7 +36,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final String location = fp.departmentModel != null
         ? fp.departmentModel!.name
@@ -88,21 +87,18 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                           label: '${l10n.forecastScreenLocation}:',
                           value: location,
                           theme: theme,
-                          colorScheme: colorScheme,
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenStartDate}:',
                           value: startDate,
                           theme: theme,
-                          colorScheme: colorScheme,
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenEndDate}:',
                           value: endDate,
                           theme: theme,
-                          colorScheme: colorScheme,
                         ),
                       ],
                     ),
@@ -231,18 +227,18 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
     required String label,
     required String value,
     required ThemeData theme,
-    required ColorScheme colorScheme,
   }) {
-    return RichText(
-      text: TextSpan(
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onSurface,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$label ',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        children: [
-          TextSpan(text: '$label ', style: theme.textTheme.bodyMedium),
-          TextSpan(text: value, style: theme.textTheme.bodyMedium),
-        ],
-      ),
+        Text(value, style: theme.textTheme.bodyMedium),
+      ],
     );
   }
 
