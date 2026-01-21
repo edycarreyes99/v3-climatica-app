@@ -110,26 +110,26 @@ class ForecastService extends ChangeNotifier {
       return ForecastThreeMonthModel(
         rain: RainThreeMonthModel(
           accumulated: response.data.rain.accumulated,
-          minPerMonth: response.data.rain.minPerMonth,
-          maxPerMonth: response.data.rain.maxPerMonth,
+          minPerMonth: response.data.rain.min,
+          maxPerMonth: response.data.rain.max,
         ),
 
         temperature: TemperatureThreeMonthModel(
           mean: response.data.temperature.mean,
           min: response.data.temperature.min,
           max: response.data.temperature.max,
-          soilMean: response.data.temperature.soilMean,
-          soilMin: response.data.temperature.soilMin,
-          soilMax: response.data.temperature.soilMax,
+          soilMean: response.data.temperature.soil.mean,
+          soilMin: response.data.temperature.soil.min,
+          soilMax: response.data.temperature.soil.max,
         ),
 
         humidity: HumidityThreeMonthModel(
           mean: response.data.humidity.mean,
           min: response.data.humidity.min,
           max: response.data.humidity.max,
-          soilMean: response.data.humidity.soilMean,
-          soilMin: response.data.humidity.soilMin,
-          soilMax: response.data.humidity.soilMax,
+          soilMean: response.data.humidity.soil.mean,
+          soilMin: response.data.humidity.soil.min,
+          soilMax: response.data.humidity.soil.max,
         ),
 
         charts: ForecastThreeMonthChartsModel(
@@ -140,14 +140,14 @@ class ForecastService extends ChangeNotifier {
                 .toList(),
           ),
           temperature: CategoryChartModel(
-            categories: response.data.charts.temperature.categories,
-            series: response.data.charts.temperature.series
+            categories: response.data.charts.meanTemperature.categories,
+            series: response.data.charts.meanTemperature.series
                 .map((s) => ChartSeriesModel(name: s.name, values: s.values))
                 .toList(),
           ),
           soilTemperature: CategoryChartModel(
-            categories: response.data.charts.soilTemperature.categories,
-            series: response.data.charts.soilTemperature.series
+            categories: response.data.charts.surfaceTemperature.categories,
+            series: response.data.charts.surfaceTemperature.series
                 .map((s) => ChartSeriesModel(name: s.name, values: s.values))
                 .toList(),
           ),

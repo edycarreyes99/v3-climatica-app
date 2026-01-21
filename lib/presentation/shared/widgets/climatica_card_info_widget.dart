@@ -55,7 +55,7 @@ class ClimateInfoCardWidget extends StatelessWidget {
             Text(
               item.subTitle!,
               textAlign: TextAlign.center,
-              style: text.bodySmall,
+              style: text.bodyMedium,
             ),
         ],
       ),

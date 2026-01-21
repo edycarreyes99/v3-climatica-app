@@ -1,3 +1,4 @@
+import 'package:v3_climatica_app/data/api/dtos/forecast/forecast_ten_day_response.dart';
 class ForecastThreeMonthResponse {
   final bool success;
   final ForecastThreeMonthDataResponse data;
@@ -11,72 +12,92 @@ class ForecastThreeMonthResponse {
 
   factory ForecastThreeMonthResponse.fromJson(Map<String, dynamic> json) =>
       ForecastThreeMonthResponse(
-        success: json['success'],
-        data: ForecastThreeMonthDataResponse.fromJson(json['data']),
+        success: json['success'] ?? false,
+        data: ForecastThreeMonthDataResponse.fromJson(json['data'] ?? {}),
         errorCode: json['errorCode'],
       );
-
-  Map<String, dynamic> toJson() => {
-        'success': success,
-        'data': data.toJson(),
-        'errorCode': errorCode,
-      };
 }
 
 class ForecastThreeMonthDataResponse {
   final RainThreeMonthResponse rain;
   final TemperatureThreeMonthResponse temperature;
   final HumidityThreeMonthResponse humidity;
-
   final ForecastThreeMonthChartsResponse charts;
-
-
 
   ForecastThreeMonthDataResponse({
     required this.rain,
     required this.temperature,
     required this.humidity,
-    required this.charts
+    required this.charts,
   });
 
   factory ForecastThreeMonthDataResponse.fromJson(Map<String, dynamic> json) =>
       ForecastThreeMonthDataResponse(
-        rain: RainThreeMonthResponse.fromJson(json['rain']),
-        temperature: TemperatureThreeMonthResponse.fromJson(json['temperature']),
-        humidity: HumidityThreeMonthResponse.fromJson(json['humidity']),
-        charts: ForecastThreeMonthChartsResponse.fromJson(json['charts'])
+        rain: RainThreeMonthResponse.fromJson(json['rain'] ?? {}),
+        temperature:
+            TemperatureThreeMonthResponse.fromJson(json['temperature'] ?? {}),
+        humidity:
+            HumidityThreeMonthResponse.fromJson(json['humidity'] ?? {}),
+        charts:
+            ForecastThreeMonthChartsResponse.fromJson(json['charts'] ?? {}),
+      );
+}
+
+
+class ForecastThreeMonthChartsResponse {
+  final CategoryChartResponse precipitation;
+  final CategoryChartResponse meanTemperature;
+  final CategoryChartResponse surfaceTemperature;
+  final CategoryChartResponse soilMoisture;
+
+  ForecastThreeMonthChartsResponse({
+    required this.precipitation,
+    required this.meanTemperature,
+    required this.surfaceTemperature,
+    required this.soilMoisture,
+  });
+
+  factory ForecastThreeMonthChartsResponse.fromJson(Map<String, dynamic> json) =>
+      ForecastThreeMonthChartsResponse(
+        precipitation: CategoryChartResponse.fromJson(json['precipitation']),
+        meanTemperature: CategoryChartResponse.fromJson(json['meanTemperature']),
+        surfaceTemperature:
+            CategoryChartResponse.fromJson(json['surfaceTemperature']),
+        soilMoisture: CategoryChartResponse.fromJson(json['soilMoisture']),
       );
 
   Map<String, dynamic> toJson() => {
-        'rain': rain.toJson(),
-        'temperature': temperature.toJson(),
-        'humidity': humidity.toJson(),
-        'charts': charts.toJson(),
+        'precipitation': precipitation.toJson(),
+        'meanTemperature': meanTemperature.toJson(),
+        'surfaceTemperature': surfaceTemperature.toJson(),
+        'soilMoisture': soilMoisture.toJson(),
       };
 }
 
-class RainThreeMonthResponse {
-  final num accumulated;
-  final num minPerMonth;
-  final num maxPerMonth;
 
-  RainThreeMonthResponse({
-    required this.accumulated,
-    required this.minPerMonth,
-    required this.maxPerMonth,
+class TemperatureSoilThreeMonthResponse {
+  final num mean;
+  final num min;
+  final num max;
+
+  TemperatureSoilThreeMonthResponse({
+    required this.mean,
+    required this.min,
+    required this.max,
   });
 
-  factory RainThreeMonthResponse.fromJson(Map<String, dynamic> json) =>
-      RainThreeMonthResponse(
-        accumulated: json['accumulated'],
-        minPerMonth: json['minPerMonth'],
-        maxPerMonth: json['maxPerMonth'],
+  factory TemperatureSoilThreeMonthResponse.fromJson(
+          Map<String, dynamic> json) =>
+      TemperatureSoilThreeMonthResponse(
+        mean: json['mean'],
+        min: json['min'],
+        max: json['max'],
       );
 
   Map<String, dynamic> toJson() => {
-        'accumulated': accumulated,
-        'minPerMonth': minPerMonth,
-        'maxPerMonth': maxPerMonth,
+        'mean': mean,
+        'min': min,
+        'max': max,
       };
 }
 
@@ -84,18 +105,13 @@ class TemperatureThreeMonthResponse {
   final num mean;
   final num min;
   final num max;
-
-  final num soilMean;
-  final num soilMin;
-  final num soilMax;
+  final TemperatureSoilThreeMonthResponse soil;
 
   TemperatureThreeMonthResponse({
     required this.mean,
     required this.min,
     required this.max,
-    required this.soilMean,
-    required this.soilMin,
-    required this.soilMax,
+    required this.soil,
   });
 
   factory TemperatureThreeMonthResponse.fromJson(Map<String, dynamic> json) =>
@@ -103,18 +119,64 @@ class TemperatureThreeMonthResponse {
         mean: json['mean'],
         min: json['min'],
         max: json['max'],
-        soilMean: json['soilMean'],
-        soilMin: json['soilMin'],
-        soilMax: json['soilMax'],
+        soil: TemperatureSoilThreeMonthResponse.fromJson(json['soil']),
       );
 
   Map<String, dynamic> toJson() => {
         'mean': mean,
         'min': min,
         'max': max,
-        'soilMean': soilMean,
-        'soilMin': soilMin,
-        'soilMax': soilMax,
+        'soil': soil.toJson(),
+      };
+}
+
+class RainThreeMonthResponse {
+  final num accumulated;
+  final num min;
+  final num max;
+
+  RainThreeMonthResponse({
+    required this.accumulated,
+    required this.min,
+    required this.max,
+  });
+
+  factory RainThreeMonthResponse.fromJson(Map<String, dynamic> json) =>
+      RainThreeMonthResponse(
+        accumulated: json['accumulated'],
+        min: json['min'],
+        max: json['max'],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'accumulated': accumulated,
+        'min': min,
+        'max': max,
+      };
+}
+
+class HumiditySoilThreeMonthResponse {
+  final num mean;
+  final num min;
+  final num max;
+
+  HumiditySoilThreeMonthResponse({
+    required this.mean,
+    required this.min,
+    required this.max,
+  });
+
+  factory HumiditySoilThreeMonthResponse.fromJson(Map<String, dynamic> json) =>
+      HumiditySoilThreeMonthResponse(
+        mean: json['mean'],
+        min: json['min'],
+        max: json['max'],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'mean': mean,
+        'min': min,
+        'max': max,
       };
 }
 
@@ -122,18 +184,13 @@ class HumidityThreeMonthResponse {
   final num mean;
   final num min;
   final num max;
-
-  final num soilMean;
-  final num soilMin;
-  final num soilMax;
+  final HumiditySoilThreeMonthResponse soil;
 
   HumidityThreeMonthResponse({
     required this.mean,
     required this.min,
     required this.max,
-    required this.soilMean,
-    required this.soilMin,
-    required this.soilMax,
+    required this.soil,
   });
 
   factory HumidityThreeMonthResponse.fromJson(Map<String, dynamic> json) =>
@@ -141,82 +198,13 @@ class HumidityThreeMonthResponse {
         mean: json['mean'],
         min: json['min'],
         max: json['max'],
-        soilMean: json['soilMean'],
-        soilMin: json['soilMin'],
-        soilMax: json['soilMax'],
+        soil: HumiditySoilThreeMonthResponse.fromJson(json['soil']),
       );
 
   Map<String, dynamic> toJson() => {
         'mean': mean,
         'min': min,
         'max': max,
-        'soilMean': soilMean,
-        'soilMin': soilMin,
-        'soilMax': soilMax,
-      };
-}
-
-class ChartSeriesResponse {
-  final String name;
-  final List<num> values;
-
-  ChartSeriesResponse({required this.name, required this.values});
-
-  factory ChartSeriesResponse.fromJson(Map<String, dynamic> json) =>
-      ChartSeriesResponse(
-        name: json['name'],
-        values: List<num>.from(json['values']),
-      );
-
-  Map<String, dynamic> toJson() => {'name': name, 'values': values};
-}
-
-class CategoryChartResponse {
-  final List<String> categories;
-  final List<ChartSeriesResponse> series;
-
-  CategoryChartResponse({required this.categories, required this.series});
-
-  factory CategoryChartResponse.fromJson(Map<String, dynamic> json) =>
-      CategoryChartResponse(
-        categories: List<String>.from(json['categories']),
-        series: (json['series'] as List)
-            .map((e) => ChartSeriesResponse.fromJson(e))
-            .toList(),
-      );
-
-  Map<String, dynamic> toJson() => {
-        'categories': categories,
-        'series': series.map((e) => e.toJson()).toList(),
-      };
-}
-
-class ForecastThreeMonthChartsResponse {
-  
-  final CategoryChartResponse precipitation;
-  final CategoryChartResponse temperature;
-  final CategoryChartResponse soilTemperature;
-  final CategoryChartResponse soilMoisture;
-
-  ForecastThreeMonthChartsResponse({
-    required this.precipitation,
-    required this.temperature,
-    required this.soilTemperature,
-    required this.soilMoisture,
-  });
-
-  factory ForecastThreeMonthChartsResponse.fromJson(Map<String, dynamic> json) =>
-      ForecastThreeMonthChartsResponse(
-        precipitation: CategoryChartResponse.fromJson(json['precipitation']),
-        temperature: CategoryChartResponse.fromJson(json['temperature']),
-        soilTemperature: CategoryChartResponse.fromJson(json['soilTemperature']),
-        soilMoisture: CategoryChartResponse.fromJson(json['soilMoisture']),
-      );
-
-  Map<String, dynamic> toJson() => {
-        'precipitation': precipitation.toJson(),
-        'temperature': temperature.toJson(),
-        'soilTemperature': soilTemperature.toJson(),
-        'soilMoisture': soilMoisture.toJson(),
+        'soil': soil.toJson(),
       };
 }

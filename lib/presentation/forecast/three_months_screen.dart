@@ -32,6 +32,39 @@ class ThreeMonthsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
+    final monthFull = <String>[
+      l10n.monthJanuary,
+      l10n.monthFebruary,
+      l10n.monthMarch,
+      l10n.monthApril,
+      l10n.monthMay,
+      l10n.monthJune,
+      l10n.monthJuly,
+      l10n.monthAugust,
+      l10n.monthSeptember,
+      l10n.monthOctober,
+      l10n.monthNovember,
+      l10n.monthDecember,
+    ];
+
+    final monthShort = <String>[
+      l10n.monthJan,
+      l10n.monthFeb,
+      l10n.monthMar,
+      l10n.monthApr,
+      l10n.monthMayShort,
+      l10n.monthJun,
+      l10n.monthJul,
+      l10n.monthAug,
+      l10n.monthSep,
+      l10n.monthOct,
+      l10n.monthNov,
+      l10n.monthDec,
+    ];
+
+    int addMonths(int month1to12, int offset) =>
+        ((month1to12 - 1 + offset) % 12) + 1;
+
     return AnimatedBuilder(
       animation: fp,
       builder: (_, __) {
@@ -41,31 +74,68 @@ class ThreeMonthsScreen extends StatelessWidget {
         if (fp.threeMonthsError != null) {
           return Center(child: Text('${fp.threeMonthsError}'));
         }
+
         final model = fp.forecastThreeMonthModel;
         if (model == null) {
           return const SizedBox.shrink();
         }
 
-        final location = fp.departmentModel != null
-            ? fp.departmentModel!.name
-            : "";
-
         final now = DateTime.now();
         final start = DateTime(now.year, now.month, 1);
-        final end = DateTime(now.year, now.month + 3, 0); 
+        final end = DateTime(now.year, now.month + 3, 0);
 
         final startDate = DateHelper().formatDate(start);
         final endDate = DateHelper().formatDate(end);
+
+        // --- Analyzed period (Month1, Month2, Month3) ---
+        final m1 = addMonths(now.month, 0);
+        final m2 = addMonths(now.month, 1);
+        final m3 = addMonths(now.month, 2);
+
+        final analyzedPeriod =
+            '${monthFull[m1 - 1]}, ${monthFull[m2 - 1]}, ${monthFull[m3 - 1]}';
+
+        // --- Localize decennial categories (e.g. "1\nJan") using your i18n ---
+        List<String> localizeDecennialCategories(List<String> categories) {
+          return List.generate(categories.length, (i) {
+            final raw = categories[i]; // e.g. "1\nJan"
+            final parts = raw.split('\n');
+            final decennial = parts.isNotEmpty ? parts[0] : raw;
+
+            // 0..2 -> monthOffset 0, 3..5 -> 1, 6..8 -> 2
+            final monthOffset = i ~/ 3;
+            final monthNum = addMonths(now.month, monthOffset);
+            final short = monthShort[monthNum - 1];
+
+            return '$decennial\n$short';
+          });
+        }
 
         final rainCards = _buildRainCards(model, l10n);
         final tempCards = _buildTempCards(model, l10n);
         final humidityCards = _buildHumidityCards(model, l10n);
 
+        // NOTE: these property names assume your domain model already matches the API:
+        // charts: precipitation, meanTemperature, surfaceTemperature, soilMoisture
+        // If your domain model still uses old names, rename there accordingly.
+        final pCats = localizeDecennialCategories(
+          model.charts.precipitation.categories,
+        );
+        final tCats = localizeDecennialCategories(
+          model.charts.temperature.categories,
+        );
+        final stCats = localizeDecennialCategories(
+          model.charts.soilTemperature.categories,
+        );
+        final smCats = localizeDecennialCategories(
+          model.charts.soilMoisture.categories,
+        );
+
         return CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
-            // Info Card (same style as TenDays)
+            // Info Card
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
               sliver: SliverToBoxAdapter(
@@ -81,8 +151,8 @@ class ThreeMonthsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _infoRow(
-                          label: '${l10n.forecastScreenLocation}:',
-                          value: location,
+                          label: '${l10n.forecastScreenAnalyzedPeriod}:',
+                          value: analyzedPeriod,
                           theme: theme,
                         ),
                         const SizedBox(height: AppSpacing.xxs),
@@ -104,7 +174,7 @@ class ThreeMonthsScreen extends StatelessWidget {
               ),
             ),
 
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
 
             // --- RAIN ---
             SliverPadding(
@@ -129,7 +199,7 @@ class ThreeMonthsScreen extends StatelessWidget {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.9,
+                  childAspectRatio: 0.8,
                 ),
               ),
             ),
@@ -157,7 +227,7 @@ class ThreeMonthsScreen extends StatelessWidget {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.9,
+                  childAspectRatio: 0.8,
                 ),
               ),
             ),
@@ -185,20 +255,29 @@ class ThreeMonthsScreen extends StatelessWidget {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.9,
+                  childAspectRatio: 0.8,
                 ),
               ),
             ),
 
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
             // --- CHARTS ---
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
-              sliver: SliverToBoxAdapter(child: _buildCharts(model, l10n)),
+              sliver: SliverToBoxAdapter(
+                child: _buildCharts(
+                  model,
+                  l10n,
+                  precipitationCategories: pCats,
+                  temperatureCategories: tCats,
+                  soilTemperatureCategories: stCats,
+                  soilMoistureCategories: smCats,
+                ),
+              ),
             ),
 
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
           ],
         );
       },
@@ -220,7 +299,7 @@ class ThreeMonthsScreen extends StatelessWidget {
     );
   }
 
-  Widget _infoRow({
+  static Widget _infoRow({
     required String label,
     required String value,
     required ThemeData theme,
@@ -234,7 +313,7 @@ class ThreeMonthsScreen extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        Text(value, style: theme.textTheme.bodyMedium),
+        Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
       ],
     );
   }
@@ -243,6 +322,7 @@ class ThreeMonthsScreen extends StatelessWidget {
     ForecastThreeMonthModel model,
     AppLocalizations l10n,
   ) {
+    // NOTE: update these fields to match your domain model (min/max vs minPerMonth/maxPerMonth)
     return [
       ClimateCardModel(
         title: l10n.forecastScreenAccumulatedPrecipitation,
@@ -338,7 +418,14 @@ class ThreeMonthsScreen extends StatelessWidget {
     ];
   }
 
-  Widget _buildCharts(ForecastThreeMonthModel model, AppLocalizations l10n) {
+  Widget _buildCharts(
+    ForecastThreeMonthModel model,
+    AppLocalizations l10n, {
+    required List<String> precipitationCategories,
+    required List<String> temperatureCategories,
+    required List<String> soilTemperatureCategories,
+    required List<String> soilMoistureCategories,
+  }) {
     final p = model.charts.precipitation;
     final t = model.charts.temperature;
     final soilT = model.charts.soilTemperature;
@@ -348,54 +435,68 @@ class ThreeMonthsScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Precipitation (BAR)
-        AppBarChart(
-          title: l10n.forecastScreenCharPrecipitationTitle,
-          unitLabel: l10n.forecastScreenCharPrecipitationUnit,
-          legend: l10n.forecastScreenCharPrecipitationLegend,
-          categories: p.categories,
-          values: p.series.first.values,
-          xAxisLabel: l10n.forecastScreenCharPrecipitationLabel,
+        SizedBox(
+          height: 330,
+          child: AppBarChart(
+            title: l10n.forecastScreenCharPrecipitationTitle,
+            unitLabel: l10n.forecastScreenCharPrecipitationUnit,
+            legend: l10n.forecastScreenCharPrecipitationLegend,
+            categories: precipitationCategories,
+            values: p.series.first.values,
+            xAxisLabel: l10n.forecastScreenCharPrecipitationLabel,
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
 
         // Temperature (LINE)
-        AppLineChart(
-          title: l10n.forecastScreenCharTemperatureTitle,
-          unitLabel: l10n.forecastScreenCharTemperatureUnit,
-          xAxisLabel: l10n.forecastScreenCharTemperatureLabel,
-          categories: t.categories,
-          series: t.series
-              .map((s) => LineSeriesInputModel(name: s.name, values: s.values))
-              .toList(),
-          showDots: true,
-          lineColors: const [
-            Colors.green, // if only 1 series, this is used
-          ],
+        SizedBox(
+          height: 330,
+          child: AppLineChart(
+            title: l10n.forecastScreenCharTemperatureTitle,
+            unitLabel: l10n.forecastScreenCharTemperatureUnit,
+            xAxisLabel: l10n.forecastScreenCharTemperatureLabel,
+            categories: temperatureCategories,
+            series: t.series
+                .map(
+                  (s) => LineSeriesInputModel(name: s.name, values: s.values),
+                )
+                .toList(),
+            showDots: true,
+            lineColors: const [Colors.green],
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
 
         // Soil Temperature (LINE)
-        AppLineChart(
-          title: l10n.forecastScreenCharSoilTemperatureTitle,
-          unitLabel: l10n.forecastScreenCharSoilTemperatureUnit,
-          xAxisLabel: l10n.forecastScreenCharSoilTemperatureLabel,
-          categories: soilT.categories,
-          series: soilT.series
-              .map((s) => LineSeriesInputModel(name: s.name, values: s.values))
-              .toList(),
-          showDots: true,
-          lineColors: const [Colors.blueGrey],
+        SizedBox(
+          height: 330,
+          child: AppLineChart(
+            title: l10n.forecastScreenCharSoilTemperatureTitle,
+            unitLabel: l10n.forecastScreenCharSoilTemperatureUnit,
+            xAxisLabel: l10n.forecastScreenCharSoilTemperatureLabel,
+            categories: soilTemperatureCategories,
+            series: soilT.series
+                .map(
+                  (s) => LineSeriesInputModel(name: s.name, values: s.values),
+                )
+                .toList(),
+            showDots: true,
+            lineColors: const [Colors.blueGrey],
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
 
         // Soil Moisture (BAR)
-        AppBarChart(
-          title: l10n.forecastScreenCharSoilMoistureTitle,
-          unitLabel: l10n.forecastScreenCharSoilMoistureUnit,
-          legend: l10n.forecastScreenCharSoilMoistureLegend,
-          categories: soilM.categories,
-          values: soilM.series.first.values,
-          xAxisLabel: l10n.forecastScreenCharSoilMoistureLabel,
+        SizedBox(
+          height: 330,
+          child: AppBarChart(
+            title: l10n.forecastScreenCharSoilMoistureTitle,
+            unitLabel: l10n.forecastScreenCharSoilMoistureUnit,
+            legend: l10n.forecastScreenCharSoilMoistureLegend,
+            categories: soilMoistureCategories,
+            values: soilM.series.first.values,
+            xAxisLabel: l10n.forecastScreenCharSoilMoistureLabel,
+          ),
         ),
       ],
     );
