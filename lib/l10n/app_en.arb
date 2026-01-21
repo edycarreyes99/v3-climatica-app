@@ -198,6 +198,8 @@
   "forecastScreenAverageTemperature": "Average temperature",
   "forecastScreenAvgDewPoint": "Average dew point temperature",
   "forecastScreenAvgSoilTemperature": "Average soil temperature",
+  "forecastScreenMinSoilTemperature": "Minimum soil temperature",
+  "forecastScreenMaxSoilTemperature": "Maximum soil temperature",
   "forecastScreenDegreesCentigrade": "Degrees centigrade",
 
   "forecastScreenTenScreenRain": "Rain",
@@ -213,6 +215,8 @@
   "forecastScreenMinRelativeHumidity": "Minimum relative humidity",
   "forecastScreenMaxRelativeHumidity": "Maximum relative humidity",
   "forecastScreenAvgSoilHumidity": "Average soil humidity",
+  "forecastScreenMinSoilHumidity": "Minimum soil humidity",
+  "forecastScreenMaxSoilHumidity": "Maximum soil humidity",
 
   "forecastScreenPrecipitationProbability": "Precipitation probability",
   "forecastScreenRelativeHumidity": "Relative humidity",

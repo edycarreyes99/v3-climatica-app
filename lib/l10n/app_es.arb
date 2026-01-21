@@ -197,6 +197,8 @@
   "forecastScreenAverageTemperature": "Temperatura media",
   "forecastScreenAvgDewPoint": "Temperatura punto de rocío promedio",
   "forecastScreenAvgSoilTemperature": "Temperatura de suelo promedio",
+  "forecastScreenMinSoilTemperature": "Temperatura de suelo mínima",
+  "forecastScreenMaxSoilTemperature": "Temperatura de suelo máxima",
   "forecastScreenDegreesCentigrade": "Grados centígrados",
 
   "forecastScreenTenScreenRain": "Lluvia",
@@ -212,6 +214,8 @@
   "forecastScreenMinRelativeHumidity": "Humedad relativa mínima",
   "forecastScreenMaxRelativeHumidity": "Humedad relativa máxima",
   "forecastScreenAvgSoilHumidity": "Humedad de suelo promedio",
+  "forecastScreenMinSoilHumidity": "Humedad de suelo mínima",
+  "forecastScreenMaxSoilHumidity": "Humedad de suelo máxima",
 
   "forecastScreenPrecipitationProbability": "Probabilidad de precipitación",
   "forecastScreenRelativeHumidity": "Humedad relativa",
