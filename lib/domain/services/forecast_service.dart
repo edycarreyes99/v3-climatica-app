@@ -108,10 +108,6 @@ class ForecastService extends ChangeNotifier {
           await forecastController.getFarmThreeMonth(farmId);
 
       return ForecastThreeMonthModel(
-        year: response.data.year,
-        startMonth: response.data.startMonth,
-        endMonth: response.data.endMonth,
-
         rain: RainThreeMonthModel(
           accumulated: response.data.rain.accumulated,
           minPerMonth: response.data.rain.minPerMonth,

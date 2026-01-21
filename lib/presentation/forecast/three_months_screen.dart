@@ -50,12 +50,12 @@ class ThreeMonthsScreen extends StatelessWidget {
             ? fp.departmentModel!.name
             : "";
 
-        // Period start/end from year + startMonth/endMonth
-        final startDateTime = DateTime(model.year, model.startMonth, 1);
-        final endDateTime = DateTime(model.year, model.endMonth + 1, 0);
+        final now = DateTime.now();
+        final start = DateTime(now.year, now.month, 1);
+        final end = DateTime(now.year, now.month + 3, 0); 
 
-        final startDate = DateHelper().formatDate(startDateTime);
-        final endDate = DateHelper().formatDate(endDateTime);
+        final startDate = DateHelper().formatDate(start);
+        final endDate = DateHelper().formatDate(end);
 
         final rainCards = _buildRainCards(model, l10n);
         final tempCards = _buildTempCards(model, l10n);

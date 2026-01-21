@@ -28,22 +28,15 @@ class ForecastThreeMonthDataResponse {
   final TemperatureThreeMonthResponse temperature;
   final HumidityThreeMonthResponse humidity;
 
-  /// Used by the charts section
   final ForecastThreeMonthChartsResponse charts;
 
-  /// Optional but useful for the “Period analyzed / start / end” card
-  final int year;
-  final int startMonth;
-  final int endMonth;
+
 
   ForecastThreeMonthDataResponse({
     required this.rain,
     required this.temperature,
     required this.humidity,
-    required this.charts,
-    required this.year,
-    required this.startMonth,
-    required this.endMonth,
+    required this.charts
   });
 
   factory ForecastThreeMonthDataResponse.fromJson(Map<String, dynamic> json) =>
@@ -51,10 +44,7 @@ class ForecastThreeMonthDataResponse {
         rain: RainThreeMonthResponse.fromJson(json['rain']),
         temperature: TemperatureThreeMonthResponse.fromJson(json['temperature']),
         humidity: HumidityThreeMonthResponse.fromJson(json['humidity']),
-        charts: ForecastThreeMonthChartsResponse.fromJson(json['charts']),
-        year: json['year'],
-        startMonth: json['startMonth'],
-        endMonth: json['endMonth'],
+        charts: ForecastThreeMonthChartsResponse.fromJson(json['charts'])
       );
 
   Map<String, dynamic> toJson() => {
@@ -62,9 +52,6 @@ class ForecastThreeMonthDataResponse {
         'temperature': temperature.toJson(),
         'humidity': humidity.toJson(),
         'charts': charts.toJson(),
-        'year': year,
-        'startMonth': startMonth,
-        'endMonth': endMonth,
       };
 }
 
@@ -169,7 +156,6 @@ class HumidityThreeMonthResponse {
       };
 }
 
-/// Same structure you already use
 class ChartSeriesResponse {
   final String name;
   final List<num> values;
@@ -206,16 +192,10 @@ class CategoryChartResponse {
 }
 
 class ForecastThreeMonthChartsResponse {
-  /// Bar chart
+  
   final CategoryChartResponse precipitation;
-
-  /// Line chart (use series like mean/min/max or just mean)
   final CategoryChartResponse temperature;
-
-  /// Line chart
   final CategoryChartResponse soilTemperature;
-
-  /// Bar chart (YES, this is the “soilMoisture” you saw in your screenshots)
   final CategoryChartResponse soilMoisture;
 
   ForecastThreeMonthChartsResponse({

@@ -6,18 +6,11 @@ class ForecastThreeMonthModel {
   final HumidityThreeMonthModel humidity;
   final ForecastThreeMonthChartsModel charts;
 
-  final int year;
-  final int startMonth;
-  final int endMonth;
-
   ForecastThreeMonthModel({
     required this.rain,
     required this.temperature,
     required this.humidity,
-    required this.charts,
-    required this.year,
-    required this.startMonth,
-    required this.endMonth,
+    required this.charts
   });
 }
 
