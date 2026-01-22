@@ -34,7 +34,7 @@ class ForecastProvider extends ChangeNotifier {
   ForecastThreeMonthModel? forecastThreeMonthModel;
   bool threeMonthsLoading = false;
   Object? threeMonthsError;
-
+  
   /// Call this when entering a farm.
   Future<void> enterFarm(FarmModel farm, {bool force = false}) async {
     final farmChanged = farm != _farm;

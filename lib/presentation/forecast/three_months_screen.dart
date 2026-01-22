@@ -79,6 +79,7 @@ class ThreeMonthsScreen extends StatelessWidget {
         if (model == null) {
           return const SizedBox.shrink();
         }
+        
 
         final now = DateTime.now();
         final start = DateTime(now.year, now.month, 1);
@@ -115,9 +116,6 @@ class ThreeMonthsScreen extends StatelessWidget {
         final tempCards = _buildTempCards(model, l10n);
         final humidityCards = _buildHumidityCards(model, l10n);
 
-        // NOTE: these property names assume your domain model already matches the API:
-        // charts: precipitation, meanTemperature, surfaceTemperature, soilMoisture
-        // If your domain model still uses old names, rename there accordingly.
         final pCats = localizeDecennialCategories(
           model.charts.precipitation.categories,
         );
@@ -322,7 +320,7 @@ class ThreeMonthsScreen extends StatelessWidget {
     ForecastThreeMonthModel model,
     AppLocalizations l10n,
   ) {
-    // NOTE: update these fields to match your domain model (min/max vs minPerMonth/maxPerMonth)
+
     return [
       ClimateCardModel(
         title: l10n.forecastScreenAccumulatedPrecipitation,
