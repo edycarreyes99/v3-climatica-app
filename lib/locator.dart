@@ -533,9 +533,6 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MeteoblueService>(
     () => MeteoblueService(meteoblueController: locator()),
   );
-  locator.registerLazySingleton<ForecastService>(
-    () => ForecastService(forecastController: locator()),
-  );
 
   locator.registerLazySingleton<GenderService>(() => GenderService(genderRepository: locator()));
 
@@ -570,6 +567,9 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<LivestockCharacteristicTypeService>(() =>
       LivestockCharacteristicTypeService(livestockCharacteristicTypeRepository: locator())
+  );
+  locator.registerLazySingleton<ForecastService>(
+    () => ForecastService(forecastController: locator()),
   );
 
   // ******************************************************************
