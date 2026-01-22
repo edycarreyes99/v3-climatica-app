@@ -38,5 +38,10 @@ class AppSvg {
   static const rain = 'assets/svg/rain.svg';
   static const waterDrop = 'assets/svg/water_drop.svg';
   static const wind = 'assets/svg/wind.svg';
-  
+  static const climate = 'assets/svg/climate.svg';
+  static const female = 'assets/svg/female.svg';
+  static const male = 'assets/svg/male.svg';
+  static const meat = 'assets/svg/meat.svg';
+  static const milk = 'assets/svg/milk.svg';
+
 }

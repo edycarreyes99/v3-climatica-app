@@ -11,8 +11,13 @@ import 'package:v3_climatica_app/domain/models/crop_disease_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_crop_file_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_crop_model.dart';
+import 'package:v3_climatica_app/domain/models/disease_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_crop_model.dart';
+import 'package:v3_climatica_app/domain/models/gender_model.dart';
+import 'package:v3_climatica_app/domain/models/livestock_characteristic_type_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
+import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
+import 'package:v3_climatica_app/domain/models/parasite_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_file_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_model.dart';
@@ -21,9 +26,14 @@ import 'package:v3_climatica_app/domain/services/crop_disease_crop_service.dart'
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/gender_service.dart';
+import 'package:v3_climatica_app/domain/services/livestock_characteristic_type_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
+import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_file_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_service.dart';
@@ -88,11 +98,21 @@ class LibraryProvider extends ChangeNotifier {
   final _userDiseaseFavoriteService = locator<UserDiseaseCropFavoriteService>();
   final _farmCropService = locator<FarmCropService>();
   final mainProvider = locator<MainProvider>();
+  final _measurementUnitsService = locator<MeasurementUnitService>();
+  final _genderService = locator<GenderService>();
+  final _parasiteLivestockService = locator<ParasiteLivestockService>();
+  final _diseaseLivestockService = locator<DiseaseLivestockService>();
+  final _livestockCharacteristicTypeService = locator<LivestockCharacteristicTypeService>();
 
   // Data Lists
   List<PurposeModel> _purposes = [];
+  List<MeasurementUnitModel> _measurementUnits = [];
+  List<GenderModel> _genders = [];
   List<LivestockModel> _allLivestock = [];
+  List<ParasiteLivestockModel> _parasiteLivestock = [];
+  List<DiseaseLivestockModel> _diseaseLivestock = [];
   List<LivestockModel> _filteredLivestock = [];
+  List<LivestockCharacteristicTypeModel> _livestockCharacteristicTypes = [];
 
   List<PestModel> _allPests = [];
   List<PestModel> _filteredPests = [];
@@ -123,7 +143,21 @@ class LibraryProvider extends ChangeNotifier {
 
   List<PurposeModel> get purposes => _purposes;
 
-  List<LivestockModel> get livestock => _filteredLivestock;
+  List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
+
+  List<LivestockCharacteristicTypeModel> get livestockCharacteristicTypes => _livestockCharacteristicTypes;
+
+  List<GenderModel> get genders => _genders;
+
+  List<MeasurementUnitModel> get measurementUnit => _measurementUnits;
+
+  List<LivestockModel> get livestock => _allLivestock;
+
+  List<ParasiteLivestockModel> get parasiteLivestock => _parasiteLivestock;
+
+  List<DiseaseLivestockModel> get diseaseLivestock => _diseaseLivestock;
+
+  List<LivestockModel> get filteredLivestock => _filteredLivestock;
 
   List<PestModel> get pests => _filteredPests;
 
@@ -144,7 +178,12 @@ class LibraryProvider extends ChangeNotifier {
     try {
       await Future.wait([
         _loadPurposes(),
+        _loadMeasurementUnits(),
+        _loadGenders(),
+        _loadLivestockCharacteristicTypes(),
         _loadLivestock(),
+        _loadParasiteLivestock(),
+        _loadDiseaseLivestock(),
         _loadUserLivestockFavorites(),
         _loadCrops(),
         _loadPlantedCrops(),
@@ -171,7 +210,21 @@ class LibraryProvider extends ChangeNotifier {
   // Loaders
   Future<void> _loadPurposes() async => _purposes = await _purposeService.loadPurposes();
 
+  Future<void> _loadMeasurementUnits() async =>
+      _measurementUnits = await _measurementUnitsService.loadMeasurementUnits();
+
+  Future<void> _loadGenders() async => _genders = await _genderService.loadGenders();
+
   Future<void> _loadLivestock() async => _allLivestock = await _livestockService.loadLivestock();
+
+  Future<void> _loadLivestockCharacteristicTypes() async => _livestockCharacteristicTypes =
+      await _livestockCharacteristicTypeService.loadLivestockCharacteristicTypes();
+
+  Future<void> _loadParasiteLivestock() async =>
+      _parasiteLivestock = await _parasiteLivestockService.loadParasiteLivestock();
+
+  Future<void> _loadDiseaseLivestock() async =>
+      _diseaseLivestock = await _diseaseLivestockService.loadDiseaseLivestock();
 
   Future<void> _loadUserLivestockFavorites() async {
     final favs = await _favoriteService.loadUserLivestockFavorites();
@@ -252,7 +305,7 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   void _applyLivestockFilters() {
-    List<LivestockModel> temp = List.from(_allLivestock);
+    List<LivestockModel> temp = List.from(livestock);
     if (_selectedPurposeId != null) {
       temp = temp.where((element) => element.purposeId == _selectedPurposeId).toList();
     }
@@ -389,7 +442,7 @@ class LibraryProvider extends ChangeNotifier {
 
   List<LibraryCardModel> buildLivestockCards(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return livestock.map((item) {
+    return filteredLivestock.map((item) {
       return LibraryCardModel(
         id: item.livestockId,
         title: item.name,
