@@ -180,10 +180,95 @@
   "forecastScreenCelsius": "Celsius",
   "forecastScreenKilometersPerHour": "Kilometers per hour",
   "forecastScreenMillimeters": "Millimeters",
-
+  
   "forecastScreenNoFarmTitle": "No farms added",
   "forecastScreenNoFarmMessage": "Add a farm to view the weather forecast.",
   "forecastScreenAddFarmButton": "Add farm",
+
+  "forecastScreenLocation": "Location",
+  "forecastScreenStartDate": "Start date",
+  "forecastScreenEndDate": "End date",
+
+  "forecastScreenRain": "Rain",
+  "forecastScreenAccumulatedPrecipitation": "Accumulated precipitation",
+  "forecastScreenMinPrecipitation": "Minimum precipitation",
+  "forecastScreenMaxPrecipitation": "Maximum precipitation",
+
+  "forecastScreenTemperature": "Temperature",
+  "forecastScreenAverageTemperature": "Average temperature",
+  "forecastScreenAvgDewPoint": "Average dew point temperature",
+  "forecastScreenAvgSoilTemperature": "Average soil temperature",
+  "forecastScreenDegreesCentigrade": "Degrees centigrade",
+
+  "forecastScreenTenScreenRain": "Rain",
+  "forecastScreenTenScreenTemperature": "Temperature",
+  "forecastScreenTenScreenHumidity": "Humidity",
+
+  "forecastScreenSeriesMean": "Mean",
+  "forecastScreenSeriesMin": "Min",
+  "forecastScreenSeriesMax": "Max",
+  "forecastScreenSeriesProbability": "Probability",
+
+  "forecastScreenAvgRelativeHumidity": "Average relative humidity",
+  "forecastScreenMinRelativeHumidity": "Minimum relative humidity",
+  "forecastScreenMaxRelativeHumidity": "Maximum relative humidity",
+  "forecastScreenAvgSoilHumidity": "Average soil humidity",
+
+  "forecastScreenPrecipitationProbability": "Precipitation probability",
+  "forecastScreenRelativeHumidity": "Relative humidity",
+  "forecastScreenSoilTemperature": "Soil temperature",
+
+  "forecastScreenCharPrecipitationTitle": "Precipitation",
+  "forecastScreenCharPrecipitationLegend": "Accumulated",
+  "forecastScreenCharPrecipitationLabel": "Decennial dates",
+  "forecastScreenCharPrecipitationUnit": "Millimeters (mm)",
+
+  "forecastScreenCharPrecipitationProbabilityTitle": "Precipitation probability",
+  "forecastScreenCharPrecipitationProbabilityLegend": "Probability",
+  "forecastScreenCharPrecipitationProbabilityLabel": "Decennial dates",
+  "forecastScreenCharPrecipitationProbabilityUnit": "Percentage (%)",
+
+  "forecastScreenCharTemperatureTitle": "Temperature",
+  "forecastScreenCharTemperatureLabel": "Decennial dates",
+  "forecastScreenCharTemperatureUnit": "Degrees centigrade (°C)",
+
+  "forecastScreenCharWindTitle": "Winds",
+  "forecastScreenCharWindUnit": "Kilometers per hour (km/h)",
+  "forecastScreenCharWindYAxisLabel": "Decennial dates",
+  "forecastScreenCharWindLegendGust": "Gust",
+  "forecastScreenCharWindLegendWind": "Wind",
+
+  "forecastScreenCharRelativeHumidityTitle": "Relative humidity",
+  "forecastScreenCharRelativeHumidityLabel": "Decennial dates",
+  "forecastScreenCharRelativeHumidityUnit": "Percentage (%)",
+
+  "forecastScreenCharSoilTemperatureTitle": "Soil temperature",
+  "forecastScreenCharSoilTemperatureLegend": "Soil temperature",
+  "forecastScreenCharSoilTemperatureLabel": "Decennial dates",
+  "forecastScreenCharSoilTemperatureUnit": "Degrees centigrade (°C)",
+
+  "forecastScreenCharSoilMoistureTitle": "Soil moisture",
+  "forecastScreenCharSoilMoistureLegend": "Soil moisture",
+  "forecastScreenCharSoilMoistureLabel": "Decennial dates",
+  "forecastScreenCharSoilMoistureUnit": "Percentage (%)",
+
+  "windCardinalS": "South",
+  "windCardinalSS": "South",
+  "windCardinalSSE": "South-southeast",
+  "windCardinalSSO": "South-southwest",
+  "windCardinalSO": "Southwest",
+  "windCardinalOSO": "West-southwest",
+  "windCardinalO": "West",
+  "windCardinalONO": "West-northwest",
+  "windCardinalNO": "Northwest",
+  "windCardinalNNO": "North-northwest",
+  "windCardinalN": "North",
+  "windCardinalNNE": "North-northeast",
+  "windCardinalNE": "Northeast",
+  "windCardinalENE": "East-northeast",
+  "windCardinalE": "East",
+  "windCardinalESE": "East-southeast",
+  "windCardinalSE": "Southeast",
 
   "toolsSectionTitleWidget": "Tools to maximize your production",
   "toolsForecastWidget": "Forecasts",

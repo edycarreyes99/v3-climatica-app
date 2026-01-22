@@ -15,4 +15,8 @@ class DepartmentRepository {
   ) {
     return _dao.syncDepartment(listDepartment);
   }
+
+  Future<DepartmentEntity?> getById(int departmentId) {
+    return _dao.getById(departmentId);
+  }
 }

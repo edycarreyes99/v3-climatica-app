@@ -54,7 +54,9 @@ class _TodayScreenState extends State<TodayScreen>
     return AnimatedBuilder(
       animation: fp,
       builder: (_, __) {
-        final currentFarmId = fp.farmId;
+
+        final currentFarmId = fp.farm?.farmId;
+        
         if (_lastFarmIdSeen != currentFarmId) {
           _lastFarmIdSeen = currentFarmId;
           _lastHtmlLoaded = null;
