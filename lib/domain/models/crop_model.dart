@@ -2,14 +2,14 @@ class CropModel {
   final int cropId;
   final String name;
   final String iconUrl;
-  final String? code;
+  final String? homologation;
   final bool status;
 
   CropModel({
     required this.cropId,
     required this.name,
     required this.iconUrl,
-    this.code,
+    required this.homologation,
     required this.status,
   });
 
@@ -18,7 +18,7 @@ class CropModel {
       cropId: json["cropId"] ?? 0,
       name: json["name"] ?? "",
       iconUrl: json["iconUrl"] ?? "",
-      code: json["code"],
+      homologation: json["homologation"] ?? "",
       status: json["status"] ?? false,
     );
   }
@@ -28,7 +28,7 @@ class CropModel {
       "cropId": cropId,
       "name": name,
       "iconUrl": iconUrl,
-      "code": code,
+      "homologation": homologation,
       "status": status,
     };
   }

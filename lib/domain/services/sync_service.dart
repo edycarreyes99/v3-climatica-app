@@ -259,6 +259,7 @@ class SyncService {
       return CropEntity(
         cropId: dto.cropId,
         name: dto.name,
+        homologation: dto.homologation,
         iconUrl: dto.iconUrl,
         status: dto.status,
       );

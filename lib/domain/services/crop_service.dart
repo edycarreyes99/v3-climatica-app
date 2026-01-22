@@ -14,6 +14,7 @@ class CropService {
       return CropModel(
         cropId: e.cropId,
         name: e.name,
+        homologation: e.homologation,
         iconUrl: e.iconUrl,
         status: e.status,
       );
@@ -27,6 +28,7 @@ class CropService {
       return CropModel(
         cropId: e.cropId,
         name: e.name,
+        homologation: e.homologation,
         iconUrl: e.iconUrl,
         status: e.status,
       );
