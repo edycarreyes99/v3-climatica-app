@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/helpers/date_helper.dart';
 import 'package:v3_climatica_app/domain/models/forecast_ten_day_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
