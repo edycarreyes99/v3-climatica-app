@@ -1,6 +1,7 @@
 class CropSyncItemResponse {
   final int cropId;
   final String name;
+  final String? homologation;
   final String scientificallyName;
   final String iconUrl;
   final String? homologation;
@@ -36,7 +37,7 @@ class CropSyncItemResponse {
     required this.minSlope,
     required this.maxSlope,
     required this.minSoilDepth,
-    this.thumbnail
+    this.thumbnail,
   });
 
   factory CropSyncItemResponse.fromJson(Map<String, dynamic> json) {
@@ -59,6 +60,7 @@ class CropSyncItemResponse {
       maxSlope: double.parse(json["maxSlope"].toString()),
       minSoilDepth: double.parse(json["minSoilDepth"].toString()),
       thumbnail: json['thumbnail'],
+      homologation: json['homologation'],
     );
   }
 
@@ -81,7 +83,8 @@ class CropSyncItemResponse {
       "minSlope": minSlope,
       "maxSlope": maxSlope,
       "minSoilDepth": minSoilDepth,
-      'thumbnail': thumbnail
+      'thumbnail': thumbnail,
+      'homologation': homologation,
     };
   }
 }
