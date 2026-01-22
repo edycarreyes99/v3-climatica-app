@@ -10,7 +10,6 @@ class DatabaseViewerScreen extends StatefulWidget {
 }
  
 class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
-  Database? _db;
   Map<String, List<Map<String, dynamic>>> _tablesData = {};
   bool _loading = true;
  
@@ -38,7 +37,6 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
     }
  
     setState(() {
-      _db = db;
       _tablesData = data;
       _loading = false;
     });
