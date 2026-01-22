@@ -1,6 +1,5 @@
 import 'package:v3_climatica_app/domain/models/livestock_birth_weight_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_characteristic_model.dart';
-import 'package:v3_climatica_app/domain/models/livestock_characteristic_type_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_file_model.dart';
 
 import 'livestock_management_model.dart';

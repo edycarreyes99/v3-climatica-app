@@ -30,8 +30,7 @@ class ClimateInfoCardWidget extends StatelessWidget {
             item.title,
             textAlign: TextAlign.center,
             style: text.labelMedium?.copyWith(
-              color: AppColors.orange,
-              fontWeight: FontWeight.w700,
+              color: AppColors.orange
             ),
           ),
 
@@ -44,8 +43,8 @@ class ClimateInfoCardWidget extends StatelessWidget {
 
           if (item.iconPath != null)
             SizedBox(
-              height: 40,
-              width: 40,
+              height: 25,
+              width: 25,
               child: SvgPicture.asset(
                 item.iconPath!,
                 fit: BoxFit.contain,

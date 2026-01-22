@@ -17,4 +17,7 @@ abstract class DepartmentDao {
 
   @Query('SELECT * FROM Department ORDER BY departmentId ASC')
   Future<List<DepartmentEntity>> getAll();
+
+  @Query('SELECT * FROM Department WHERE departmentId = :departmentId')
+  Future<DepartmentEntity?> getById(int departmentId);
 }

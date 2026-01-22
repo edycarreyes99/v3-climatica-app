@@ -1,4 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:v3_climatica_app/domain/models/department_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_model.dart';
+import 'package:v3_climatica_app/domain/models/forecast_ten_day_model.dart';
+import 'package:v3_climatica_app/domain/services/department_service.dart';
+import 'package:v3_climatica_app/domain/services/forecast_service.dart';
 import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
@@ -6,9 +11,13 @@ enum ForecastTab { today, tenDays, threeMonths }
 
 class ForecastProvider extends ChangeNotifier {
   final meteoblueService = locator<MeteoblueService>();
+  final departmentService = locator<DepartmentService>();
+  final forecastService = locator<ForecastService>();
 
-  int? _farmId;
-  int? get farmId => _farmId;
+  FarmModel? _farm;
+  FarmModel? get farm => _farm;
+  DepartmentModel? _departmentModel;
+  DepartmentModel? get departmentModel => _departmentModel;
 
   // ---- TODAY----
   String? todayHtml;
@@ -16,7 +25,7 @@ class ForecastProvider extends ChangeNotifier {
   Object? todayError;
 
   // ---- 10 DAYS ----
-  dynamic tenDaysData;
+  ForecastTenDayModel? forecastTenDayModel;
   bool tenDaysLoading = false;
   Object? tenDaysError;
 
@@ -26,17 +35,20 @@ class ForecastProvider extends ChangeNotifier {
   Object? threeMonthsError;
 
   /// Call this when entering a farm.
-  Future<void> enterFarm(int farmId, {bool force = false}) async {
-    final farmChanged = _farmId != farmId;
-    _farmId = farmId;
+  Future<void> enterFarm(FarmModel farm, {bool force = false}) async {
+    final farmChanged = farm != _farm;
+
+    _farm = farm;
 
     if (farmChanged) {
+      
+      _departmentModel = null;
       // clear old data
       todayHtml = null;
       todayError = null;
       todayLoading = true;
 
-      tenDaysData = null;
+      forecastTenDayModel = null;
       tenDaysError = null;
       tenDaysLoading = true;
 
@@ -57,8 +69,8 @@ class ForecastProvider extends ChangeNotifier {
   }
 
   Future<void> loadToday({bool force = false}) async {
-    final id = _farmId;
-    if (id == null) return;
+    if (_farm == null) return;
+    final id = _farm!.farmId;
     if (todayLoading && !force) return;
 
     todayLoading = true;
@@ -76,15 +88,18 @@ class ForecastProvider extends ChangeNotifier {
   }
 
   Future<void> loadTenDays({bool force = false}) async {
-    final id = _farmId;
+    if (_farm == null) return;
+    final id = _farm!.departmentId;
     if (id == null) return;
     if (tenDaysLoading && !force) return;
+
+    _departmentModel = await departmentService.getDepartmentById(id);
 
     tenDaysLoading = true;
     tenDaysError = null;
     notifyListeners();
     try {
-      tenDaysData = {};
+      forecastTenDayModel = await forecastService.getFarmTenDay(_farm!.farmId);
     } catch (e) {
       tenDaysError = e;
     } finally {
@@ -94,8 +109,7 @@ class ForecastProvider extends ChangeNotifier {
   }
 
   Future<void> loadThreeMonths({bool force = false}) async {
-    final id = _farmId;
-    if (id == null) return;
+    if (_farm == null) return;
     if (threeMonthsLoading && !force) return;
 
     threeMonthsLoading = true;
@@ -113,12 +127,12 @@ class ForecastProvider extends ChangeNotifier {
   }
 
   void refreshAllFireAndForget({bool clearOld = true}) {
-    final id = _farmId;
-    if (id == null) return;
+    final farm = _farm;
+    if (farm == null) return;
 
     if (clearOld) {
       todayHtml = null;
-      tenDaysData = null;
+      forecastTenDayModel = null;
       threeMonthsData = null;
     }
 
