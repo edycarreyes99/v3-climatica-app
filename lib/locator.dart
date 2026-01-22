@@ -20,23 +20,47 @@ import 'package:v3_climatica_app/data/db/dao/crop_disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_classification_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_prevention_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_symptom_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_transmission_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_treatment_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_highlight_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/gender_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/land_tenure_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_birth_weight_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_characteristic_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_characteristic_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_management_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_productivity_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/measurement_unit_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/orientation_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_classification_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_type_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_damage_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/purpose_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/technology_level_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_disease_crop_favorite_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_disease_livestock_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_favorite_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_parasite_livestock_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
@@ -46,22 +70,46 @@ import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_classification_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_prevention_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_symptom_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_transmission_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/disease_livestock_treatment_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_highlight_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/gender_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/land_tenure_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_birth_weight_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_characteristic_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_characteristic_type_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_management_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/livestock_productivity_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/orientation_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_classification_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_type_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_damage_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_service_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/technology_level_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_disease_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_parasite_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pest_favorite_repository.dart';
@@ -74,9 +122,13 @@ import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/gender_service.dart';
+import 'package:v3_climatica_app/domain/services/livestock_characteristic_type_service.dart';
+import 'package:v3_climatica_app/domain/services/livestock_file_service.dart';
 import 'package:v3_climatica_app/domain/services/forecast_service.dart';
 import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
@@ -84,6 +136,8 @@ import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/onboarding_service.dart';
+import 'package:v3_climatica_app/domain/services/orientation_service.dart';
+import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_crop_service.dart';
@@ -92,10 +146,13 @@ import 'package:v3_climatica_app/domain/services/pest_service.dart';
 import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
+import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_disease_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/user_parasite_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
@@ -106,6 +163,7 @@ import 'package:v3_climatica_app/presentation/code_verification/code_verificatio
 import 'package:v3_climatica_app/presentation/farm/choose_farm_location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
@@ -189,6 +247,30 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<UserDiseaseCropFavoriteDao>(() => database.userDiseaseCropFavoriteDao);
   locator.registerLazySingleton<PestFileDao>(() => database.pestFileDao);
   locator.registerLazySingleton<DiseaseCropFileDao>(() => database.diseaseCropFileDao);
+  locator.registerLazySingleton<GenderDao>(() => database.genderDao);
+  locator.registerLazySingleton<LivestockBirthWeightDao>(() => database.livestockBirthWeightDao);
+  locator.registerLazySingleton<LivestockCharacteristicDao>(() => database.livestockCharacteristicDao);
+  locator.registerLazySingleton<LivestockCharacteristicTypeDao>(() => database.livestockCharacteristicTypeDao);
+  locator.registerLazySingleton<LivestockManagementDao>(() => database.livestockManagementDao);
+  locator.registerLazySingleton<LivestockProductivityDao>(() => database.livestockProductivityDao);
+  locator.registerLazySingleton<OrientationDao>(() => database.orientationDao);
+  locator.registerLazySingleton<TechnologyLevelDao>(() => database.technologyLevelDao);
+  locator.registerLazySingleton<LivestockFileDao>(() => database.livestockFileDao);
+  locator.registerLazySingleton<ParasiteFileDao>(() => database.parasiteFileDao);
+  locator.registerLazySingleton<ParasiteLivestockDao>(() => database.parasiteLivestockDao);
+  locator.registerLazySingleton<ParasiteLivestockClassificationDao>(() => database.parasiteLivestockClassificationDao);
+  locator.registerLazySingleton<ParasiteLivestockControlDao>(() => database.parasiteLivestockControlDao);
+  locator.registerLazySingleton<ParasiteLivestockControlTypeDao>(() => database.parasiteLivestockControlTypeDao);
+  locator.registerLazySingleton<ParasiteLivestockDamageDao>(() => database.parasiteLivestockDamageDao);
+  locator.registerLazySingleton<DiseaseLivestockDao>(() => database.diseaseLivestockDao);
+  locator.registerLazySingleton<DiseaseLivestockClassificationDao>(() => database.diseaseLivestockClassificationDao);
+  locator.registerLazySingleton<DiseaseLivestockFileDao>(() => database.diseaseLivestockFileDao);
+  locator.registerLazySingleton<DiseaseLivestockPreventionDao>(() => database.diseaseLivestockPreventionDao);
+  locator.registerLazySingleton<DiseaseLivestockSymptomDao>(() => database.diseaseLivestockSymptomDao);
+  locator.registerLazySingleton<DiseaseLivestockTransmissionDao>(() => database.diseaseLivestockTransmissionDao);
+  locator.registerLazySingleton<DiseaseLivestockTreatmentDao>(() => database.diseaseLivestockTreatmentDao);
+  locator.registerLazySingleton<UserParasiteLivestockFavoriteDao>(() => database.userParasiteLivestockFavoriteDao);
+  locator.registerLazySingleton<UserDiseaseLivestockFavoriteDao>(() => database.userDiseaseLivestockFavoriteDao);
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -220,6 +302,30 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserDiseaseCropFavoriteRepository(locator()));
   locator.registerLazySingleton(() => PestFileRepository(locator()));
   locator.registerLazySingleton(() => DiseaseCropFileRepository(locator()));
+  locator.registerLazySingleton(() => GenderRepository(locator()));
+  locator.registerLazySingleton(() => LivestockBirthWeightRepository(locator()));
+  locator.registerLazySingleton(() => LivestockCharacteristicRepository(locator()));
+  locator.registerLazySingleton(() => LivestockCharacteristicTypeRepository(locator()));
+  locator.registerLazySingleton(() => LivestockManagementRepository(locator()));
+  locator.registerLazySingleton(() => LivestockProductivityRepository(locator()));
+  locator.registerLazySingleton(() => OrientationRepository(locator()));
+  locator.registerLazySingleton(() => TechnologyLevelRepository(locator()));
+  locator.registerLazySingleton(() => LivestockFileRepository(locator()));
+  locator.registerLazySingleton(() => ParasiteFileRepository(locator()));
+  locator.registerLazySingleton(() => ParasiteLivestockRepository(locator()));
+  locator.registerLazySingleton(() => ParasiteLivestockClassificationRepository(locator()));
+  locator.registerLazySingleton(() => ParasiteLivestockControlRepository(locator()));
+  locator.registerLazySingleton(() => ParasiteLivestockControlTypeRepository(locator()));
+  locator.registerLazySingleton(() => ParasiteLivestockDamageRepository(locator()));
+  locator.registerLazySingleton(() => DiseaseLivestockRepository(locator()));
+  locator.registerLazySingleton(() => DiseaseLivestockClassificationRepository(locator()));
+  locator.registerLazySingleton(() => DiseaseLivestockFileRepository(locator()));
+  locator.registerLazySingleton(() => DiseaseLivestockPreventionRepository(locator()));
+  locator.registerLazySingleton(() => DiseaseLivestockSymptomRepository(locator()));
+  locator.registerLazySingleton(() => DiseaseLivestockTransmissionRepository(locator()));
+  locator.registerLazySingleton(() => DiseaseLivestockTreatmentRepository(locator()));
+  locator.registerLazySingleton(() => UserParasiteLivestockFavoriteRepository(locator()));
+  locator.registerLazySingleton(() => UserDiseaseLivestockFavoriteRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -265,6 +371,30 @@ Future<void> setupLocator() async {
       userDiseaseCropFavoriteRepository: locator(),
       pestFileRepository: locator(),
       diseaseCropFileRepository: locator(),
+      genderRepository: locator(),
+      livestockBirthWeightRepository: locator(),
+      livestockCharacteristicRepository: locator(),
+      livestockCharacteristicTypeRepository: locator(),
+      livestockManagementRepository: locator(),
+      livestockProductivityRepository: locator(),
+      orientationRepository: locator(),
+      technologyLevelRepository: locator(),
+      livestockFileRepository: locator(),
+      parasiteFileRepository: locator(),
+      parasiteLivestockRepository: locator(),
+      parasiteLivestockClassificationRepository: locator(),
+      parasiteLivestockControlRepository: locator(),
+      parasiteLivestockControlTypeRepository: locator(),
+      parasiteLivestockDamageRepository: locator(),
+      diseaseLivestockRepository: locator(),
+      diseaseLivestockClassificationRepository: locator(),
+      diseaseLivestockFileRepository: locator(),
+      diseaseLivestockPreventionRepository: locator(),
+      diseaseLivestockSymptomRepository: locator(),
+      diseaseLivestockTransmissionRepository: locator(),
+      diseaseLivestockTreatmentRepository: locator(),
+      userParasiteLivestockFavoriteRepository: locator(),
+      userDiseaseLivestockFavoriteRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -297,7 +427,14 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton(() => CropService(cropRepository: locator()));
   locator.registerLazySingleton(
-    () => LivestockService(livestockRepository: locator()),
+        () =>
+        LivestockService(livestockRepository: locator(),
+            livestockBirthWeightRepository: locator(),
+            livestockCharacteristicRepository: locator(),
+            livestockCharacteristicTypeRepository: locator(),
+            livestockFileRepository: locator(),
+            livestockManagementRepository: locator(),
+            livestockProductivityRepository: locator()),
   );
   locator.registerLazySingleton(
     () => PastureService(pastureRepository: locator()),
@@ -351,9 +488,24 @@ Future<void> setupLocator() async {
           favoriteController: locator()
       ));
   locator.registerLazySingleton(() =>
+      UserParasiteLivestockFavoriteService(
+          userParasiteLivestockFavoriteRepository: locator(),
+          authPreferences: locator(),
+          favoriteController: locator()
+      ));
+  locator.registerLazySingleton(() =>
+      UserDiseaseLivestockFavoriteService(
+          userDiseaseLivestockFavoriteRepository: locator(),
+          authPreferences: locator(),
+          favoriteController: locator()
+      ));
+  locator.registerLazySingleton(() =>
       FavoriteService(userLivestockFavoriteService: locator(),
           userPestFavoriteService: locator(),
-          userDiseaseCropFavoriteService: locator()));
+          userDiseaseCropFavoriteService: locator(),
+          userParasiteLivestockFavoriteService: locator(),
+          userDiseaseLivestockFavoriteService: locator(),
+      ));
   locator.registerLazySingleton(() => FarmCropService(farmCropRepository: locator()));
   locator.registerLazySingleton(() => PestService(pestRepository: locator()));
   locator.registerLazySingleton(() => PestCropService(pestCropRepository: locator()));
@@ -373,11 +525,47 @@ Future<void> setupLocator() async {
       ));
   locator.registerLazySingleton(() => PestFileService(pestFileRepository: locator()));
   locator.registerLazySingleton(() => DiseaseCropFileService(diseaseCropFileRepository: locator()));
+  locator.registerLazySingleton(() => LivestockFileService(livestockFileRepository: locator()));
   locator.registerLazySingleton<OpenweatherService>(
     () => OpenweatherService(openWeatherController: locator()),
   );
   locator.registerLazySingleton<MeteoblueService>(
     () => MeteoblueService(meteoblueController: locator()),
+  );
+
+  locator.registerLazySingleton<GenderService>(() => GenderService(genderRepository: locator()));
+
+  locator.registerLazySingleton<OrientationService>(() =>
+      OrientationService(orientationRepository: locator())
+  );
+
+  locator.registerLazySingleton<TechnologyLevelService>(() =>
+      TechnologyLevelService(technologyLevelRepository: locator())
+  );
+
+  locator.registerLazySingleton<ParasiteLivestockService>(() =>
+      ParasiteLivestockService(parasiteFileRepository: locator(),
+          parasiteLivestockRepository: locator(),
+          parasiteLivestockClassificationRepository: locator(),
+          parasiteLivestockControlRepository: locator(),
+          parasiteLivestockControlTypeRepository: locator(),
+          parasiteLivestockDamageRepository: locator()
+      )
+  );
+
+  locator.registerLazySingleton<DiseaseLivestockService>(() =>
+      DiseaseLivestockService(diseaseLivestockRepository: locator(),
+          diseaseLivestockClassificationRepository: locator(),
+          diseaseLivestockFileRepository: locator(),
+          diseaseLivestockPreventionRepository: locator(),
+          diseaseLivestockSymptomRepository: locator(),
+          diseaseLivestockTransmissionRepository: locator(),
+          diseaseLivestockTreatmentRepository: locator()
+      )
+  );
+
+  locator.registerLazySingleton<LivestockCharacteristicTypeService>(() =>
+      LivestockCharacteristicTypeService(livestockCharacteristicTypeRepository: locator())
   );
   locator.registerLazySingleton<ForecastService>(
     () => ForecastService(forecastController: locator()),
@@ -416,6 +604,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<ProfileProvider>(() => ProfileProvider());
 
   locator.registerLazySingleton<LibraryProvider>(() => LibraryProvider());
+
+  locator.registerLazySingleton<LibraryLivestockProvider>(() => LibraryLivestockProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

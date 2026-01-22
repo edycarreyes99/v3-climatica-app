@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
@@ -172,7 +173,7 @@ class _LivestockScreenState extends State<LivestockScreen> {
         }
 
         final isProcessing = provider.status == LibraryStateEnum.processing;
-        final isEmpty = provider.livestock.isEmpty;
+        final isEmpty = provider.filteredLivestock.isEmpty;
         final cards = provider.buildLivestockCards(context);
 
         return Column(
@@ -231,6 +232,18 @@ class _LivestockScreenState extends State<LivestockScreen> {
                         imageUrl: model.imageUrl,
                         isFavorite: model.isFavorite,
                         onFavoriteToggle: () => model.upsertFavorite(model.id),
+                        onTap: () async {
+                          final result = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => LibraryLivestockScreen(livestockId: model.id),
+                            ),
+                          );
+
+                          if (result == true) {
+                            provider.fetchInitialData();
+                          }
+                        },
                       );
                     }).toList(),
                   ),

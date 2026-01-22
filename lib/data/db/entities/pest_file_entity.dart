@@ -1,6 +1,6 @@
 import 'package:floor/floor.dart';
 
-@Entity(tableName: 'PestFile', primaryKeys: ['pestFile', 'fileId'])
+@Entity(tableName: 'PestFile', primaryKeys: ['pestId', 'fileId'])
 class PestFileEntity {
   final int pestId;
 

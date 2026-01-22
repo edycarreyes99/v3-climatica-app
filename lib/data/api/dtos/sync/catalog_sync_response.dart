@@ -3,15 +3,37 @@ import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart
 import 'package:v3_climatica_app/data/api/dtos/sync/department_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_classification_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_file_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_prevention_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_symptom_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_transmission_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_treatment_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/gender_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/land_tenure_data_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/livestock_birth_weight_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/livestock_characteristic_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/livestock_characteristic_type_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/livestock_file_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/livestock_management_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/livestock_productivity_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/measurement_unit_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/orientation_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/parasite_file_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_classification_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_control_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_control_type_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_damage_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/purpose_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/technology_level_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
 
 class CatalogSyncResponse {
@@ -47,6 +69,28 @@ class CatalogsSyncData {
   final List<CropDiseaseCropSyncItemResponse> cropDiseaseCrops;
   final List<PestFileSyncItemResponse> pestFiles;
   final List<DiseaseCropFileSyncItemResponse> diseaseCropFiles;
+  final List<GenderSyncItemResponse> genders;
+  final List<LivestockBirthWeightSyncItemResponse> livestockBirthWeights;
+  final List<LivestockCharacteristicSyncItemResponse> livestockCharacteristics;
+  final List<LivestockCharacteristicTypeSyncItemResponse> livestockCharacteristicTypes;
+  final List<LivestockManagementSyncItemResponse> livestockManagements;
+  final List<LivestockProductivitySyncItemResponse> livestockProductivity;
+  final List<OrientationSyncItemResponse> orientations;
+  final List<TechnologyLevelSyncItemResponse> technologyLevels;
+  final List<LivestockFileSyncItemResponse> livestockFiles;
+  final List<ParasiteFileSyncItemResponse> parasiteFiles;
+  final List<ParasiteLivestockSyncItemResponse> parasiteLivestock;
+  final List<ParasiteLivestockClassificationSyncItemResponse> parasiteLivestockClassifications;
+  final List<ParasiteLivestockControlSyncItemResponse> parasiteLivestockControls;
+  final List<ParasiteLivestockControlTypeSyncItemResponse> parasiteLivestockControlTypes;
+  final List<ParasiteLivestockDamageSyncItemResponse> parasiteLivestockDamages;
+  final List<DiseaseLivestockSyncItemResponse> diseaseLivestock;
+  final List<DiseaseLivestockClassificationSyncItemResponse> diseaseLivestockClassifications;
+  final List<DiseaseLivestockFileSyncItemResponse> diseaseLivestockFiles;
+  final List<DiseaseLivestockPreventionSyncItemResponse> diseaseLivestockPreventions;
+  final List<DiseaseLivestockSymptomSyncItemResponse> diseaseLivestockSymptoms;
+  final List<DiseaseLivestockTransmissionSyncItemResponse> diseaseLivestockTransmissions;
+  final List<DiseaseLivestockTreatmentSyncItemResponse> diseaseLivestockTreatments;
 
   CatalogsSyncData({
     required this.cropList,
@@ -64,6 +108,28 @@ class CatalogsSyncData {
     required this.cropDiseaseCrops,
     required this.pestFiles,
     required this.diseaseCropFiles,
+    required this.genders,
+    required this.livestockBirthWeights,
+    required this.livestockCharacteristics,
+    required this.livestockCharacteristicTypes,
+    required this.livestockManagements,
+    required this.livestockProductivity,
+    required this.orientations,
+    required this.technologyLevels,
+    required this.livestockFiles,
+    required this.parasiteFiles,
+    required this.parasiteLivestock,
+    required this.parasiteLivestockClassifications,
+    required this.parasiteLivestockControls,
+    required this.parasiteLivestockControlTypes,
+    required this.parasiteLivestockDamages,
+    required this.diseaseLivestock,
+    required this.diseaseLivestockClassifications,
+    required this.diseaseLivestockFiles,
+    required this.diseaseLivestockPreventions,
+    required this.diseaseLivestockSymptoms,
+    required this.diseaseLivestockTransmissions,
+    required this.diseaseLivestockTreatments,
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -106,6 +172,72 @@ class CatalogsSyncData {
           .toList(),
       diseaseCropFiles: (json['diseaseCropFiles'] as List? ?? [])
           .map((e) => DiseaseCropFileSyncItemResponse.fromJson(e))
+          .toList(),
+      genders: (json['genders'] as List? ?? [])
+          .map((e) => GenderSyncItemResponse.fromJson(e))
+          .toList(),
+      livestockBirthWeights: (json['livestockBirthWeights'] as List? ?? [])
+          .map((e) => LivestockBirthWeightSyncItemResponse.fromJson(e))
+          .toList(),
+      livestockCharacteristics: (json['livestockCharacteristics'] as List? ?? [])
+          .map((e) => LivestockCharacteristicSyncItemResponse.fromJson(e))
+          .toList(),
+      livestockCharacteristicTypes: (json['livestockCharacteristicTypes'] as List? ?? [])
+          .map((e) => LivestockCharacteristicTypeSyncItemResponse.fromJson(e))
+          .toList(),
+      livestockManagements: (json['livestockManagement'] as List? ?? [])
+          .map((e) => LivestockManagementSyncItemResponse.fromJson(e))
+          .toList(),
+      livestockProductivity: (json['livestockProductivity'] as List? ?? [])
+          .map((e) => LivestockProductivitySyncItemResponse.fromJson(e))
+          .toList(),
+      orientations: (json['orientations'] as List? ?? [])
+          .map((e) => OrientationSyncItemResponse.fromJson(e))
+          .toList(),
+      technologyLevels: (json['technologyLevels'] as List? ?? [])
+          .map((e) => TechnologyLevelSyncItemResponse.fromJson(e))
+          .toList(),
+      livestockFiles: (json['livestockFiles'] as List? ?? [])
+          .map((e) => LivestockFileSyncItemResponse.fromJson(e))
+          .toList(),
+      parasiteFiles: (json['parasiteFiles'] as List? ?? [])
+          .map((e) => ParasiteFileSyncItemResponse.fromJson(e))
+          .toList(),
+      parasiteLivestock: (json['parasiteLivestock'] as List? ?? [])
+          .map((e) => ParasiteLivestockSyncItemResponse.fromJson(e))
+          .toList(),
+      parasiteLivestockClassifications: (json['parasiteLivestockClassifications'] as List? ?? [])
+          .map((e) => ParasiteLivestockClassificationSyncItemResponse.fromJson(e))
+          .toList(),
+      parasiteLivestockControls: (json['parasiteLivestockControls'] as List? ?? [])
+          .map((e) => ParasiteLivestockControlSyncItemResponse.fromJson(e))
+          .toList(),
+      parasiteLivestockControlTypes: (json['parasiteLivestockControlTypes'] as List? ?? [])
+          .map((e) => ParasiteLivestockControlTypeSyncItemResponse.fromJson(e))
+          .toList(),
+      parasiteLivestockDamages: (json['parasiteLivestockDamages'] as List? ?? [])
+          .map((e) => ParasiteLivestockDamageSyncItemResponse.fromJson(e))
+          .toList(),
+      diseaseLivestock: (json['diseaseLivestock'] as List? ?? [])
+          .map((e) => DiseaseLivestockSyncItemResponse.fromJson(e))
+          .toList(),
+      diseaseLivestockClassifications: (json['diseaseLivestockClassifications'] as List? ?? [])
+          .map((e) => DiseaseLivestockClassificationSyncItemResponse.fromJson(e))
+          .toList(),
+      diseaseLivestockFiles: (json['diseaseLivestockFiles'] as List? ?? [])
+          .map((e) => DiseaseLivestockFileSyncItemResponse.fromJson(e))
+          .toList(),
+      diseaseLivestockPreventions: (json['diseaseLivestockPreventions'] as List? ?? [])
+          .map((e) => DiseaseLivestockPreventionSyncItemResponse.fromJson(e))
+          .toList(),
+      diseaseLivestockSymptoms: (json['diseaseLivestockSymptoms'] as List? ?? [])
+          .map((e) => DiseaseLivestockSymptomSyncItemResponse.fromJson(e))
+          .toList(),
+      diseaseLivestockTransmissions: (json['diseaseLivestockTransmissions'] as List? ?? [])
+          .map((e) => DiseaseLivestockTransmissionSyncItemResponse.fromJson(e))
+          .toList(),
+      diseaseLivestockTreatments: (json['diseaseLivestockTreatments'] as List? ?? [])
+          .map((e) => DiseaseLivestockTreatmentSyncItemResponse.fromJson(e))
           .toList(),
     );
   }
