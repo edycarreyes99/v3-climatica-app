@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/helpers/date_helper.dart';
 import 'package:v3_climatica_app/domain/models/forecast_ten_day_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
+import 'package:v3_climatica_app/presentation/forecast/widgets/forecast_no_data_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/models/climatica_card_model.dart';
 import 'package:v3_climatica_app/presentation/shared/models/line_series_input_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_line_chart_widget.dart';
@@ -46,22 +48,27 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
     final String startDate = DateHelper().formatDate(now);
     final String endDate = DateHelper().formatDate(end);
 
-    final rainCards = _buildRainCards(l10n);
-    final tempCards = _buildTempCards(l10n);
-    final humidityCards = _buildHumidityCards(l10n);
-
     return AnimatedBuilder(
       animation: fp,
       builder: (_, __) {
         if (fp.tenDaysLoading) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (fp.tenDaysError != null) {
-          return Center(child: Text('${fp.tenDaysError}'));
+
+        if (fp.tenDaysStatus == ForecastStatus.noData ||
+            fp.tenDaysStatus == ForecastStatus.noInternet ||
+            fp.forecastTenDayModel == null) {
+          return ForecastNoDataWidget(
+            title: l10n.forecastNoDataTitle,
+            message: l10n.forecastNoDataMessage,
+            messageRetry: l10n.retry,
+            onRetry: () => fp.loadTenDays(force: true),
+          );
         }
-        if (fp.forecastTenDayModel == null) {
-          return const SizedBox.shrink();
-        }
+
+        final rainCards = _buildRainCards(l10n);
+        final tempCards = _buildTempCards(l10n);
+        final humidityCards = _buildHumidityCards(l10n);
 
         return CustomScrollView(
           slivers: [
@@ -132,7 +139,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.9,
+                  childAspectRatio: 0.8,
                 ),
               ),
             ),
@@ -160,7 +167,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.9,
+                  childAspectRatio: 0.8,
                 ),
               ),
             ),
@@ -188,7 +195,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.9,
+                  childAspectRatio: 0.8,
                 ),
               ),
             ),

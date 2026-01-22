@@ -98,7 +98,6 @@ class _AppLineChartState extends State<AppLineChart> {
     final double range = (dataMax - dataMin).abs();
     final double safeRange = range < 1 ? 1 : range;
 
-
     final double pad = max(1.0, safeRange * 0.10);
 
     double minY = widget.minYOverride ?? (dataMin - pad);
@@ -227,7 +226,7 @@ class _AppLineChartState extends State<AppLineChart> {
                   sideTitles: SideTitles(
                     showTitles: true,
                     interval: 1,
-                    reservedSize: 26,
+                    reservedSize: 40,
                     getTitlesWidget: (value, meta) {
                       final i = value.toInt();
                       if (i < 0 || i >= xCats.length) {
@@ -246,7 +245,36 @@ class _AppLineChartState extends State<AppLineChart> {
               ),
 
               lineBarsData: lines,
-              lineTouchData: LineTouchData(enabled: false),
+              lineTouchData: LineTouchData(
+                enabled: true,
+                handleBuiltInTouches: true,
+                touchTooltipData: LineTouchTooltipData(
+                  tooltipBgColor: Colors.white, // ✅ white background
+                  tooltipRoundedRadius: 8,
+                  tooltipPadding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  tooltipMargin: 12,
+                  fitInsideHorizontally: true,
+                  fitInsideVertically: true,
+                  getTooltipItems: (touchedSpots) {
+                    return touchedSpots.map((spot) {
+                      final value = spot.y.toStringAsFixed(
+                        0,
+                      ); 
+                      return LineTooltipItem(
+                        value,
+                        const TextStyle(
+                          color: Colors.black, 
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      );
+                    }).toList();
+                  },
+                ),
+              ),
             ),
           ),
         ),

@@ -44,4 +44,5 @@ class AppSvg {
   static const male = 'assets/svg/male.svg';
   static const meat = 'assets/svg/meat.svg';
   static const milk = 'assets/svg/milk.svg';
+
 }
