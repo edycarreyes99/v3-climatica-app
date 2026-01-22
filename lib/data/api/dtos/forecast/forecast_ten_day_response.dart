@@ -1,6 +1,6 @@
 class ForecastTenDayResponse {
   final bool success;
-  final ForecastTenDayDataResponse data;
+  final ForecastTenDayDataResponse? data;
   final int? errorCode;
 
   ForecastTenDayResponse({
@@ -12,15 +12,11 @@ class ForecastTenDayResponse {
   factory ForecastTenDayResponse.fromJson(Map<String, dynamic> json) =>
       ForecastTenDayResponse(
         success: json['success'],
-        data: ForecastTenDayDataResponse.fromJson(json['data']),
+        data: json['data'] != null
+            ? ForecastTenDayDataResponse.fromJson(json['data'])
+            : null,
         errorCode: json['errorCode'],
       );
-
-  Map<String, dynamic> toJson() => {
-    'success': success,
-    'data': data.toJson(),
-    'errorCode': errorCode,
-  };
 }
 
 class ForecastTenDayDataResponse {

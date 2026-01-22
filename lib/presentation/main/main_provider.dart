@@ -73,7 +73,7 @@ class MainProvider extends ChangeNotifier {
       serviceList = await serviceService.loadCountryService();
       farms = await farmService.loadFarm(userModel.userId);
 
-      if (farms.isNotEmpty && selectedFarm == null) {
+      if (farms.isNotEmpty) {
         selectedFarm = farms.first;
       } else {
         selectedFarm = null;
@@ -131,28 +131,29 @@ class MainProvider extends ChangeNotifier {
     if (farms.isEmpty) return;
 
     farmWeatherById.clear();
+    try {
+      final results = await Future.wait(
+        farms.map((f) async {
+          try {
+            final w = await openWeatherService.getFarmWeather(f.farmId);
+            return FarmWeatherModel(
+              farmId: f.farmId,
+              temperature: w.temperature,
+              icon: w.icon,
+              departmentName: w.departmentName,
+            );
+          } catch (_) {
+            return null;
+          }
+        }),
+      );
 
-    final results = await Future.wait(
-      farms.map((f) async {
-        try {
-          final w = await openWeatherService.getFarmWeather(f.farmId);
-          return FarmWeatherModel(
-            farmId: f.farmId,
-            temperature: w.temperature,
-            icon: w.icon,
-            departmentName: w.departmentName,
-          );
-        } catch (_) {
-          return null;
+      for (final w in results) {
+        if (w != null) {
+          farmWeatherById[w.farmId] = w;
         }
-      }),
-    );
-
-    for (final w in results) {
-      if (w != null) {
-        farmWeatherById[w.farmId] = w;
       }
-    }
+    } catch (_) {}
   }
 
   // Check if a specific service is available

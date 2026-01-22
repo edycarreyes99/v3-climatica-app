@@ -44,12 +44,11 @@ class _AppBarChartState extends State<AppBarChart> {
     final xCats = widget.categories.take(len).toList();
     final xVals = v.take(len).toList();
 
-    final maxVal =
-        xVals.isEmpty ? 1.0 : xVals.reduce((a, b) => a > b ? a : b);
+    final maxVal = xVals.isEmpty ? 1.0 : xVals.reduce((a, b) => a > b ? a : b);
 
     final maxY =
         widget.maxYOverride ?? (maxVal * 1.25).clamp(1.0, double.infinity);
-        
+
     final displayVals = _enabled
         ? xVals
         : List<double>.filled(xVals.length, 0.0);
@@ -114,7 +113,7 @@ class _AppBarChartState extends State<AppBarChart> {
                   sideTitles: SideTitles(
                     showTitles: true,
                     interval: 1,
-                    reservedSize: 26,
+                    reservedSize: 40,
                     getTitlesWidget: (value, meta) {
                       final i = value.toInt();
                       if (i < 0 || i >= xCats.length) {
@@ -132,7 +131,44 @@ class _AppBarChartState extends State<AppBarChart> {
                 ),
               ),
 
-              barTouchData: BarTouchData(enabled: false),
+              barTouchData: BarTouchData(
+                enabled: true,
+                handleBuiltInTouches: true,
+                touchTooltipData: BarTouchTooltipData(
+                  tooltipBgColor: Colors.white,
+                  tooltipRoundedRadius: 8,
+                  tooltipPadding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  tooltipMargin: 12,
+                  fitInsideHorizontally: true,
+                  fitInsideVertically: true,
+                  getTooltipItem:
+                      (
+                        BarChartGroupData group,
+                        int groupIndex,
+                        BarChartRodData rod,
+                        int rodIndex,
+                      ) {
+                        return BarTooltipItem(
+                          rod.toY.toStringAsFixed(0),
+                          const TextStyle(
+                            color: Colors.black,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            shadows: [
+                              Shadow(
+                                blurRadius: 2,
+                                color: Colors.black26,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                ),
+              ),
 
               barGroups: List.generate(displayVals.length, (i) {
                 return BarChartGroupData(
@@ -155,16 +191,16 @@ class _AppBarChartState extends State<AppBarChart> {
           ),
         ),
 
-        if (widget.xAxisLabel != null && widget.xAxisLabel!.trim().isNotEmpty)
-          ...[
-            const SizedBox(height: 6),
-            Center(
-              child: Text(
-                widget.xAxisLabel!,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
-              ),
+        if (widget.xAxisLabel != null &&
+            widget.xAxisLabel!.trim().isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Center(
+            child: Text(
+              widget.xAxisLabel!,
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
             ),
-          ],
+          ),
+        ],
         const SizedBox(height: 10),
         InkWell(
           onTap: () => setState(() => _enabled = !_enabled),
