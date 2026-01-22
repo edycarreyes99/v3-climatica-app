@@ -7,24 +7,48 @@ import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_classification_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_prevention_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_symptom_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_transmission_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/disease_livestock_treatment_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_highlight_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/gender_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/land_tenure_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_birth_weight_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_characteristic_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_characteristic_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_management_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/livestock_productivity_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/measurement_unit_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/orientation_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_classification_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_type_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_damage_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/parasite_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/purpose_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/technology_level_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_disease_crop_favorite_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_disease_livestock_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_favorite_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_parasite_livestock_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
@@ -34,23 +58,47 @@ import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_classification_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_prevention_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_symptom_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_transmission_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/disease_livestock_treatment_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_highlight_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/gender_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_birth_weight_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_characteristic_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_characteristic_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_management_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/livestock_productivity_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/orientation_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_classification_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_type_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_damage_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_service_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_disease_livestock_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_favorite_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_parasite_livestock_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pest_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
@@ -90,7 +138,31 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     UserPestFavoriteEntity,
     UserDiseaseCropFavoriteEntity,
     PestFileEntity,
-    DiseaseCropFileEntity
+    DiseaseCropFileEntity,
+    GenderEntity,
+    LivestockBirthWeightEntity,
+    LivestockCharacteristicEntity,
+    LivestockCharacteristicTypeEntity,
+    LivestockManagementEntity,
+    LivestockProductivityEntity,
+    OrientationEntity,
+    TechnologyLevelEntity,
+    LivestockFileEntity,
+    ParasiteFileEntity,
+    ParasiteLivestockEntity,
+    ParasiteLivestockClassificationEntity,
+    ParasiteLivestockControlEntity,
+    ParasiteLivestockControlTypeEntity,
+    ParasiteLivestockDamageEntity,
+    DiseaseLivestockEntity,
+    DiseaseLivestockClassificationEntity,
+    DiseaseLivestockFileEntity,
+    DiseaseLivestockPreventionEntity,
+    DiseaseLivestockSymptomEntity,
+    DiseaseLivestockTransmissionEntity,
+    DiseaseLivestockTreatmentEntity,
+    UserParasiteLivestockFavoriteEntity,
+    UserDiseaseLivestockFavoriteEntity,
   ],
   views: [],
 )
@@ -122,4 +194,28 @@ abstract class AppDatabase extends FloorDatabase {
   UserDiseaseCropFavoriteDao get userDiseaseCropFavoriteDao;
   PestFileDao get pestFileDao;
   DiseaseCropFileDao get diseaseCropFileDao;
+  GenderDao get genderDao;
+  LivestockBirthWeightDao get livestockBirthWeightDao;
+  LivestockCharacteristicDao get livestockCharacteristicDao;
+  LivestockCharacteristicTypeDao get livestockCharacteristicTypeDao;
+  LivestockManagementDao get livestockManagementDao;
+  LivestockProductivityDao get livestockProductivityDao;
+  OrientationDao get orientationDao;
+  TechnologyLevelDao get technologyLevelDao;
+  LivestockFileDao get livestockFileDao;
+  ParasiteFileDao get parasiteFileDao;
+  ParasiteLivestockDao get parasiteLivestockDao;
+  ParasiteLivestockClassificationDao get parasiteLivestockClassificationDao;
+  ParasiteLivestockControlDao get parasiteLivestockControlDao;
+  ParasiteLivestockControlTypeDao get parasiteLivestockControlTypeDao;
+  ParasiteLivestockDamageDao get parasiteLivestockDamageDao;
+  DiseaseLivestockDao get diseaseLivestockDao;
+  DiseaseLivestockClassificationDao get diseaseLivestockClassificationDao;
+  DiseaseLivestockFileDao get diseaseLivestockFileDao;
+  DiseaseLivestockPreventionDao get diseaseLivestockPreventionDao;
+  DiseaseLivestockSymptomDao get diseaseLivestockSymptomDao;
+  DiseaseLivestockTransmissionDao get diseaseLivestockTransmissionDao;
+  DiseaseLivestockTreatmentDao get diseaseLivestockTreatmentDao;
+  UserParasiteLivestockFavoriteDao get userParasiteLivestockFavoriteDao;
+  UserDiseaseLivestockFavoriteDao get userDiseaseLivestockFavoriteDao;
 }

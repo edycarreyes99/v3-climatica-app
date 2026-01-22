@@ -14,13 +14,11 @@ import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
-import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
-
 
 class MainProvider extends ChangeNotifier {
   LoadingStatusEnum status = LoadingStatusEnum.idle;
@@ -33,16 +31,15 @@ class MainProvider extends ChangeNotifier {
   final pastureService = locator<PastureService>();
   final departmentService = locator<DepartmentService>();
   final serviceService = locator<CountryServiceService>();
-  final measurementUnitsService = locator<MeasurementUnitService>();
   final landTenuresService = locator<LandTenureService>();
 
   final farmService = locator<FarmService>();
   final openWeatherService = locator<OpenweatherService>();
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
+
   int get currentIndex => bottomNavigationSelection.index;
   FarmModel? selectedFarm; // Currently selected farm ID
-
 
   List<CropModel> userCrop = [];
   List<LivestockModel> userLivestock = [];
@@ -174,6 +171,7 @@ class MainProvider extends ChangeNotifier {
   }
 
   int _forecastRefreshTick = 0;
+
   int get forecastRefreshTick => _forecastRefreshTick;
 
   void triggerForecastRefresh() {
@@ -182,6 +180,5 @@ class MainProvider extends ChangeNotifier {
   }
 
   // Convenience getters for specific bottom navigation selections
-  bool get isForecastVisible =>
-      bottomNavigationSelection == BottomNavigationEnum.forecast;
+  bool get isForecastVisible => bottomNavigationSelection == BottomNavigationEnum.forecast;
 }
