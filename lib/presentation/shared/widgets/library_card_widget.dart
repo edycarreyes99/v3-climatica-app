@@ -77,7 +77,7 @@ class LibraryCardWidget extends StatelessWidget {
               ],
             ),
             Positioned(
-              bottom: 10,
+              bottom: 38,
               right: 4,
               child: Material(
                 color: Colors.transparent,

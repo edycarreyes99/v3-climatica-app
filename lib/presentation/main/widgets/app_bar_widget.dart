@@ -12,8 +12,9 @@ import 'package:v3_climatica_app/theme/app_dimens.dart';
 
 class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final String? title;
+  final bool showBackButton;
 
-  const AppBarWidget({super.key, this.title});
+  const AppBarWidget({super.key, this.title, this.showBackButton = false});
 
   @override
   State<AppBarWidget> createState() => _AppBarWidgetState();
@@ -65,7 +66,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
           toolbarHeight: 60,
           automaticallyImplyLeading: false,
 
-          leadingWidth: isHomeScreen ? 52 : 0,
+          leadingWidth: isHomeScreen ? 52 : (widget.showBackButton ? 56 : 0),
           leading: isHomeScreen
               ? Builder(
                   builder: (context) => Padding(
@@ -78,6 +79,11 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                       onPressed: () => Scaffold.of(context).openDrawer(),
                     ),
                   ),
+                )
+              : widget.showBackButton
+              ? IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(Icons.adaptive.arrow_back),
                 )
               : null,
 

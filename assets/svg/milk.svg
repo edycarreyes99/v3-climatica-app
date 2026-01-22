@@ -1,0 +1,17 @@
+<svg id="Group_60" data-name="Group 60" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="18" height="24" viewBox="0 0 18 24">
+  <defs>
+    <clipPath id="clip-path">
+      <rect id="Rectangle_55" data-name="Rectangle 55" width="18" height="24" transform="translate(0 0)" fill="none"/>
+    </clipPath>
+  </defs>
+  <g id="Group_58" data-name="Group 58" transform="translate(0 0)" clip-path="url(#clip-path)">
+    <path id="Path_146" data-name="Path 146" d="M7.714,6.052V4H2.571V6.052A2.571,2.571,0,0,1,1.426,8.192l-.281.188A2.572,2.572,0,0,0,0,10.519V24.571a1.714,1.714,0,0,0,1.714,1.714H8.571a1.714,1.714,0,0,0,1.714-1.714V10.519A2.572,2.572,0,0,0,9.141,8.38l-.281-.188A2.571,2.571,0,0,1,7.714,6.052" transform="translate(0 -2.286)" fill="#00a0c8"/>
+    <path id="Path_147" data-name="Path 147" d="M21.143,22H19.831a.831.831,0,0,0-.831.831c0,.018,0,.035,0,.052l.105,1.689.7,11.2a.855.855,0,0,0,.352.64,1.715,1.715,0,0,0,.984-1.551Z" transform="translate(-10.857 -12.571)" fill="#0082aa"/>
+    <path id="Path_148" data-name="Path 148" d="M9.808,11.378l-.281-.187A3.424,3.424,0,0,1,8,8.338V8H4.571v.338a3.424,3.424,0,0,1-1.527,2.853l-.281.187A1.711,1.711,0,0,0,2,12.8V26.857a.858.858,0,0,0,.857.857H9.714a.858.858,0,0,0,.857-.857V12.8a1.711,1.711,0,0,0-.763-1.426" transform="translate(-1.143 -4.571)" fill="#f0f0f0"/>
+    <path id="Path_149" data-name="Path 149" d="M20.286,34.857V22h-.455a.831.831,0,0,0-.831.831c0,.018,0,.035,0,.052l.105,1.689L19.8,35.627a.856.856,0,0,0,.488-.77" transform="translate(-10.857 -12.571)" fill="#d2d2d2"/>
+    <path id="Path_150" data-name="Path 150" d="M10,1.714H4.857A.857.857,0,1,1,4.857,0H10a.857.857,0,0,1,0,1.714" transform="translate(-2.286 0)" fill="#fab400"/>
+    <rect id="Rectangle_54" data-name="Rectangle 54" width="4" height="2" transform="translate(3 1)" fill="#0082aa"/>
+    <path id="Path_151" data-name="Path 151" d="M27.74,22H20.831a.831.831,0,0,0-.831.831c0,.018,0,.035,0,.052l.805,12.885a.857.857,0,0,0,.855.8h5.247a.857.857,0,0,0,.856-.8l.805-12.885c0-.017,0-.034,0-.052A.831.831,0,0,0,27.74,22" transform="translate(-11.429 -12.571)" fill="#00a0c8"/>
+    <path id="Path_152" data-name="Path 152" d="M22.254,28l.7,11.143H28.2L28.917,28Z" transform="translate(-12.717 -16)" fill="#f0f0f0"/>
+  </g>
+</svg>

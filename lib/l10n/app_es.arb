@@ -248,5 +248,16 @@
   "libraryCropFavoritesTitle": "Favoritos",
   "libraryCropPestTabLabel": "Plagas",
   "libraryCropDiseaseTabLabel": "Enfermedades",
-  "libraryAffectedCropsLabel": "Cultivos afectados:"
+  "libraryAffectedCropsLabel": "Cultivos afectados:",
+  "libraryLivestockDescriptionTabLabel": "Descripción",
+  "libraryLivestockCharacteristicsTabLabel": "Carácteristicas",
+  "libraryLivestockManagementTabLabel": "Manejo",
+  "libraryLivestockDescriptionPerformanceLabel": "Rendimiento",
+  "libraryLivestockDescriptionBirthWeightLabel": "Peso al nacer",
+  "libraryLivestockDescriptionClimateLabel": "Clima",
+  "libraryLivestockInfoBreedTabLabel": "Raza",
+  "libraryLivestockInfoParasitesTabLabel": "Parásitos",
+  "libraryLivestockInfoDiseasesTabLabel": "Enfermedades",
+  "libraryLivestockParasiteParasiteClassificationLabel": "Clasificación",
+  "libraryLivestockParasiteDiseaseClassificationLabel": "Clasificación"
 }
