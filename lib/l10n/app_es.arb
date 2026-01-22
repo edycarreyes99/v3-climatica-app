@@ -255,6 +255,9 @@
   "forecastScreenCharSoilMoistureLabel": "Fechas de la decena",
   "forecastScreenCharSoilMoistureUnit": "Porcentaje (%)",
 
+  "forecastNoDataTitle": "Pronóstico no disponible",
+  "forecastNoDataMessage": "No hay datos de pronóstico disponibles para esta ubicación.",
+  
   "windCardinalS": "Sur",
   "windCardinalSS": "Sur",
   "windCardinalSSE": "Sur sureste",

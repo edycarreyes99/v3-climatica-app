@@ -256,6 +256,9 @@
   "forecastScreenCharSoilMoistureLabel": "Decennial dates",
   "forecastScreenCharSoilMoistureUnit": "Percentage (%)",
 
+  "forecastNoDataTitle": "Forecast not available",
+  "forecastNoDataMessage": "There is no forecast data available for this location.",
+
   "windCardinalS": "South",
   "windCardinalSS": "South",
   "windCardinalSSE": "South-southeast",

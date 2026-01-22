@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
@@ -30,11 +31,31 @@ class ForecastScreenState extends State<ForecastScreen>
   @override
   void initState() {
     super.initState();
-
     _tabController = TabController(length: 3, vsync: this);
-
+    forecastProvider.addListener(_providerListener);
     mainProvider.addListener(_maybeEnterForecast);
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeEnterForecast());
+  }
+
+  void _providerListener() {
+    if (!mounted) return;
+
+    final notif = locator<NotificationService>();
+    final l10n = notif.l10n;
+
+    final isNoInternet =
+        forecastProvider.tenDaysStatus == ForecastStatus.noInternet ||
+        forecastProvider.threeMonthsStatus == ForecastStatus.noInternet;
+
+    if (isNoInternet && forecastProvider.shouldShowNoInternetPopup()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        notif.showValidationError(
+          title: l10n.noInternet,
+          message: l10n.noInternetMessage,
+          button: l10n.accept,
+        );
+      });
+    }
   }
 
   @override
@@ -43,6 +64,8 @@ class ForecastScreenState extends State<ForecastScreen>
     _tabController.dispose();
     super.dispose();
   }
+
+
 
   void _maybeEnterForecast() {
     if (!mainProvider.isForecastVisible) return;
@@ -65,9 +88,7 @@ class ForecastScreenState extends State<ForecastScreen>
   Future<void> _goToFarmScreen(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => const ChooseFarmLocationScreen(
-          showSuccessModal: false,
-        ), 
+        builder: (_) => const ChooseFarmLocationScreen(showSuccessModal: false),
       ),
     );
     await mainProvider.loadInitialData();

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/helpers/date_helper.dart';
 import 'package:v3_climatica_app/domain/models/forecast_three_month_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
+import 'package:v3_climatica_app/presentation/forecast/widgets/forecast_no_data_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/models/climatica_card_model.dart';
 import 'package:v3_climatica_app/presentation/shared/models/line_series_input_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_chart_widget.dart';
@@ -15,8 +17,21 @@ import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
-class ThreeMonthsScreen extends StatelessWidget {
+class ThreeMonthsScreen extends StatefulWidget {
   const ThreeMonthsScreen({super.key});
+
+  @override
+  State<ThreeMonthsScreen> createState() => _ThreeMonthsScreenState();
+}
+
+class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
+  late final ForecastProvider fp;
+
+  @override
+  void initState() {
+    super.initState();
+    fp = locator<ForecastProvider>();
+  }
 
   String toTwoDecimalsNoRound(num value) {
     final s = value.toString();
@@ -71,16 +86,19 @@ class ThreeMonthsScreen extends StatelessWidget {
         if (fp.threeMonthsLoading) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (fp.threeMonthsError != null) {
-          return Center(child: Text('${fp.threeMonthsError}'));
+
+        if (fp.threeMonthsStatus == ForecastStatus.noData ||
+            fp.threeMonthsStatus == ForecastStatus.noInternet ||
+            fp.forecastThreeMonthModel == null) {
+          return ForecastNoDataWidget(
+            title: l10n.forecastNoDataTitle,
+            message: l10n.forecastNoDataMessage,
+            messageRetry: l10n.retry,
+            onRetry: () => fp.loadThreeMonths(force: true),
+          );
         }
 
-        final model = fp.forecastThreeMonthModel;
-        if (model == null) {
-          return const SizedBox.shrink();
-        }
-        
-
+        final model = fp.forecastThreeMonthModel!;
         final now = DateTime.now();
         final start = DateTime(now.year, now.month, 1);
         final end = DateTime(now.year, now.month + 3, 0);
@@ -320,7 +338,6 @@ class ThreeMonthsScreen extends StatelessWidget {
     ForecastThreeMonthModel model,
     AppLocalizations l10n,
   ) {
-
     return [
       ClimateCardModel(
         title: l10n.forecastScreenAccumulatedPrecipitation,

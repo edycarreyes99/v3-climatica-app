@@ -1,7 +1,7 @@
 import 'package:v3_climatica_app/data/api/dtos/forecast/forecast_ten_day_response.dart';
 class ForecastThreeMonthResponse {
   final bool success;
-  final ForecastThreeMonthDataResponse data;
+  final ForecastThreeMonthDataResponse? data;
   final int? errorCode;
 
   ForecastThreeMonthResponse({
@@ -13,7 +13,9 @@ class ForecastThreeMonthResponse {
   factory ForecastThreeMonthResponse.fromJson(Map<String, dynamic> json) =>
       ForecastThreeMonthResponse(
         success: json['success'] ?? false,
-        data: ForecastThreeMonthDataResponse.fromJson(json['data'] ?? {}),
+        data: json['data'] != null
+            ? ForecastThreeMonthDataResponse.fromJson(json['data'])
+            : null,
         errorCode: json['errorCode'],
       );
 }
