@@ -31,6 +31,7 @@ class AppSvg {
   static const library = 'assets/svg/library.svg';
   static const riskScore = 'assets/svg/risk_score.svg';
   static const sowingCalendar = 'assets/svg/sowing_calendar.svg';
+  static const marketPlace = 'assets/svg/market_place.svg';
   static const interestRequired = 'assets/svg/interest_required.svg';
   static const location = 'assets/svg/location.svg';
   static const cloud = 'assets/svg/cloud.svg';
@@ -44,5 +45,6 @@ class AppSvg {
   static const male = 'assets/svg/male.svg';
   static const meat = 'assets/svg/meat.svg';
   static const milk = 'assets/svg/milk.svg';
+  static const magaGT = 'assets/svg/maga_gt.svg';
 
 }

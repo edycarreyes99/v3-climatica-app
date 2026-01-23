@@ -311,6 +311,7 @@
   "toolsSoilDescriptorWidget": "Descriptor de suelo",
   "toolsClimateMapWidget": "Mapa de clima",
   "toolsRiskScoreWidget": "Score de riesgo",
+  "toolsMarketPlaceWidget": "Precio del mercado",
   "toolsDefaultWidget": "Herramienta",
 
   "meteoblueScreenTitle": "Mapa de clima",
@@ -378,5 +379,26 @@
   "libraryLivestockInfoParasitesTabLabel": "Parásitos",
   "libraryLivestockInfoDiseasesTabLabel": "Enfermedades",
   "libraryLivestockParasiteParasiteClassificationLabel": "Clasificación",
-  "libraryLivestockParasiteDiseaseClassificationLabel": "Clasificación"
+  "libraryLivestockParasiteDiseaseClassificationLabel": "Clasificación",
+
+  "marketPriceScreenTitle": "Precios de mercado",
+  "marketPriceScreenNoData": "No hay datos disponibles",
+  "marketPriceScreenShowHistory": "Ver historial de precios",
+  "marketPriceScreenHideHistory": "Ocultar historial de precios",
+  "marketPriceScreenDate": "Fecha",
+  "marketPriceScreenNoPrice": "Q. --",
+  "marketPriceScreenPricePer": "Precio por: {measure}",
+  "@marketPriceScreenPricePer": {
+    "description": "Label para mostrar la unidad de medida",
+    "placeholders": {
+      "measure": { "type": "String" }
+    }
+  },
+  "marketPriceScreenCurrency": "Q. {value}",
+  "@marketPriceScreenCurrency": {
+    "description": "Formato de moneda para mercado",
+    "placeholders": {
+      "value": { "type": "num" }
+    }
+  }
 }

@@ -21,6 +21,10 @@ class AppPageWidget extends StatelessWidget {
     this.footerPadding,
     this.footerHeight = AppDimens.footerHeight,
 
+    // ✅ NUEVO: controla si el footer respeta el safe-area bottom
+    // Si lo pones false, elimina la franja gris abajo (gesture bar).
+    this.footerSafeAreaBottom = false,
+
     this.showAppBar = false,
     this.appBarTitle,
     this.customAppBar,
@@ -47,6 +51,9 @@ class AppPageWidget extends StatelessWidget {
   final EdgeInsets? footerPadding;
   final double footerHeight;
 
+  // ✅ NUEVO
+  final bool footerSafeAreaBottom;
+
   final bool showAppBar;
   final String? appBarTitle;
   final PreferredSizeWidget? customAppBar;
@@ -71,13 +78,24 @@ class AppPageWidget extends StatelessWidget {
       );
     }
 
+    // ✅ Si hay AppBar, NO agregues safe area arriba (evita margen fantasma)
     if (safeArea) {
-      content = SafeArea(child: content);
+      content = SafeArea(
+        top: resolvedAppBar == null,
+        bottom: footer == null, // si hay footer, lo manejamos abajo
+        child: content,
+      );
     }
 
     if (footer != null) {
       final bottomInset = MediaQuery.of(context).padding.bottom;
-      final h = footerHeight;
+      final effectiveFooterPadding = footerPadding ?? padding;
+
+      // ✅ Si quieres que el footer “respete” el gesto / barra del sistema:
+      final footerExtraBottom = footerSafeAreaBottom ? bottomInset : 0.0;
+
+      // ✅ Este es el espacio real que el contenido debe dejar libre:
+      final reservedBottom = footerHeight + footerExtraBottom;
 
       return Scaffold(
         backgroundColor:
@@ -92,18 +110,23 @@ class AppPageWidget extends StatelessWidget {
         body: Stack(
           children: [
             Padding(
-              padding: EdgeInsets.only(bottom: h + bottomInset),
+              padding: EdgeInsets.only(bottom: reservedBottom),
               child: content,
             ),
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: footerPadding ?? padding,
-                  child: SizedBox(height: footerHeight, child: footer!),
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: effectiveFooterPadding.left,
+                  right: effectiveFooterPadding.right,
+                  top: effectiveFooterPadding.top,
+                  bottom: effectiveFooterPadding.bottom + footerExtraBottom,
+                ),
+                child: SizedBox(
+                  height: footerHeight,
+                  child: footer!,
                 ),
               ),
             ),
@@ -113,7 +136,8 @@ class AppPageWidget extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor:
+          backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       appBar: resolvedAppBar,
       drawer: drawer,

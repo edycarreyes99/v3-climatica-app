@@ -54,6 +54,11 @@ class ToolsGridWidget extends StatelessWidget {
       iconPath: AppSvg.riskScore,
       disabled: false,
     ),
+    _ToolConfig(
+      key: AppServiceKey.marketPlace,
+      iconPath: AppSvg.marketPlace,
+      disabled: false,
+    ),
   ];
 
   Text _fallbackTitle(
@@ -96,6 +101,12 @@ class ToolsGridWidget extends StatelessWidget {
           l10n.toolsRiskScoreWidget,
           style: theme.textTheme.titleSmall,
         );
+      case AppServiceKey.marketPlace:
+        return Text(
+          l10n.toolsMarketPlaceWidget,
+          style: theme.textTheme.titleSmall,
+        );
+      
     }
   }
 
