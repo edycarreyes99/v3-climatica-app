@@ -20,6 +20,9 @@ class AppPageWidget extends StatelessWidget {
     this.footer,
     this.footerPadding,
     this.footerHeight = AppDimens.footerHeight,
+
+    // ✅ NUEVO: controla si el footer respeta el safe-area bottom
+    // Si lo pones false, elimina la franja gris abajo (gesture bar).
     this.footerSafeAreaBottom = false,
 
     this.showAppBar = false,
@@ -47,7 +50,10 @@ class AppPageWidget extends StatelessWidget {
   final Widget? footer;
   final EdgeInsets? footerPadding;
   final double footerHeight;
+
+  // ✅ NUEVO
   final bool footerSafeAreaBottom;
+
   final bool showAppBar;
   final String? appBarTitle;
   final PreferredSizeWidget? customAppBar;
@@ -72,10 +78,11 @@ class AppPageWidget extends StatelessWidget {
       );
     }
 
+    // ✅ Si hay AppBar, NO agregues safe area arriba (evita margen fantasma)
     if (safeArea) {
       content = SafeArea(
         top: resolvedAppBar == null,
-        bottom: footer == null,
+        bottom: footer == null, // si hay footer, lo manejamos abajo
         child: content,
       );
     }
@@ -83,7 +90,11 @@ class AppPageWidget extends StatelessWidget {
     if (footer != null) {
       final bottomInset = MediaQuery.of(context).padding.bottom;
       final effectiveFooterPadding = footerPadding ?? padding;
+
+      // ✅ Si quieres que el footer “respete” el gesto / barra del sistema:
       final footerExtraBottom = footerSafeAreaBottom ? bottomInset : 0.0;
+
+      // ✅ Este es el espacio real que el contenido debe dejar libre:
       final reservedBottom = footerHeight + footerExtraBottom;
 
       return Scaffold(
