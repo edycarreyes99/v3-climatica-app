@@ -6,6 +6,7 @@ class DiseaseCropModel {
   final String symptom;
   final String controlMeasure;
   final bool status;
+  final String? thumbnail;
 
   DiseaseCropModel({
     required this.diseaseCropId,
@@ -15,5 +16,6 @@ class DiseaseCropModel {
     required this.symptom,
     required this.controlMeasure,
     required this.status,
+    this.thumbnail
   });
 }

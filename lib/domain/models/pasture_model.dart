@@ -4,6 +4,7 @@ class PastureModel {
   final String iconUrl;
   final String? code;
   final bool status;
+  final String? thumbnail;
 
   PastureModel({
     required this.pastureId,
@@ -11,6 +12,7 @@ class PastureModel {
     required this.iconUrl,
     this.code,
     required this.status,
+    this.thumbnail
   });
 
   factory PastureModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class PastureModel {
       iconUrl: json["iconUrl"] ?? "",
       code: json["code"],
       status: json["status"] ?? false,
+      thumbnail: json["thumbnail"],
     );
   }
 
@@ -30,6 +33,7 @@ class PastureModel {
       "iconUrl": iconUrl,
       "code": code,
       "status": status,
+      "thumbnail": thumbnail,
     };
   }
 }

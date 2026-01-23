@@ -17,6 +17,8 @@ class DiseaseCropEntity {
 
   final bool status;
 
+  final String? thumbnail;
+
   DiseaseCropEntity({
     required this.diseaseCropId,
     required this.name,
@@ -25,5 +27,6 @@ class DiseaseCropEntity {
     required this.symptom,
     required this.controlMeasure,
     required this.status,
+    this.thumbnail
   });
 }

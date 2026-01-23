@@ -1,0 +1,597 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/iibrary_crop_info_section_enum.dart';
+import 'package:v3_climatica_app/core/enums/stage_enum.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_crop_pest/library_crop_pest_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_provider.dart';
+import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
+import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
+
+class LibraryCropScreen extends StatefulWidget {
+  final int cropId;
+
+  const LibraryCropScreen({super.key, required this.cropId});
+
+  @override
+  State<LibraryCropScreen> createState() => _LibraryCropScreenState();
+}
+
+class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTickerProviderStateMixin {
+  late final LibraryCropProvider provider;
+  late final LibraryProvider libraryProvider;
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    provider = locator<LibraryCropProvider>();
+    libraryProvider = locator<LibraryProvider>();
+    provider.addListener(_providerListener);
+    libraryProvider.addListener(_providerListener);
+    _tabController = TabController(length: 4, vsync: this);
+    _tabController.addListener(_onTabChanged);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted) {
+        libraryProvider.mainProvider.setShowSearchButton(false);
+        libraryProvider.mainProvider.setShowSearchBar(false);
+        libraryProvider.mainProvider.searchBarController.addListener(_onSearchChanged);
+        provider.cropId = widget.cropId;
+        await provider.fetchInitialData();
+        if (mounted) setState(() {});
+      }
+    });
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    libraryProvider.mainProvider.searchBarController.removeListener(_onSearchChanged);
+    provider.removeListener(_providerListener);
+    libraryProvider.removeListener(_providerListener);
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged() {
+    libraryProvider.setSearchQuery(libraryProvider.mainProvider.searchBarController.text);
+  }
+
+  void _providerListener() async {
+    if (!mounted) return;
+
+    final notif = locator<NotificationService>();
+    final l10n = AppLocalizations.of(context)!;
+    final status = provider.status;
+
+    setState(() {});
+
+    if (status == LibraryCropStateEnum.error) {
+      notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+    }
+  }
+
+  void _onTabChanged() {
+    if (!_tabController.indexIsChanging) {
+      final l10n = AppLocalizations.of(context)!;
+      _updateSearchConfiguration(l10n);
+      setState(() {
+        provider.selectedGoodPracticeStage = StageEnum.preSowing.value;
+      });
+    }
+  }
+
+  void _updateSearchConfiguration(AppLocalizations l10n) {
+    if (_tabController.index == LibraryCropInfoSectionEnum.pests.value) {
+      libraryProvider.mainProvider.setShowSearchButton(true);
+      libraryProvider.mainProvider.setSearchBarHintText(l10n.libraryCropSearchPestCropHintText);
+    } else if (_tabController.index == LibraryCropInfoSectionEnum.diseases.value) {
+      libraryProvider.mainProvider.setShowSearchButton(true);
+      libraryProvider.mainProvider.setSearchBarHintText(l10n.libraryCropSearchDiseaseCropHintText);
+    } else {
+      libraryProvider.mainProvider.setShowSearchButton(false);
+      libraryProvider.mainProvider.setShowSearchBar(false);
+      libraryProvider.setSearchQuery('');
+      libraryProvider.mainProvider.searchBarController.clear();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
+
+    return AppPageWidget(
+      padding: EdgeInsets.zero,
+      customAppBar: AppBarWidget(
+        title: provider.selectedCrop != null ? provider.selectedCrop?.name : '',
+        showBackButton: true,
+      ),
+      child: PopScope(
+        child: AnimatedBuilder(
+          animation: Listenable.merge([provider, libraryProvider]),
+          builder: (_, _) {
+            return provider.status == LibraryCropStateEnum.loadingInitialData
+                ? const Center(child: CircularProgressIndicator())
+                : Column(
+                    children: [
+                      TabBar(
+                        controller: _tabController,
+                        labelColor: colorScheme.primary,
+                        unselectedLabelColor: colorScheme.onSurfaceVariant,
+                        labelStyle: theme.textTheme.labelLarge,
+                        unselectedLabelStyle: theme.textTheme.labelLarge,
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        tabs: [
+                          Tab(text: l10n.libraryCropInfoCropTabLabel),
+                          Tab(text: l10n.libraryCropInfoPestsTabLabel),
+                          Tab(text: l10n.libraryCropInfoDiseasesTabLabel),
+                          Tab(text: l10n.libraryCropInfoGoodPracticesTabLabel),
+                        ],
+                      ),
+
+                      Expanded(
+                        child: ListView(
+                          children: [
+                            LibraryImageWidget(items: provider.buildCropImages(), actionText: ''),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 10.0, right: 20),
+                                    child: CachedImageWidget(
+                                      path: provider.selectedCrop?.iconUrl ?? '',
+                                      height: 60,
+                                      width: 60,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const SizedBox(height: AppSpacing.xs),
+                                        Text(
+                                          provider.selectedCrop?.name ?? '',
+                                          style: textTheme.titleLarge,
+                                          textAlign: TextAlign.start,
+                                        ),
+                                        Text(
+                                          provider.selectedCrop?.scientificallyName ?? '',
+                                          style: textTheme.bodyLarge,
+                                          textAlign: TextAlign.start,
+                                        ),
+                                        const SizedBox(height: AppSpacing.xs),
+                                        RichText(
+                                          text: TextSpan(
+                                            style: textTheme.titleLarge,
+                                            text: '${l10n.libraryCropInfoVarietiesLabel}: ',
+                                            children: [
+                                              TextSpan(
+                                                text: provider.getCropVarietiesNames(
+                                                  provider.selectedCrop?.cropId,
+                                                ),
+                                                style: textTheme.bodyLarge,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            const Divider(),
+                            const SizedBox(height: AppSpacing.xs),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppDimens.paddingBody,
+                              ),
+                              child: _buildCurrentTabContent(l10n, theme),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget? _buildCurrentTabContent(AppLocalizations l10n, ThemeData theme) {
+    final textTheme = theme.textTheme;
+
+    if (_tabController.index == LibraryCropInfoSectionEnum.crop.value) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.libraryCropInfoClimateLabel, style: textTheme.displayMedium),
+
+          const SizedBox(height: AppSpacing.xs),
+
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      OutlinedCardWidget(
+                        padding: AppSpacing.sm,
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(AppSvg.temperature),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.libraryCropInfoTemperatureLabel,
+                                    style: textTheme.titleLarge,
+                                  ),
+                                  Text(
+                                    'min ${provider.selectedCrop?.minTemp ?? 0} °C max ${provider.selectedCrop?.maxTemp ?? 0}°C',
+                                    style: textTheme.titleLarge?.copyWith(
+                                      color: AppColors.muted,
+                                      overflow: TextOverflow.clip,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: AppSpacing.sm),
+
+                      OutlinedCardWidget(
+                        padding: AppSpacing.md,
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(AppSvg.rain),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.libraryCropInfoTemperatureLabel,
+                                    style: textTheme.titleLarge,
+                                  ),
+                                  Text(
+                                    '${provider.selectedCrop?.minPrecipitation ?? 0} - ${provider.selectedCrop?.maxPrecipitation ?? 0}mm',
+                                    style: textTheme.titleLarge?.copyWith(color: AppColors.muted),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  flex: 2,
+                  child: OutlinedCardWidget(
+                    padding: AppSpacing.md,
+                    child: Column(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              l10n.libraryCropInfoRelativeHumidityLabel,
+                              style: textTheme.titleLarge,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            SvgPicture.asset(AppSvg.humidity, height: 50),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              '${provider.selectedCrop?.minRh ?? 0} - ${provider.selectedCrop?.maxRh ?? 0} %',
+                              style: textTheme.titleLarge?.copyWith(color: AppColors.muted),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.sm),
+
+          Text(l10n.libraryCropInfoSoilLabel, style: textTheme.displayMedium),
+
+          const SizedBox(height: AppSpacing.xs),
+
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      OutlinedCardWidget(
+                        padding: AppSpacing.md,
+                        child: Row(
+                          children: [
+                            SvgPicture.asset(AppSvg.slope),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(l10n.libraryCropInfoSlopeLabel, style: textTheme.titleLarge),
+                                  Text(
+                                    '${provider.selectedCrop?.minSlope ?? 0} - ${provider.selectedCrop?.maxSlope ?? 0} %',
+                                    style: textTheme.titleLarge?.copyWith(
+                                      color: AppColors.muted,
+                                      overflow: TextOverflow.clip,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: AppSpacing.sm),
+
+                      OutlinedCardWidget(
+                        padding: AppSpacing.md,
+                        child: Row(
+                          children: [
+                            Transform.translate(
+                              offset: const Offset(-10, 0),
+                              child: SvgPicture.asset(AppSvg.elevation, width: 60),
+                            ),
+
+                            const SizedBox(width: AppSpacing.xxs),
+
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.libraryCropInfoElevationLabel,
+                                    style: textTheme.titleLarge,
+                                  ),
+
+                                  Text(
+                                    '${provider.selectedCrop?.minElevation ?? 0} - ${provider.selectedCrop?.maxElevation ?? 0} m.s.n.m.',
+                                    style: textTheme.titleLarge?.copyWith(
+                                      color: AppColors.muted,
+                                      overflow: TextOverflow.clip,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  flex: 2,
+                  child: OutlinedCardWidget(
+                    padding: AppSpacing.sm,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              l10n.libraryCropInfoDepthLabel,
+                              style: textTheme.titleLarge,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            SvgPicture.asset(AppSvg.soilDepth, height: 50),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              textAlign: TextAlign.center,
+                              '${l10n.libraryCropInfoAboveLabel} ${provider.selectedCrop?.minSoilDepth} cm',
+                              style: textTheme.titleLarge?.copyWith(color: AppColors.muted),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (_tabController.index == LibraryCropInfoSectionEnum.pests.value ||
+        _tabController.index == LibraryCropInfoSectionEnum.diseases.value) {
+      final isPests = _tabController.index == LibraryCropInfoSectionEnum.pests.value;
+      final gridItems = isPests
+          ? libraryProvider.buildPestCards(context, cropId: widget.cropId)
+          : libraryProvider.buildDiseaseCards(context, cropId: widget.cropId);
+
+      final isProcessing = libraryProvider.status == LibraryStateEnum.processing;
+      final isEmpty = gridItems.isEmpty;
+
+      return Column(
+        children: [
+          Stack(
+            children: [
+              if (isEmpty && !isProcessing)
+                Center(
+                  child: Text(
+                    l10n.itemsNotFound,
+                    style: theme.textTheme.titleLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              else
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.75,
+                  ),
+                  itemCount: gridItems.length,
+                  itemBuilder: (context, index) {
+                    final model = gridItems[index];
+                    return LibraryCardWidget(
+                      title: model.title,
+                      description: Text(model.description),
+                      imageUrl: model.imageUrl,
+                      isFavorite: model.isFavorite,
+                      onFavoriteToggle: () => model.upsertFavorite(model.id),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => isPests
+                                ? LibraryCropPestScreen(pestId: model.id)
+                                : LibraryDiseaseCropScreen(diseaseCropId: model.id),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              if (isProcessing)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(AppSpacing.xl),
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    if (_tabController.index == LibraryCropInfoSectionEnum.goodPractices.value) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.libraryCropInfoGoodPracticesDescriptionText,
+            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: AppSpacing.sm),
+
+          TabGroupWidget<int>(
+            initialSelectedValue: provider.selectedGoodPracticeStage,
+            showLabel: false,
+            labelSpacing: 0,
+            scrollable: true,
+            children: libraryProvider.stages.map((stage) {
+              return TabGroupButtonWidget<int>(
+                label: stage.name,
+                value: stage.stageId,
+                active: stage.stageId == provider.selectedGoodPracticeStage,
+              );
+            }).toList(),
+            onSelectionChange: (value) {
+              provider.selectedGoodPracticeStage = value;
+            },
+          ),
+
+          const SizedBox(height: AppSpacing.sm),
+
+          _buildGoodPracticeSection(l10n, theme),
+        ],
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildGoodPracticeSection(AppLocalizations l10n, ThemeData theme) {
+    final textTheme = theme.textTheme;
+    final practices = provider.getPracticesByStage(provider.selectedGoodPracticeStage);
+
+    if (practices.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Text(l10n.itemsNotFound),
+        ),
+      );
+    }
+
+    return FilledCardWidget(
+      child: ListView.builder(
+        key: ValueKey('stage_${provider.selectedGoodPracticeStage}'),
+        itemCount: practices.length,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          final practice = practices[index];
+          int displayIndex = practice.position;
+
+          return ListTile(
+            leading: SizedBox(
+              width: 25,
+              child: Text(
+                '$displayIndex. ',
+                textAlign: TextAlign.end,
+                style: textTheme.titleMedium?.copyWith(color: AppColors.orange),
+              ),
+            ),
+            minLeadingWidth: 25,
+            titleAlignment: ListTileTitleAlignment.top,
+            horizontalTitleGap: 10,
+            contentPadding: const EdgeInsets.symmetric(vertical: 4),
+            minTileHeight: 0,
+            title: Text(practice.description, style: textTheme.titleMedium),
+          );
+        },
+      ),
+    );
+  }
+}

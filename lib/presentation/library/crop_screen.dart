@@ -5,6 +5,9 @@ import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_crop_pest/library_crop_pest_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
@@ -96,12 +99,16 @@ class _CropScreenState extends State<CropScreen> {
         List<LibraryCardModel> gridItems = [];
         bool isListEmpty = false;
 
+        bool isPests = false;
+
         if (libraryProvider.selectedCropSection == CropFavoriteSectionEnum.pests) {
           gridItems = libraryProvider.buildPestCards(context);
           isListEmpty = libraryProvider.pests.isEmpty;
+          isPests = true;
         } else {
           gridItems = libraryProvider.buildDiseaseCards(context);
           isListEmpty = libraryProvider.diseases.isEmpty;
+          isPests = false;
         }
 
         final isProcessing = libraryProvider.status == LibraryStateEnum.processing;
@@ -118,7 +125,15 @@ class _CropScreenState extends State<CropScreen> {
 
               const SizedBox(height: AppSpacing.sm),
 
-              ListHorizontalWidget(padding: 0, items: plantedCropsItems, onTap: (item) {}),
+              ListHorizontalWidget(
+                padding: 0,
+                items: plantedCropsItems,
+                onTap: (item) {
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!)));
+                },
+              ),
 
               Text(l10n.libraryCropMyCropsDescription, style: textTheme.titleMedium),
 
@@ -193,6 +208,16 @@ class _CropScreenState extends State<CropScreen> {
                             imageUrl: model.imageUrl,
                             isFavorite: model.isFavorite,
                             onFavoriteToggle: () => model.upsertFavorite(model.id),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => isPests
+                                      ? LibraryCropPestScreen(pestId: model.id)
+                                      : LibraryDiseaseCropScreen(diseaseCropId: model.id),
+                                ),
+                              );
+                            },
                           );
                         }).toList(),
                       ),
@@ -215,7 +240,7 @@ class _CropScreenState extends State<CropScreen> {
   List<ItemHorizontalModel> _buildPlantedCropsList() {
     return libraryProvider.plantedCrops.map((pc) {
       final crop = mainProvider.userCrop.firstWhere((c) => c.cropId == pc.cropId);
-      return ItemHorizontalModel(name: crop.name, imageUrl: crop.iconUrl);
+      return ItemHorizontalModel(name: crop.name, imageUrl: crop.iconUrl, id: crop.cropId);
     }).toList();
   }
 }

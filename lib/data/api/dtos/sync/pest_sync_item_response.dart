@@ -6,6 +6,7 @@ class PestSyncItemResponse {
   final String damageCause;
   final String controlMeasures;
   final bool status;
+  final String? thumbnail;
 
   PestSyncItemResponse({
     required this.pestId,
@@ -15,6 +16,7 @@ class PestSyncItemResponse {
     required this.damageCause,
     required this.controlMeasures,
     required this.status,
+    this.thumbnail
   });
 
   factory PestSyncItemResponse.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class PestSyncItemResponse {
       damageCause: json['damageCause'] ?? '',
       controlMeasures: json['controlMeasures'] ?? '',
       status: json['status'] ?? false,
+      thumbnail: json['thumbnail'],
     );
   }
 
@@ -38,6 +41,7 @@ class PestSyncItemResponse {
       'damageCause': damageCause,
       'controlMeasures': controlMeasures,
       'status': status,
+      'thumbnail': thumbnail,
     };
   }
 }

@@ -11,6 +11,7 @@ class ParasiteLivestockEntity {
   final String name;
   final String scientificallyName;
   final bool status;
+  final String? thumbnail;
 
   ParasiteLivestockEntity({
     required this.parasiteLivestockId,
@@ -18,5 +19,6 @@ class ParasiteLivestockEntity {
     required this.parasiteLivestockClassificationId,
     required this.scientificallyName,
     required this.status,
+    this.thumbnail,
   });
 }

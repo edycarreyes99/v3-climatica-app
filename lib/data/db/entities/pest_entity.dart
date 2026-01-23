@@ -17,6 +17,8 @@ class PestEntity {
 
   final bool status;
 
+  final String? thumbnail;
+
   PestEntity({
     required this.pestId,
     required this.name,
@@ -25,5 +27,6 @@ class PestEntity {
     required this.damageCause,
     required this.controlMeasures,
     required this.status,
+    this.thumbnail
   });
 }
