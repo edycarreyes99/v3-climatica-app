@@ -312,7 +312,7 @@
   "toolsSoilDescriptorWidget": "Soil descriptor",
   "toolsClimateMapWidget": "Climate map",
   "toolsRiskScoreWidget": "Risk score",
-  "toolsMarketPlaceWidget": "Market price",
+  "toolsMarketPriceWidget": "Market price",
   "toolsDefaultWidget": "Tool",
 
   "meteoblueScreenTitle": "Climate map",
