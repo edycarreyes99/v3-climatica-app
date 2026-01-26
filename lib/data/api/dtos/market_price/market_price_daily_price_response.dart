@@ -15,9 +15,7 @@ class MarketPriceDailyPriceResponse {
     return MarketPriceDailyPriceResponse(
       success: (json['success'] ?? false) as bool,
       data: (json['data'] as List? ?? const [])
-          .map((e) => MarketPriceDailyPriceItemResponse.fromJson(
-                (e ?? const {}) as Map<String, dynamic>,
-              ))
+          .map((e) => e as String)
           .toList(),
       errorCode: json['errorCode'] as int?,
     );
