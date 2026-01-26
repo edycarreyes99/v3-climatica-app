@@ -55,8 +55,8 @@ class ToolsGridWidget extends StatelessWidget {
       disabled: false,
     ),
     _ToolConfig(
-      key: AppServiceKey.marketPlace,
-      iconPath: AppSvg.marketPlace,
+      key: AppServiceKey.marketPrice,
+      iconPath: AppSvg.marketPrice,
       disabled: false,
     ),
   ];
@@ -101,9 +101,9 @@ class ToolsGridWidget extends StatelessWidget {
           l10n.toolsRiskScoreWidget,
           style: theme.textTheme.titleSmall,
         );
-      case AppServiceKey.marketPlace:
+      case AppServiceKey.marketPrice:
         return Text(
-          l10n.toolsMarketPlaceWidget,
+          l10n.toolsMarketPriceWidget,
           style: theme.textTheme.titleSmall,
         );
       

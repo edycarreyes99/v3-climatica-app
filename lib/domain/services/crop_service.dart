@@ -34,4 +34,18 @@ class CropService {
       );
     }).toList();
   }
+
+  Future<List<CropModel>> loadCropHomologation() async {
+    final entities = await cropRepository.getAllMarketPrice();
+
+    return entities.map((e) {
+      return CropModel(
+        cropId: e.cropId,
+        name: e.name,
+        homologation: e.homologation,
+        iconUrl: e.iconUrl,
+        status: e.status,
+      );
+    }).toList();
+  }
 }

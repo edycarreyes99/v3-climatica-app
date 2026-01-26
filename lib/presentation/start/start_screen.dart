@@ -194,7 +194,7 @@ class StartScreenState extends State<StartScreen> {
                         return;
                       }
 
-                      if (service.nameKey == AppServiceKey.marketPlace.value) {
+                      if (service.nameKey == AppServiceKey.marketPrice.value) {
                           Navigator.push(
                           context,
                           MaterialPageRoute(

@@ -311,7 +311,7 @@
   "toolsSoilDescriptorWidget": "Descriptor de suelo",
   "toolsClimateMapWidget": "Mapa de clima",
   "toolsRiskScoreWidget": "Score de riesgo",
-  "toolsMarketPlaceWidget": "Precio del mercado",
+  "toolsMarketPriceWidget": "Precio del mercado",
   "toolsDefaultWidget": "Herramienta",
 
   "meteoblueScreenTitle": "Mapa de clima",
@@ -382,7 +382,8 @@
   "libraryLivestockParasiteDiseaseClassificationLabel": "Clasificación",
 
   "marketPriceScreenTitle": "Precios de mercado",
-  "marketPriceScreenNoData": "No hay datos disponibles",
+  "marketPriceScreenSearchCrops": "Buscar cultivo...",
+  "marketPriceScreenNoCropFound": "No se encontraron cultivos",
   "marketPriceScreenShowHistory": "Ver historial de precios",
   "marketPriceScreenHideHistory": "Ocultar historial de precios",
   "marketPriceScreenDate": "Fecha",
@@ -400,5 +401,9 @@
     "placeholders": {
       "value": { "type": "num" }
     }
-  }
+  },
+  "marketPriceDetailScreenNoDataTitle": "No hay datos disponibles",
+  "marketPriceDetailScreenNoDataMessage": "No se encontraron precios para este cultivo.",
+  "marketPriceDetailScreenErrorTitle": "Ocurrió un error",
+  "marketPriceDetailScreenErrorMessage": "No pudimos cargar los precios. Intenta de nuevo."
 }

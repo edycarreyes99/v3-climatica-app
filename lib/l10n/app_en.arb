@@ -312,7 +312,7 @@
   "toolsSoilDescriptorWidget": "Soil descriptor",
   "toolsClimateMapWidget": "Climate map",
   "toolsRiskScoreWidget": "Risk score",
-  "toolsMarketPlaceWidget": "Market price",
+  "toolsMarketPriceWidget": "Market price",
   "toolsDefaultWidget": "Tool",
 
   "meteoblueScreenTitle": "Climate map",
@@ -383,7 +383,8 @@
   "libraryLivestockParasiteDiseaseClassificationLabel": "Classification",
 
   "marketPriceScreenTitle": "Market prices",
-  "marketPriceScreenNoData": "No data available",
+  "marketPriceScreenSearchCrops": "Search crops...",
+  "marketPriceScreenNoCropFound": "No crops found",
   "marketPriceScreenShowHistory": "Show price history",
   "marketPriceScreenHideHistory": "Hide price history",
   "marketPriceScreenDate": "Date",
@@ -401,6 +402,10 @@
     "placeholders": {
       "value": { "type": "num" }
     }
-  }
+  },
+  "marketPriceDetailScreenNoDataTitle": "No data available",
+  "marketPriceDetailScreenNoDataMessage": "No prices were found for this crop.",
+  "marketPriceDetailScreenErrorTitle": "Something went wrong",
+  "marketPriceDetailScreenErrorMessage": "We couldn't load market prices. Please try again."
   
 }

@@ -6,7 +6,9 @@ import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/market_price_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/market_price_detail/widgets/market_history_table_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/no_data_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
 import 'market_price_detail_provider.dart';
@@ -100,26 +102,50 @@ class _MarketPriceDetailScreenState extends State<MarketPriceDetailScreen> {
             elevation: 0,
             title: Text(l10n.marketPriceScreenTitle),
           ),
-          footer: _buildFooter(context),
-          footerPadding: EdgeInsets.zero,
-          footerHeight: 70,
-          footerSafeAreaBottom: false,
+          footer: _buildFooter(),
+          footerPadding: const EdgeInsets.symmetric(
+            horizontal: 40,
+            vertical: 6,
+          ),
+          footerHeight: 80,
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
               const SizedBox(height: 12),
               if (provider.status == MarketPriceDetailStatus.noData)
-                Padding(
-                  padding: const EdgeInsets.only(top: 32),
-                  child: Text(
-                    l10n.marketPriceScreenNoData,
-                    style: theme.textTheme.bodyLarge,
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.60,
+                  child: NoDataWidget(
+                    title: l10n.marketPriceDetailScreenNoDataTitle,
+                    message: l10n.marketPriceDetailScreenNoDataMessage,
+                    messageRetry: l10n.retry,
+                    onRetry: () => provider.load(widget.homologation),
+                  ),
+                )
+              else if (provider.status == MarketPriceDetailStatus.error)
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.60,
+                  child: NoDataWidget(
+                    title: l10n.marketPriceDetailScreenErrorTitle,
+                    message: l10n.marketPriceDetailScreenErrorMessage,
+                    messageRetry: l10n.retry,
+                    onRetry: () => provider.load(widget.homologation),
+                  ),
+                )
+              else if (provider.status == MarketPriceDetailStatus.noInternet)
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.60,
+                  child: NoDataWidget(
+                    title: l10n.noInternet,
+                    message: l10n.noInternetMessage,
+                    messageRetry: l10n.retry,
+                    onRetry: () => provider.load(widget.homologation),
                   ),
                 )
               else
                 ...List.generate(provider.items.length, (i) {
                   final item = provider.items[i];
-                  final isExpanded = expanded[i] ?? true;
+                  final isExpanded = expanded[i] ?? false;
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 16),
@@ -141,12 +167,10 @@ class _MarketPriceDetailScreenState extends State<MarketPriceDetailScreen> {
     );
   }
 
-  Widget _buildFooter(BuildContext context) {
-    return Center(
-      child: SizedBox(
-        width: MediaQuery.of(context).size.width * 0.60,
-        child: SvgPicture.asset(AppSvg.magaGT, fit: BoxFit.fitWidth),
-      ),
+  Widget _buildFooter() {
+    return SizedBox(
+      width: double.infinity,
+      child: SvgPicture.asset(AppSvg.magaGT, fit: BoxFit.fitWidth),
     );
   }
 }
@@ -172,8 +196,12 @@ class _VariantCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final markets = _collectMarkets(item);
-    final latest = item.marketDate.isNotEmpty ? item.marketDate.first : null;
+    final allMarkets = _collectMarkets(item);
+    final markets = filterMarketsWithData(allMarkets, item.marketDate);
+
+    final latestDate = item.marketDate.isNotEmpty
+        ? item.marketDate.first
+        : null;
 
     return Container(
       decoration: BoxDecoration(
@@ -183,6 +211,7 @@ class _VariantCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
+          // Header
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -222,15 +251,22 @@ class _VariantCard extends StatelessWidget {
               ),
             ],
           ),
+
           const SizedBox(height: 12),
+
           Text(
             l10n.marketPriceScreenPricePer(item.measure),
             style: theme.textTheme.titleSmall,
           ),
+
           const SizedBox(height: 12),
-          if (latest != null)
-            _LatestPriceRow(l10n: l10n, markets: markets, latest: latest),
+
+          if (latestDate != null && markets.isNotEmpty)
+            _LatestPricesGrid(l10n: l10n, markets: markets, latest: latestDate),
+
           const SizedBox(height: 10),
+
+          // Toggle
           InkWell(
             onTap: onToggle,
             child: Padding(
@@ -260,9 +296,10 @@ class _VariantCard extends StatelessWidget {
               ),
             ),
           ),
-          if (isExpanded) ...[
+
+          if (isExpanded && markets.isNotEmpty) ...[
             const SizedBox(height: 8),
-            MarketHistoryTable(
+            MarketHistoryTableWidget(
               l10n: l10n,
               markets: markets,
               marketDates: item.marketDate,
@@ -285,8 +322,17 @@ class _VariantCard extends StatelessWidget {
   }
 }
 
-class _LatestPriceRow extends StatelessWidget {
-  const _LatestPriceRow({
+List<String> filterMarketsWithData(
+  List<String> markets,
+  List<MarketPriceDateModel> dates,
+) {
+  return markets.where((market) {
+    return dates.any((d) => d.variantData.any((v) => v.market == market));
+  }).toList();
+}
+
+class _LatestPricesGrid extends StatelessWidget {
+  const _LatestPricesGrid({
     required this.l10n,
     required this.markets,
     required this.latest,
@@ -300,194 +346,112 @@ class _LatestPriceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    if (markets.isEmpty) return const SizedBox.shrink();
+
+    if (markets.length == 1) {
+      final m = markets.first;
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Center(
+          child: _LatestPriceCell(
+            l10n: l10n,
+            market: m,
+            price: findPrice(latest, m),
+          ),
+        ),
+      );
+    }
+
+    final chunks = chunk(markets, 2);
+
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: markets.take(2).map((m) {
-          final price = _findPrice(latest, m);
-          return Expanded(
-            child: Column(
-              children: [
-                Text(
-                  m, // 🔸 esto viene del API, no se traduce
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  price == null
-                      ? l10n.marketPriceScreenNoPrice
-                      : l10n.marketPriceScreenCurrency(price),
-                  style: theme.textTheme.titleMedium,
-                ),
-              ],
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-
-  num? _findPrice(MarketPriceDateModel d, String market) {
-    for (final v in d.variantData) {
-      if (v.market == market) return v.price;
-    }
-    return null;
-  }
-}
-
-class MarketHistoryTable extends StatelessWidget {
-  const MarketHistoryTable({
-    super.key,
-    required this.l10n,
-    required this.marketDates,
-    required this.markets,
-  });
-
-  final AppLocalizations l10n;
-  final List<MarketPriceDateModel> marketDates;
-  final List<String> markets;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cols = markets.take(2).toList();
-
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.onSurface.withAlpha(6)),
-      ),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(
         children: [
-          _HeaderRow(l10n: l10n, cols: cols),
-          const SizedBox(height: 8),
-          ...List.generate(marketDates.length, (i) {
-            final d = marketDates[i];
-            return _DataRow(
-              date: _fmtDate(d.createdAt),
-              c1: _priceText(_findPrice(d, cols.isNotEmpty ? cols[0] : '')),
-              c2: _priceText(_findPrice(d, cols.length > 1 ? cols[1] : '')),
-              showDivider: i != marketDates.length - 1,
-            );
-          }),
+          for (int r = 0; r < chunks.length; r++) ...[
+            Row(
+              children: [
+                for (final m in chunks[r])
+                  Expanded(
+                    child: _LatestPriceCell(
+                      l10n: l10n,
+                      market: m,
+                      price: findPrice(latest, m),
+                    ),
+                  ),
+
+                if (chunks[r].length == 1) const Expanded(child: SizedBox()),
+              ],
+            ),
+            if (r != chunks.length - 1) const SizedBox(height: 12),
+          ],
         ],
       ),
     );
   }
-
-  num? _findPrice(MarketPriceDateModel d, String market) {
-    for (final v in d.variantData) {
-      if (v.market == market) return v.price;
-    }
-    return null;
-  }
-
-  String _priceText(num? v) {
-    if (v == null) return l10n.marketPriceScreenNoPrice;
-    return l10n.marketPriceScreenCurrency(v);
-  }
-
-  String _fmtDate(String s) {
-    if (s.length < 10) return s;
-    final y = s.substring(0, 4);
-    final m = s.substring(5, 7);
-    final d = s.substring(8, 10);
-    final yy = y.substring(2, 4);
-    return '$d/$m/$yy';
-  }
 }
 
-class _HeaderRow extends StatelessWidget {
-  const _HeaderRow({required this.l10n, required this.cols});
-
-  final AppLocalizations l10n;
-  final List<String> cols;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    final headerStyle = theme.textTheme.bodyMedium!.copyWith(
-      fontWeight: FontWeight.w700,
-    );
-
-    return Row(
-      children: [
-        Expanded(
-          flex: 2,
-          child: Text(l10n.marketPriceScreenDate, style: headerStyle),
-        ),
-        Expanded(
-          flex: 2,
-          child: Text(
-            cols.isNotEmpty ? cols[0] : '',
-            style: headerStyle,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        Expanded(
-          flex: 2,
-          child: Text(
-            cols.length > 1 ? cols[1] : '',
-            style: headerStyle,
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DataRow extends StatelessWidget {
-  const _DataRow({
-    required this.date,
-    required this.c1,
-    required this.c2,
-    required this.showDivider,
+class _LatestPriceCell extends StatelessWidget {
+  const _LatestPriceCell({
+    required this.l10n,
+    required this.market,
+    required this.price,
   });
 
-  final String date;
-  final String c1;
-  final String c2;
-  final bool showDivider;
+  final AppLocalizations l10n;
+  final String market;
+  final num? price;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final textStyle = theme.textTheme.bodyMedium;
-    final dividerColor = theme.colorScheme.onSurface.withAlpha(10);
-
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          child: Row(
-            children: [
-              Expanded(flex: 2, child: Text(date, style: textStyle)),
-              Expanded(
-                flex: 2,
-                child: Text(c1, style: textStyle, textAlign: TextAlign.center),
-              ),
-              Expanded(
-                flex: 2,
-                child: Text(c2, style: textStyle, textAlign: TextAlign.center),
-              ),
-            ],
+        Text(
+          market,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
           ),
+          textAlign: TextAlign.center,
         ),
-        if (showDivider) Divider(height: 1, thickness: 1, color: dividerColor),
+        const SizedBox(height: 4),
+        Text(
+          price == null
+              ? l10n.marketPriceScreenNoPrice
+              : l10n.marketPriceScreenCurrency(price!),
+          style: theme.textTheme.titleMedium,
+          textAlign: TextAlign.center,
+        ),
       ],
     );
   }
+}
+
+num? findPrice(MarketPriceDateModel d, String market) {
+  for (final v in d.variantData) {
+    if (v.market == market) return v.price;
+  }
+  return null;
+}
+
+List<List<T>> chunk<T>(List<T> list, int size) {
+  if (size <= 0) return [list];
+  final out = <List<T>>[];
+  for (int i = 0; i < list.length; i += size) {
+    out.add(list.sublist(i, i + size > list.length ? list.length : i + size));
+  }
+  return out;
 }

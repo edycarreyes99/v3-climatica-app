@@ -18,7 +18,8 @@ class SearchBarFloatingWidget extends StatefulWidget {
   });
 
   @override
-  State<SearchBarFloatingWidget> createState() => _SearchBarFloatingWidgetState();
+  State<SearchBarFloatingWidget> createState() =>
+      _SearchBarFloatingWidgetState();
 }
 
 class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
@@ -41,9 +42,7 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
   @override
   void dispose() {
     _debounce?.cancel();
-    if (widget.controller == null) {
-      _internalController.dispose();
-    }
+    if (widget.controller == null) _internalController.dispose();
     super.dispose();
   }
 
@@ -61,6 +60,7 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
           border: Border.all(color: Colors.black12),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const Icon(Icons.search, color: Colors.black54, size: 20),
             const SizedBox(width: 8),
@@ -70,24 +70,28 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
                 focusNode: widget.focusNode,
                 controller: _internalController,
                 onChanged: _onTextChanged,
+                textAlignVertical: TextAlignVertical.center,
                 decoration: InputDecoration(
                   hintText: widget.hintText,
                   hintStyle: const TextStyle(color: Colors.black38),
                   border: InputBorder.none,
-                  isCollapsed: true,
+
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
                 ),
               ),
             ),
 
-            GestureDetector(
+            InkWell(
               onTap: () {
                 _internalController.clear();
                 widget.onChanged('');
                 widget.onClose();
               },
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                child: const Icon(Icons.close, size: 20, color: Colors.black54),
+              borderRadius: BorderRadius.circular(20),
+              child: const Padding(
+                padding: EdgeInsets.all(4),
+                child: Icon(Icons.close, size: 20, color: Colors.black54),
               ),
             ),
           ],

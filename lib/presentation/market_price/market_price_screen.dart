@@ -22,6 +22,7 @@ class MarketPriceScreen extends StatefulWidget {
 class _MarketPriceScreenState extends State<MarketPriceScreen> {
   late final MarketPriceProvider provider;
 
+  late final FocusNode _searchFocus;
   bool showSearch = false;
   String query = '';
 
@@ -31,6 +32,7 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
     provider = locator<MarketPriceProvider>();
     provider.addListener(_providerListener);
     provider.loadCrops();
+    _searchFocus = FocusNode();
   }
 
   void _providerListener() {
@@ -84,7 +86,7 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
       animation: provider,
       builder: (_, __) {
         return AppPageWidget(
-          scroll: false, // ✅ importante
+          scroll: false,
           showAppBar: false,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
 
@@ -98,7 +100,8 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
                 ? SizedBox(
                     width: double.infinity,
                     child: SearchBarFloatingWidget(
-                      hintText: 'Buscar cultivo',
+                      focusNode: _searchFocus,
+                      hintText: l10n.marketPriceScreenSearchCrops,
                       onChanged: (value) => setState(() => query = value),
                       onClose: () => setState(() {
                         showSearch = false;
@@ -116,14 +119,21 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
                 : [
                     IconButton(
                       icon: const Icon(Icons.search),
-                      onPressed: () => setState(() => showSearch = true),
+                      onPressed: () {
+                        setState(() => showSearch = true);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          _searchFocus.requestFocus();
+                        });
+                      },
                     ),
                   ],
           ),
-
           footer: _buildFooter(),
-          footerPadding: EdgeInsets.zero,
-          footerHeight: 80, // 🔥 prueba 44–56
+          footerPadding: const EdgeInsets.symmetric(
+            horizontal: 40, 
+            vertical: 6
+          ),
+          footerHeight: 80,
           child: Stack(
             children: [
               Positioned.fill(
@@ -131,8 +141,9 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
                   items: provider.crops,
                   searchText: query,
                   multiSelect: false,
-                  emptyMessage: 'No se encontraron cultivos',
+                  emptyMessage: l10n.marketPriceScreenNoCropFound,
                   selectionColor: theme.colorScheme.primary,
+                  showCheck: false,
                   getId: (c) => c.cropId.toString(),
                   getName: (c) => c.name,
                   getImage: (c) {
@@ -147,14 +158,12 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
                     );
                   },
                   onSelectionChanged: (selected) {
-
-
                     final crop = selected.first;
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => MarketPriceDetailScreen(
-                          homologation: crop.homologation!, 
+                          homologation: crop.homologation!,
                           cropName: crop.name,
                           cropIconUrl: crop.iconUrl,
                         ),
@@ -178,11 +187,9 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
   }
 
   Widget _buildFooter() {
-    return Center(
-      child: SizedBox(
-        width: MediaQuery.of(context).size.width * 0.60,
-        child: SvgPicture.asset(AppSvg.magaGT, fit: BoxFit.fitWidth),
-      ),
+    return SizedBox(
+      width: double.infinity,
+      child: SvgPicture.asset(AppSvg.magaGT, fit: BoxFit.fitWidth),
     );
   }
 }

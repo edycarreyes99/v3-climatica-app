@@ -17,4 +17,8 @@ class CropRepository {
   Future<List<CropEntity>> getCropByUserId(int userId) {
     return _dao.getCropByUserId(userId);
   }
+
+  Future<List<CropEntity>> getAllMarketPrice() {
+    return _dao.getAllMarketPrice();
+  }
 }

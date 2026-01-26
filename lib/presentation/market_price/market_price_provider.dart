@@ -24,7 +24,7 @@ class MarketPriceProvider extends ChangeNotifier {
         return;
       }
 
-      crops = await locator<CropService>().loadCrop();
+      crops = await locator<CropService>().loadCropHomologation();
 
       _status = MarketPriceStatus.loaded;
     } catch (_) {
