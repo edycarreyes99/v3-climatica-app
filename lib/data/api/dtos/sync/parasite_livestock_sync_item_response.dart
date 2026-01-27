@@ -4,6 +4,7 @@ class ParasiteLivestockSyncItemResponse {
   final int parasiteLivestockClassificationId;
   final String scientificallyName;
   final bool status;
+  final String? thumbnail;
 
   ParasiteLivestockSyncItemResponse({
     required this.parasiteLivestockId,
@@ -11,6 +12,7 @@ class ParasiteLivestockSyncItemResponse {
     required this.parasiteLivestockClassificationId,
     required this.scientificallyName,
     required this.status,
+    this.thumbnail
   });
 
   factory ParasiteLivestockSyncItemResponse.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class ParasiteLivestockSyncItemResponse {
       parasiteLivestockClassificationId: json['parasiteLivestockClassificationId'] ?? 0,
       scientificallyName: json['scientificallyName'] ?? '',
       status: json['status'] ?? false,
+      thumbnail: json['thumbnail'],
     );
   }
 
@@ -30,6 +33,7 @@ class ParasiteLivestockSyncItemResponse {
       'parasiteLivestockClassificationId': parasiteLivestockClassificationId,
       'scientificallyName': scientificallyName,
       'status': status,
+      'thumbnail': thumbnail
     };
   }
 }

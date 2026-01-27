@@ -16,6 +16,7 @@ class PastureService {
         name: e.name,
         iconUrl: e.iconUrl,
         status: e.status,
+        thumbnail: e.thumbnail
       );
     }).toList();
   }
@@ -29,6 +30,7 @@ class PastureService {
         name: e.name,
         iconUrl: e.iconUrl,
         status: e.status,
+        thumbnail: e.thumbnail
       );
     }).toList();
   }

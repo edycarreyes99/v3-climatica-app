@@ -46,5 +46,8 @@ class AppSvg {
   static const meat = 'assets/svg/meat.svg';
   static const milk = 'assets/svg/milk.svg';
   static const magaGT = 'assets/svg/maga_gt.svg';
+  static const elevation = 'assets/svg/elevation.svg';
+  static const slope = 'assets/svg/slope.svg';
+  static const soilDepth = 'assets/svg/soil_depth.svg';
 
 }

@@ -121,6 +121,7 @@ class ParasiteLivestockService {
             scientificallyName: e.scientificallyName,
             status: e.status,
             parasiteLivestockClassificationId: e.parasiteLivestockClassificationId,
+            thumbnail: e.thumbnail,
           ),
         )
         .toList();

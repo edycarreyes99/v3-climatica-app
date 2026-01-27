@@ -18,6 +18,9 @@ import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
 import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_disease_crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/crop_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/crop_practice_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/crop_variety_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_file_dao.dart';
@@ -53,6 +56,7 @@ import 'package:v3_climatica_app/data/db/dao/pest_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/purpose_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/stage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/technology_level_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
@@ -66,6 +70,9 @@ import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_disease_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/crop_variety_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
@@ -104,6 +111,7 @@ import 'package:v3_climatica_app/data/db/repositories/pest_crop_repository.dart'
 import 'package:v3_climatica_app/data/db/repositories/pest_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/stage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/technology_level_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
@@ -119,7 +127,10 @@ import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart'
 import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_disease_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/crop_file_service.dart';
+import 'package:v3_climatica_app/domain/services/crop_practice_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
+import 'package:v3_climatica_app/domain/services/crop_variety_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
@@ -147,6 +158,7 @@ import 'package:v3_climatica_app/domain/services/pest_file_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_service.dart';
 import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
+import 'package:v3_climatica_app/domain/services/stage_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
@@ -165,6 +177,7 @@ import 'package:v3_climatica_app/presentation/code_verification/code_verificatio
 import 'package:v3_climatica_app/presentation/farm/choose_farm_location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
@@ -188,9 +201,7 @@ Future<void> setupLocator() async {
   final baseUrl = dotenv.env['BASE_URL'] ?? 'http://localhost:3000';
 
   // database instance async
-  final database = await $FloorAppDatabase
-      .databaseBuilder('app_database.db')
-      .build();
+  final database = await $FloorAppDatabase.databaseBuilder('app_database.db').build();
 
   locator.registerSingletonAsync<AuthPreferences>(() async {
     return await AuthPreferences.getInstance();
@@ -209,9 +220,7 @@ Future<void> setupLocator() async {
   final dioClient = DioClient(authPrefs, baseUrl);
   locator.registerLazySingleton<Dio>(() => dioClient.dio);
 
-  locator.registerLazySingleton<NotificationService>(
-    () => NotificationService(),
-  );
+  locator.registerLazySingleton<NotificationService>(() => NotificationService());
 
   // ******************************************************************
   // ***************************** DAO ********************************
@@ -224,22 +233,14 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<LivestockDao>(() => database.livestockDao);
   locator.registerLazySingleton<PastureDao>(() => database.pastureDao);
   locator.registerLazySingleton<UserCropDao>(() => database.userCropDao);
-  locator.registerLazySingleton<UserLivestockDao>(
-    () => database.userLivestockDao,
-  );
+  locator.registerLazySingleton<UserLivestockDao>(() => database.userLivestockDao);
   locator.registerLazySingleton<UserPastureDao>(() => database.userPastureDao);
   locator.registerLazySingleton<DepartmentDao>(() => database.departmentDao);
   locator.registerLazySingleton<FarmDao>(() => database.farmDao);
-  locator.registerLazySingleton<CountryServiceDao>(
-    () => database.countryServiceDao,
-  );
+  locator.registerLazySingleton<CountryServiceDao>(() => database.countryServiceDao);
   locator.registerLazySingleton<LandTenureDao>(() => database.landTenureDao);
-  locator.registerLazySingleton<MeasurementUnitDao>(
-    () => database.measurementUnitDao,
-  );
-  locator.registerLazySingleton<FarmHighlightDao>(
-    () => database.farmHighlightDao,
-  );
+  locator.registerLazySingleton<MeasurementUnitDao>(() => database.measurementUnitDao);
+  locator.registerLazySingleton<FarmHighlightDao>(() => database.farmHighlightDao);
   locator.registerLazySingleton<PurposeDao>(() => database.purposeDao);
   locator.registerLazySingleton<UserLivestockFavoriteDao>(() => database.userLivestockFavoriteDao);
   locator.registerLazySingleton<FarmCropDao>(() => database.farmCropDao);
@@ -254,7 +255,9 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<GenderDao>(() => database.genderDao);
   locator.registerLazySingleton<LivestockBirthWeightDao>(() => database.livestockBirthWeightDao);
   locator.registerLazySingleton<LivestockCharacteristicDao>(() => database.livestockCharacteristicDao);
-  locator.registerLazySingleton<LivestockCharacteristicTypeDao>(() => database.livestockCharacteristicTypeDao);
+  locator.registerLazySingleton<LivestockCharacteristicTypeDao>(
+    () => database.livestockCharacteristicTypeDao,
+  );
   locator.registerLazySingleton<LivestockManagementDao>(() => database.livestockManagementDao);
   locator.registerLazySingleton<LivestockProductivityDao>(() => database.livestockProductivityDao);
   locator.registerLazySingleton<OrientationDao>(() => database.orientationDao);
@@ -262,19 +265,39 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<LivestockFileDao>(() => database.livestockFileDao);
   locator.registerLazySingleton<ParasiteFileDao>(() => database.parasiteFileDao);
   locator.registerLazySingleton<ParasiteLivestockDao>(() => database.parasiteLivestockDao);
-  locator.registerLazySingleton<ParasiteLivestockClassificationDao>(() => database.parasiteLivestockClassificationDao);
+  locator.registerLazySingleton<ParasiteLivestockClassificationDao>(
+    () => database.parasiteLivestockClassificationDao,
+  );
   locator.registerLazySingleton<ParasiteLivestockControlDao>(() => database.parasiteLivestockControlDao);
-  locator.registerLazySingleton<ParasiteLivestockControlTypeDao>(() => database.parasiteLivestockControlTypeDao);
+  locator.registerLazySingleton<ParasiteLivestockControlTypeDao>(
+    () => database.parasiteLivestockControlTypeDao,
+  );
   locator.registerLazySingleton<ParasiteLivestockDamageDao>(() => database.parasiteLivestockDamageDao);
   locator.registerLazySingleton<DiseaseLivestockDao>(() => database.diseaseLivestockDao);
-  locator.registerLazySingleton<DiseaseLivestockClassificationDao>(() => database.diseaseLivestockClassificationDao);
+  locator.registerLazySingleton<DiseaseLivestockClassificationDao>(
+    () => database.diseaseLivestockClassificationDao,
+  );
   locator.registerLazySingleton<DiseaseLivestockFileDao>(() => database.diseaseLivestockFileDao);
-  locator.registerLazySingleton<DiseaseLivestockPreventionDao>(() => database.diseaseLivestockPreventionDao);
+  locator.registerLazySingleton<DiseaseLivestockPreventionDao>(
+    () => database.diseaseLivestockPreventionDao,
+  );
   locator.registerLazySingleton<DiseaseLivestockSymptomDao>(() => database.diseaseLivestockSymptomDao);
-  locator.registerLazySingleton<DiseaseLivestockTransmissionDao>(() => database.diseaseLivestockTransmissionDao);
-  locator.registerLazySingleton<DiseaseLivestockTreatmentDao>(() => database.diseaseLivestockTreatmentDao);
-  locator.registerLazySingleton<UserParasiteLivestockFavoriteDao>(() => database.userParasiteLivestockFavoriteDao);
-  locator.registerLazySingleton<UserDiseaseLivestockFavoriteDao>(() => database.userDiseaseLivestockFavoriteDao);
+  locator.registerLazySingleton<DiseaseLivestockTransmissionDao>(
+    () => database.diseaseLivestockTransmissionDao,
+  );
+  locator.registerLazySingleton<DiseaseLivestockTreatmentDao>(
+    () => database.diseaseLivestockTreatmentDao,
+  );
+  locator.registerLazySingleton<UserParasiteLivestockFavoriteDao>(
+    () => database.userParasiteLivestockFavoriteDao,
+  );
+  locator.registerLazySingleton<UserDiseaseLivestockFavoriteDao>(
+    () => database.userDiseaseLivestockFavoriteDao,
+  );
+  locator.registerLazySingleton<CropFileDao>(() => database.cropFileDao);
+  locator.registerLazySingleton<CropPracticeDao>(() => database.cropPracticeDao);
+  locator.registerLazySingleton<CropVarietyDao>(() => database.cropVarietyDao);
+  locator.registerLazySingleton<StageDao>(() => database.stageDao);
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -330,6 +353,10 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => DiseaseLivestockTreatmentRepository(locator()));
   locator.registerLazySingleton(() => UserParasiteLivestockFavoriteRepository(locator()));
   locator.registerLazySingleton(() => UserDiseaseLivestockFavoriteRepository(locator()));
+  locator.registerLazySingleton(() => CropFileRepository(locator()));
+  locator.registerLazySingleton(() => CropPracticeRepository(locator()));
+  locator.registerLazySingleton(() => CropVarietyRepository(locator()));
+  locator.registerLazySingleton(() => StageRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -400,6 +427,10 @@ Future<void> setupLocator() async {
       diseaseLivestockTreatmentRepository: locator(),
       userParasiteLivestockFavoriteRepository: locator(),
       userDiseaseLivestockFavoriteRepository: locator(),
+      cropFileRepository: locator(),
+      cropPracticeRepository: locator(),
+      cropVarietyRepository: locator(),
+      stageRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -430,7 +461,14 @@ Future<void> setupLocator() async {
       authPreferences: authPrefs,
     ),
   );
-  locator.registerLazySingleton(() => CropService(cropRepository: locator()));
+  locator.registerLazySingleton(() =>
+      CropService(
+          cropRepository: locator(),
+          cropFileRepository: locator(),
+          cropPracticeRepository: locator(),
+          cropVarietyRepository: locator()
+      )
+  );
   locator.registerLazySingleton(
         () =>
         LivestockService(livestockRepository: locator(),
@@ -580,6 +618,10 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MarketPriceService>(
     () => MarketPriceService(marketPriceController: locator()),
   );
+  locator.registerLazySingleton<CropFileService>(() => CropFileService(repository: locator()));
+  locator.registerLazySingleton(() => CropPracticeService(repository: locator()));
+  locator.registerLazySingleton(() => CropVarietyService(repository: locator()));
+  locator.registerLazySingleton(() => StageService(repository: locator()));
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************
@@ -618,6 +660,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<LibraryLivestockProvider>(() => LibraryLivestockProvider());
   locator.registerLazySingleton<MarketPriceProvider>(() => MarketPriceProvider());
   locator.registerLazySingleton<MarketPriceDetailProvider>(() => MarketPriceDetailProvider());
+
+  locator.registerLazySingleton<LibraryCropProvider>(() => LibraryCropProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

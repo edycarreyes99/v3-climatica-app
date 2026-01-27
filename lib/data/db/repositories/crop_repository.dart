@@ -6,6 +6,10 @@ class CropRepository {
 
   CropRepository(this._dao);
 
+  Future<CropEntity?> getById(int cropId){
+    return _dao.getById(cropId);
+  }
+
   Future<List<CropEntity>> getAll() {
     return _dao.getAll();
   }

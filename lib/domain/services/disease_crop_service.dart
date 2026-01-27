@@ -18,6 +18,7 @@ class DiseaseCropService {
           symptom: e.symptom,
           controlMeasure: e.controlMeasure,
           status: e.status,
+          thumbnail: e.thumbnail,
         );
       }).toList();
     } catch (error) {

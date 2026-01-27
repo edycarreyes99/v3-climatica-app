@@ -9,7 +9,6 @@ import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_live
 import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
 import 'package:v3_climatica_app/domain/models/crop_disease_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
-import 'package:v3_climatica_app/domain/models/disease_crop_file_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_crop_model.dart';
@@ -19,9 +18,9 @@ import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_crop_model.dart';
-import 'package:v3_climatica_app/domain/models/pest_file_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_model.dart';
 import 'package:v3_climatica_app/domain/models/purpose_model.dart';
+import 'package:v3_climatica_app/domain/models/stage_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_disease_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
@@ -38,6 +37,7 @@ import 'package:v3_climatica_app/domain/services/pest_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_file_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_service.dart';
 import 'package:v3_climatica_app/domain/services/purpose_service.dart';
+import 'package:v3_climatica_app/domain/services/stage_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -103,6 +103,7 @@ class LibraryProvider extends ChangeNotifier {
   final _parasiteLivestockService = locator<ParasiteLivestockService>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
   final _livestockCharacteristicTypeService = locator<LivestockCharacteristicTypeService>();
+  final _stageService = locator<StageService>();
 
   // Data Lists
   List<PurposeModel> _purposes = [];
@@ -113,15 +114,14 @@ class LibraryProvider extends ChangeNotifier {
   List<DiseaseLivestockModel> _diseaseLivestock = [];
   List<LivestockModel> _filteredLivestock = [];
   List<LivestockCharacteristicTypeModel> _livestockCharacteristicTypes = [];
+  List<StageModel> _stages = [];
 
   List<PestModel> _allPests = [];
   List<PestModel> _filteredPests = [];
-  List<PestFileModel> _pestFiles = [];
   List<PestCropModel> _pestCrops = [];
 
   List<DiseaseCropModel> _allDiseases = [];
   List<DiseaseCropModel> _filteredDiseases = [];
-  List<DiseaseCropFileModel> _diseaseFiles = [];
   List<CropDiseaseCropModel> _cropsDiseaseCrops = [];
 
   List<CropModel> _crops = [];
@@ -145,7 +145,8 @@ class LibraryProvider extends ChangeNotifier {
 
   List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
 
-  List<LivestockCharacteristicTypeModel> get livestockCharacteristicTypes => _livestockCharacteristicTypes;
+  List<LivestockCharacteristicTypeModel> get livestockCharacteristicTypes =>
+      _livestockCharacteristicTypes;
 
   List<GenderModel> get genders => _genders;
 
@@ -165,6 +166,8 @@ class LibraryProvider extends ChangeNotifier {
 
   List<FarmCropModel> get plantedCrops => _plantedCrops;
 
+  List<StageModel> get stages => _stages;
+
   int? get selectedPurposeId => _selectedPurposeId;
 
   String get searchQuery => _searchQuery;
@@ -177,6 +180,7 @@ class LibraryProvider extends ChangeNotifier {
 
     try {
       await Future.wait([
+        _loadStages(),
         _loadPurposes(),
         _loadMeasurementUnits(),
         _loadGenders(),
@@ -208,6 +212,8 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   // Loaders
+  Future<void> _loadStages() async => _stages = await _stageService.loadStages();
+
   Future<void> _loadPurposes() async => _purposes = await _purposeService.loadPurposes();
 
   Future<void> _loadMeasurementUnits() async =>
@@ -241,7 +247,7 @@ class LibraryProvider extends ChangeNotifier {
 
   Future<void> _loadPests() async => _allPests = await _pestService.loadPests();
 
-  Future<void> _loadPestFiles() async => _pestFiles = await _pestFileService.loadPestFiles();
+  Future<void> _loadPestFiles() async => await _pestFileService.loadPestFiles();
 
   Future<void> _loadPestCrops() async => _pestCrops = await _pestCropService.loadPestCrops();
 
@@ -252,8 +258,7 @@ class LibraryProvider extends ChangeNotifier {
 
   Future<void> _loadDiseases() async => _allDiseases = await _diseaseService.loadDiseaseCrops();
 
-  Future<void> _loadDiseaseFiles() async =>
-      _diseaseFiles = await _diseaseFileService.loadDiseaseCropFiles();
+  Future<void> _loadDiseaseFiles() async => await _diseaseFileService.loadDiseaseCropFiles();
 
   Future<void> _loadCropDiseaseCrops() async =>
       _cropsDiseaseCrops = await _cropDiseaseCropService.loadCropDiseaseCrops();
@@ -327,7 +332,9 @@ class LibraryProvider extends ChangeNotifier {
 
   void _applyPestFilters() {
     List<PestModel> temp = List.from(_allPests);
-    temp = temp.where((element) => _favoritePestIds.contains(element.pestId)).toList();
+    if (_selectedLibraryActivityTypeEnum == LibraryActivityTypeEnum.crop) {
+      temp = temp.where((element) => _favoritePestIds.contains(element.pestId)).toList();
+    }
     if (_searchQuery.isNotEmpty) {
       final queryLower = _searchQuery.toLowerCase();
       temp = temp.where((element) {
@@ -346,7 +353,9 @@ class LibraryProvider extends ChangeNotifier {
 
   void _applyDiseaseFilters() {
     List<DiseaseCropModel> temp = List.from(_allDiseases);
-    temp = temp.where((element) => _favoriteDiseaseIds.contains(element.diseaseCropId)).toList();
+    if (_selectedLibraryActivityTypeEnum == LibraryActivityTypeEnum.crop) {
+      temp = temp.where((element) => _favoriteDiseaseIds.contains(element.diseaseCropId)).toList();
+    }
     if (_searchQuery.isNotEmpty) {
       final queryLower = _searchQuery.toLowerCase();
       temp = temp.where((element) {
@@ -446,7 +455,7 @@ class LibraryProvider extends ChangeNotifier {
       return LibraryCardModel(
         id: item.livestockId,
         title: item.name,
-        imageUrl: item.iconUrl ?? '',
+        imageUrl: item.thumbnail ?? '',
         isFavorite: isLivestockFavorite(item.livestockId),
         upsertFavorite: (value) async {
           try {
@@ -460,10 +469,17 @@ class LibraryProvider extends ChangeNotifier {
     }).toList();
   }
 
-  List<LibraryCardModel> buildPestCards(BuildContext context) {
+  List<LibraryCardModel> buildPestCards(BuildContext context, {int? cropId}) {
     final l10n = AppLocalizations.of(context)!;
 
-    return pests.map((pest) {
+    List<PestModel> pestsToRender;
+    if (cropId != null) {
+      pestsToRender = getPestsForCrop(cropId);
+    } else {
+      pestsToRender = pests; // this is the pre-filtered _filteredPests
+    }
+
+    return pestsToRender.map((pest) {
       final affectedCropsNames = getPestCropsByPestId(
         pest.pestId,
       ).map((pc) => getCropByCropId(pc.cropId).name).join(', ');
@@ -471,7 +487,7 @@ class LibraryProvider extends ChangeNotifier {
       return LibraryCardModel(
         id: pest.pestId,
         title: pest.name,
-        imageUrl: getUserPestFavoriteImageUrl(pest.pestId) ?? '',
+        imageUrl: pest.thumbnail ?? '',
         isFavorite: isPestFavorite(pest.pestId),
         upsertFavorite: (value) async {
           try {
@@ -485,10 +501,17 @@ class LibraryProvider extends ChangeNotifier {
     }).toList();
   }
 
-  List<LibraryCardModel> buildDiseaseCards(BuildContext context) {
+  List<LibraryCardModel> buildDiseaseCards(BuildContext context, {int? cropId}) {
     final l10n = AppLocalizations.of(context)!;
 
-    return diseases.map((disease) {
+    List<DiseaseCropModel> diseasesToRender;
+    if (cropId != null) {
+      diseasesToRender = getDiseasesForCrop(cropId);
+    } else {
+      diseasesToRender = diseases;
+    }
+
+    return diseasesToRender.map((disease) {
       final affectedCropsNames = getCropDiseaseCropByDiseaseCropId(
         disease.diseaseCropId,
       ).map((cdc) => getCropByCropId(cdc.cropId).name).join(', ');
@@ -496,7 +519,7 @@ class LibraryProvider extends ChangeNotifier {
       return LibraryCardModel(
         id: disease.diseaseCropId,
         title: disease.name,
-        imageUrl: getUserDiseaseFavoriteImageUrl(disease.diseaseCropId) ?? '',
+        imageUrl: disease.thumbnail ?? '',
         isFavorite: isDiseaseFavorite(disease.diseaseCropId),
         upsertFavorite: (value) async {
           try {
@@ -529,20 +552,49 @@ class LibraryProvider extends ChangeNotifier {
 
   bool isDiseaseFavorite(int diseaseId) => _favoriteDiseaseIds.contains(diseaseId);
 
-  String? getUserPestFavoriteImageUrl(int pestId) {
-    try {
-      return _pestFiles.firstWhere((f) => f.pestFile == pestId).imageUrl;
-    } catch (_) {
-      return null;
+  List<PestModel> getPestsForCrop(int cropId) {
+    final pestIds = _pestCrops.where((pc) => pc.cropId == cropId).map((pc) => pc.pestId).toSet();
+    List<PestModel> temp = _allPests.where((p) => pestIds.contains(p.pestId)).toList();
+
+    if (_searchQuery.isNotEmpty) {
+      final queryLower = _searchQuery.toLowerCase();
+      temp = temp.where((element) {
+        final name = element.name.toLowerCase();
+        final scientificallyName = element.scientificallyName.toLowerCase();
+        return name.contains(queryLower) || scientificallyName.contains(queryLower);
+      }).toList();
     }
+
+    temp.sort((a, b) {
+      final nameA = a.name.toLowerCase();
+      final nameB = b.name.toLowerCase();
+      return _currentOrder == OrderEnum.asc ? nameA.compareTo(nameB) : nameB.compareTo(nameA);
+    });
+
+    return temp;
   }
 
-  String? getUserDiseaseFavoriteImageUrl(int diseaseId) {
-    try {
-      return _diseaseFiles.firstWhere((f) => f.diseaseCropId == diseaseId).imageUrl;
-    } catch (_) {
-      return null;
+  List<DiseaseCropModel> getDiseasesForCrop(int cropId) {
+    final diseaseIds =
+        _cropsDiseaseCrops.where((cdc) => cdc.cropId == cropId).map((cdc) => cdc.diseaseCropId).toSet();
+    List<DiseaseCropModel> temp = _allDiseases.where((d) => diseaseIds.contains(d.diseaseCropId)).toList();
+
+    if (_searchQuery.isNotEmpty) {
+      final queryLower = _searchQuery.toLowerCase();
+      temp = temp.where((element) {
+        final name = element.name.toLowerCase();
+        final scientificallyName = element.scientificallyName.toLowerCase();
+        return name.contains(queryLower) || scientificallyName.contains(queryLower);
+      }).toList();
     }
+
+    temp.sort((a, b) {
+      final nameA = a.name.toLowerCase();
+      final nameB = b.name.toLowerCase();
+      return _currentOrder == OrderEnum.asc ? nameA.compareTo(nameB) : nameB.compareTo(nameA);
+    });
+
+    return temp;
   }
 
   List<PestCropModel> getPestCropsByPestId(int pestId) =>

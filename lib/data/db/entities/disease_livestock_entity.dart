@@ -11,6 +11,7 @@ class DiseaseLivestockEntity {
   final String name;
   final String causalAgent;
   final bool status;
+  final String? thumbnail;
 
   DiseaseLivestockEntity({
     required this.diseaseLivestockId,
@@ -18,5 +19,6 @@ class DiseaseLivestockEntity {
     required this.name,
     required this.causalAgent,
     required this.status,
+    this.thumbnail,
   });
 }

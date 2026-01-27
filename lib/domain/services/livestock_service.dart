@@ -50,6 +50,7 @@ class LivestockService {
         purposeId: e.purposeId,
         climateDescription: e.climateDescription,
         code: e.code,
+        thumbnail: e.thumbnail
       );
     }).toList();
   }
@@ -66,6 +67,7 @@ class LivestockService {
         purposeId: e.purposeId,
         climateDescription: e.climateDescription,
         code: e.code,
+        thumbnail: e.thumbnail,
       );
     }).toList();
   }
