@@ -160,7 +160,8 @@ import 'package:v3_climatica_app/domain/services/user_type_service.dart';
 import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
-import 'package:v3_climatica_app/presentation/farm/choose_farm_location_provider.dart';
+import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
+import 'package:v3_climatica_app/presentation/location/location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_provider.dart';
@@ -592,9 +593,14 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MainProvider>(() => MainProvider());
   locator.registerLazySingleton<MeteoblueProvider>(() => MeteoblueProvider());
 
-  locator.registerLazySingleton<ChooseFarmLocationProvider>(
-    () => ChooseFarmLocationProvider(),
+  locator.registerLazySingleton<LocationProvider>(
+    () => LocationProvider(),
   );
+  locator.registerLazySingleton<FarmProvider>(
+    () => FarmProvider(),
+  );
+
+
   locator.registerLazySingleton<StartProvider>(() => StartProvider());
   locator.registerLazySingleton<ForecastProvider>(() => ForecastProvider());
 

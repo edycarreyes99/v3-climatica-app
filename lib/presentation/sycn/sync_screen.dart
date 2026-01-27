@@ -3,11 +3,11 @@ import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
+import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
-import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
 
 class SyncScreen extends StatefulWidget {
@@ -60,7 +60,7 @@ class _SyncScreenState extends State<SyncScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) =>
-            ChooseFarmLocationScreen(showSuccessModal: true)),
+            FarmScreen(showModal: true)),
       );
       return;
     }

@@ -7,24 +7,22 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/location/location_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/manage_farm_screen.dart';
 import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
-import 'choose_farm_location_provider.dart';
-
-class ChooseFarmLocationScreen extends StatefulWidget {
+class LocationScreen extends StatefulWidget {
   final bool showSuccessModal;
 
-  const ChooseFarmLocationScreen({super.key, required this.showSuccessModal});
+  const LocationScreen({super.key, required this.showSuccessModal});
 
   @override
-  State<ChooseFarmLocationScreen> createState() =>
-      _ChooseFarmLocationScreenState();
+  State<LocationScreen> createState() =>
+      _LocationScreenState();
 }
 
-class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
+class _LocationScreenState extends State<LocationScreen> {
   bool _hasShownModal = false;
   final MapController _mapController = MapController();
   final TextEditingController _searchDepartmentController =
@@ -34,7 +32,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   bool showSearch = false;
   final FocusNode _searchFocusNode = FocusNode();
 
-  final provider = locator<ChooseFarmLocationProvider>();
+  final provider = locator<LocationProvider>();
 
   @override
   void initState() {
@@ -121,7 +119,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 child: Text(
                   l10n.chooseFarmSuccessModalTitle,
-                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 25),
+                  style: theme.textTheme.titleLarge,
                 ),
               ),
               Text(
@@ -250,7 +248,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                       provider.selectedLocation = point;
                     });
 
-                    Navigator.push(
+                    /*Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => ManageFarmScreen(
@@ -258,7 +256,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                           navigateToMainScreenOnSave: widget.showSuccessModal,
                         ),
                       ),
-                    );
+                    );*/
                   },
                 ),
                 children: [
@@ -331,8 +329,8 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                                       ),
                                       decoration: BoxDecoration(
                                         border: Border.all(
-                                          color: theme.primaryColor.withOpacity(
-                                            0.3,
+                                          color: theme.primaryColor.withAlpha(
+                                            3,
                                           ),
                                         ),
                                         borderRadius: BorderRadius.circular(20),
@@ -373,7 +371,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   width: double.infinity,
                   height: double.infinity,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.5),
+                    color: Colors.black.withAlpha(5),
                   ),
                   child: Center(
                     child: Column(

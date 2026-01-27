@@ -9,27 +9,23 @@ import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/main/main_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/choose_farm_location_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
+import 'package:v3_climatica_app/presentation/location/location_screen.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
-class ManageFarmScreen extends StatefulWidget {
-  final LatLng farmGeoposition;
-  final bool navigateToMainScreenOnSave;
+class FarmScreen extends StatefulWidget {
+  final bool showModal;
 
-  const ManageFarmScreen({
-    super.key,
-    required this.farmGeoposition,
-    this.navigateToMainScreenOnSave = false,
-  });
+  const FarmScreen({super.key, this.showModal = false});
 
   @override
-  State<ManageFarmScreen> createState() => _ManageFarmScreenState();
+  State<FarmScreen> createState() => _FarmScreenState();
 }
 
-class _ManageFarmScreenState extends State<ManageFarmScreen> {
-  late final ChooseFarmLocationProvider provider;
+class _FarmScreenState extends State<FarmScreen> {
+  late final FarmProvider provider;
   final uuid = Uuid();
   late String farmUUID = '';
   bool _initialized = false;
@@ -40,8 +36,8 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   @override
   void initState() {
     super.initState();
-    provider = locator<ChooseFarmLocationProvider>();
-    provider.selectedLocation = widget.farmGeoposition;
+    provider = locator<FarmProvider>();
+    //provider.selectedLocation = widget.farmGeoposition;
     farmUUID = uuid.v4();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -70,9 +66,10 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   void _setDefaultSelections() {
     if (!mounted) return;
     if (provider.measurementUnits.isNotEmpty) {
-      final exists = provider.measurementUnit != null &&
+      final exists =
+          provider.measurementUnit != null &&
           provider.measurementUnits.any(
-                (u) => u.measurementUnitId == provider.measurementUnit,
+            (u) => u.measurementUnitId == provider.measurementUnit,
           );
 
       if (!exists) {
@@ -82,9 +79,10 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
     }
 
     if (provider.landTenures.isNotEmpty) {
-      final exists = provider.farmTenure != null &&
+      final exists =
+          provider.farmTenure != null &&
           provider.landTenures.any(
-                (t) => t.landTenureId == provider.farmTenure,
+            (t) => t.landTenureId == provider.farmTenure,
           );
 
       if (!exists) {
@@ -112,11 +110,11 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
     setState(() {});
 
     switch (status) {
-      case ChooseFarmLocationScreenStateEnum.loading:
+      case FarmScreenStateEnum.loading:
         notif.showLoading();
         break;
 
-      case ChooseFarmLocationScreenStateEnum.validateError:
+      case FarmScreenStateEnum.validateError:
         notif.hideLoading();
         if (provider.farmNameValidator.error != null) {
           _nameFocusNode.requestFocus();
@@ -125,10 +123,10 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         }
         break;
 
-      case ChooseFarmLocationScreenStateEnum.loaded:
+      case FarmScreenStateEnum.loaded:
         break;
 
-      case ChooseFarmLocationScreenStateEnum.noInternet:
+      case FarmScreenStateEnum.noInternet:
         notif.hideLoading();
         WidgetsBinding.instance.addPostFrameCallback((_) {
           notif.showValidationError(
@@ -139,7 +137,7 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
         });
         break;
 
-      case ChooseFarmLocationScreenStateEnum.error:
+      case FarmScreenStateEnum.error:
         notif.hideLoading();
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
         break;
@@ -169,10 +167,10 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
   }
 
   void _saveFarm(
-      String savingText,
-      String savedTitle,
-      String savedMessage,
-      ) async {
+    String savingText,
+    String savedTitle,
+    String savedMessage,
+  ) async {
     final notif = locator<NotificationService>();
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -195,14 +193,14 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
 
         if (!mounted) return;
 
-        if (widget.navigateToMainScreenOnSave) {
+        /*if (widget.navigateToMainScreenOnSave) {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const MainScreen()),
                 (_) => false,
           );
-        } else {
-          Navigator.of(context).pop(true);
-        }
+        } else {*/
+        Navigator.of(context).pop(true);
+        /*}*/
       } else if (mounted) {
         notif.hideLoading();
       }
@@ -211,24 +209,37 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
     }
   }
 
+  Future<void> _pickLocation() async {
+    final LatLng? result = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(
+        builder: (_) => const LocationScreen(showSuccessModal: false),
+      ),
+    );
+
+    if (!mounted || result == null) return;
+
+    print('Location picked: ${result.latitude}, ${result.longitude}');
+    /*setState(() {
+      _selectedLocation = result;
+      _locationController.text =
+          '${result.latitude.toStringAsFixed(6)}, ${result.longitude.toStringAsFixed(6)}';
+    });*/
+
+    // Si tu FarmProvider tiene selectedLocation, descomentá esto:
+    // provider.selectedLocation = result;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: theme.primaryColor,
-        centerTitle: true,
-        iconTheme: IconThemeData(color: theme.primaryColor),
-        title: Text(
-          l10n.newFarmTitle,
-          style: TextStyle(color: theme.primaryColor),
-        ),
-      ),
-      body: PopScope(
+    return AppPageWidget(
+      showAppBar: true,
+      appBarTitle: l10n.newFarmTitle,
+      padding: EdgeInsets.zero,
+      scroll: false,
+      child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) async {
           if (!didPop) {
@@ -274,9 +285,9 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                               RegExp(r'[0-9.]'),
                             ),
                             TextInputFormatter.withFunction((
-                                oldValue,
-                                newValue,
-                                ) {
+                              oldValue,
+                              newValue,
+                            ) {
                               final text = newValue.text;
                               if (text.isEmpty) return newValue;
                               if (RegExp(
@@ -292,64 +303,78 @@ class _ManageFarmScreenState extends State<ManageFarmScreen> {
                       const SizedBox(width: AppSpacing.xxs * 2),
                       if (provider.measurementUnits.isNotEmpty)
                         Expanded(
-                          child: TabGroupWidget<MeasurementUnitModel>(
-                            key: ValueKey(
-                              'mu_tab_${provider.measurementUnits.length}_${provider.measurementUnit}',
+                          child: DropdownButtonFormField<int>(
+                            initialValue:
+                                provider.measurementUnit ??
+                                provider
+                                    .measurementUnits
+                                    .first
+                                    .measurementUnitId,
+                            decoration: InputDecoration(
+                              labelText: l10n.chooseFarmUnitOfMeasurementLabel,
+                              border: const OutlineInputBorder(),
                             ),
-                            label: l10n.chooseFarmUnitOfMeasurementLabel,
-                            initialSelectedValue: provider.measurementUnits
-                                .firstWhere(
-                                  (element) =>
-                              element.measurementUnitId ==
-                                  provider.measurementUnit,
-                              orElse: () => provider.measurementUnits.first,
-                            ),
-                            onSelectionChange: (value) {
+                            items: provider.measurementUnits
+                                .map(
+                                  (u) => DropdownMenuItem<int>(
+                                    value: u.measurementUnitId,
+                                    child: Text(u.name),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value == null) return;
                               provider.farmAreaValidator.controller.clear();
                               setState(() {
-                                provider.measurementUnit =
-                                    value.measurementUnitId;
+                                provider.measurementUnit = value;
                               });
                             },
-                            children: [
-                              for (var measurementUnit
-                              in provider.measurementUnits) ...{
-                                TabGroupButtonWidget<MeasurementUnitModel>(
-                                  label: measurementUnit.name,
-                                  value: measurementUnit,
-                                ),
-                              },
-                            ],
                           ),
                         ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (provider.landTenures.isNotEmpty)
-                    TabGroupWidget<LandTenureModel>(
-                      key: ValueKey(
-                        'lt_tab_${provider.landTenures.length}_${provider.farmTenure}',
+                    DropdownButtonFormField<int>(
+                      initialValue:
+                          provider.farmTenure ??
+                          provider.landTenures.first.landTenureId,
+                      decoration: InputDecoration(
+                        labelText: l10n.chooseFarmLandTenure,
+                        border: const OutlineInputBorder(),
                       ),
-                      label: l10n.chooseFarmLandTenure,
-                      initialSelectedValue: provider.landTenures.firstWhere(
-                            (element) =>
-                        element.landTenureId == provider.farmTenure,
-                        orElse: () => provider.landTenures.first,
-                      ),
-                      onSelectionChange: (value) {
+                      items: provider.landTenures
+                          .map(
+                            (t) => DropdownMenuItem<int>(
+                              value: t.landTenureId,
+                              child: Text(t.name),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value == null) return;
                         setState(() {
-                          provider.farmTenure = value.landTenureId;
+                          provider.farmTenure = value;
                         });
                       },
-                      children: [
-                        for (var landTenure in provider.landTenures) ...{
-                          TabGroupButtonWidget<LandTenureModel>(
-                            label: landTenure.name,
-                            value: landTenure,
-                          ),
-                        },
-                      ],
                     ),
+                  const SizedBox(height: AppSpacing.sm),
+                  GestureDetector(
+                    onTap: _pickLocation,
+                    child: AbsorbPointer(
+                      child: TextFormField(
+                        //controller: _locationController,
+                        readOnly: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Ubicación',
+                          hintText: 'Seleccionar ubicación',
+                          border: OutlineInputBorder(),
+                          suffixIcon: Icon(Icons.location_on_outlined),
+                        ),
+                      ),
+                    ),
+                  ),
+
                   const SizedBox(height: AppSpacing.sm),
                 ],
               ),

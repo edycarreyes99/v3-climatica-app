@@ -16,7 +16,7 @@ import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum ChooseFarmLocationScreenStateEnum {
+enum FarmScreenStateEnum {
   idle,
   loadingLocation,
   loadingInitialData,
@@ -27,7 +27,7 @@ enum ChooseFarmLocationScreenStateEnum {
   error,
 }
 
-class ChooseFarmLocationProvider extends ChangeNotifier {
+class FarmProvider extends ChangeNotifier {
   final FarmService _farmService = locator<FarmService>();
   final usersService = locator<UserService>();
   final departmentService = locator<DepartmentService>();
@@ -49,18 +49,18 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
   int? farmTenure;
   DepartmentModel? selectedDepartment;
 
-  ChooseFarmLocationScreenStateEnum _status =
-      ChooseFarmLocationScreenStateEnum.idle;
+  FarmScreenStateEnum _status =
+      FarmScreenStateEnum.idle;
 
   List<LandTenureModel> get landTenures => _landTenures;
 
   List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
 
-  ChooseFarmLocationScreenStateEnum get status => _status;
+  FarmScreenStateEnum get status => _status;
 
   bool get isLoading =>
-      _status == ChooseFarmLocationScreenStateEnum.loadingLocation ||
-          _status == ChooseFarmLocationScreenStateEnum.loadingInitialData;
+      _status == FarmScreenStateEnum.loadingLocation ||
+          _status == FarmScreenStateEnum.loadingInitialData;
 
   List<DepartmentModel> get filteredDepartments => _filteredDepartments;
 
@@ -106,7 +106,7 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
     }
 
     if (!isValid) {
-      _status = ChooseFarmLocationScreenStateEnum.validateError;
+      _status = FarmScreenStateEnum.validateError;
       notifyListeners();
     }
 
@@ -119,13 +119,13 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
   }
 
   Future<LatLng?> getUserLocation() async {
-    _status = ChooseFarmLocationScreenStateEnum.loadingLocation;
+    _status = FarmScreenStateEnum.loadingLocation;
     notifyListeners();
 
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        _status = ChooseFarmLocationScreenStateEnum.validateError;
+        _status = FarmScreenStateEnum.validateError;
         notifyListeners();
         return null;
       }
@@ -134,14 +134,14 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          _status = ChooseFarmLocationScreenStateEnum.validateError;
+          _status = FarmScreenStateEnum.validateError;
           notifyListeners();
           return null;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        _status = ChooseFarmLocationScreenStateEnum.validateError;
+        _status = FarmScreenStateEnum.validateError;
         notifyListeners();
         return null;
       }
@@ -149,19 +149,19 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
       Position position = await Geolocator.getCurrentPosition();
 
       _currentLocation = LatLng(position.latitude, position.longitude);
-      _status = ChooseFarmLocationScreenStateEnum.loaded;
+      _status = FarmScreenStateEnum.loaded;
       notifyListeners();
 
       return _currentLocation;
     } catch (error) {
-      _status = ChooseFarmLocationScreenStateEnum.error;
+      _status = FarmScreenStateEnum.error;
       notifyListeners();
       rethrow;
     }
   }
 
   Future<void> fetchInitialData() async {
-    _status = ChooseFarmLocationScreenStateEnum.loadingInitialData;
+    _status = FarmScreenStateEnum.loadingInitialData;
     notifyListeners();
 
     try {
@@ -169,9 +169,9 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
       _measurementUnits = await measurementUnitService.loadMeasurementUnits();
       _landTenures = await landTenureService.loadLandTenures();
       _filteredDepartments = List.from(_allDepartments);
-      _status = ChooseFarmLocationScreenStateEnum.loaded;
+      _status = FarmScreenStateEnum.loaded;
     } catch (error) {
-      _status = ChooseFarmLocationScreenStateEnum.error;
+      _status = FarmScreenStateEnum.error;
       rethrow;
     } finally {
       notifyListeners();
@@ -197,11 +197,11 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
         return false;
       }
 
-      _status = ChooseFarmLocationScreenStateEnum.loading;
+      _status = FarmScreenStateEnum.loading;
       notifyListeners();
 
       if (!await NetworkUtil.hasConnection()) {
-        _status = ChooseFarmLocationScreenStateEnum.noInternet;
+        _status = FarmScreenStateEnum.noInternet;
         notifyListeners();
         return false;
       }
@@ -230,21 +230,21 @@ class ChooseFarmLocationProvider extends ChangeNotifier {
         );
 
         if (!userUpdateResult) {
-          _status = ChooseFarmLocationScreenStateEnum.validateError;
+          _status = FarmScreenStateEnum.validateError;
           notifyListeners();
           return false;
         }
 
-        _status = ChooseFarmLocationScreenStateEnum.loaded;
+        _status = FarmScreenStateEnum.loaded;
         notifyListeners();
         return result;
       }
 
-      _status = ChooseFarmLocationScreenStateEnum.validateError;
+      _status = FarmScreenStateEnum.validateError;
       notifyListeners();
       return result;
     } catch (e) {
-      _status = ChooseFarmLocationScreenStateEnum.error;
+      _status = FarmScreenStateEnum.error;
       notifyListeners();
       rethrow;
     }
