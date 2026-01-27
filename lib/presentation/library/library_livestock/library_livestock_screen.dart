@@ -18,7 +18,9 @@ import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -313,7 +315,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                       '${l10n.libraryLivestockParasiteParasiteClassificationLabel}: ${provider.getParasiteClassificationName(parasite.parasiteLivestockClassificationId)}',
                       style: theme.textTheme.bodySmall,
                     ),
-                    imageUrl: provider.getParasiteImageUrl(parasite.parasiteLivestockId),
+                    imageUrl: parasite.thumbnail ?? '',
                     onTap: () {
                       Navigator.push(
                         context,
@@ -379,7 +381,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                       '${l10n.libraryLivestockParasiteDiseaseClassificationLabel}: ${provider.getDiseaseClassificationName(disease.diseaseLivestockClassificationId)}',
                       style: theme.textTheme.bodySmall,
                     ),
-                    imageUrl: provider.getDiseaseImageUrl(disease.diseaseLivestockId),
+                    imageUrl: disease.thumbnail,
                     isFavorite: provider.isDiseaseLivestockFavorite(disease.diseaseLivestockId),
                     onTap: () {
                       Navigator.push(
@@ -432,7 +434,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
             spacing: AppSpacing.sm,
             children: [
               Expanded(
-                child: _buildDescriptionInfoCard(
+                child: OutlinedCardWidget(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: AppSpacing.xs,
@@ -450,7 +452,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
               ),
 
               Expanded(
-                child: _buildDescriptionInfoCard(
+                child: OutlinedCardWidget(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: AppSpacing.md,
@@ -473,7 +475,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
 
         const SizedBox(height: AppSpacing.sm),
 
-        _buildDescriptionInfoCard(
+        OutlinedCardWidget(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.xs,
@@ -503,7 +505,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
         int characteristicIndex = 0;
         return SizedBox(
           width: double.infinity,
-          child: _buildFilledInfoCard(
+          child: FilledCardWidget(
             child: Column(
               spacing: AppSpacing.xs,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -554,10 +556,10 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
           }).toList(),
         ),
 
-        ...provider.orientations.map((o) {
+        ...provider.managementTypes.map((o) {
           return SizedBox(
             width: double.infinity,
-            child: _buildFilledInfoCard(
+            child: FilledCardWidget(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.xxs,
@@ -570,7 +572,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                     itemCount: provider.managements
                         .where(
                           (m) =>
-                              m.orientationId == o.orientationId &&
+                              m.managementTypeId == o.managementTypeId &&
                               m.technologyLevelId == provider.selectedTechnologyLevel,
                         )
                         .length,
@@ -596,7 +598,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                           provider.managements
                               .where(
                                 (m) =>
-                                    m.orientationId == o.orientationId &&
+                                    m.managementTypeId == o.managementTypeId &&
                                     m.technologyLevelId == provider.selectedTechnologyLevel &&
                                     m.position == managementIndex,
                               )
@@ -690,26 +692,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
           ],
         ),
       ],
-    );
-  }
-
-  Widget _buildDescriptionInfoCard({required Widget child}) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.primary, width: 1),
-        borderRadius: BorderRadius.circular(AppSpacing.buttonGroupBorderRadius * 2),
-      ),
-      child: Padding(padding: const EdgeInsets.all(AppSpacing.sm), child: child),
-    );
-  }
-
-  Widget _buildFilledInfoCard({required Widget child}) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppSpacing.buttonGroupBorderRadius * 2),
-        color: AppColors.cardColor,
-      ),
-      child: Padding(padding: const EdgeInsets.all(AppSpacing.sm), child: child),
     );
   }
 }

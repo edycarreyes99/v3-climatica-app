@@ -6,7 +6,7 @@ import 'package:v3_climatica_app/domain/models/forecast_three_month_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
-import 'package:v3_climatica_app/presentation/forecast/widgets/forecast_no_data_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/no_data_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/models/climatica_card_model.dart';
 import 'package:v3_climatica_app/presentation/shared/models/line_series_input_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_chart_widget.dart';
@@ -89,7 +89,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
         if (fp.threeMonthsStatus == ForecastStatus.noData ||
             fp.threeMonthsStatus == ForecastStatus.noInternet ||
             fp.forecastThreeMonthModel == null) {
-          return ForecastNoDataWidget(
+          return NoDataWidget(
             title: l10n.forecastNoDataTitle,
             message: l10n.forecastNoDataMessage,
             messageRetry: l10n.retry,

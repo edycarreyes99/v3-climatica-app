@@ -6,6 +6,10 @@ class CropRepository {
 
   CropRepository(this._dao);
 
+  Future<CropEntity?> getById(int cropId){
+    return _dao.getById(cropId);
+  }
+
   Future<List<CropEntity>> getAll() {
     return _dao.getAll();
   }
@@ -16,5 +20,9 @@ class CropRepository {
 
   Future<List<CropEntity>> getCropByUserId(int userId) {
     return _dao.getCropByUserId(userId);
+  }
+
+  Future<List<CropEntity>> getAllMarketPrice() {
+    return _dao.getAllMarketPrice();
   }
 }

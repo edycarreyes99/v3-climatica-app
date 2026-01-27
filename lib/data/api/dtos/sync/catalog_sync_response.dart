@@ -1,5 +1,8 @@
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_disease_crop_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/crop_file_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/crop_practice_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/crop_variety_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/department_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_sync_item_response.dart';
@@ -21,7 +24,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/livestock_productivity_sync_
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/measurement_unit_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
-import 'package:v3_climatica_app/data/api/dtos/sync/orientation_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/management_type_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_classification_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_control_sync_item_response.dart';
@@ -33,6 +36,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/pest_crop_sync_item_response
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/purpose_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/stage_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/technology_level_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
 
@@ -75,7 +79,7 @@ class CatalogsSyncData {
   final List<LivestockCharacteristicTypeSyncItemResponse> livestockCharacteristicTypes;
   final List<LivestockManagementSyncItemResponse> livestockManagements;
   final List<LivestockProductivitySyncItemResponse> livestockProductivity;
-  final List<OrientationSyncItemResponse> orientations;
+  final List<ManagementTypeSyncItemResponse> managementTypes;
   final List<TechnologyLevelSyncItemResponse> technologyLevels;
   final List<LivestockFileSyncItemResponse> livestockFiles;
   final List<ParasiteFileSyncItemResponse> parasiteFiles;
@@ -91,6 +95,10 @@ class CatalogsSyncData {
   final List<DiseaseLivestockSymptomSyncItemResponse> diseaseLivestockSymptoms;
   final List<DiseaseLivestockTransmissionSyncItemResponse> diseaseLivestockTransmissions;
   final List<DiseaseLivestockTreatmentSyncItemResponse> diseaseLivestockTreatments;
+  final List<CropFileSyncItemResponse> cropFiles;
+  final List<CropPracticeSyncItemResponse> cropPractices;
+  final List<CropVarietySyncItemResponse> cropVarieties;
+  final List<StageSyncItemResponse> stages;
 
   CatalogsSyncData({
     required this.cropList,
@@ -114,7 +122,7 @@ class CatalogsSyncData {
     required this.livestockCharacteristicTypes,
     required this.livestockManagements,
     required this.livestockProductivity,
-    required this.orientations,
+    required this.managementTypes,
     required this.technologyLevels,
     required this.livestockFiles,
     required this.parasiteFiles,
@@ -130,6 +138,10 @@ class CatalogsSyncData {
     required this.diseaseLivestockSymptoms,
     required this.diseaseLivestockTransmissions,
     required this.diseaseLivestockTreatments,
+    required this.cropFiles,
+    required this.cropPractices,
+    required this.cropVarieties,
+    required this.stages,
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -191,8 +203,8 @@ class CatalogsSyncData {
       livestockProductivity: (json['livestockProductivity'] as List? ?? [])
           .map((e) => LivestockProductivitySyncItemResponse.fromJson(e))
           .toList(),
-      orientations: (json['orientations'] as List? ?? [])
-          .map((e) => OrientationSyncItemResponse.fromJson(e))
+      managementTypes: (json['managementTypes'] as List? ?? [])
+          .map((e) => ManagementTypeSyncItemResponse.fromJson(e))
           .toList(),
       technologyLevels: (json['technologyLevels'] as List? ?? [])
           .map((e) => TechnologyLevelSyncItemResponse.fromJson(e))
@@ -238,6 +250,18 @@ class CatalogsSyncData {
           .toList(),
       diseaseLivestockTreatments: (json['diseaseLivestockTreatments'] as List? ?? [])
           .map((e) => DiseaseLivestockTreatmentSyncItemResponse.fromJson(e))
+          .toList(),
+      cropFiles: (json['cropFiles'] as List? ?? [])
+          .map((e) => CropFileSyncItemResponse.fromJson(e))
+          .toList(),
+      cropPractices: (json['cropPractices'] as List? ?? [])
+          .map((e) => CropPracticeSyncItemResponse.fromJson(e))
+          .toList(),
+      cropVarieties: (json['cropVarieties'] as List? ?? [])
+          .map((e) => CropVarietySyncItemResponse.fromJson(e))
+          .toList(),
+      stages: (json['stages'] as List? ?? [])
+          .map((e) => StageSyncItemResponse.fromJson(e))
           .toList(),
     );
   }

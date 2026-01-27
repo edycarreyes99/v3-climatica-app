@@ -12,6 +12,9 @@ import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_disease_crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/crop_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/crop_practice_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/crop_variety_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_file_entity.dart';
@@ -33,7 +36,7 @@ import 'package:v3_climatica_app/data/db/entities/livestock_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_management_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_productivity_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/orientation_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/management_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_classification_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_entity.dart';
@@ -47,6 +50,7 @@ import 'package:v3_climatica_app/data/db/entities/pest_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/stage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_livestock_favorite_entity.dart';
@@ -58,8 +62,11 @@ import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_disease_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/crop_variety_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_crop_repository.dart';
@@ -81,7 +88,7 @@ import 'package:v3_climatica_app/data/db/repositories/livestock_management_repos
 import 'package:v3_climatica_app/data/db/repositories/livestock_productivity_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/orientation_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/management_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_classification_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_repository.dart';
@@ -95,6 +102,7 @@ import 'package:v3_climatica_app/data/db/repositories/pest_crop_repository.dart'
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/stage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/technology_level_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_livestock_favorite_repository.dart';
@@ -152,7 +160,7 @@ class SyncService {
   final LivestockCharacteristicTypeRepository livestockCharacteristicTypeRepository;
   final LivestockManagementRepository livestockManagementRepository;
   final LivestockProductivityRepository livestockProductivityRepository;
-  final OrientationRepository orientationRepository;
+  final ManagementTypeRepository managementTypeRepository;
   final TechnologyLevelRepository technologyLevelRepository;
   final LivestockFileRepository livestockFileRepository;
 
@@ -173,6 +181,12 @@ class SyncService {
 
   final UserParasiteLivestockFavoriteRepository userParasiteLivestockFavoriteRepository;
   final UserDiseaseLivestockFavoriteRepository userDiseaseLivestockFavoriteRepository;
+
+  final StageRepository stageRepository;
+
+  final CropFileRepository cropFileRepository;
+  final CropPracticeRepository cropPracticeRepository;
+  final CropVarietyRepository cropVarietyRepository;
 
   SyncService({
     required this.syncController,
@@ -207,7 +221,7 @@ class SyncService {
     required this.livestockCharacteristicTypeRepository,
     required this.livestockManagementRepository,
     required this.livestockProductivityRepository,
-    required this.orientationRepository,
+    required this.managementTypeRepository,
     required this.technologyLevelRepository,
     required this.livestockFileRepository,
     required this.parasiteFileRepository,
@@ -225,6 +239,10 @@ class SyncService {
     required this.diseaseLivestockTreatmentRepository,
     required this.userParasiteLivestockFavoriteRepository,
     required this.userDiseaseLivestockFavoriteRepository,
+    required this.stageRepository,
+    required this.cropFileRepository,
+    required this.cropPracticeRepository,
+    required this.cropVarietyRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -259,8 +277,22 @@ class SyncService {
       return CropEntity(
         cropId: dto.cropId,
         name: dto.name,
+        homologation: dto.homologation,
         iconUrl: dto.iconUrl,
         status: dto.status,
+        scientificallyName: dto.scientificallyName,
+        minTemp: dto.minTemp,
+        maxTemp: dto.maxTemp,
+        minRh: dto.minRh,
+        maxRh: dto.maxRh,
+        minPrecipitation: dto.minPrecip,
+        maxPrecipitation: dto.maxPrecip,
+        minElevation: dto.minElev,
+        maxElevation: dto.maxElev,
+        minSlope: dto.minSlope,
+        maxSlope: dto.maxSlope,
+        minSoilDepth: dto.minSoilDepth,
+        thumbnail: dto.thumbnail
       );
     }).toList();
     await cropRepository.syncCrop(cropEntities);
@@ -274,7 +306,8 @@ class SyncService {
         status: dto.status,
         purposeId: dto.purposeId,
         climateDescription: dto.climateDescription,
-        code: dto.code
+        code: dto.code,
+        thumbnail: dto.thumbnail
       );
     }).toList();
     await livestockRepository.syncLivestock(livestockEntities);
@@ -286,6 +319,7 @@ class SyncService {
         name: dto.name,
         iconUrl: dto.iconUrl,
         status: dto.status,
+        thumbnail: dto.thumbnail
       );
     }).toList();
     await pastureRepository.syncPasture(pastureEntities);
@@ -467,6 +501,7 @@ class SyncService {
         damageCause: dto.damageCause,
         controlMeasures: dto.controlMeasures,
         status: dto.status,
+        thumbnail: dto.thumbnail
       );
     }).toList();
     await pestRepository.syncPest(pestEntities);
@@ -490,6 +525,7 @@ class SyncService {
         symptom: dto.symptom,
         controlMeasure: dto.controlMeasure,
         status: dto.status,
+        thumbnail: dto.thumbnail
       );
     }).toList();
     await diseaseCropRepository.syncDiseaseCrop(diseaseCropEntities);
@@ -506,7 +542,7 @@ class SyncService {
     // ---------------- PEST FILES ----------------
     final pestFileEntities = response.data.pestFiles.map((dto) {
       return PestFileEntity(
-        pestId: dto.pestFileId,
+        pestId: dto.pestId,
         fileId: dto.fileId,
         imageUrl: dto.imageUrl,
       );
@@ -572,7 +608,7 @@ class SyncService {
         livestockManagementId: dto.livestockManagementId,
         livestockId: dto.livestockId,
         technologyLevelId: dto.technologyLevelId,
-        orientationId: dto.orientationId,
+        managementTypeId: dto.managementTypeId,
         position: dto.position,
         description: dto.description,
       );
@@ -592,15 +628,15 @@ class SyncService {
     }).toList();
     await livestockProductivityRepository.syncLivestockProductivity(livestockProductivityEntities);
 
-    // ---------------- ORIENTATIONS ----------------
-    final orientationEntities = response.data.orientations.map((dto) {
-      return OrientationEntity(
-        orientationId: dto.orientationId,
+    // ---------------- MANAGEMENT TYPES ----------------
+    final managementTypeEntities = response.data.managementTypes.map((dto) {
+      return ManagementTypeEntity(
+        managementTypeId: dto.managementTypeId,
         name: dto.name,
         status: dto.status,
       );
     }).toList();
-    await orientationRepository.syncOrientation(orientationEntities);
+    await managementTypeRepository.syncManagementType(managementTypeEntities);
 
     // ---------------- TECHNOLOGY LEVELS ----------------
     final technologyLevelEntities = response.data.technologyLevels.map((dto) {
@@ -640,6 +676,7 @@ class SyncService {
         parasiteLivestockClassificationId: dto.parasiteLivestockClassificationId,
         scientificallyName: dto.scientificallyName,
         status: dto.status,
+        thumbnail: dto.thumbnail
       );
     }).toList();
     await parasiteLivestockRepository.syncParasiteLivestock(parasiteLivestockEntities);
@@ -695,6 +732,7 @@ class SyncService {
         name: dto.name,
         causalAgent: dto.causalAgent,
         status: dto.status,
+        thumbnail: dto.thumbnail
       );
     }).toList();
     await diseaseLivestockRepository.syncDiseaseLivestock(diseaseLivestockEntities);
@@ -776,6 +814,41 @@ class SyncService {
     await diseaseLivestockTreatmentRepository.syncDiseaseLivestockTreatment(
       diseaseLivestockTreatmentEntities,
     );
+
+    // ---------------- CROP FILES ----------------
+    final cropFileEntities = response.data.cropFiles.map((dto) {
+      return CropFileEntity(cropId: dto.cropId, fileId: dto.fileId, imageUrl: dto.imageUrl);
+    }).toList();
+    await cropFileRepository.syncCropFile(cropFileEntities);
+
+    // ---------------- CROP PRACTICES ----------------
+    final cropPracticeEntities = response.data.cropPractices.map((dto) {
+      return CropPracticeEntity(
+        cropPracticeId: dto.cropPracticeId,
+        cropId: dto.cropId,
+        stageId: dto.stageId,
+        position: dto.position,
+        description: dto.description,
+      );
+    }).toList();
+    await cropPracticeRepository.syncCropPractice(cropPracticeEntities);
+
+    // ---------------- CROP VARIETIES ----------------
+    final cropVarietyEntities = response.data.cropVarieties.map((dto) {
+      return CropVarietyEntity(
+        cropVarietyId: dto.cropVarietyId,
+        cropId: dto.cropId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await cropVarietyRepository.syncCropVariety(cropVarietyEntities);
+
+    // ---------------- STAGES ----------------
+    final stageEntities = response.data.stages.map((dto) {
+      return StageEntity(stageId: dto.stageId, name: dto.name, status: dto.status);
+    }).toList();
+    await stageRepository.syncStage(stageEntities);
   }
 
   Future<void> syncUserInformation() async {

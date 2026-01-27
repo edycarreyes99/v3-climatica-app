@@ -3,6 +3,9 @@ import 'package:floor/floor.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_disease_crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/crop_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/crop_practice_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/crop_variety_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
@@ -27,7 +30,7 @@ import 'package:v3_climatica_app/data/db/dao/livestock_management_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_productivity_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/measurement_unit_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/orientation_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/management_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_classification_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_dao.dart';
@@ -40,6 +43,7 @@ import 'package:v3_climatica_app/data/db/dao/pest_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/purpose_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/stage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/technology_level_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
@@ -53,6 +57,9 @@ import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_disease_crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/crop_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/crop_practice_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/crop_variety_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
@@ -78,7 +85,7 @@ import 'package:v3_climatica_app/data/db/entities/livestock_management_entity.da
 import 'package:v3_climatica_app/data/db/entities/livestock_productivity_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/orientation_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/management_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_classification_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_entity.dart';
@@ -91,6 +98,7 @@ import 'package:v3_climatica_app/data/db/entities/pest_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_service_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/stage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
@@ -145,7 +153,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     LivestockCharacteristicTypeEntity,
     LivestockManagementEntity,
     LivestockProductivityEntity,
-    OrientationEntity,
+    ManagementTypeEntity,
     TechnologyLevelEntity,
     LivestockFileEntity,
     ParasiteFileEntity,
@@ -163,6 +171,10 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     DiseaseLivestockTreatmentEntity,
     UserParasiteLivestockFavoriteEntity,
     UserDiseaseLivestockFavoriteEntity,
+    CropFileEntity,
+    CropPracticeEntity,
+    CropVarietyEntity,
+    StageEntity,
   ],
   views: [],
 )
@@ -200,7 +212,7 @@ abstract class AppDatabase extends FloorDatabase {
   LivestockCharacteristicTypeDao get livestockCharacteristicTypeDao;
   LivestockManagementDao get livestockManagementDao;
   LivestockProductivityDao get livestockProductivityDao;
-  OrientationDao get orientationDao;
+  ManagementTypeDao get managementTypeDao;
   TechnologyLevelDao get technologyLevelDao;
   LivestockFileDao get livestockFileDao;
   ParasiteFileDao get parasiteFileDao;
@@ -218,4 +230,8 @@ abstract class AppDatabase extends FloorDatabase {
   DiseaseLivestockTreatmentDao get diseaseLivestockTreatmentDao;
   UserParasiteLivestockFavoriteDao get userParasiteLivestockFavoriteDao;
   UserDiseaseLivestockFavoriteDao get userDiseaseLivestockFavoriteDao;
+  CropFileDao get cropFileDao;
+  CropPracticeDao get cropPracticeDao;
+  CropVarietyDao get cropVarietyDao;
+  StageDao get stageDao;
 }

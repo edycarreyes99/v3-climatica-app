@@ -18,6 +18,7 @@ class PestService {
           damageCause: e.damageCause,
           controlMeasures: e.controlMeasures,
           status: e.status,
+          thumbnail: e.thumbnail,
         );
       }).toList();
     } catch (error) {

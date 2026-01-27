@@ -8,6 +8,7 @@ import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
+import 'package:v3_climatica_app/presentation/market_price/market_price_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
 import 'theme/app_theme.dart';
@@ -60,6 +61,7 @@ class _MyAppState extends State<MyApp> {
             '/interest': (context) => const InterestScreen(),
             '/farm': (context) =>
                 FarmScreen(showModal: true),
+            '/marketprice': (context) => MarketPriceScreen(),
           },
         );
       },

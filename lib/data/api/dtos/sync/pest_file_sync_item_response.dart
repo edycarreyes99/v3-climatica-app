@@ -1,17 +1,17 @@
 class PestFileSyncItemResponse {
-  final int pestFileId;
+  final int pestId;
   final int fileId;
   final String imageUrl;
 
   PestFileSyncItemResponse({
-    required this.pestFileId,
+    required this.pestId,
     required this.fileId,
     required this.imageUrl,
   });
 
   factory PestFileSyncItemResponse.fromJson(Map<String, dynamic> json) {
     return PestFileSyncItemResponse(
-      pestFileId: json['pestFileId'] ?? 0,
+      pestId: json['pestId'] ?? 0,
       fileId: json['fileId'] ?? 0,
       imageUrl: json['imageUrl'] ?? '',
     );
@@ -19,7 +19,7 @@ class PestFileSyncItemResponse {
 
   Map<String, dynamic> toJson() {
     return {
-      'pestFileId': pestFileId,
+      'pestId': pestId,
       'fileId': fileId,
       'imageUrl': imageUrl,
     };

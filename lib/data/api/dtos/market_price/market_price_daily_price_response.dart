@@ -1,0 +1,22 @@
+class MarketPriceDailyPriceResponse {
+  final bool success;
+  final List<String> data;
+  final int? errorCode;
+
+  MarketPriceDailyPriceResponse({
+    required this.success,
+    required this.data,
+    this.errorCode,
+  });
+
+  factory MarketPriceDailyPriceResponse.fromJson(Map<String, dynamic> json) {
+    return MarketPriceDailyPriceResponse(
+      success: (json['success'] ?? false) as bool,
+      data: (json['data'] as List? ?? const [])
+          .map((e) => e as String)
+          .toList(),
+      errorCode: json['errorCode'] as int?,
+    );
+  }
+}
+

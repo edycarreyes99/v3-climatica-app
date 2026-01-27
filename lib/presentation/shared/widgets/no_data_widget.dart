@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
-class ForecastNoDataWidget extends StatelessWidget {
+class NoDataWidget extends StatelessWidget {
   final String title;
   final String message;
   final String messageRetry;
   final VoidCallback? onRetry;
 
-  const ForecastNoDataWidget({
+  const NoDataWidget({
     super.key,
     required this.title,
     required this.message,

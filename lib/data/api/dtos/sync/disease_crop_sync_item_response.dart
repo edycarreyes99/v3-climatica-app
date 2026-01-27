@@ -6,6 +6,7 @@ class DiseaseCropSyncItemResponse {
   final String symptom;
   final String controlMeasure;
   final bool status;
+  final String? thumbnail;
 
   DiseaseCropSyncItemResponse({
     required this.diseaseCropId,
@@ -15,6 +16,7 @@ class DiseaseCropSyncItemResponse {
     required this.symptom,
     required this.controlMeasure,
     required this.status,
+    this.thumbnail
   });
 
   factory DiseaseCropSyncItemResponse.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class DiseaseCropSyncItemResponse {
       symptom: json['symptom'] ?? '',
       controlMeasure: json['controlMeasure'] ?? '',
       status: json['status'] ?? false,
+      thumbnail: json['thumbnail'],
     );
   }
 
@@ -38,6 +41,7 @@ class DiseaseCropSyncItemResponse {
       'symptom': symptom,
       'controlMeasure': controlMeasure,
       'status': status,
+      'thumbnail': thumbnail
     };
   }
 }

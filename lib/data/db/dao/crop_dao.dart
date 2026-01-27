@@ -16,6 +16,9 @@ abstract class CropDao {
     await insertAll(list);
   }
 
+  @Query('SELECT * FROM Crop WHERE cropId = :cropId')
+  Future<CropEntity?> getById(int cropId);
+
   @Query('SELECT * FROM Crop ORDER BY cropId ASC')
   Future<List<CropEntity>> getAll();
 
@@ -27,4 +30,9 @@ abstract class CropDao {
   WHERE uc.userId = :userId
   ''')
   Future<List<CropEntity>> getCropByUserId(int userId);
+
+  @Query('SELECT * FROM Crop WHERE homologation IS NOT NULL ORDER BY cropId ASC')
+  Future<List<CropEntity>> getAllMarketPrice();
+
+  
 }
