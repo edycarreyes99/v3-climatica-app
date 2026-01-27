@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:v3_climatica_app/core/enums/library_disease_crop_section_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
@@ -144,6 +145,11 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                                 Text(
                                   '${provider.diseaseCropName} (${provider.selectedDiseaseCrop?.scientificallyName ?? ''})',
                                   style: textTheme.titleLarge,
+                                ),
+                                SizedBox(height: AppSpacing.sm),
+                                HtmlWidget(
+                                  provider.selectedDiseaseCrop?.description ?? '',
+                                  textStyle: textTheme.titleMedium,
                                 ),
                               ],
                             ),
