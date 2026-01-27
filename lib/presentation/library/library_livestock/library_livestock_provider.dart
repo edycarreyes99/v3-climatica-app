@@ -23,7 +23,7 @@ import 'package:v3_climatica_app/domain/models/livestock_management_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_productivity_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
-import 'package:v3_climatica_app/domain/models/orientation_model.dart';
+import 'package:v3_climatica_app/domain/models/management_type_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_file_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_classification_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_control_model.dart';
@@ -35,7 +35,7 @@ import 'package:v3_climatica_app/domain/models/technology_level_model.dart';
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
-import 'package:v3_climatica_app/domain/services/orientation_service.dart';
+import 'package:v3_climatica_app/domain/services/management_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -50,7 +50,7 @@ class LibraryLivestockProvider extends ChangeNotifier {
   final _mainProvider = locator<MainProvider>();
   final _libraryProvider = locator<LibraryProvider>();
   final _favoriteService = locator<FavoriteService>();
-  final _orientationService = locator<OrientationService>();
+  final _managementTypeService = locator<ManagementTypeService>();
   final _technologyLevelService = locator<TechnologyLevelService>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
   final _parasiteLivestockService = locator<ParasiteLivestockService>();
@@ -70,7 +70,7 @@ class LibraryLivestockProvider extends ChangeNotifier {
   List<LivestockFileModel> _livestockFiles = [];
   List<LivestockManagementModel> _livestockManagements = [];
   List<LivestockProductivityModel> _livestockProductivity = [];
-  List<OrientationModel> _orientations = [];
+  List<ManagementTypeModel> _managementTypes = [];
   List<TechnologyLevelModel> _technologyLevels = [];
   List<PurposeModel> _purposes = [];
   List<MeasurementUnitModel> _measurementUnits = [];
@@ -125,7 +125,7 @@ class LibraryLivestockProvider extends ChangeNotifier {
 
   List<LivestockProductivityModel> get productivity => _livestockProductivity;
 
-  List<OrientationModel> get orientations => _orientations;
+  List<ManagementTypeModel> get managementTypes => _managementTypes;
 
   List<TechnologyLevelModel> get technologyLevels => _technologyLevels;
 
@@ -171,7 +171,7 @@ class LibraryLivestockProvider extends ChangeNotifier {
 
     try {
       final results = await Future.wait([
-        _orientationService.loadOrientations(), // 0
+        _managementTypeService.loadManagementTypes(), // 0
         _technologyLevelService.loadTechnologyLevels(), // 1
         _livestockService.loadLibraryLivestock(livestockId), // 2
         _parasiteLivestockService.loadLibraryParasites(), // 3
@@ -186,7 +186,7 @@ class LibraryLivestockProvider extends ChangeNotifier {
       _livestockCharacteristicTypes = _libraryProvider.livestockCharacteristicTypes;
 
       // 0
-      _orientations = results[0] as List<OrientationModel>;
+      _managementTypes = results[0] as List<ManagementTypeModel>;
 
       // 1
       _technologyLevels = results[1] as List<TechnologyLevelModel>;

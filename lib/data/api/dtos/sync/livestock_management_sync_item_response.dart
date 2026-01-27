@@ -2,7 +2,7 @@ class LivestockManagementSyncItemResponse {
   final int livestockManagementId;
   final int livestockId;
   final int technologyLevelId;
-  final int orientationId;
+  final int managementTypeId;
   final int position;
   final String description;
 
@@ -10,7 +10,7 @@ class LivestockManagementSyncItemResponse {
     required this.livestockManagementId,
     required this.livestockId,
     required this.technologyLevelId,
-    required this.orientationId,
+    required this.managementTypeId,
     required this.position,
     required this.description,
   });
@@ -20,7 +20,7 @@ class LivestockManagementSyncItemResponse {
         livestockManagementId: json['livestockManagementId'] ?? 0,
         livestockId: json['livestockId'] ?? 0,
         technologyLevelId: json['technologyLevelId'] ?? 0,
-        orientationId: json['orientationId'] ?? 0,
+        managementTypeId: json['managementTypeId'] ?? 0,
         position: json['position'] ?? 0,
         description: json['description'] ?? '',
       );
@@ -29,7 +29,7 @@ class LivestockManagementSyncItemResponse {
     'livestockManagementId': livestockManagementId,
     'livestockId': livestockId,
     'technologyLevelId': technologyLevelId,
-    'orientationId': orientationId,
+    'managementTypeId': managementTypeId,
     'position': position,
     'description': description,
   };
