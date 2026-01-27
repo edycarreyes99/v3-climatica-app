@@ -30,7 +30,7 @@ import 'package:v3_climatica_app/data/db/dao/livestock_management_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_productivity_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/measurement_unit_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/orientation_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/management_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_classification_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_dao.dart';
@@ -85,7 +85,7 @@ import 'package:v3_climatica_app/data/db/entities/livestock_management_entity.da
 import 'package:v3_climatica_app/data/db/entities/livestock_productivity_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/orientation_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/management_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_classification_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_entity.dart';
@@ -153,7 +153,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     LivestockCharacteristicTypeEntity,
     LivestockManagementEntity,
     LivestockProductivityEntity,
-    OrientationEntity,
+    ManagementTypeEntity,
     TechnologyLevelEntity,
     LivestockFileEntity,
     ParasiteFileEntity,
@@ -212,7 +212,7 @@ abstract class AppDatabase extends FloorDatabase {
   LivestockCharacteristicTypeDao get livestockCharacteristicTypeDao;
   LivestockManagementDao get livestockManagementDao;
   LivestockProductivityDao get livestockProductivityDao;
-  OrientationDao get orientationDao;
+  ManagementTypeDao get managementTypeDao;
   TechnologyLevelDao get technologyLevelDao;
   LivestockFileDao get livestockFileDao;
   ParasiteFileDao get parasiteFileDao;
