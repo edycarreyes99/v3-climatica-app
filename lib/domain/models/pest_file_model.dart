@@ -1,10 +1,10 @@
 class PestFileModel {
-  final int pestFile;
+  final int pestId;
   final int fileId;
   final String imageUrl;
 
   PestFileModel({
-    required this.pestFile,
+    required this.pestId,
     required this.fileId,
     required this.imageUrl,
   });

@@ -16,6 +16,9 @@ abstract class CropDao {
     await insertAll(list);
   }
 
+  @Query('SELECT * FROM Crop WHERE cropId = :cropId')
+  Future<CropEntity?> getById(int cropId);
+
   @Query('SELECT * FROM Crop ORDER BY cropId ASC')
   Future<List<CropEntity>> getAll();
 

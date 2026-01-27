@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class LibraryPestScreen extends StatefulWidget {
-  const LibraryPestScreen({super.key});
+  final int pestId;
+
+  const LibraryPestScreen({super.key, required this.pestId});
 
   @override
   LibraryPestScreenState createState() => LibraryPestScreenState();

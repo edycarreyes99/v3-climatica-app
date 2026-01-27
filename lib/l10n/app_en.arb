@@ -379,5 +379,20 @@
   "libraryLivestockInfoParasitesTabLabel": "Parasites",
   "libraryLivestockInfoDiseasesTabLabel": "Diseases",
   "libraryLivestockParasiteParasiteClassificationLabel": "Classification",
-  "libraryLivestockParasiteDiseaseClassificationLabel": "Classification"
+  "libraryLivestockParasiteDiseaseClassificationLabel": "Classification",
+  "libraryCropInfoCropTabLabel": "Crop",
+  "libraryCropInfoPestsTabLabel": "Pests",
+  "libraryCropInfoDiseasesTabLabel": "Diseases",
+  "libraryCropInfoGoodPracticesTabLabel": "Good practices",
+  "libraryCropInfoVarietiesLabel": "Varieties",
+  "libraryCropInfoClimateLabel": "Climate",
+  "libraryCropInfoTemperatureLabel": "Temperature",
+  "libraryCropInfoRelativeHumidityLabel": "Relative humidity",
+  "libraryCropInfoRainLabel": "Rain",
+  "libraryCropInfoSoilLabel": "Soil",
+  "libraryCropInfoSlopeLabel": "Slope",
+  "libraryCropInfoElevationLabel": "Elevation",
+  "libraryCropInfoDepthLabel": "Depth",
+  "libraryCropInfoAboveLabel": "Above",
+  "libraryCropInfoGoodPracticesDescriptionText": "Select the stage for which you want to see the recommendations for good agricultural practices."
 }

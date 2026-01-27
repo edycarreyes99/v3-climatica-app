@@ -4,6 +4,7 @@ class ParasiteLivestockModel {
   final int parasiteLivestockClassificationId;
   final String scientificallyName;
   final bool status;
+  final String? thumbnail;
 
   ParasiteLivestockModel({
     required this.parasiteLivestockId,
@@ -11,5 +12,6 @@ class ParasiteLivestockModel {
     required this.parasiteLivestockClassificationId,
     required this.scientificallyName,
     required this.status,
+    this.thumbnail,
   });
 }

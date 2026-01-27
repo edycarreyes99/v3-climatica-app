@@ -11,7 +11,7 @@ class PestFileService {
       final entities = await pestFileRepository.getAll();
       return entities.map((e) {
         return PestFileModel(
-          pestFile: e.pestId,
+          pestId: e.pestId,
           fileId: e.fileId,
           imageUrl: e.imageUrl,
         );
