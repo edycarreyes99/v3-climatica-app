@@ -90,7 +90,6 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
           scroll: false,
           showAppBar: false,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-
           customAppBar: AppBar(
             backgroundColor: theme.scaffoldBackgroundColor,
             elevation: 0,

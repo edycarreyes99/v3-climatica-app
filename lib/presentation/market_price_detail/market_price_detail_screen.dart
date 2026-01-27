@@ -10,6 +10,7 @@ import 'package:v3_climatica_app/presentation/market_price_detail/widgets/market
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/no_data_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 import 'market_price_detail_provider.dart';
 
@@ -252,19 +253,19 @@ class _VariantCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.xs),
 
           Text(
             l10n.marketPriceScreenPricePer(item.measure),
             style: theme.textTheme.titleSmall,
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.xs),
 
           if (latestDate != null && markets.isNotEmpty)
             _LatestPricesGrid(l10n: l10n, markets: markets, latest: latestDate),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.xs),
 
           // Toggle
           InkWell(
@@ -285,7 +286,7 @@ class _VariantCard extends StatelessWidget {
                       decorationColor: AppColors.orange,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.xxs),
                   Icon(
                     isExpanded
                         ? Icons.keyboard_arrow_up
@@ -298,7 +299,7 @@ class _VariantCard extends StatelessWidget {
           ),
 
           if (isExpanded && markets.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xxs),
             MarketHistoryTableWidget(
               l10n: l10n,
               markets: markets,
