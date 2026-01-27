@@ -280,7 +280,6 @@ class SyncService {
         homologation: dto.homologation,
         iconUrl: dto.iconUrl,
         status: dto.status,
-        code: dto.code,
         scientificallyName: dto.scientificallyName,
         minTemp: dto.minTemp,
         maxTemp: dto.maxTemp,
