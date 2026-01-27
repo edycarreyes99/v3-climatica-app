@@ -1,3 +1,4 @@
+import 'package:v3_climatica_app/data/db/entities/disease_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_crop_repository.dart';
 import 'package:v3_climatica_app/domain/models/disease_crop_model.dart';
 
@@ -24,5 +25,20 @@ class DiseaseCropService {
     } catch (error) {
       rethrow;
     }
+  }
+
+  Future<DiseaseCropModel?> getById(int diseaseCropId) async {
+    DiseaseCropEntity entity = (await diseaseCropRepository.getById(diseaseCropId))!;
+
+    return DiseaseCropModel(
+      diseaseCropId: entity.diseaseCropId,
+      name: entity.name,
+      scientificallyName: entity.scientificallyName,
+      description: entity.description,
+      symptom: entity.symptom,
+      controlMeasure: entity.controlMeasure,
+      status: entity.status,
+      thumbnail: entity.thumbnail,
+    );
   }
 }

@@ -426,5 +426,10 @@
   "libraryCropInfoElevationLabel": "Elevation",
   "libraryCropInfoDepthLabel": "Depth",
   "libraryCropInfoAboveLabel": "Above",
-  "libraryCropInfoGoodPracticesDescriptionText": "Select the stage for which you want to see the recommendations for good agricultural practices."
+  "libraryCropInfoGoodPracticesDescriptionText": "Select the stage for which you want to see the recommendations for good agricultural practices.",
+  "libraryDiseaseCropDescriptionSectionTabLabel" : "Description",
+  "libraryDiseaseCropSymptomsSectionTabLabel" : "Symptoms",
+  "libraryDiseaseCropControlMeasurementSectionTabLabel" : "Control measurement",
+  "libraryDiseaseCropHostCropsLabel": "Host crops",
+  "libraryDiseaseCropSearchHostCropsHintText": "Search host crops"
 }

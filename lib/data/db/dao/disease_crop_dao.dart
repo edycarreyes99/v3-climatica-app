@@ -17,4 +17,7 @@ abstract class DiseaseCropDao {
     await clear();
     await insertAll(list);
   }
+
+  @Query('SELECT * FROM DiseaseCrop WHERE diseaseCropId = :diseaseCropId')
+  Future<DiseaseCropEntity?> getById(int diseaseCropId);
 }

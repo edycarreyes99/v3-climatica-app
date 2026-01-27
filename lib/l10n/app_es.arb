@@ -425,5 +425,10 @@
   "libraryCropInfoElevationLabel": "Elevación",
   "libraryCropInfoDepthLabel": "Profundidad",
   "libraryCropInfoAboveLabel": "Superior a",
-  "libraryCropInfoGoodPracticesDescriptionText": "Selecciona la etapa para la cual deseas ver las recomendaciones de buenas práctivas agrícolas."
+  "libraryCropInfoGoodPracticesDescriptionText": "Selecciona la etapa para la cual deseas ver las recomendaciones de buenas práctivas agrícolas.",
+  "libraryDiseaseCropDescriptionSectionTabLabel" : "Descripción",
+  "libraryDiseaseCropSymptomsSectionTabLabel" : "Síntomas",
+  "libraryDiseaseCropControlMeasurementSectionTabLabel" : "Medidas de control",
+  "libraryDiseaseCropHostCropsLabel": "Cultivos hospederos",
+  "libraryDiseaseCropSearchHostCropsHintText": "Buscar cultivos hospederos"
 }
