@@ -37,7 +37,6 @@ class MarketHistoryTableWidget extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(
         children: [
-          // ✅ HEADER
           isSingle
               ? _HeaderRowSingle(l10n: l10n, market: filteredMarkets.first)
               : _HeaderRowDynamic(
@@ -49,7 +48,6 @@ class MarketHistoryTableWidget extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          // ✅ BODY (scroll vertical)
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxBodyHeight),
             child: SingleChildScrollView(
@@ -112,7 +110,6 @@ class MarketHistoryTableWidget extends StatelessWidget {
   }
 }
 
-/// ✅ Header para 1 market: ocupa TODO el ancho, 2 columnas flex
 class _HeaderRowSingle extends StatelessWidget {
   const _HeaderRowSingle({required this.l10n, required this.market});
 
@@ -142,7 +139,6 @@ class _HeaderRowSingle extends StatelessWidget {
   }
 }
 
-/// ✅ Row para 1 market: ocupa TODO el ancho, 2 columnas flex (sin huecos)
 class _DataRowSingle extends StatelessWidget {
   const _DataRowSingle({
     required this.date,
@@ -208,7 +204,6 @@ class _DataRowSingle extends StatelessWidget {
   }
 }
 
-/// ✅ Mantiene tu modo dinámico (2+ markets) tal cual, con scroll horizontal si hace falta
 class _BodyDynamicScrollable extends StatelessWidget {
   const _BodyDynamicScrollable({
     required this.l10n,
