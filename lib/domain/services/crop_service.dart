@@ -33,6 +33,7 @@ class CropService {
       return CropModel(
         cropId: e.cropId,
         name: e.name,
+        homologation: e.homologation,
         iconUrl: e.iconUrl,
         status: e.status,
         scientificallyName: e.scientificallyName,
@@ -58,6 +59,33 @@ class CropService {
       return CropModel(
         cropId: e.cropId,
         name: e.name,
+        homologation: e.homologation,
+        scientificallyName: e.scientificallyName,
+        minTemp: e.minTemp,
+        maxTemp: e.maxTemp,
+        minRh: e.minRh,
+        maxRh: e.maxRh,
+        minPrecipitation: e.minPrecipitation,
+        maxPrecipitation: e.maxPrecipitation,
+        minElevation: e.minElevation,
+        maxElevation: e.maxElevation,
+        minSlope: e.minSlope,
+        maxSlope: e.maxSlope,
+        minSoilDepth: e.minSoilDepth,
+        iconUrl: e.iconUrl,
+        status: e.status,
+      );
+    }).toList();
+  }
+
+  Future<List<CropModel>> loadCropHomologation() async {
+    final entities = await cropRepository.getAllMarketPrice();
+
+    return entities.map((e) {
+      return CropModel(
+        cropId: e.cropId,
+        name: e.name,
+        homologation: e.homologation,
         iconUrl: e.iconUrl,
         status: e.status,
         scientificallyName: e.scientificallyName,
@@ -91,6 +119,7 @@ class CropService {
         cropId: cropEntity.cropId,
         name: cropEntity.name,
         iconUrl: cropEntity.iconUrl,
+        homologation: cropEntity.homologation,
         status: cropEntity.status,
         scientificallyName: cropEntity.scientificallyName,
         minTemp: cropEntity.minTemp,

@@ -6,7 +6,7 @@ import 'package:v3_climatica_app/domain/models/forecast_ten_day_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
-import 'package:v3_climatica_app/presentation/forecast/widgets/forecast_no_data_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/no_data_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/models/climatica_card_model.dart';
 import 'package:v3_climatica_app/presentation/shared/models/line_series_input_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_line_chart_widget.dart';
@@ -57,7 +57,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
         if (fp.tenDaysStatus == ForecastStatus.noData ||
             fp.tenDaysStatus == ForecastStatus.noInternet ||
             fp.forecastTenDayModel == null) {
-          return ForecastNoDataWidget(
+          return NoDataWidget(
             title: l10n.forecastNoDataTitle,
             message: l10n.forecastNoDataMessage,
             messageRetry: l10n.retry,

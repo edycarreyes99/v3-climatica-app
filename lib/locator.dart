@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/favorite_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/forecast_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/market_price_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/meteoblue_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
@@ -141,6 +142,7 @@ import 'package:v3_climatica_app/domain/services/forecast_service.dart';
 import 'package:v3_climatica_app/domain/services/gender_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_characteristic_type_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_file_service.dart';
+import 'package:v3_climatica_app/domain/services/market_price_service.dart';
 import 'package:v3_climatica_app/domain/services/meteoblue_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
@@ -179,6 +181,8 @@ import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/market_price/market_price_provider.dart';
+import 'package:v3_climatica_app/presentation/market_price_detail/market_price_detail_provider.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
@@ -366,6 +370,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => OpenWeatherController(dio: locator()));
   locator.registerLazySingleton(() => MeteoblueController(dio: locator()));
   locator.registerLazySingleton(() => ForecastController(dio: locator()));
+  locator.registerLazySingleton(() => MarketPriceController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -610,6 +615,9 @@ Future<void> setupLocator() async {
     () => ForecastService(forecastController: locator()),
   );
 
+  locator.registerLazySingleton<MarketPriceService>(
+    () => MarketPriceService(marketPriceController: locator()),
+  );
   locator.registerLazySingleton<CropFileService>(() => CropFileService(repository: locator()));
   locator.registerLazySingleton(() => CropPracticeService(repository: locator()));
   locator.registerLazySingleton(() => CropVarietyService(repository: locator()));
@@ -650,6 +658,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<LibraryProvider>(() => LibraryProvider());
 
   locator.registerLazySingleton<LibraryLivestockProvider>(() => LibraryLivestockProvider());
+  locator.registerLazySingleton<MarketPriceProvider>(() => MarketPriceProvider());
+  locator.registerLazySingleton<MarketPriceDetailProvider>(() => MarketPriceDetailProvider());
 
   locator.registerLazySingleton<LibraryCropProvider>(() => LibraryCropProvider());
 

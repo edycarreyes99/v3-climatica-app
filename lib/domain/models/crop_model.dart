@@ -3,7 +3,7 @@ class CropModel {
   final String name;
   final String scientificallyName;
   final String iconUrl;
-  final String? code;
+  final String? homologation;
   final double minTemp;
   final double maxTemp;
   final double minRh;
@@ -21,10 +21,10 @@ class CropModel {
   CropModel({
     required this.cropId,
     required this.name,
-    required this.iconUrl,
-    this.code,
-    required this.status,
     required this.scientificallyName,
+    required this.iconUrl,
+    required this.homologation,
+    required this.status,
     required this.minTemp,
     required this.maxTemp,
     required this.minRh,
@@ -44,7 +44,7 @@ class CropModel {
       cropId: json["cropId"] ?? 0,
       name: json["name"] ?? "",
       iconUrl: json["iconUrl"] ?? "",
-      code: json["code"] ?? "",
+      homologation: json["homologation"] ?? "",
       status: json["status"] ?? false,
       scientificallyName: json['scientificallyName'] ?? '',
       minTemp: double.parse(json["minTemp"].toString()),
@@ -67,7 +67,7 @@ class CropModel {
       "cropId": cropId,
       "name": name,
       "iconUrl": iconUrl,
-      "code": code,
+      "homologation": homologation,
       "status": status,
       "scientificallyName": scientificallyName,
       "minTemp": minTemp,
