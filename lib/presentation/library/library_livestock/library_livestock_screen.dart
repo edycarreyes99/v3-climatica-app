@@ -556,7 +556,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
           }).toList(),
         ),
 
-        ...provider.orientations.map((o) {
+        ...provider.managementTypes.map((o) {
           return SizedBox(
             width: double.infinity,
             child: FilledCardWidget(
@@ -572,7 +572,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                     itemCount: provider.managements
                         .where(
                           (m) =>
-                              m.orientationId == o.orientationId &&
+                              m.managementTypeId == o.managementTypeId &&
                               m.technologyLevelId == provider.selectedTechnologyLevel,
                         )
                         .length,
@@ -598,7 +598,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                           provider.managements
                               .where(
                                 (m) =>
-                                    m.orientationId == o.orientationId &&
+                                    m.managementTypeId == o.managementTypeId &&
                                     m.technologyLevelId == provider.selectedTechnologyLevel &&
                                     m.position == managementIndex,
                               )

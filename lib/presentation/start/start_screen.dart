@@ -7,6 +7,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/market_price/market_price_screen.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_forecast_card_widget.dart';
@@ -181,12 +182,27 @@ class StartScreenState extends State<StartScreen> {
                             builder: (_) => const MeteoblueScreen(),
                           ),
                         );
+
+                        return;
                       }
 
                       if (service.nameKey == AppServiceKey.forecast.value) {
                         mainProvider.updateBottomNavigationSelection(
                           BottomNavigationEnum.forecast,
                         );
+
+                        return;
+                      }
+
+                      if (service.nameKey == AppServiceKey.marketPrice.value) {
+                          Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MarketPriceScreen(),
+                          ),
+                          );
+
+                          return;
                       }
                     },
                   ),

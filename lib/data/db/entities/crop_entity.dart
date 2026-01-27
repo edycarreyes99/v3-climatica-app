@@ -10,14 +10,14 @@ class CropEntity {
   /// crop name
   final String name;
 
+ /// crop code for homologation price guatemala
+  final String? homologation;
+  
   /// scientifically name
   final String scientificallyName;
 
   /// image URL
   final String iconUrl;
-
-  /// crop code
-  final String? code;
 
   /// thumbnail
   final String? thumbnail;
@@ -41,9 +41,9 @@ class CropEntity {
   CropEntity({
     required this.cropId,
     required this.name,
+    required this.homologation,
     required this.scientificallyName,
     required this.iconUrl,
-    this.code,
     required this.minTemp,
     required this.maxTemp,
     required this.minRh,

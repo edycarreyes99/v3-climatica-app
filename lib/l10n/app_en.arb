@@ -312,6 +312,7 @@
   "toolsSoilDescriptorWidget": "Soil descriptor",
   "toolsClimateMapWidget": "Climate map",
   "toolsRiskScoreWidget": "Risk score",
+  "toolsMarketPriceWidget": "Market price",
   "toolsDefaultWidget": "Tool",
 
   "meteoblueScreenTitle": "Climate map",
@@ -380,6 +381,37 @@
   "libraryLivestockInfoDiseasesTabLabel": "Diseases",
   "libraryLivestockParasiteParasiteClassificationLabel": "Classification",
   "libraryLivestockParasiteDiseaseClassificationLabel": "Classification",
+
+  "marketPriceScreenTitle": "Market prices",
+  "marketPriceScreenSearchCrops": "Search crops...",
+  "marketPriceScreenNoCropFound": "No crops found",
+  "marketPriceScreenShowHistory": "Show price history",
+  "marketPriceScreenHideHistory": "Hide price history",
+  "marketPriceScreenDate": "Date",
+  "marketPriceScreenNoPrice": "Q. --",
+  "marketPriceScreenPricePer": "Price per: {measure}",
+  "@marketPriceScreenPricePer": {
+    "description": "Label to show the unit/measure",
+    "placeholders": {
+      "measure": { "type": "String" }
+    }
+  },
+  "marketPriceScreenCurrency": "Q. {value}",
+  "@marketPriceScreenCurrency": {
+    "description": "Currency format for market prices",
+    "placeholders": {
+      "value": { "type": "num" }
+    }
+  },
+  "marketPriceDetailScreenNoDataTitle": "No data available",
+  "marketPriceDetailScreenNoDataMessage": "No prices were found for this crop.",
+  "marketPriceDetailScreenErrorTitle": "Something went wrong",
+  "marketPriceDetailScreenErrorMessage": "We couldn't load market prices. Please try again.",
+  "marketPriceScreenEmptyTitle": "No data",
+  "marketPriceScreenEmptyMessage": "No information available at the moment.",
+  "marketPriceScreenErrorTitle": "Something went wrong",
+  "marketPriceScreenErrorMessage": "We couldn't load the data. Please try again.",
+  
   "libraryCropInfoCropTabLabel": "Crop",
   "libraryCropInfoPestsTabLabel": "Pests",
   "libraryCropInfoDiseasesTabLabel": "Diseases",

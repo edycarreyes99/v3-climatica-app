@@ -42,6 +42,8 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
   /// Color for checkmark
   final Color checkColor;
 
+  final bool showCheck;
+
   const GroupedSelectorWidget({
     super.key,
     required this.items,
@@ -56,6 +58,7 @@ class GroupedSelectorWidget<T> extends StatefulWidget {
     this.itemSize = 60,
     this.selectionColor = Colors.black,
     this.checkColor = Colors.orange,
+    this.showCheck = true,
     this.groupSeparator,
     this.groupHeaderBuilder,
   });
@@ -178,9 +181,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
 
                 final selected = _isSelected(item);
                 final bool isPressed = _pressedItem == item;
-                final double opacity = isPressed
-                    ? 0.5
-                    : 1.0; // TouchableOpacity effect
+                final double opacity = isPressed ? 0.5 : 1.0;
 
                 return GestureDetector(
                   onTapDown: (_) {
@@ -229,9 +230,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                               ),
                             ),
                           ),
-
-                          // Check indicator
-                          if (selected)
+                          if (widget.showCheck && selected)
                             Positioned(
                               top: -4,
                               right: -4,
@@ -253,7 +252,6 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
 
                       const SizedBox(height: 4),
 
-                      // Text opacity
                       AnimatedOpacity(
                         duration: const Duration(milliseconds: 250),
                         opacity: opacity,

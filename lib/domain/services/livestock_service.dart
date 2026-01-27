@@ -121,7 +121,7 @@ class LivestockService {
               livestockManagementId: e.livestockManagementId,
               livestockId: e.livestockId,
               technologyLevelId: e.technologyLevelId,
-              orientationId: e.orientationId,
+              managementTypeId: e.managementTypeId,
               position: e.position,
               description: e.description,
             ),

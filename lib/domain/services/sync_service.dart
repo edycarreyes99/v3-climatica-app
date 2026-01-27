@@ -36,7 +36,7 @@ import 'package:v3_climatica_app/data/db/entities/livestock_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_management_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_productivity_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/measurement_unit_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/orientation_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/management_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_classification_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_entity.dart';
@@ -88,7 +88,7 @@ import 'package:v3_climatica_app/data/db/repositories/livestock_management_repos
 import 'package:v3_climatica_app/data/db/repositories/livestock_productivity_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/orientation_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/management_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_classification_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_repository.dart';
@@ -160,7 +160,7 @@ class SyncService {
   final LivestockCharacteristicTypeRepository livestockCharacteristicTypeRepository;
   final LivestockManagementRepository livestockManagementRepository;
   final LivestockProductivityRepository livestockProductivityRepository;
-  final OrientationRepository orientationRepository;
+  final ManagementTypeRepository managementTypeRepository;
   final TechnologyLevelRepository technologyLevelRepository;
   final LivestockFileRepository livestockFileRepository;
 
@@ -221,7 +221,7 @@ class SyncService {
     required this.livestockCharacteristicTypeRepository,
     required this.livestockManagementRepository,
     required this.livestockProductivityRepository,
-    required this.orientationRepository,
+    required this.managementTypeRepository,
     required this.technologyLevelRepository,
     required this.livestockFileRepository,
     required this.parasiteFileRepository,
@@ -277,9 +277,9 @@ class SyncService {
       return CropEntity(
         cropId: dto.cropId,
         name: dto.name,
+        homologation: dto.homologation,
         iconUrl: dto.iconUrl,
         status: dto.status,
-        code: dto.code,
         scientificallyName: dto.scientificallyName,
         minTemp: dto.minTemp,
         maxTemp: dto.maxTemp,
@@ -608,7 +608,7 @@ class SyncService {
         livestockManagementId: dto.livestockManagementId,
         livestockId: dto.livestockId,
         technologyLevelId: dto.technologyLevelId,
-        orientationId: dto.orientationId,
+        managementTypeId: dto.managementTypeId,
         position: dto.position,
         description: dto.description,
       );
@@ -628,15 +628,15 @@ class SyncService {
     }).toList();
     await livestockProductivityRepository.syncLivestockProductivity(livestockProductivityEntities);
 
-    // ---------------- ORIENTATIONS ----------------
-    final orientationEntities = response.data.orientations.map((dto) {
-      return OrientationEntity(
-        orientationId: dto.orientationId,
+    // ---------------- MANAGEMENT TYPES ----------------
+    final managementTypeEntities = response.data.managementTypes.map((dto) {
+      return ManagementTypeEntity(
+        managementTypeId: dto.managementTypeId,
         name: dto.name,
         status: dto.status,
       );
     }).toList();
-    await orientationRepository.syncOrientation(orientationEntities);
+    await managementTypeRepository.syncManagementType(managementTypeEntities);
 
     // ---------------- TECHNOLOGY LEVELS ----------------
     final technologyLevelEntities = response.data.technologyLevels.map((dto) {

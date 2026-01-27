@@ -30,4 +30,9 @@ abstract class CropDao {
   WHERE uc.userId = :userId
   ''')
   Future<List<CropEntity>> getCropByUserId(int userId);
+
+  @Query('SELECT * FROM Crop WHERE homologation IS NOT NULL ORDER BY cropId ASC')
+  Future<List<CropEntity>> getAllMarketPrice();
+
+  
 }

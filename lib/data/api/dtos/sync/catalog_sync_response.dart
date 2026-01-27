@@ -24,7 +24,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/livestock_productivity_sync_
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/measurement_unit_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
-import 'package:v3_climatica_app/data/api/dtos/sync/orientation_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/management_type_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_classification_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_control_sync_item_response.dart';
@@ -79,7 +79,7 @@ class CatalogsSyncData {
   final List<LivestockCharacteristicTypeSyncItemResponse> livestockCharacteristicTypes;
   final List<LivestockManagementSyncItemResponse> livestockManagements;
   final List<LivestockProductivitySyncItemResponse> livestockProductivity;
-  final List<OrientationSyncItemResponse> orientations;
+  final List<ManagementTypeSyncItemResponse> managementTypes;
   final List<TechnologyLevelSyncItemResponse> technologyLevels;
   final List<LivestockFileSyncItemResponse> livestockFiles;
   final List<ParasiteFileSyncItemResponse> parasiteFiles;
@@ -122,7 +122,7 @@ class CatalogsSyncData {
     required this.livestockCharacteristicTypes,
     required this.livestockManagements,
     required this.livestockProductivity,
-    required this.orientations,
+    required this.managementTypes,
     required this.technologyLevels,
     required this.livestockFiles,
     required this.parasiteFiles,
@@ -203,8 +203,8 @@ class CatalogsSyncData {
       livestockProductivity: (json['livestockProductivity'] as List? ?? [])
           .map((e) => LivestockProductivitySyncItemResponse.fromJson(e))
           .toList(),
-      orientations: (json['orientations'] as List? ?? [])
-          .map((e) => OrientationSyncItemResponse.fromJson(e))
+      managementTypes: (json['managementTypes'] as List? ?? [])
+          .map((e) => ManagementTypeSyncItemResponse.fromJson(e))
           .toList(),
       technologyLevels: (json['technologyLevels'] as List? ?? [])
           .map((e) => TechnologyLevelSyncItemResponse.fromJson(e))
