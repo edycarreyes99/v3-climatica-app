@@ -1,28 +1,87 @@
 class CropSyncItemResponse {
   final int cropId;
   final String name;
+  final String scientificallyName;
   final String iconUrl;
+  final String? code;
+  final double minTemp;
+  final double maxTemp;
+  final double minRh;
+  final double maxRh;
+  final double minPrecip;
+  final double maxPrecip;
+  final double minElev;
+  final double maxElev;
+  final double minSlope;
+  final double maxSlope;
+  final double minSoilDepth;
   final bool status;
+  final String? thumbnail;
 
   CropSyncItemResponse({
     required this.cropId,
     required this.name,
     required this.iconUrl,
+    this.code,
     required this.status,
+    required this.scientificallyName,
+    required this.minTemp,
+    required this.maxTemp,
+    required this.minRh,
+    required this.maxRh,
+    required this.minPrecip,
+    required this.maxPrecip,
+    required this.minElev,
+    required this.maxElev,
+    required this.minSlope,
+    required this.maxSlope,
+    required this.minSoilDepth,
+    this.thumbnail
   });
 
-  factory CropSyncItemResponse.fromJson(Map<String, dynamic> json) =>
-      CropSyncItemResponse(
-        cropId: json['cropId'] ?? 0,
-        name: json['name'] ?? '',
-        iconUrl: json['iconUrl'] ?? '',
-        status: json['status'] ?? false,
-      );
+  factory CropSyncItemResponse.fromJson(Map<String, dynamic> json) {
+    return CropSyncItemResponse(
+      cropId: json["cropId"] ?? 0,
+      name: json["name"] ?? "",
+      iconUrl: json["iconUrl"] ?? "",
+      code: json["code"] ?? "",
+      status: json["status"] ?? false,
+      scientificallyName: json['scientificallyName'] ?? "",
+      minTemp: double.parse(json["minTemp"].toString()),
+      maxTemp: double.parse(json["maxTemp"].toString()),
+      minRh: double.parse(json["minRh"].toString()),
+      maxRh: double.parse(json["maxRh"].toString()),
+      minPrecip: double.parse(json["minPrecip"].toString()),
+      maxPrecip: double.parse(json["maxPrecip"].toString()),
+      minElev: double.parse(json["minElev"].toString()),
+      maxElev: double.parse(json["maxElev"].toString()),
+      minSlope: double.parse(json["minSlope"].toString()),
+      maxSlope: double.parse(json["maxSlope"].toString()),
+      minSoilDepth: double.parse(json["minSoilDepth"].toString()),
+      thumbnail: json['thumbnail'],
+    );
+  }
 
-  Map<String, dynamic> toJson() => {
-    'cropId': cropId,
-    'name': name,
-    'iconUrl': iconUrl,
-    'status': status,
-  };
+  Map<String, dynamic> toJson() {
+    return {
+      "cropId": cropId,
+      "name": name,
+      "iconUrl": iconUrl,
+      "code": code,
+      "status": status,
+      "scientificallyName": scientificallyName,
+      "minTemp": minTemp,
+      "maxTemp": maxTemp,
+      "minRh": minRh,
+      "maxRh": maxRh,
+      "minPrecip": minPrecip,
+      "maxPrecip": maxPrecip,
+      "minElev": minElev,
+      "maxElev": maxElev,
+      "minSlope": minSlope,
+      "maxSlope": maxSlope,
+      "minSoilDepth": minSoilDepth,
+      'thumbnail': thumbnail
+    };
+  }
 }

@@ -22,6 +22,8 @@ class LivestockEntity {
 
   final String code;
 
+  final String? thumbnail;
+
   LivestockEntity({
     required this.livestockId,
     required this.name,
@@ -30,5 +32,6 @@ class LivestockEntity {
     required this.purposeId,
     required this.climateDescription,
     required this.code,
+    this.thumbnail,
   });
 }

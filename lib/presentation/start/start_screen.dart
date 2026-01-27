@@ -152,7 +152,7 @@ class StartScreenState extends State<StartScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const LibraryPestScreen(),
+                                  builder: (_) => const LibraryPestScreen(pestId: 0,),
                                 ),
                               );
                               break;

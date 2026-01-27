@@ -17,10 +17,13 @@ class PastureEntity {
   /// status of pasture
   final bool status;
 
+  final String? thumbnail;
+
   PastureEntity({
     required this.pastureId,
     required this.name,
     required this.iconUrl,
     required this.status,
+    this.thumbnail
   });
 }

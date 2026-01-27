@@ -6,6 +6,7 @@ class PestModel {
   final String damageCause;
   final String controlMeasures;
   final bool status;
+  final String? thumbnail;
 
   PestModel({
     required this.pestId,
@@ -15,5 +16,6 @@ class PestModel {
     required this.damageCause,
     required this.controlMeasures,
     required this.status,
+    this.thumbnail
   });
 }

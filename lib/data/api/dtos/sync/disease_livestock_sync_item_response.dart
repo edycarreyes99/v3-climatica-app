@@ -4,6 +4,7 @@ class DiseaseLivestockSyncItemResponse {
   final String name;
   final String causalAgent;
   final bool status;
+  final String? thumbnail;
 
   DiseaseLivestockSyncItemResponse({
     required this.diseaseLivestockId,
@@ -11,6 +12,7 @@ class DiseaseLivestockSyncItemResponse {
     required this.name,
     required this.causalAgent,
     required this.status,
+    this.thumbnail
   });
 
   factory DiseaseLivestockSyncItemResponse.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class DiseaseLivestockSyncItemResponse {
       name: json['name'] ?? '',
       causalAgent: json['causalAgent'] ?? '',
       status: json['status'] ?? false,
+      thumbnail: json['thumbnail'],
     );
   }
 
@@ -30,6 +33,7 @@ class DiseaseLivestockSyncItemResponse {
       'name': name,
       'causalAgent': causalAgent,
       'status': status,
+      'thumbnail': thumbnail
     };
   }
 }
