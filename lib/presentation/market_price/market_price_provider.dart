@@ -15,6 +15,7 @@ class MarketPriceProvider extends ChangeNotifier {
 
   Future<void> loadCrops() async {
     _status = MarketPriceStatus.loading;
+    crops = [];
     notifyListeners();
 
     try {

@@ -10,6 +10,7 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/market_price_detail/market_price_detail_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/no_data_widget.dart';
 import 'market_price_provider.dart';
 
 class MarketPriceScreen extends StatefulWidget {
@@ -130,59 +131,89 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
           ),
           footer: _buildFooter(),
           footerPadding: const EdgeInsets.symmetric(
-            horizontal: 40, 
-            vertical: 6
+            horizontal: 40,
+            vertical: 6,
           ),
           footerHeight: 80,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: GroupedSelectorWidget<CropModel>(
-                  items: provider.crops,
-                  searchText: query,
-                  multiSelect: false,
-                  emptyMessage: l10n.marketPriceScreenNoCropFound,
-                  selectionColor: theme.colorScheme.primary,
-                  showCheck: false,
-                  getId: (c) => c.cropId.toString(),
-                  getName: (c) => c.name,
-                  getImage: (c) {
-                    final url = c.iconUrl;
-                    final isSvg = url.toLowerCase().endsWith('.svg');
-                    return CachedImageWidget(
-                      path: url,
-                      width: isSvg ? 32 : 50,
-                      height: isSvg ? 32 : 50,
-                      fit: isSvg ? BoxFit.contain : BoxFit.cover,
-                      svgScale: 0.55,
-                    );
-                  },
-                  onSelectionChanged: (selected) {
-                    final crop = selected.first;
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => MarketPriceDetailScreen(
-                          homologation: crop.homologation!,
-                          cropName: crop.name,
-                          cropIconUrl: crop.iconUrl,
-                        ),
-                      ),
-                    );
-                  },
-                  groupSeparator: (_) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Divider(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
-                      thickness: 1,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          child: _buildBody(context, l10n, theme),
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+  ) {
+    if (provider.status == MarketPriceStatus.noInternet) {
+      return NoDataWidget(
+        title: l10n.noInternet,
+        message: l10n.noInternetMessage,
+        messageRetry: l10n.retry,
+        onRetry: provider.loadCrops,
+      );
+    }
+
+    if (provider.status == MarketPriceStatus.error) {
+      return NoDataWidget(
+        title: l10n.marketPriceScreenErrorTitle,
+        message: l10n.marketPriceScreenErrorMessage,
+        messageRetry: l10n.retry,
+        onRetry: provider.loadCrops,
+      );
+    }
+
+    if (provider.crops.isEmpty) {
+      return NoDataWidget(
+        title: l10n.marketPriceScreenEmptyTitle,
+        message: l10n.marketPriceScreenEmptyMessage,
+        messageRetry: l10n.retry,
+        onRetry: provider.loadCrops,
+      );
+    }
+
+    return GroupedSelectorWidget<CropModel>(
+      items: provider.crops,
+      searchText: query,
+      multiSelect: false,
+      initialSelected: const [],
+      emptyMessage: l10n.marketPriceScreenNoCropFound,
+      selectionColor: theme.colorScheme.primary,
+      getId: (i) => i.cropId.toString(),
+      getName: (i) => i.name,
+      getImage: (i) {
+        final url = i.iconUrl;
+        final isSvg = url.toLowerCase().endsWith(".svg");
+        return CachedImageWidget(
+          path: url,
+          width: isSvg ? 32 : 50,
+          height: isSvg ? 32 : 50,
+          fit: isSvg ? BoxFit.contain : BoxFit.cover,
+          svgScale: 0.55,
+        );
+      },
+      onSelectionChanged: (list) {
+        if (list.isEmpty) return;
+        final crop = list.first;
+
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => MarketPriceDetailScreen(
+              homologation: crop.homologation!,
+              cropName: crop.name,
+              cropIconUrl: crop.iconUrl,
+            ),
           ),
         );
       },
+      groupSeparator: (_) => Padding(
+        padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+        child: Divider(
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+          thickness: 1,
+        ),
+      ),
     );
   }
 

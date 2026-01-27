@@ -1,5 +1,3 @@
-// market_price_daily_price_response.dart
-
 class MarketPriceDailyPriceResponse {
   final bool success;
   final List<String> data;

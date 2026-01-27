@@ -406,6 +406,10 @@
   "marketPriceDetailScreenNoDataTitle": "No data available",
   "marketPriceDetailScreenNoDataMessage": "No prices were found for this crop.",
   "marketPriceDetailScreenErrorTitle": "Something went wrong",
-  "marketPriceDetailScreenErrorMessage": "We couldn't load market prices. Please try again."
+  "marketPriceDetailScreenErrorMessage": "We couldn't load market prices. Please try again.",
+  "marketPriceScreenEmptyTitle": "No data",
+  "marketPriceScreenEmptyMessage": "No information available at the moment.",
+  "marketPriceScreenErrorTitle": "Something went wrong",
+  "marketPriceScreenErrorMessage": "We couldn't load the data. Please try again."
   
 }
