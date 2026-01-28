@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_pest_section_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -16,8 +17,9 @@ import 'library_pest_provider.dart';
 
 class LibraryPestScreen extends StatefulWidget {
   final int pestId;
+  final int? cropId;
 
-  const LibraryPestScreen({super.key, required this.pestId});
+  const LibraryPestScreen({super.key, required this.pestId, this.cropId});
 
   @override
   State<LibraryPestScreen> createState() => _LibraryPestScreenState();
@@ -44,6 +46,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
         libraryProvider.mainProvider.setShowSearchButton(false);
+        libraryProvider.mainProvider.bottomNavigationSelection = BottomNavigationEnum.library;
         await provider.fetchInitialData();
         if (mounted) setState(() {});
       }
@@ -96,7 +99,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
     final colorScheme = theme.colorScheme;
     return AnimatedBuilder(
       animation: provider,
-      builder: (_, _) {
+      builder: (context, _) {
         return AppPageWidget(
           padding: EdgeInsets.zero,
           customAppBar: AppBarWidget(title: provider.pestName, showBackButton: true),
@@ -178,7 +181,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
             padding: 0,
             items: provider.buildPestHostCrops(),
             onTap: (item) {
-              if (widget.pestId == item.id) {
+              if (widget.cropId == item.id) {
                 Navigator.of(context).pop();
               } else {
                 Navigator.of(context).pushReplacement(

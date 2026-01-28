@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_disease_crop_section_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -46,6 +47,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
         libraryProvider.mainProvider.setShowSearchButton(false);
+        libraryProvider.mainProvider.bottomNavigationSelection = BottomNavigationEnum.library;
         await provider.fetchInitialData();
         if (mounted) setState(() {});
       }
@@ -90,7 +92,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
 
     return AnimatedBuilder(
       animation: Listenable.merge([provider, libraryProvider]),
-      builder: (_, _) {
+      builder: (context, _) {
         return AppPageWidget(
           customAppBar: AppBarWidget(title: provider.diseaseCropName, showBackButton: true),
           padding: EdgeInsets.zero,

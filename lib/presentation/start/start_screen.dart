@@ -4,8 +4,8 @@ import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/type_highlight_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/library/library_disease_screen.dart';
-import 'package:v3_climatica_app/presentation/library/library_pest_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/market_price/market_price_screen.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
@@ -142,9 +142,9 @@ class StartScreenState extends State<StartScreen> {
                         items: startProvider.highlights,
                         height: 200,
                         actionText: l10n.startScreenHighlightActionText,
-                        onTap: (itemSeleccionado) {
+                        onTap: (selectedItem) {
                           final typeEnum = TypeHighlightEnum.fromValue(
-                            itemSeleccionado.type,
+                            selectedItem.type,
                           );
                           if (typeEnum == null) return;
 
@@ -153,7 +153,7 @@ class StartScreenState extends State<StartScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const LibraryPestScreen(pestId: 0,),
+                                  builder: (_) => LibraryPestScreen(pestId: selectedItem.id,),
                                 ),
                               );
                               break;
@@ -161,7 +161,7 @@ class StartScreenState extends State<StartScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const LibraryDiseaseScreen(),
+                                  builder: (_) => LibraryDiseaseCropScreen(diseaseCropId: selectedItem.id,),
                                 ),
                               );
                               break;

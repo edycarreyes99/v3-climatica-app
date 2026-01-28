@@ -492,7 +492,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                           context,
                           MaterialPageRoute(
                             builder: (context) => isPests
-                                ? LibraryPestScreen(pestId: model.id)
+                                ? LibraryPestScreen(pestId: model.id, cropId: widget.cropId)
                                 : LibraryDiseaseCropScreen(
                                     diseaseCropId: model.id,
                                     cropId: widget.cropId,
