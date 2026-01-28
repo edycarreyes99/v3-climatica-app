@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_disease_crop_section_enum.dart';
 import 'package:v3_climatica_app/domain/models/crop_disease_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
@@ -49,8 +50,9 @@ class LibraryDiseaseCropProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-
-      final libraryDiseaseCropModel = await _diseaseCropService.loadLibraryDiseaseCrop(diseaseCropId);
+      final libraryDiseaseCropModel = await _diseaseCropService.loadLibraryDiseaseCrop(
+        diseaseCropId,
+      );
 
       selectedDiseaseCrop = libraryDiseaseCropModel.diseaseCropModel;
 
@@ -92,7 +94,14 @@ class LibraryDiseaseCropProvider extends ChangeNotifier {
 
   List<ItemHorizontalModel> buildDiseaseCropHostCrops() {
     return _hostCrops
-        .map((hC) => ItemHorizontalModel(name: hC.name, imageUrl: hC.iconUrl, id: hC.cropId))
+        .map(
+          (hC) => ItemHorizontalModel(
+            name: hC.name,
+            imageUrl: hC.iconUrl,
+            id: hC.cropId,
+            typeId: ItemHorizontalTypeEnum.crop.value,
+          ),
+        )
         .toList();
   }
 }

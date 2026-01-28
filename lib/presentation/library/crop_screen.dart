@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/crop_favorite_section_enum.dart';
+import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/widgets/ordering_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
@@ -240,7 +241,12 @@ class _CropScreenState extends State<CropScreen> {
   List<ItemHorizontalModel> _buildPlantedCropsList() {
     return libraryProvider.plantedCrops.map((pc) {
       final crop = mainProvider.userCrop.firstWhere((c) => c.cropId == pc.cropId);
-      return ItemHorizontalModel(name: crop.name, imageUrl: crop.iconUrl, id: crop.cropId);
+      return ItemHorizontalModel(
+        name: crop.name,
+        imageUrl: crop.iconUrl,
+        id: crop.cropId,
+        typeId: ItemHorizontalTypeEnum.crop.value,
+      );
     }).toList();
   }
 }

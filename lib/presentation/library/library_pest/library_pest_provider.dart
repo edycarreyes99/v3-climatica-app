@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_pest_section_enum.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/library_pest_model.dart';
@@ -77,7 +78,14 @@ class LibraryPestProvider extends ChangeNotifier {
 
   List<ItemHorizontalModel> buildPestHostCrops() {
     return _hostCrops
-        .map((hC) => ItemHorizontalModel(name: hC.name, imageUrl: hC.iconUrl, id: hC.cropId))
+        .map(
+          (hC) => ItemHorizontalModel(
+            name: hC.name,
+            imageUrl: hC.iconUrl,
+            id: hC.cropId,
+            typeId: ItemHorizontalTypeEnum.crop.value,
+          ),
+        )
         .toList();
   }
 }

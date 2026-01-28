@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_crop_info_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/stage_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
@@ -48,6 +49,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
+        libraryProvider.mainProvider.bottomNavigationSelection = BottomNavigationEnum.library;
         libraryProvider.mainProvider.setShowSearchButton(false);
         libraryProvider.mainProvider.setShowSearchBar(false);
         libraryProvider.mainProvider.searchBarController.addListener(_onSearchChanged);
