@@ -7,7 +7,6 @@ import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/favorite_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/forecast_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/market_price_controller.dart';
-import 'package:v3_climatica_app/data/api/controllers/forecast_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/meteoblue_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
@@ -45,7 +44,6 @@ import 'package:v3_climatica_app/data/db/dao/livestock_management_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_productivity_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/measurement_unit_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/onboarding_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/orientation_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/management_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_classification_dao.dart';
@@ -100,7 +98,6 @@ import 'package:v3_climatica_app/data/db/repositories/livestock_productivity_rep
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/orientation_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/management_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_classification_repository.dart';
@@ -152,7 +149,6 @@ import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/onboarding_service.dart';
-import 'package:v3_climatica_app/domain/services/orientation_service.dart';
 import 'package:v3_climatica_app/domain/services/management_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
@@ -268,7 +264,6 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton<LivestockManagementDao>(() => database.livestockManagementDao);
   locator.registerLazySingleton<LivestockProductivityDao>(() => database.livestockProductivityDao);
-  locator.registerLazySingleton<OrientationDao>(() => database.orientationDao);
   locator.registerLazySingleton<ManagementTypeDao>(() => database.managementTypeDao);
   locator.registerLazySingleton<TechnologyLevelDao>(() => database.technologyLevelDao);
   locator.registerLazySingleton<LivestockFileDao>(() => database.livestockFileDao);
@@ -344,7 +339,6 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => LivestockCharacteristicTypeRepository(locator()));
   locator.registerLazySingleton(() => LivestockManagementRepository(locator()));
   locator.registerLazySingleton(() => LivestockProductivityRepository(locator()));
-  locator.registerLazySingleton(() => OrientationRepository(locator()));
   locator.registerLazySingleton(() => ManagementTypeRepository(locator()));
   locator.registerLazySingleton(() => TechnologyLevelRepository(locator()));
   locator.registerLazySingleton(() => LivestockFileRepository(locator()));
@@ -419,7 +413,6 @@ Future<void> setupLocator() async {
       livestockCharacteristicTypeRepository: locator(),
       livestockManagementRepository: locator(),
       livestockProductivityRepository: locator(),
-      orientationRepository: locator(),
       managementTypeRepository: locator(),
       technologyLevelRepository: locator(),
       livestockFileRepository: locator(),
@@ -606,10 +599,6 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<GenderService>(() => GenderService(genderRepository: locator()));
 
-  locator.registerLazySingleton<OrientationService>(() =>
-      OrientationService(orientationRepository: locator())
-  );
-
   locator.registerLazySingleton<ManagementTypeService>(() =>
       ManagementTypeService(managementTypeRepository: locator())
   );
@@ -641,9 +630,6 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<LivestockCharacteristicTypeService>(() =>
       LivestockCharacteristicTypeService(livestockCharacteristicTypeRepository: locator())
-  );
-  locator.registerLazySingleton<ForecastService>(
-    () => ForecastService(forecastController: locator()),
   );
 
   locator.registerLazySingleton<MarketPriceService>(
