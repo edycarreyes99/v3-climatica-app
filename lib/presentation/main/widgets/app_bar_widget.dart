@@ -80,7 +80,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                     ),
                   ),
                 )
-              : widget.showBackButton
+              : widget.showBackButton && !mainProvider.showSearchBar
               ? IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: Icon(Icons.adaptive.arrow_back),

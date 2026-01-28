@@ -182,6 +182,7 @@ import 'package:v3_climatica_app/presentation/farm/choose_farm_location_provider
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_crop_pest/library_crop_pest_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
@@ -682,6 +683,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<LibraryCropProvider>(() => LibraryCropProvider());
 
   locator.registerLazySingleton<LibraryDiseaseCropProvider>(() => LibraryDiseaseCropProvider());
+
+  locator.registerLazySingleton<LibraryCropPestProvider>(() => LibraryCropPestProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

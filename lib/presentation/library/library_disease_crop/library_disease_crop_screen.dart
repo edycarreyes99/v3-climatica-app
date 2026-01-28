@@ -2,22 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:v3_climatica_app/core/enums/library_disease_crop_section_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
-import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
 import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class LibraryDiseaseCropScreen extends StatefulWidget {
   final int diseaseCropId;
+  final int? cropId;
 
-  const LibraryDiseaseCropScreen({super.key, required this.diseaseCropId});
+  const LibraryDiseaseCropScreen({super.key, required this.diseaseCropId, this.cropId});
 
   @override
   State<LibraryDiseaseCropScreen> createState() => _LibraryDiseaseCropScreenState();
@@ -44,8 +45,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
-        libraryProvider.mainProvider.setShowSearchButton(false);
-        libraryProvider.mainProvider.setShowSearchBar(false);
+        libraryProvider.mainProvider.setShowSearchButton(true);
         /*libraryProvider.mainProvider.searchBarController.addListener(_onSearchChanged);*/
         await provider.fetchInitialData();
         if (mounted) setState(() {});
@@ -82,20 +82,6 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     }
   }
 
-  void _updateSearchConfiguration(AppLocalizations l10n) {
-    if (_tabController.index == LibraryDiseaseCropSectionEnum.description.value) {
-      libraryProvider.mainProvider.setShowSearchButton(true);
-      libraryProvider.mainProvider.setSearchBarHintText(
-        l10n.libraryDiseaseCropSearchHostCropsHintText,
-      );
-    } else {
-      libraryProvider.mainProvider.setShowSearchButton(false);
-      libraryProvider.mainProvider.setShowSearchBar(false);
-      libraryProvider.setSearchQuery('');
-      libraryProvider.mainProvider.searchBarController.clear();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -106,6 +92,9 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     return AnimatedBuilder(
       animation: Listenable.merge([provider, libraryProvider]),
       builder: (_, _) {
+        libraryProvider.mainProvider.setSearchBarHintText(
+          l10n.libraryDiseaseCropSearchHostCropsHintText,
+        );
         return AppPageWidget(
           customAppBar: AppBarWidget(title: provider.diseaseCropName, showBackButton: true),
           padding: EdgeInsets.zero,
@@ -146,13 +135,27 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                                   '${provider.diseaseCropName} (${provider.selectedDiseaseCrop?.scientificallyName ?? ''})',
                                   style: textTheme.titleLarge,
                                 ),
-                                SizedBox(height: AppSpacing.sm),
-                                HtmlWidget(
-                                  provider.selectedDiseaseCrop?.description ?? '',
-                                  textStyle: textTheme.titleMedium,
-                                ),
+                                if (provider.selectedDiseaseCropSection ==
+                                    LibraryDiseaseCropSectionEnum.description.value) ...[
+                                  SizedBox(height: AppSpacing.sm),
+                                  HtmlWidget(
+                                    provider.selectedDiseaseCrop?.description ?? '',
+                                    textStyle: textTheme.bodyMedium?.copyWith(height: 1),
+                                  ),
+                                ],
                               ],
                             ),
+                          ),
+
+                          SizedBox(height: AppSpacing.sm),
+
+                          Divider(),
+
+                          SizedBox(height: AppSpacing.sm),
+
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                            child: _buildLibraryDiseaseCropSection(l10n, textTheme),
                           ),
                         ],
                       ),
@@ -162,5 +165,58 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
         );
       },
     );
+  }
+
+  void _updateSearchConfiguration(AppLocalizations l10n) {
+    if (_tabController.index == LibraryDiseaseCropSectionEnum.description.value) {
+      libraryProvider.mainProvider.setShowSearchButton(true);
+      libraryProvider.mainProvider.setSearchBarHintText(
+        l10n.libraryDiseaseCropSearchHostCropsHintText,
+      );
+      provider.selectedDiseaseCropSection = LibraryDiseaseCropSectionEnum.description.value;
+    } else if (_tabController.index == LibraryDiseaseCropSectionEnum.symptoms.value) {
+      provider.selectedDiseaseCropSection = LibraryDiseaseCropSectionEnum.symptoms.value;
+    } else {
+      libraryProvider.mainProvider.setShowSearchButton(false);
+      libraryProvider.mainProvider.setShowSearchBar(false);
+      libraryProvider.setSearchQuery('');
+      libraryProvider.mainProvider.searchBarController.clear();
+      provider.selectedDiseaseCropSection = LibraryDiseaseCropSectionEnum.controlMeasurements.value;
+    }
+  }
+
+  Widget _buildLibraryDiseaseCropSection(AppLocalizations l10n, TextTheme textTheme) {
+    if (_tabController.index == LibraryDiseaseCropSectionEnum.description.value) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.libraryDiseaseCropHostCropsLabel, style: textTheme.titleLarge),
+          SizedBox(height: AppSpacing.sm),
+          ListHorizontalWidget(
+            padding: 0,
+            items: provider.buildDiseaseCropHostCrops(),
+            onTap: (item) {
+              if (widget.cropId == item.id) {
+                Navigator.of(context).pop();
+              } else {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!)),
+                );
+              }
+            },
+          ),
+        ],
+      );
+    } else if (_tabController.index == LibraryDiseaseCropSectionEnum.symptoms.value) {
+      return HtmlWidget(
+        provider.selectedDiseaseCrop?.symptom ?? '',
+        textStyle: textTheme.bodyMedium?.copyWith(height: 1.2),
+      );
+    } else {
+      return HtmlWidget(
+        provider.selectedDiseaseCrop?.controlMeasure ?? '',
+        textStyle: textTheme.bodyMedium?.copyWith(height: 1.1),
+      );
+    }
   }
 }

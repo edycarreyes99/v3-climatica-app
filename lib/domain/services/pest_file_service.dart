@@ -10,11 +10,18 @@ class PestFileService {
     try {
       final entities = await pestFileRepository.getAll();
       return entities.map((e) {
-        return PestFileModel(
-          pestId: e.pestId,
-          fileId: e.fileId,
-          imageUrl: e.imageUrl,
-        );
+        return PestFileModel(pestId: e.pestId, fileId: e.fileId, imageUrl: e.imageUrl);
+      }).toList();
+    } catch (error) {
+      rethrow;
+    }
+  }
+
+  Future<List<PestFileModel>> getAllByPestId(int pestId) async {
+    try {
+      final entities = await pestFileRepository.getAllByPestId(pestId);
+      return entities.map((e) {
+        return PestFileModel(pestId: e.pestId, fileId: e.fileId, imageUrl: e.imageUrl);
       }).toList();
     } catch (error) {
       rethrow;
