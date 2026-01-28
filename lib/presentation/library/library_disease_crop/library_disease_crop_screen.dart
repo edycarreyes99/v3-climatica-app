@@ -45,8 +45,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
-        libraryProvider.mainProvider.setShowSearchButton(true);
-        /*libraryProvider.mainProvider.searchBarController.addListener(_onSearchChanged);*/
+        libraryProvider.mainProvider.setShowSearchButton(false);
         await provider.fetchInitialData();
         if (mounted) setState(() {});
       }
@@ -92,9 +91,6 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     return AnimatedBuilder(
       animation: Listenable.merge([provider, libraryProvider]),
       builder: (_, _) {
-        libraryProvider.mainProvider.setSearchBarHintText(
-          l10n.libraryDiseaseCropSearchHostCropsHintText,
-        );
         return AppPageWidget(
           customAppBar: AppBarWidget(title: provider.diseaseCropName, showBackButton: true),
           padding: EdgeInsets.zero,
@@ -169,10 +165,9 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
 
   void _updateSearchConfiguration(AppLocalizations l10n) {
     if (_tabController.index == LibraryDiseaseCropSectionEnum.description.value) {
-      libraryProvider.mainProvider.setShowSearchButton(true);
-      libraryProvider.mainProvider.setSearchBarHintText(
-        l10n.libraryDiseaseCropSearchHostCropsHintText,
-      );
+      libraryProvider.mainProvider.setShowSearchButton(false);
+      libraryProvider.mainProvider.setShowSearchBar(false);
+      libraryProvider.setSearchQuery('');
       provider.selectedDiseaseCropSection = LibraryDiseaseCropSectionEnum.description.value;
     } else if (_tabController.index == LibraryDiseaseCropSectionEnum.symptoms.value) {
       provider.selectedDiseaseCropSection = LibraryDiseaseCropSectionEnum.symptoms.value;

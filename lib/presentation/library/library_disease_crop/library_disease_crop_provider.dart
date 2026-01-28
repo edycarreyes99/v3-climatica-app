@@ -4,9 +4,7 @@ import 'package:v3_climatica_app/domain/models/crop_disease_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_crop_file_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_crop_model.dart';
-import 'package:v3_climatica_app/domain/services/crop_disease_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
-import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -17,8 +15,6 @@ enum LibraryDiseaseCropStateEnum { idle, loadingInitialData, loading, loaded, pr
 
 class LibraryDiseaseCropProvider extends ChangeNotifier {
   final _diseaseCropService = locator<DiseaseCropService>();
-  final _diseaseCropFileService = locator<DiseaseCropFileService>();
-  final _cropDiseaseCropService = locator<CropDiseaseCropService>();
   final _cropService = locator<CropService>();
 
   int diseaseCropId = 0;
@@ -53,25 +49,21 @@ class LibraryDiseaseCropProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final results = await Future.wait([
-        _diseaseCropService.getById(diseaseCropId), // 0
-        _diseaseCropFileService.loadDiseaseCropFilesById(diseaseCropId), // 1
-        _cropDiseaseCropService.loadCropDiseaseCropsByDiseaseCropId(diseaseCropId), // 2
-      ]);
-      // 0
-      selectedDiseaseCrop = results[0] as DiseaseCropModel;
+
+      final libraryDiseaseCropModel = await _diseaseCropService.loadLibraryDiseaseCrop(diseaseCropId);
+
+      selectedDiseaseCrop = libraryDiseaseCropModel.diseaseCropModel;
 
       diseaseCropName = selectedDiseaseCrop?.name ?? '';
 
-      // 1
-      _diseaseCropFiles = results[1] as List<DiseaseCropFileModel>;
+      _diseaseCropFiles = libraryDiseaseCropModel.diseaseCropFiles;
 
-      // 2
-      _cropDiseaseCrops = results[2] as List<CropDiseaseCropModel>;
+      _cropDiseaseCrops = libraryDiseaseCropModel.cropDiseaseCrops;
 
       final cropIds = _cropDiseaseCrops.map((e) => e.cropId).toList();
 
       _hostCrops = await _cropService.getAllByIds(cropIds);
+
       _status = LibraryDiseaseCropStateEnum.loaded;
     } catch (error) {
       _status = LibraryDiseaseCropStateEnum.error;

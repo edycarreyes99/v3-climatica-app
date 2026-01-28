@@ -208,6 +208,7 @@ class CropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
+        homologation: e.homologation
       );
     }).toList();
   }

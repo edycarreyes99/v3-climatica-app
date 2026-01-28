@@ -182,7 +182,7 @@ import 'package:v3_climatica_app/presentation/farm/choose_farm_location_provider
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_provider.dart';
-import 'package:v3_climatica_app/presentation/library/library_crop_pest/library_crop_pest_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
@@ -561,9 +561,21 @@ Future<void> setupLocator() async {
           userDiseaseLivestockFavoriteService: locator(),
       ));
   locator.registerLazySingleton(() => FarmCropService(farmCropRepository: locator()));
-  locator.registerLazySingleton(() => PestService(pestRepository: locator()));
+  locator.registerLazySingleton(() =>
+      PestService(
+          pestRepository: locator(),
+          pestFileRepository: locator(),
+          pestCropRepository: locator()
+      )
+  );
   locator.registerLazySingleton(() => PestCropService(pestCropRepository: locator()));
-  locator.registerLazySingleton(() => DiseaseCropService(diseaseCropRepository: locator()));
+  locator.registerLazySingleton(() =>
+      DiseaseCropService(
+          diseaseCropRepository: locator(),
+          diseaseCropFileRepository: locator(),
+          cropDiseaseCropRepository: locator()
+      )
+  );
   locator.registerLazySingleton(() => CropDiseaseCropService(cropDiseaseCropRepository: locator()));
   locator.registerLazySingleton(() =>
       UserPestFavoriteService(
@@ -684,7 +696,7 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<LibraryDiseaseCropProvider>(() => LibraryDiseaseCropProvider());
 
-  locator.registerLazySingleton<LibraryCropPestProvider>(() => LibraryCropPestProvider());
+  locator.registerLazySingleton<LibraryPestProvider>(() => LibraryPestProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

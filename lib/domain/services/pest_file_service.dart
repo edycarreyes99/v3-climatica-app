@@ -17,7 +17,7 @@ class PestFileService {
     }
   }
 
-  Future<List<PestFileModel>> getAllByPestId(int pestId) async {
+  Future<List<PestFileModel>> loadAllByPestId(int pestId) async {
     try {
       final entities = await pestFileRepository.getAllByPestId(pestId);
       return entities.map((e) {

@@ -10,7 +10,7 @@ import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_provider.dart';
-import 'package:v3_climatica_app/presentation/library/library_crop_pest/library_crop_pest_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
@@ -492,7 +492,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                           context,
                           MaterialPageRoute(
                             builder: (context) => isPests
-                                ? LibraryCropPestScreen(pestId: model.id)
+                                ? LibraryPestScreen(pestId: model.id)
                                 : LibraryDiseaseCropScreen(
                                     diseaseCropId: model.id,
                                     cropId: widget.cropId,
