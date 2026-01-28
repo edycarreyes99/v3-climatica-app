@@ -15,7 +15,9 @@ import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_screen.dart';
 import 'package:v3_climatica_app/presentation/location/location_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
+import 'package:v3_climatica_app/presentation/shared/models/item_chip_grid_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/list_chip_grid_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
@@ -529,33 +531,39 @@ class _FarmScreenState extends State<FarmScreen> {
                       ),
                       const SizedBox(width: 10),
                       if (provider.measurementUnits.isNotEmpty)
-                        SizedBox(
-                          width: 150,
-                          child: DropdownButtonFormField<int>(
-                            initialValue:
-                                provider.measurementUnit ??
-                                provider
-                                    .measurementUnits
-                                    .first
-                                    .measurementUnitId,
-                            decoration: InputDecoration(
-                              labelText: l10n.chooseFarmUnitOfMeasurementLabel,
-                              border: const OutlineInputBorder(),
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: 30,
+                          ), // ajusta el valor a tu gusto
+                          child: SizedBox(
+                            width: 150,
+                            child: DropdownButtonFormField<int>(
+                              initialValue:
+                                  provider.measurementUnit ??
+                                  provider
+                                      .measurementUnits
+                                      .first
+                                      .measurementUnitId,
+                              decoration: InputDecoration(
+                                labelText:
+                                    l10n.chooseFarmUnitOfMeasurementLabel,
+                                border: const OutlineInputBorder(),
+                              ),
+                              items: provider.measurementUnits
+                                  .map(
+                                    (u) => DropdownMenuItem<int>(
+                                      value: u.measurementUnitId,
+                                      child: Text(u.name),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (value) {
+                                if (value == null) return;
+                                setState(() {
+                                  provider.measurementUnit = value;
+                                });
+                              },
                             ),
-                            items: provider.measurementUnits
-                                .map(
-                                  (u) => DropdownMenuItem<int>(
-                                    value: u.measurementUnitId,
-                                    child: Text(u.name),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) {
-                              if (value == null) return;
-                              setState(() {
-                                provider.measurementUnit = value;
-                              });
-                            },
                           ),
                         ),
                     ],
@@ -669,25 +677,55 @@ class _FarmScreenState extends State<FarmScreen> {
         if (_crops.isNotEmpty)
           _buildGroup(
             title: l10n.farmScreenFarmProductionScreenCrops,
-            items: _crops.map((e) => e.name).toList(),
+            items: _crops
+                .map(
+                  (e) => ItemChipGridModel(
+                    id: e.cropId.toString(),
+                    name: e.name,
+                    imageUrl: e.iconUrl ,
+                    typeId: 1,
+                  ),
+                )
+                .toList(),
           ),
 
         if (_livestock.isNotEmpty)
           _buildGroup(
             title: l10n.farmScreenFarmProductionScreenCattleBreed,
-            items: _livestock.map((e) => e.name).toList(),
+            items: _livestock
+                .map(
+                  (e) => ItemChipGridModel(
+                    id: e.livestockId.toString(),
+                    name: e.name,
+                    imageUrl: e.iconUrl ?? '',
+                    typeId: 2,
+                  ),
+                )
+                .toList(),
           ),
 
         if (_pastures.isNotEmpty)
           _buildGroup(
             title: l10n.farmScreenFarmProductionScreenPasture,
-            items: _pastures.map((e) => e.name).toList(),
+            items: _pastures
+                .map(
+                  (e) => ItemChipGridModel(
+                    id: e.pastureId.toString(),
+                    name: e.name,
+                    imageUrl: e.iconUrl ?? '',
+                    typeId: 3,
+                  ),
+                )
+                .toList(),
           ),
       ],
     );
   }
 
-  Widget _buildGroup({required String title, required List<String> items}) {
+  Widget _buildGroup({
+    required String title,
+    required List<ItemChipGridModel> items,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
@@ -695,21 +733,25 @@ class _FarmScreenState extends State<FarmScreen> {
         children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: items.map((item) {
-              return Chip(
-                label: Text(item),
-                onDeleted: () {
-                  setState(() {
-                    _crops.removeWhere((e) => e.name == item);
-                    _livestock.removeWhere((e) => e.name == item);
-                    _pastures.removeWhere((e) => e.name == item);
-                  });
-                },
-              );
-            }).toList(),
+
+          ListChipGridWidget(
+            items: items,
+            showClose: true,
+            onRemove: (item) {
+              setState(() {
+                if (item.typeId == 1) {
+                  _crops.removeWhere((e) => e.cropId.toString() == item.id);
+                } else if (item.typeId == 2) {
+                  _livestock.removeWhere(
+                    (e) => e.livestockId.toString() == item.id,
+                  );
+                } else if (item.typeId == 3) {
+                  _pastures.removeWhere(
+                    (e) => e.pastureId.toString() == item.id,
+                  );
+                }
+              });
+            },
           ),
         ],
       ),

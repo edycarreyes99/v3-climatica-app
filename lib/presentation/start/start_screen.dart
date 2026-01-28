@@ -91,7 +91,10 @@ class StartScreenState extends State<StartScreen> {
                   ),
 
                   const SizedBox(height: AppSpacing.sm),
-                  ListHorizontalWidget(items: items, onTap: (item) {}),
+                  ListHorizontalWidget(items: items, onTap: (item) {
+
+                    
+                  }),
 
                   if (mainProvider.hasService(AppServiceKey.forecast)) ...[
                     FarmForecastCardWidget(
