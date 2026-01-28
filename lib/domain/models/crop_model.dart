@@ -24,7 +24,7 @@ class CropModel {
     required this.name,
     required this.scientificallyName,
     required this.iconUrl,
-    this.code,
+    required this.homologation,
     required this.status,
     required this.minTemp,
     required this.maxTemp,
@@ -38,7 +38,7 @@ class CropModel {
     required this.maxSlope,
     required this.minSoilDepth,
     this.thumbnail,
-    this.homologation,
+    this.code
   });
 
   factory CropModel.fromJson(Map<String, dynamic> json) {

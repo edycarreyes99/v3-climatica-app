@@ -7,7 +7,6 @@ import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
 import 'package:v3_climatica_app/domain/models/library_pest_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_file_model.dart';
-import 'package:v3_climatica_app/domain/models/pest_file_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_model.dart';
 
 class PestService {
