@@ -1,24 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:uuid/uuid.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
-import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
-import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
-import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
+import 'package:v3_climatica_app/domain/models/crop_model.dart';
+import 'package:v3_climatica_app/domain/models/livestock_model.dart';
+import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:uuid/uuid.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
+import 'package:v3_climatica_app/presentation/farm_production/farm_production_screen.dart';
 import 'package:v3_climatica_app/presentation/location/location_screen.dart';
+import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class FarmScreen extends StatefulWidget {
-  final bool showModal;
+  /// null => crear
+  /// !null => editar
+  final int? farmId;
 
-  const FarmScreen({super.key, this.showModal = false});
+  /// true => no back / no salida (muestra modal en lugar de salir)
+  final bool lockScreen;
+
+  /// true => muestra modal al ENTRAR (para continuar sin guardar)
+  final bool showContinueWithoutSavingModal;
+
+  const FarmScreen({
+    super.key,
+    this.farmId,
+    this.lockScreen = false,
+    this.showContinueWithoutSavingModal = false,
+  });
 
   @override
   State<FarmScreen> createState() => _FarmScreenState();
@@ -26,28 +43,76 @@ class FarmScreen extends StatefulWidget {
 
 class _FarmScreenState extends State<FarmScreen> {
   late final FarmProvider provider;
-  final uuid = Uuid();
-  late String farmUUID = '';
+  final uuid = const Uuid();
+
+  late String farmUUID;
+
   bool _initialized = false;
+  bool _loadingEditFarm = false;
 
   final FocusNode _nameFocusNode = FocusNode();
   final FocusNode _areaFocusNode = FocusNode();
 
+  final TextEditingController _locationController = TextEditingController();
+
+  // snapshot para detectar cambios
+  String _initialName = '';
+  String _initialArea = '';
+  int? _initialMeasurementUnit;
+  int? _initialFarmTenure;
+  LatLng? _initialLocation;
+
+  bool _shownEntryModal = false;
+
+  bool get isEditMode => widget.farmId != null;
+
+  List<CropModel> _crops = [];
+  List<LivestockModel> _livestock = [];
+  List<PastureModel> _pastures = [];
+
   @override
   void initState() {
     super.initState();
+
     provider = locator<FarmProvider>();
-    //provider.selectedLocation = widget.farmGeoposition;
     farmUUID = uuid.v4();
 
+    provider.addListener(_providerListener);
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        await provider.fetchInitialData();
-        _setDefaultSelections();
+      if (!mounted) return;
+
+      await provider.fetchInitialData();
+      _setDefaultSelections();
+
+      // Si viene farmId => cargar datos para editar
+      if (isEditMode) {
+        _loadingEditFarm = true;
+        setState(() {});
+        await provider.loadFarmForEdit(widget.farmId!);
+        _loadingEditFarm = false;
+        if (!mounted) return;
+        _syncLocationField();
+      }
+
+      _captureInitialState();
+      if (mounted) setState(() {});
+
+      if (widget.showContinueWithoutSavingModal &&
+          !_shownEntryModal &&
+          mounted) {
+        _shownEntryModal = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _showSuccessModal(
+            context,
+            AppLocalizations.of(context)!,
+            Theme.of(context),
+            Theme.of(context).textTheme,
+          );
+        });
       }
     });
-
-    provider.addListener(_providerListener);
   }
 
   @override
@@ -63,8 +128,18 @@ class _FarmScreenState extends State<FarmScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    _nameFocusNode.dispose();
+    _areaFocusNode.dispose();
+    _locationController.dispose();
+    provider.removeListener(_providerListener);
+    super.dispose();
+  }
+
   void _setDefaultSelections() {
     if (!mounted) return;
+
     if (provider.measurementUnits.isNotEmpty) {
       final exists =
           provider.measurementUnit != null &&
@@ -89,15 +164,8 @@ class _FarmScreenState extends State<FarmScreen> {
         provider.farmTenure = provider.landTenures.first.landTenureId;
       }
     }
-    setState(() {});
-  }
 
-  @override
-  void dispose() {
-    _nameFocusNode.dispose();
-    _areaFocusNode.dispose();
-    provider.removeListener(_providerListener);
-    super.dispose();
+    setState(() {});
   }
 
   void _providerListener() {
@@ -105,11 +173,8 @@ class _FarmScreenState extends State<FarmScreen> {
 
     final notif = locator<NotificationService>();
     final l10n = AppLocalizations.of(context)!;
-    final status = provider.status;
 
-    setState(() {});
-
-    switch (status) {
+    switch (provider.status) {
       case FarmScreenStateEnum.loading:
         notif.showLoading();
         break;
@@ -121,9 +186,6 @@ class _FarmScreenState extends State<FarmScreen> {
         } else if (provider.farmAreaValidator.error != null) {
           _areaFocusNode.requestFocus();
         }
-        break;
-
-      case FarmScreenStateEnum.loaded:
         break;
 
       case FarmScreenStateEnum.noInternet:
@@ -142,14 +204,46 @@ class _FarmScreenState extends State<FarmScreen> {
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
         break;
 
-      default:
+      case FarmScreenStateEnum.loaded:
+      case FarmScreenStateEnum.loadingInitialData:
+      case FarmScreenStateEnum.loadingLocation:
+      case FarmScreenStateEnum.idle:
         break;
     }
+
+    setState(() {});
   }
 
-  Future<bool> _confirmExit() async {
+  void _captureInitialState() {
+    _initialName = provider.farmNameValidator.controller.text;
+    _initialArea = provider.farmAreaValidator.controller.text;
+    _initialMeasurementUnit = provider.measurementUnit;
+    _initialFarmTenure = provider.farmTenure;
+    _initialLocation = provider.selectedLocation;
+  }
+
+  bool _isDirty() {
+    if (provider.farmNameValidator.controller.text != _initialName) return true;
+    if (provider.farmAreaValidator.controller.text != _initialArea) return true;
+    if (provider.measurementUnit != _initialMeasurementUnit) return true;
+    if (provider.farmTenure != _initialFarmTenure) return true;
+
+    final a = provider.selectedLocation;
+    final b = _initialLocation;
+    if (a == null && b == null) return false;
+    if (a == null || b == null) return true;
+    if (a.latitude != b.latitude || a.longitude != b.longitude) return true;
+
+    return false;
+  }
+
+  Future<bool> _confirmExitIfNeeded() async {
+    if (widget.lockScreen) return false; // bloqueado => no sale
+    if (!_isDirty()) return true;
+
     final l10n = AppLocalizations.of(context)!;
     final notif = locator<NotificationService>();
+
     final result = await notif.showConfirmDialog(
       title: l10n.confirm,
       message: l10n.confirmNavigationMessage,
@@ -163,91 +257,217 @@ class _FarmScreenState extends State<FarmScreen> {
 
   void _resetFormFields() {
     provider.clearControllers();
+    provider.selectedLocation = null;
+    _locationController.clear();
     _setDefaultSelections();
+    _captureInitialState();
   }
 
-  void _saveFarm(
-    String savingText,
-    String savedTitle,
-    String savedMessage,
-  ) async {
-    final notif = locator<NotificationService>();
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      final savedFarm = await provider.saveFarm(farmUUID);
-
-      if (savedFarm && mounted) {
-        notif.hideLoading();
-
-        await Future.delayed(const Duration(milliseconds: 150));
-
-        await notif.showConfirmDialog(
-          title: savedTitle,
-          message: savedMessage,
-          confirmText: l10n.accept,
-          onConfirm: () {},
-          showCancelButton: false,
-        );
-
-        _resetFormFields();
-
-        if (!mounted) return;
-
-        /*if (widget.navigateToMainScreenOnSave) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const MainScreen()),
-                (_) => false,
-          );
-        } else {*/
-        Navigator.of(context).pop(true);
-        /*}*/
-      } else if (mounted) {
-        notif.hideLoading();
-      }
-    } catch (error) {
-      notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+  void _syncLocationField() {
+    final loc = provider.selectedLocation;
+    if (loc == null) {
+      _locationController.text = '';
+      return;
     }
+    _locationController.text =
+        '${loc.latitude.toStringAsFixed(6)}, ${loc.longitude.toStringAsFixed(6)}';
   }
 
   Future<void> _pickLocation() async {
     final LatLng? result = await Navigator.of(context).push<LatLng>(
       MaterialPageRoute(
-        builder: (_) => const LocationScreen(showSuccessModal: false),
+        builder: (_) => LocationScreen(initialPoint: provider.selectedLocation),
       ),
     );
 
     if (!mounted || result == null) return;
 
-    print('Location picked: ${result.latitude}, ${result.longitude}');
-    /*setState(() {
-      _selectedLocation = result;
-      _locationController.text =
-          '${result.latitude.toStringAsFixed(6)}, ${result.longitude.toStringAsFixed(6)}';
-    });*/
+    provider.selectedLocation = result;
+    _syncLocationField();
+    setState(() {});
+  }
 
-    // Si tu FarmProvider tiene selectedLocation, descomentá esto:
-    // provider.selectedLocation = result;
+  Future<void> _openFarmProduction() async {
+    final result = await Navigator.of(context).push<FarmProductionResult>(
+      MaterialPageRoute(
+        builder: (_) => FarmProductionScreen(
+          crops: _crops,
+          livestock: _livestock,
+          pastures: _pastures,
+        ),
+      ),
+    );
+
+    if (!mounted || result == null) return;
+
+    setState(() {
+      _crops = result.crops;
+      _livestock = result.livestock;
+      _pastures = result.pastures;
+    });
+  }
+
+  Future<void> _saveFarm() async {
+    final notif = locator<NotificationService>();
+    final l10n = AppLocalizations.of(context)!;
+
+    try {
+      final success = await provider.saveFarm(
+        farmUUID,
+        farmId: widget.farmId,
+        updateOnboardingState: true,
+      );
+
+      if (!mounted) return;
+
+      notif.hideLoading();
+      if (!success) return;
+
+      await Future.delayed(const Duration(milliseconds: 150));
+
+      _captureInitialState();
+      if (!mounted) return;
+
+      if (widget.showContinueWithoutSavingModal) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const MainScreen()),
+            (route) => false,
+          );
+        });
+      } else {
+        Navigator.of(context).pop(true);
+      }
+    } catch (_) {
+      notif.hideLoading();
+      notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+    }
+  }
+
+  void _handleBackBlocked() {
+    _showSuccessModal(
+      context,
+      AppLocalizations.of(context)!,
+      Theme.of(context),
+      Theme.of(context).textTheme,
+    );
+  }
+
+  void _showSuccessModal(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    TextTheme textTheme,
+  ) {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgPicture.asset(AppSvg.successIllustration),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                child: Text(
+                  l10n.chooseFarmSuccessModalTitle,
+                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 25),
+                ),
+              ),
+              Text(
+                l10n.chooseFarmSuccessModalDescription,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                    },
+                    child: Text(l10n.chooseFarmSuccessModalAddFarmButtonText),
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () async {
+                  Navigator.of(dialogContext).pop();
+
+                  final notif = locator<NotificationService>();
+                  await notif.showLoading();
+
+                  final success = await provider
+                      .setToCompletedOnboardingState();
+
+                  await notif.hideLoading();
+
+                  if (success && mounted) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (_) => const MainScreen()),
+                        (route) => false,
+                      );
+                    });
+                  } else if (mounted) {
+                    notif.showSystemError(
+                      l10n.unexpectedErrorOccurredTryAgainLater,
+                    );
+                  }
+                },
+                child: Text(
+                  l10n.chooseFarmSuccessModalContinueWithoutFarmButtonText,
+                  style: const TextStyle(
+                    color: AppColors.orange,
+                    decoration: TextDecoration.underline,
+                    decorationColor: AppColors.orange,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final title = isEditMode ? "Edit Farm" : l10n.newFarmTitle;
     final theme = Theme.of(context);
 
     return AppPageWidget(
-      showAppBar: true,
-      appBarTitle: l10n.newFarmTitle,
+      showAppBar: false,
+      customAppBar: AppBar(
+        title: Text(title),
+        backgroundColor: theme.scaffoldBackgroundColor,
+        automaticallyImplyLeading: !widget.lockScreen,
+        leading: widget.lockScreen
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: _handleBackBlocked,
+              )
+            : null,
+      ),
       padding: EdgeInsets.zero,
       scroll: false,
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) async {
-          if (!didPop) {
-            final leave = await _confirmExit();
-            if (leave) {
-              _resetFormFields();
-              if (context.mounted) Navigator.of(context).pop();
-            }
+          if (didPop) return;
+
+          if (widget.lockScreen) {
+            _handleBackBlocked();
+            return;
+          }
+
+          final leave = await _confirmExitIfNeeded();
+          if (leave && mounted) {
+            Navigator.of(context).pop();
           }
         },
         child: Column(
@@ -259,6 +479,13 @@ class _FarmScreenState extends State<FarmScreen> {
                 ),
                 children: [
                   const SizedBox(height: AppSpacing.sm),
+
+                  if (_loadingEditFarm) ...[
+                    const SizedBox(height: 24),
+                    const Center(child: CircularProgressIndicator()),
+                    const SizedBox(height: 24),
+                  ],
+
                   TextFieldWidget(
                     fieldValidator: provider.farmNameValidator,
                     focusNode: _nameFocusNode,
@@ -267,7 +494,9 @@ class _FarmScreenState extends State<FarmScreen> {
                     maxLength: 50,
                     showMaxString: false,
                   ),
+
                   const SizedBox(height: AppSpacing.sm),
+
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -290,9 +519,7 @@ class _FarmScreenState extends State<FarmScreen> {
                             ) {
                               final text = newValue.text;
                               if (text.isEmpty) return newValue;
-                              if (RegExp(
-                                r'^\d{0,6}(\.\d{0,2})?$',
-                              ).hasMatch(text)) {
+                              if (RegExp(r'^\d*\.?\d{0,2}$').hasMatch(text)) {
                                 return newValue;
                               }
                               return oldValue;
@@ -300,9 +527,10 @@ class _FarmScreenState extends State<FarmScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.xxs * 2),
+                      const SizedBox(width: 10),
                       if (provider.measurementUnits.isNotEmpty)
-                        Expanded(
+                        SizedBox(
+                          width: 150,
                           child: DropdownButtonFormField<int>(
                             initialValue:
                                 provider.measurementUnit ??
@@ -324,7 +552,6 @@ class _FarmScreenState extends State<FarmScreen> {
                                 .toList(),
                             onChanged: (value) {
                               if (value == null) return;
-                              provider.farmAreaValidator.controller.clear();
                               setState(() {
                                 provider.measurementUnit = value;
                               });
@@ -333,15 +560,17 @@ class _FarmScreenState extends State<FarmScreen> {
                         ),
                     ],
                   ),
+
                   const SizedBox(height: AppSpacing.sm),
+
                   if (provider.landTenures.isNotEmpty)
                     DropdownButtonFormField<int>(
                       initialValue:
                           provider.farmTenure ??
                           provider.landTenures.first.landTenureId,
-                      decoration: InputDecoration(
-                        labelText: l10n.chooseFarmLandTenure,
-                        border: const OutlineInputBorder(),
+                      decoration: const InputDecoration(
+                        labelText: "tenure",
+                        border: OutlineInputBorder(),
                       ),
                       items: provider.landTenures
                           .map(
@@ -358,16 +587,18 @@ class _FarmScreenState extends State<FarmScreen> {
                         });
                       },
                     ),
+
                   const SizedBox(height: AppSpacing.sm),
+
                   GestureDetector(
                     onTap: _pickLocation,
                     child: AbsorbPointer(
                       child: TextFormField(
-                        //controller: _locationController,
+                        controller: _locationController,
                         readOnly: true,
                         decoration: const InputDecoration(
-                          labelText: 'Ubicación',
-                          hintText: 'Seleccionar ubicación',
+                          labelText: "ubicacion",
+                          hintText: "ubicacion",
                           border: OutlineInputBorder(),
                           suffixIcon: Icon(Icons.location_on_outlined),
                         ),
@@ -376,37 +607,111 @@ class _FarmScreenState extends State<FarmScreen> {
                   ),
 
                   const SizedBox(height: AppSpacing.sm),
+
+                  _buildProductionSection(l10n, theme),
                 ],
               ),
             ),
+
             SafeArea(
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(
-                  AppSpacing.listViewHorizontalPadding,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.listViewHorizontalPadding,
+                  vertical: 12,
                 ),
-                child: ElevatedButton(
-                  onPressed: () => _saveFarm(
-                    l10n.saving,
-                    l10n.notification,
-                    l10n.recordSavedSuccessfully,
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: Text(
-                    l10n.save,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.onPrimary,
-                      fontWeight: FontWeight.w600,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: _saveFarm,
+                        child: Text(isEditMode ? l10n.save : l10n.save),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildProductionSection(AppLocalizations l10n, ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 24),
+
+        Text(
+          l10n.farmScreenSelectCropLivestockPastureTitle,
+          style: theme.textTheme.titleLarge,
+        ),
+
+        const SizedBox(height: 8),
+
+        Text(
+          l10n.farmScreenSelectCropLivestockPastureDescription,
+          style: theme.textTheme.bodyMedium,
+        ),
+
+        const SizedBox(height: 12),
+
+        TextButton.icon(
+          onPressed: _openFarmProduction,
+          icon: const Icon(Icons.add),
+          label: Text(l10n.farmScreenAddAnotherElement),
+        ),
+
+        const SizedBox(height: 16),
+
+        if (_crops.isNotEmpty)
+          _buildGroup(
+            title: l10n.farmScreenFarmProductionScreenCrops,
+            items: _crops.map((e) => e.name).toList(),
+          ),
+
+        if (_livestock.isNotEmpty)
+          _buildGroup(
+            title: l10n.farmScreenFarmProductionScreenCattleBreed,
+            items: _livestock.map((e) => e.name).toList(),
+          ),
+
+        if (_pastures.isNotEmpty)
+          _buildGroup(
+            title: l10n.farmScreenFarmProductionScreenPasture,
+            items: _pastures.map((e) => e.name).toList(),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildGroup({required String title, required List<String> items}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: items.map((item) {
+              return Chip(
+                label: Text(item),
+                onDeleted: () {
+                  setState(() {
+                    _crops.removeWhere((e) => e.name == item);
+                    _livestock.removeWhere((e) => e.name == item);
+                    _pastures.removeWhere((e) => e.name == item);
+                  });
+                },
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }

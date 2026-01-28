@@ -59,8 +59,9 @@ class _SyncScreenState extends State<SyncScreen> {
     if (state == UserOnboardingStateEnum.addFirstFarm.value) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) =>
-            FarmScreen(showModal: true)),
+        MaterialPageRoute(
+          builder: (_) => FarmScreen(showContinueWithoutSavingModal: true),
+        ),
       );
       return;
     }

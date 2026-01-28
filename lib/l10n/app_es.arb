@@ -37,9 +37,11 @@
   "confirmNavigationMessage": "¿Está seguro que quiere salir sin guardar los cambios?",
   "itemsNotFound": "No se encontraron resultados",
 
+  "locationScreenTitle": "Ubicación",
   "locationPermissionTitle": "Ubicación requerida",
   "locationPermissionMessage": "Necesitamos acceder a tu ubicación para continuar.",
   "locationServiceDisabledMessage": "Los servicios de ubicación están desactivados. Actívalos para continuar.",
+  "locationPleaseSelectALocationOnTheMap": "Por favor selecciona una ubicación en el mapa",
 
   "splashScreenStartingApp": "Iniciando aplicación...",
   "splashScreenCheckingConnection": "Verificando conexión a internet...",
@@ -151,6 +153,30 @@
   "farmInfo": "Información de la parcela",
   "newFarmTitle": "Nueva parcela",
 
+  "farmProductionScreenTitle": "Producción de la finca",
+  "farmProductionScreenCrops": "Cultivos",
+  "farmProductionScreenCattleBreed": "Ganado",
+  "farmProductionScreenPasture": "Pasturas",
+
+  "farmProductionScreenSearchCrops": "Buscar cultivos",
+  "farmProductionScreenSearchBreeds": "Buscar ganado",
+  "farmProductionScreenSearchPastures": "Buscar pasturas",
+
+  "farmProductionScreenNoCropFound": "No se encontraron cultivos",
+  "farmProductionScreenNoLivestockFound": "No se encontró ganado",
+  "farmProductionScreenNoPastureFound": "No se encontraron pasturas",
+
+  "farmProductionScreenNoSelectionTitle": "Selecciona al menos una opción",
+  "farmProductionScreenNoSelectionDescription": "Por favor selecciona al menos un cultivo, ganado o pastura para continuar.",
+
+  "farmScreenSelectCropLivestockPastureTitle": "Seleccionar cultivo, raza o pastura",
+  "farmScreenSelectCropLivestockPastureDescription": "Agrega los cultivos, ganado o pasturas que se producen en esta parcela.",
+  "farmScreenAddAnotherElement": "Agregar otro elemento",
+
+  "farmScreenFarmProductionScreenCrops": "Cultivos",
+  "farmScreenFarmProductionScreenCattleBreed": "Ganado",
+  "farmScreenFarmProductionScreenPasture": "Pasto",
+
   "alertScreenTitle": "Alertas tempranas",
 
   "startScreenMyCropsLiveStockPastureTitle": "Mis razas, pastos y cultivos de interés",
@@ -180,9 +206,9 @@
   "forecastScreenKilometersPerHour": "Kilómetros por hora",
   "forecastScreenMillimeters": "Milímetros",
 
-  "forecastScreenNoFarmTitle": "No plots added",
-  "forecastScreenNoFarmMessage": "Add a plot to view the weather forecast.",
-  "forecastScreenAddFarmButton": "Add plot",
+  "forecastScreenNoFarmTitle": "No hay parcelas añadidas",
+  "forecastScreenNoFarmMessage": "Agrega una parcela para ver el pronóstico del tiempo.",
+  "forecastScreenAddFarmButton": "Agregar parcela",
 
   "forecastScreenLocation": "Ubicación",
   "forecastScreenStartDate": "Fecha de inicio",

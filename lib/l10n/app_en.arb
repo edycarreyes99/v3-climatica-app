@@ -37,9 +37,11 @@
   "confirmNavigationMessage": "Are you sure you want to leave without saving changes?",
   "itemsNotFound": "No se encontraron resultados",
 
+  "locationScreenTitle": "Location",
   "locationPermissionTitle": "Location required",
   "locationPermissionMessage": "We need access to your location to continue.",
   "locationServiceDisabledMessage": "Location services are disabled. Please enable them to continue.",
+  "locationPleaseSelectALocationOnTheMap": "Please select a location on the map",
 
   "splashScreenStartingApp": "Starting application...",
   "splashScreenCheckingConnection": "Checking internet connection...",
@@ -150,6 +152,30 @@
   "farmInfo": "Farm Information",
   "newFarmTitle": "New farm",
   "searchDepartmentHintInputText": "Search department...",
+
+  "farmProductionScreenTitle": "Farm production",
+  "farmProductionScreenCrops": "Crops",
+  "farmProductionScreenCattleBreed": "Livestock",
+  "farmProductionScreenPasture": "Pasture",
+
+  "farmProductionScreenSearchCrops": "Search crops",
+  "farmProductionScreenSearchBreeds": "Search livestock",
+  "farmProductionScreenSearchPastures": "Search pastures",
+
+  "farmProductionScreenNoCropFound": "No crops found",
+  "farmProductionScreenNoLivestockFound": "No livestock found",
+  "farmProductionScreenNoPastureFound": "No pastures found",
+
+  "farmProductionScreenNoSelectionTitle": "Select at least one option",
+  "farmProductionScreenNoSelectionDescription": "Please select at least one crop, livestock, or pasture to continue.",
+
+  "farmScreenSelectCropLivestockPastureTitle": "Select crop, livestock, or pasture",
+  "farmScreenSelectCropLivestockPastureDescription": "Add the crops, livestock, or pastures produced on this farm.",
+  "farmScreenAddAnotherElement": "Add another item",
+
+  "farmScreenFarmProductionScreenCrops": "Crops",
+  "farmScreenFarmProductionScreenCattleBreed": "Livestock",
+  "farmScreenFarmProductionScreenPasture": "Pasture",
 
   "alertScreenTitle": "Early warnings",
 

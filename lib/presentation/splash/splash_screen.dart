@@ -133,7 +133,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => FarmScreen(showModal: true),
+          builder: (_) => FarmScreen(lockScreen: true, showContinueWithoutSavingModal: true),
         ),
       );
       return;

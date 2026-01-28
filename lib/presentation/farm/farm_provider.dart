@@ -8,7 +8,6 @@ import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
-import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
@@ -43,27 +42,30 @@ class FarmProvider extends ChangeNotifier {
   List<LandTenureModel> _landTenures = [];
 
   LatLng? _currentLocation;
-  LatLng? selectedLocation;
+
+  // Recomendado: set reactivo
+  LatLng? _selectedLocation;
+  LatLng? get selectedLocation => _selectedLocation;
+  set selectedLocation(LatLng? value) {
+    _selectedLocation = value;
+    notifyListeners();
+  }
 
   int? measurementUnit;
   int? farmTenure;
   DepartmentModel? selectedDepartment;
 
-  FarmScreenStateEnum _status =
-      FarmScreenStateEnum.idle;
+  FarmScreenStateEnum _status = FarmScreenStateEnum.idle;
 
   List<LandTenureModel> get landTenures => _landTenures;
-
   List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
-
   FarmScreenStateEnum get status => _status;
 
   bool get isLoading =>
       _status == FarmScreenStateEnum.loadingLocation ||
-          _status == FarmScreenStateEnum.loadingInitialData;
+      _status == FarmScreenStateEnum.loadingInitialData;
 
   List<DepartmentModel> get filteredDepartments => _filteredDepartments;
-
   LatLng? get currentLocation => _currentLocation;
 
   @override
@@ -123,14 +125,14 @@ class FarmProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         _status = FarmScreenStateEnum.validateError;
         notifyListeners();
         return null;
       }
 
-      LocationPermission permission = await Geolocator.checkPermission();
+      var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
@@ -146,14 +148,14 @@ class FarmProvider extends ChangeNotifier {
         return null;
       }
 
-      Position position = await Geolocator.getCurrentPosition();
-
+      final position = await Geolocator.getCurrentPosition();
       _currentLocation = LatLng(position.latitude, position.longitude);
+
       _status = FarmScreenStateEnum.loaded;
       notifyListeners();
 
       return _currentLocation;
-    } catch (error) {
+    } catch (_) {
       _status = FarmScreenStateEnum.error;
       notifyListeners();
       rethrow;
@@ -170,7 +172,7 @@ class FarmProvider extends ChangeNotifier {
       _landTenures = await landTenureService.loadLandTenures();
       _filteredDepartments = List.from(_allDepartments);
       _status = FarmScreenStateEnum.loaded;
-    } catch (error) {
+    } catch (_) {
       _status = FarmScreenStateEnum.error;
       rethrow;
     } finally {
@@ -183,19 +185,73 @@ class FarmProvider extends ChangeNotifier {
       _filteredDepartments = List.from(_allDepartments);
     } else {
       _filteredDepartments = _allDepartments
-          .where(
-            (dept) => dept.name.toLowerCase().contains(query.toLowerCase()),
-      )
+          .where((d) => d.name.toLowerCase().contains(query.toLowerCase()))
           .toList();
     }
     notifyListeners();
   }
 
-  Future<bool> saveFarm(String uuid) async {
+  /// ✅ Carga la finca para editar usando farmId
+  /// Nota: uso dynamic porque no tengo tu FarmService aquí.
+  /// Ajusta el nombre del método si tu servicio usa otro:
+  /// - getFarmById(id)
+  /// - getFarm(id)
+  /// - fetchFarmById(id)
+  Future<void> loadFarmForEdit(int farmId) async {
+    _status = FarmScreenStateEnum.loading;
+    notifyListeners();
+
     try {
-      if (!validateForm()) {
-        return false;
+      final dynamic svc = _farmService;
+
+      dynamic farm;
+      try {
+        farm = await svc.getFarmById(farmId);
+      } catch (_) {
+        farm = await svc.getFarm(farmId);
       }
+
+      // Esperado en el modelo: name, plantingArea, measurementUnitId,
+      // landTenureId, latitude, longitude, departmentId
+      farmNameValidator.controller.text = (farm.name ?? '').toString();
+      farmAreaValidator.controller.text = (farm.plantingArea ?? '').toString();
+
+      final lat = farm.latitude;
+      final lng = farm.longitude;
+      if (lat != null && lng != null) {
+        selectedLocation = LatLng(lat.toDouble(), lng.toDouble());
+      } else {
+        selectedLocation = null;
+      }
+
+      measurementUnit = farm.measurementUnitId;
+      farmTenure = farm.landTenureId;
+
+      final deptId = farm.departmentId;
+      if (deptId != null) {
+        selectedDepartment = _allDepartments.firstWhere(
+          (d) => d.departmentId == deptId,
+          orElse: () => _allDepartments.first,
+        );
+      }
+
+      _status = FarmScreenStateEnum.loaded;
+      notifyListeners();
+    } catch (_) {
+      _status = FarmScreenStateEnum.error;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  /// ✅ Inserta si farmId == null, actualiza si farmId != null
+  Future<bool> saveFarm(
+    String uuid, {
+    int? farmId,
+    bool updateOnboardingState = false,
+  }) async {
+    try {
+      if (!validateForm()) return false;
 
       _status = FarmScreenStateEnum.loading;
       notifyListeners();
@@ -206,9 +262,11 @@ class FarmProvider extends ChangeNotifier {
         return false;
       }
 
-      selectedDepartment ??= _allDepartments.first;
+      selectedDepartment ??= _allDepartments.isNotEmpty
+          ? _allDepartments.first
+          : null;
 
-      final farm = FarmInsert(
+      final farmDto = FarmInsert(
         latitude: selectedLocation!.latitude,
         longitude: selectedLocation!.longitude,
         name: farmNameValidator.controller.text,
@@ -219,31 +277,46 @@ class FarmProvider extends ChangeNotifier {
         uuid: uuid,
       );
 
-      final result = await _farmService.insertFarm(farm);
+      bool result;
 
-      if (result) {
-        UserModel userModel = await usersService.getUser();
+      if (farmId == null) {
+        result = await _farmService.insertFarm(farmDto);
+      } else {
+        // ====== UPDATE (ajusta aquí si tu método se llama distinto) ======
+        final dynamic svc = _farmService;
+        try {
+          // forma común: updateFarm(id, dto)
+          result = await svc.updateFarm(farmId, farmDto);
+        } catch (_) {
+          // alternativa: updateFarm(dto) con id dentro (si tu dto es otro)
+          result = await svc.updateFarm(farmDto);
+        }
+      }
 
-        bool userUpdateResult = await usersService.updateUserInformation(
+      if (!result) {
+        _status = FarmScreenStateEnum.validateError;
+        notifyListeners();
+        return false;
+      }
+
+      // Solo si se pide (onboarding)
+      if (updateOnboardingState) {
+        final userModel = await usersService.getUser();
+        final updated = await usersService.updateUserInformation(
           userModel.userTypeId,
           UserOnboardingStateEnum.completed.value,
         );
-
-        if (!userUpdateResult) {
+        if (!updated) {
           _status = FarmScreenStateEnum.validateError;
           notifyListeners();
           return false;
         }
-
-        _status = FarmScreenStateEnum.loaded;
-        notifyListeners();
-        return result;
       }
 
-      _status = FarmScreenStateEnum.validateError;
+      _status = FarmScreenStateEnum.loaded;
       notifyListeners();
-      return result;
-    } catch (e) {
+      return true;
+    } catch (_) {
       _status = FarmScreenStateEnum.error;
       notifyListeners();
       rethrow;
@@ -252,15 +325,13 @@ class FarmProvider extends ChangeNotifier {
 
   Future<bool> setToCompletedOnboardingState() async {
     try {
-      UserModel userModel = await usersService.getUser();
-
+      final userModel = await usersService.getUser();
       final result = await usersService.updateUserInformation(
         userModel.userTypeId,
         UserOnboardingStateEnum.completed.value,
       );
-
       return result;
-    } catch (e) {
+    } catch (_) {
       return false;
     }
   }

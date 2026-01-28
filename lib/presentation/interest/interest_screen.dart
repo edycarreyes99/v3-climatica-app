@@ -112,7 +112,7 @@ class _InterestScreenState extends State<InterestScreen> {
         MaterialPageRoute(
           builder: (_) => hasFarmData
               ? const MainScreen()
-              : const FarmScreen(showModal: true),
+              : const FarmScreen(lockScreen: true , showContinueWithoutSavingModal: true),
         ),
         (_) => false,
       );

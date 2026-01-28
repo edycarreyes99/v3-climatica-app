@@ -53,14 +53,13 @@ class _MyAppState extends State<MyApp> {
             '/onboarding': (context) => const OnboardingScreen(),
             '/phoneregistration': (context) => const PhoneRegistrationScreen(),
             '/codeverification': (context) =>
-            const CodeVerificationScreen(entryNumber: 0, phone: ""),
+                const CodeVerificationScreen(entryNumber: 0, phone: ""),
             '/sync': (context) => SyncScreen(forceSync: false),
             '/chooseUserType': (context) => ChooseUserTypeScreen(),
             '/main': (context) => MainScreen(),
             '/databaseviewer': (context) => const DatabaseViewerScreen(),
             '/interest': (context) => const InterestScreen(),
-            '/farm': (context) =>
-                FarmScreen(showModal: true),
+            '/farm': (context) => FarmScreen(),
             '/marketprice': (context) => MarketPriceScreen(),
           },
         );

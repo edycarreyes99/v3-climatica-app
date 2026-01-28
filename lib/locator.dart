@@ -175,6 +175,7 @@ import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
+import 'package:v3_climatica_app/presentation/farm_production/farm_production_provider.dart';
 import 'package:v3_climatica_app/presentation/location/location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
@@ -202,7 +203,9 @@ Future<void> setupLocator() async {
   final baseUrl = dotenv.env['BASE_URL'] ?? 'http://localhost:3000';
 
   // database instance async
-  final database = await $FloorAppDatabase.databaseBuilder('app_database.db').build();
+  final database = await $FloorAppDatabase
+      .databaseBuilder('app_database.db')
+      .build();
 
   locator.registerSingletonAsync<AuthPreferences>(() async {
     return await AuthPreferences.getInstance();
@@ -221,7 +224,9 @@ Future<void> setupLocator() async {
   final dioClient = DioClient(authPrefs, baseUrl);
   locator.registerLazySingleton<Dio>(() => dioClient.dio);
 
-  locator.registerLazySingleton<NotificationService>(() => NotificationService());
+  locator.registerLazySingleton<NotificationService>(
+    () => NotificationService(),
+  );
 
   // ******************************************************************
   // ***************************** DAO ********************************
@@ -234,55 +239,101 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<LivestockDao>(() => database.livestockDao);
   locator.registerLazySingleton<PastureDao>(() => database.pastureDao);
   locator.registerLazySingleton<UserCropDao>(() => database.userCropDao);
-  locator.registerLazySingleton<UserLivestockDao>(() => database.userLivestockDao);
+  locator.registerLazySingleton<UserLivestockDao>(
+    () => database.userLivestockDao,
+  );
   locator.registerLazySingleton<UserPastureDao>(() => database.userPastureDao);
   locator.registerLazySingleton<DepartmentDao>(() => database.departmentDao);
   locator.registerLazySingleton<FarmDao>(() => database.farmDao);
-  locator.registerLazySingleton<CountryServiceDao>(() => database.countryServiceDao);
+  locator.registerLazySingleton<CountryServiceDao>(
+    () => database.countryServiceDao,
+  );
   locator.registerLazySingleton<LandTenureDao>(() => database.landTenureDao);
-  locator.registerLazySingleton<MeasurementUnitDao>(() => database.measurementUnitDao);
-  locator.registerLazySingleton<FarmHighlightDao>(() => database.farmHighlightDao);
+  locator.registerLazySingleton<MeasurementUnitDao>(
+    () => database.measurementUnitDao,
+  );
+  locator.registerLazySingleton<FarmHighlightDao>(
+    () => database.farmHighlightDao,
+  );
   locator.registerLazySingleton<PurposeDao>(() => database.purposeDao);
-  locator.registerLazySingleton<UserLivestockFavoriteDao>(() => database.userLivestockFavoriteDao);
+  locator.registerLazySingleton<UserLivestockFavoriteDao>(
+    () => database.userLivestockFavoriteDao,
+  );
   locator.registerLazySingleton<FarmCropDao>(() => database.farmCropDao);
   locator.registerLazySingleton<PestDao>(() => database.pestDao);
   locator.registerLazySingleton<PestCropDao>(() => database.pestCropDao);
   locator.registerLazySingleton<DiseaseCropDao>(() => database.diseaseCropDao);
-  locator.registerLazySingleton<CropDiseaseCropDao>(() => database.cropDiseaseCropDao);
-  locator.registerLazySingleton<UserPestFavoriteDao>(() => database.userPestFavoriteDao);
-  locator.registerLazySingleton<UserDiseaseCropFavoriteDao>(() => database.userDiseaseCropFavoriteDao);
+  locator.registerLazySingleton<CropDiseaseCropDao>(
+    () => database.cropDiseaseCropDao,
+  );
+  locator.registerLazySingleton<UserPestFavoriteDao>(
+    () => database.userPestFavoriteDao,
+  );
+  locator.registerLazySingleton<UserDiseaseCropFavoriteDao>(
+    () => database.userDiseaseCropFavoriteDao,
+  );
   locator.registerLazySingleton<PestFileDao>(() => database.pestFileDao);
-  locator.registerLazySingleton<DiseaseCropFileDao>(() => database.diseaseCropFileDao);
+  locator.registerLazySingleton<DiseaseCropFileDao>(
+    () => database.diseaseCropFileDao,
+  );
   locator.registerLazySingleton<GenderDao>(() => database.genderDao);
-  locator.registerLazySingleton<LivestockBirthWeightDao>(() => database.livestockBirthWeightDao);
-  locator.registerLazySingleton<LivestockCharacteristicDao>(() => database.livestockCharacteristicDao);
+  locator.registerLazySingleton<LivestockBirthWeightDao>(
+    () => database.livestockBirthWeightDao,
+  );
+  locator.registerLazySingleton<LivestockCharacteristicDao>(
+    () => database.livestockCharacteristicDao,
+  );
   locator.registerLazySingleton<LivestockCharacteristicTypeDao>(
     () => database.livestockCharacteristicTypeDao,
   );
-  locator.registerLazySingleton<LivestockManagementDao>(() => database.livestockManagementDao);
-  locator.registerLazySingleton<LivestockProductivityDao>(() => database.livestockProductivityDao);
-  locator.registerLazySingleton<ManagementTypeDao>(() => database.managementTypeDao);
-  locator.registerLazySingleton<TechnologyLevelDao>(() => database.technologyLevelDao);
-  locator.registerLazySingleton<LivestockFileDao>(() => database.livestockFileDao);
-  locator.registerLazySingleton<ParasiteFileDao>(() => database.parasiteFileDao);
-  locator.registerLazySingleton<ParasiteLivestockDao>(() => database.parasiteLivestockDao);
+  locator.registerLazySingleton<LivestockManagementDao>(
+    () => database.livestockManagementDao,
+  );
+  locator.registerLazySingleton<LivestockProductivityDao>(
+    () => database.livestockProductivityDao,
+  );
+  locator.registerLazySingleton<ManagementTypeDao>(
+    () => database.managementTypeDao,
+  );
+  locator.registerLazySingleton<TechnologyLevelDao>(
+    () => database.technologyLevelDao,
+  );
+  locator.registerLazySingleton<LivestockFileDao>(
+    () => database.livestockFileDao,
+  );
+  locator.registerLazySingleton<ParasiteFileDao>(
+    () => database.parasiteFileDao,
+  );
+  locator.registerLazySingleton<ParasiteLivestockDao>(
+    () => database.parasiteLivestockDao,
+  );
   locator.registerLazySingleton<ParasiteLivestockClassificationDao>(
     () => database.parasiteLivestockClassificationDao,
   );
-  locator.registerLazySingleton<ParasiteLivestockControlDao>(() => database.parasiteLivestockControlDao);
+  locator.registerLazySingleton<ParasiteLivestockControlDao>(
+    () => database.parasiteLivestockControlDao,
+  );
   locator.registerLazySingleton<ParasiteLivestockControlTypeDao>(
     () => database.parasiteLivestockControlTypeDao,
   );
-  locator.registerLazySingleton<ParasiteLivestockDamageDao>(() => database.parasiteLivestockDamageDao);
-  locator.registerLazySingleton<DiseaseLivestockDao>(() => database.diseaseLivestockDao);
+  locator.registerLazySingleton<ParasiteLivestockDamageDao>(
+    () => database.parasiteLivestockDamageDao,
+  );
+  locator.registerLazySingleton<DiseaseLivestockDao>(
+    () => database.diseaseLivestockDao,
+  );
   locator.registerLazySingleton<DiseaseLivestockClassificationDao>(
     () => database.diseaseLivestockClassificationDao,
   );
-  locator.registerLazySingleton<DiseaseLivestockFileDao>(() => database.diseaseLivestockFileDao);
+  locator.registerLazySingleton<DiseaseLivestockFileDao>(
+    () => database.diseaseLivestockFileDao,
+  );
   locator.registerLazySingleton<DiseaseLivestockPreventionDao>(
     () => database.diseaseLivestockPreventionDao,
   );
-  locator.registerLazySingleton<DiseaseLivestockSymptomDao>(() => database.diseaseLivestockSymptomDao);
+  locator.registerLazySingleton<DiseaseLivestockSymptomDao>(
+    () => database.diseaseLivestockSymptomDao,
+  );
   locator.registerLazySingleton<DiseaseLivestockTransmissionDao>(
     () => database.diseaseLivestockTransmissionDao,
   );
@@ -296,7 +347,9 @@ Future<void> setupLocator() async {
     () => database.userDiseaseLivestockFavoriteDao,
   );
   locator.registerLazySingleton<CropFileDao>(() => database.cropFileDao);
-  locator.registerLazySingleton<CropPracticeDao>(() => database.cropPracticeDao);
+  locator.registerLazySingleton<CropPracticeDao>(
+    () => database.cropPracticeDao,
+  );
   locator.registerLazySingleton<CropVarietyDao>(() => database.cropVarietyDao);
   locator.registerLazySingleton<StageDao>(() => database.stageDao);
 
@@ -320,40 +373,76 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => MeasurementUnitRepository(locator()));
   locator.registerLazySingleton(() => FarmHighlightRepository(locator()));
   locator.registerLazySingleton(() => PurposeRepository(locator()));
-  locator.registerLazySingleton(() => UserLivestockFavoriteRepository(locator()));
+  locator.registerLazySingleton(
+    () => UserLivestockFavoriteRepository(locator()),
+  );
   locator.registerLazySingleton(() => FarmCropRepository(locator()));
   locator.registerLazySingleton(() => PestRepository(locator()));
   locator.registerLazySingleton(() => PestCropRepository(locator()));
   locator.registerLazySingleton(() => DiseaseCropRepository(locator()));
   locator.registerLazySingleton(() => CropDiseaseCropRepository(locator()));
   locator.registerLazySingleton(() => UserPestFavoriteRepository(locator()));
-  locator.registerLazySingleton(() => UserDiseaseCropFavoriteRepository(locator()));
+  locator.registerLazySingleton(
+    () => UserDiseaseCropFavoriteRepository(locator()),
+  );
   locator.registerLazySingleton(() => PestFileRepository(locator()));
   locator.registerLazySingleton(() => DiseaseCropFileRepository(locator()));
   locator.registerLazySingleton(() => GenderRepository(locator()));
-  locator.registerLazySingleton(() => LivestockBirthWeightRepository(locator()));
-  locator.registerLazySingleton(() => LivestockCharacteristicRepository(locator()));
-  locator.registerLazySingleton(() => LivestockCharacteristicTypeRepository(locator()));
+  locator.registerLazySingleton(
+    () => LivestockBirthWeightRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => LivestockCharacteristicRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => LivestockCharacteristicTypeRepository(locator()),
+  );
   locator.registerLazySingleton(() => LivestockManagementRepository(locator()));
-  locator.registerLazySingleton(() => LivestockProductivityRepository(locator()));
+  locator.registerLazySingleton(
+    () => LivestockProductivityRepository(locator()),
+  );
   locator.registerLazySingleton(() => ManagementTypeRepository(locator()));
   locator.registerLazySingleton(() => TechnologyLevelRepository(locator()));
   locator.registerLazySingleton(() => LivestockFileRepository(locator()));
   locator.registerLazySingleton(() => ParasiteFileRepository(locator()));
   locator.registerLazySingleton(() => ParasiteLivestockRepository(locator()));
-  locator.registerLazySingleton(() => ParasiteLivestockClassificationRepository(locator()));
-  locator.registerLazySingleton(() => ParasiteLivestockControlRepository(locator()));
-  locator.registerLazySingleton(() => ParasiteLivestockControlTypeRepository(locator()));
-  locator.registerLazySingleton(() => ParasiteLivestockDamageRepository(locator()));
+  locator.registerLazySingleton(
+    () => ParasiteLivestockClassificationRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => ParasiteLivestockControlRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => ParasiteLivestockControlTypeRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => ParasiteLivestockDamageRepository(locator()),
+  );
   locator.registerLazySingleton(() => DiseaseLivestockRepository(locator()));
-  locator.registerLazySingleton(() => DiseaseLivestockClassificationRepository(locator()));
-  locator.registerLazySingleton(() => DiseaseLivestockFileRepository(locator()));
-  locator.registerLazySingleton(() => DiseaseLivestockPreventionRepository(locator()));
-  locator.registerLazySingleton(() => DiseaseLivestockSymptomRepository(locator()));
-  locator.registerLazySingleton(() => DiseaseLivestockTransmissionRepository(locator()));
-  locator.registerLazySingleton(() => DiseaseLivestockTreatmentRepository(locator()));
-  locator.registerLazySingleton(() => UserParasiteLivestockFavoriteRepository(locator()));
-  locator.registerLazySingleton(() => UserDiseaseLivestockFavoriteRepository(locator()));
+  locator.registerLazySingleton(
+    () => DiseaseLivestockClassificationRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => DiseaseLivestockFileRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => DiseaseLivestockPreventionRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => DiseaseLivestockSymptomRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => DiseaseLivestockTransmissionRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => DiseaseLivestockTreatmentRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => UserParasiteLivestockFavoriteRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => UserDiseaseLivestockFavoriteRepository(locator()),
+  );
   locator.registerLazySingleton(() => CropFileRepository(locator()));
   locator.registerLazySingleton(() => CropPracticeRepository(locator()));
   locator.registerLazySingleton(() => CropVarietyRepository(locator()));
@@ -462,23 +551,24 @@ Future<void> setupLocator() async {
       authPreferences: authPrefs,
     ),
   );
-  locator.registerLazySingleton(() =>
-      CropService(
-          cropRepository: locator(),
-          cropFileRepository: locator(),
-          cropPracticeRepository: locator(),
-          cropVarietyRepository: locator()
-      )
+  locator.registerLazySingleton(
+    () => CropService(
+      cropRepository: locator(),
+      cropFileRepository: locator(),
+      cropPracticeRepository: locator(),
+      cropVarietyRepository: locator(),
+    ),
   );
   locator.registerLazySingleton(
-        () =>
-        LivestockService(livestockRepository: locator(),
-            livestockBirthWeightRepository: locator(),
-            livestockCharacteristicRepository: locator(),
-            livestockCharacteristicTypeRepository: locator(),
-            livestockFileRepository: locator(),
-            livestockManagementRepository: locator(),
-            livestockProductivityRepository: locator()),
+    () => LivestockService(
+      livestockRepository: locator(),
+      livestockBirthWeightRepository: locator(),
+      livestockCharacteristicRepository: locator(),
+      livestockCharacteristicTypeRepository: locator(),
+      livestockFileRepository: locator(),
+      livestockManagementRepository: locator(),
+      livestockProductivityRepository: locator(),
+    ),
   );
   locator.registerLazySingleton(
     () => PastureService(pastureRepository: locator()),
@@ -524,52 +614,75 @@ Future<void> setupLocator() async {
     ),
   );
 
-  locator.registerLazySingleton(() => PurposeService(purposeRepository: locator()));
-  locator.registerLazySingleton(() =>
-      UserLivestockFavoriteService(
-          userLivestockFavoriteRepository: locator(),
-          authPreferences: locator(),
-          favoriteController: locator()
-      ));
-  locator.registerLazySingleton(() =>
-      UserParasiteLivestockFavoriteService(
-          userParasiteLivestockFavoriteRepository: locator(),
-          authPreferences: locator(),
-          favoriteController: locator()
-      ));
-  locator.registerLazySingleton(() =>
-      UserDiseaseLivestockFavoriteService(
-          userDiseaseLivestockFavoriteRepository: locator(),
-          authPreferences: locator(),
-          favoriteController: locator()
-      ));
-  locator.registerLazySingleton(() =>
-      FavoriteService(userLivestockFavoriteService: locator(),
-          userPestFavoriteService: locator(),
-          userDiseaseCropFavoriteService: locator(),
-          userParasiteLivestockFavoriteService: locator(),
-          userDiseaseLivestockFavoriteService: locator(),
-      ));
-  locator.registerLazySingleton(() => FarmCropService(farmCropRepository: locator()));
+  locator.registerLazySingleton(
+    () => PurposeService(purposeRepository: locator()),
+  );
+  locator.registerLazySingleton(
+    () => UserLivestockFavoriteService(
+      userLivestockFavoriteRepository: locator(),
+      authPreferences: locator(),
+      favoriteController: locator(),
+    ),
+  );
+  locator.registerLazySingleton(
+    () => UserParasiteLivestockFavoriteService(
+      userParasiteLivestockFavoriteRepository: locator(),
+      authPreferences: locator(),
+      favoriteController: locator(),
+    ),
+  );
+  locator.registerLazySingleton(
+    () => UserDiseaseLivestockFavoriteService(
+      userDiseaseLivestockFavoriteRepository: locator(),
+      authPreferences: locator(),
+      favoriteController: locator(),
+    ),
+  );
+  locator.registerLazySingleton(
+    () => FavoriteService(
+      userLivestockFavoriteService: locator(),
+      userPestFavoriteService: locator(),
+      userDiseaseCropFavoriteService: locator(),
+      userParasiteLivestockFavoriteService: locator(),
+      userDiseaseLivestockFavoriteService: locator(),
+    ),
+  );
+  locator.registerLazySingleton(
+    () => FarmCropService(farmCropRepository: locator()),
+  );
   locator.registerLazySingleton(() => PestService(pestRepository: locator()));
-  locator.registerLazySingleton(() => PestCropService(pestCropRepository: locator()));
-  locator.registerLazySingleton(() => DiseaseCropService(diseaseCropRepository: locator()));
-  locator.registerLazySingleton(() => CropDiseaseCropService(cropDiseaseCropRepository: locator()));
-  locator.registerLazySingleton(() =>
-      UserPestFavoriteService(
-          userPestFavoriteRepository: locator(),
-          authPreferences: locator(),
-          favoriteController: locator()
-      ));
-  locator.registerLazySingleton(() =>
-      UserDiseaseCropFavoriteService(
-          userDiseaseCropFavoriteRepository: locator(),
-          authPreferences: locator(),
-          favoriteController: locator()
-      ));
-  locator.registerLazySingleton(() => PestFileService(pestFileRepository: locator()));
-  locator.registerLazySingleton(() => DiseaseCropFileService(diseaseCropFileRepository: locator()));
-  locator.registerLazySingleton(() => LivestockFileService(livestockFileRepository: locator()));
+  locator.registerLazySingleton(
+    () => PestCropService(pestCropRepository: locator()),
+  );
+  locator.registerLazySingleton(
+    () => DiseaseCropService(diseaseCropRepository: locator()),
+  );
+  locator.registerLazySingleton(
+    () => CropDiseaseCropService(cropDiseaseCropRepository: locator()),
+  );
+  locator.registerLazySingleton(
+    () => UserPestFavoriteService(
+      userPestFavoriteRepository: locator(),
+      authPreferences: locator(),
+      favoriteController: locator(),
+    ),
+  );
+  locator.registerLazySingleton(
+    () => UserDiseaseCropFavoriteService(
+      userDiseaseCropFavoriteRepository: locator(),
+      authPreferences: locator(),
+      favoriteController: locator(),
+    ),
+  );
+  locator.registerLazySingleton(
+    () => PestFileService(pestFileRepository: locator()),
+  );
+  locator.registerLazySingleton(
+    () => DiseaseCropFileService(diseaseCropFileRepository: locator()),
+  );
+  locator.registerLazySingleton(
+    () => LivestockFileService(livestockFileRepository: locator()),
+  );
 
   locator.registerLazySingleton<OpenweatherService>(
     () => OpenweatherService(openWeatherController: locator()),
@@ -578,39 +691,45 @@ Future<void> setupLocator() async {
     () => MeteoblueService(meteoblueController: locator()),
   );
 
-  locator.registerLazySingleton<GenderService>(() => GenderService(genderRepository: locator()));
-
-  locator.registerLazySingleton<ManagementTypeService>(() =>
-      ManagementTypeService(managementTypeRepository: locator())
+  locator.registerLazySingleton<GenderService>(
+    () => GenderService(genderRepository: locator()),
   );
 
-  locator.registerLazySingleton<TechnologyLevelService>(() =>
-      TechnologyLevelService(technologyLevelRepository: locator())
+  locator.registerLazySingleton<ManagementTypeService>(
+    () => ManagementTypeService(managementTypeRepository: locator()),
   );
 
-  locator.registerLazySingleton<ParasiteLivestockService>(() =>
-      ParasiteLivestockService(parasiteFileRepository: locator(),
-          parasiteLivestockRepository: locator(),
-          parasiteLivestockClassificationRepository: locator(),
-          parasiteLivestockControlRepository: locator(),
-          parasiteLivestockControlTypeRepository: locator(),
-          parasiteLivestockDamageRepository: locator()
-      )
+  locator.registerLazySingleton<TechnologyLevelService>(
+    () => TechnologyLevelService(technologyLevelRepository: locator()),
   );
 
-  locator.registerLazySingleton<DiseaseLivestockService>(() =>
-      DiseaseLivestockService(diseaseLivestockRepository: locator(),
-          diseaseLivestockClassificationRepository: locator(),
-          diseaseLivestockFileRepository: locator(),
-          diseaseLivestockPreventionRepository: locator(),
-          diseaseLivestockSymptomRepository: locator(),
-          diseaseLivestockTransmissionRepository: locator(),
-          diseaseLivestockTreatmentRepository: locator()
-      )
+  locator.registerLazySingleton<ParasiteLivestockService>(
+    () => ParasiteLivestockService(
+      parasiteFileRepository: locator(),
+      parasiteLivestockRepository: locator(),
+      parasiteLivestockClassificationRepository: locator(),
+      parasiteLivestockControlRepository: locator(),
+      parasiteLivestockControlTypeRepository: locator(),
+      parasiteLivestockDamageRepository: locator(),
+    ),
   );
 
-  locator.registerLazySingleton<LivestockCharacteristicTypeService>(() =>
-      LivestockCharacteristicTypeService(livestockCharacteristicTypeRepository: locator())
+  locator.registerLazySingleton<DiseaseLivestockService>(
+    () => DiseaseLivestockService(
+      diseaseLivestockRepository: locator(),
+      diseaseLivestockClassificationRepository: locator(),
+      diseaseLivestockFileRepository: locator(),
+      diseaseLivestockPreventionRepository: locator(),
+      diseaseLivestockSymptomRepository: locator(),
+      diseaseLivestockTransmissionRepository: locator(),
+      diseaseLivestockTreatmentRepository: locator(),
+    ),
+  );
+
+  locator.registerLazySingleton<LivestockCharacteristicTypeService>(
+    () => LivestockCharacteristicTypeService(
+      livestockCharacteristicTypeRepository: locator(),
+    ),
   );
   locator.registerLazySingleton<ForecastService>(
     () => ForecastService(forecastController: locator()),
@@ -619,9 +738,15 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MarketPriceService>(
     () => MarketPriceService(marketPriceController: locator()),
   );
-  locator.registerLazySingleton<CropFileService>(() => CropFileService(repository: locator()));
-  locator.registerLazySingleton(() => CropPracticeService(repository: locator()));
-  locator.registerLazySingleton(() => CropVarietyService(repository: locator()));
+  locator.registerLazySingleton<CropFileService>(
+    () => CropFileService(repository: locator()),
+  );
+  locator.registerLazySingleton(
+    () => CropPracticeService(repository: locator()),
+  );
+  locator.registerLazySingleton(
+    () => CropVarietyService(repository: locator()),
+  );
   locator.registerLazySingleton(() => StageService(repository: locator()));
 
   // ******************************************************************
@@ -644,13 +769,11 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MainProvider>(() => MainProvider());
   locator.registerLazySingleton<MeteoblueProvider>(() => MeteoblueProvider());
 
-  locator.registerLazySingleton<LocationProvider>(
-    () => LocationProvider(),
+  locator.registerLazySingleton<LocationProvider>(() => LocationProvider());
+  locator.registerLazySingleton<FarmProvider>(() => FarmProvider());
+  locator.registerLazySingleton<FarmProductionProvider>(
+    () => FarmProductionProvider(),
   );
-  locator.registerLazySingleton<FarmProvider>(
-    () => FarmProvider(),
-  );
-
 
   locator.registerLazySingleton<StartProvider>(() => StartProvider());
   locator.registerLazySingleton<ForecastProvider>(() => ForecastProvider());
@@ -663,11 +786,19 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<LibraryProvider>(() => LibraryProvider());
 
-  locator.registerLazySingleton<LibraryLivestockProvider>(() => LibraryLivestockProvider());
-  locator.registerLazySingleton<MarketPriceProvider>(() => MarketPriceProvider());
-  locator.registerLazySingleton<MarketPriceDetailProvider>(() => MarketPriceDetailProvider());
+  locator.registerLazySingleton<LibraryLivestockProvider>(
+    () => LibraryLivestockProvider(),
+  );
+  locator.registerLazySingleton<MarketPriceProvider>(
+    () => MarketPriceProvider(),
+  );
+  locator.registerLazySingleton<MarketPriceDetailProvider>(
+    () => MarketPriceDetailProvider(),
+  );
 
-  locator.registerLazySingleton<LibraryCropProvider>(() => LibraryCropProvider());
+  locator.registerLazySingleton<LibraryCropProvider>(
+    () => LibraryCropProvider(),
+  );
 
   // Wait for all async singletons to be ready
   await locator.allReady();
