@@ -19,4 +19,18 @@ class CropDiseaseCropService {
       rethrow;
     }
   }
+
+  Future<List<CropDiseaseCropModel>> loadCropDiseaseCropsByDiseaseCropId(int diseaseCropId) async {
+    try {
+      final entities = await cropDiseaseCropRepository.getAllByDiseaseCropId(diseaseCropId);
+      return entities.map((e) {
+        return CropDiseaseCropModel(
+          cropId: e.cropId,
+          diseaseCropId: e.diseaseCropId,
+        );
+      }).toList();
+    } catch (error) {
+      rethrow;
+    }
+  }
 }

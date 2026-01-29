@@ -13,4 +13,8 @@ class PestRepository {
   Future<void> syncPest(List<PestEntity> list) async {
     await _dao.syncPest(list);
   }
+
+  Future<PestEntity?> getById(int pestId) async {
+    return await _dao.getById(pestId);
+  }
 }

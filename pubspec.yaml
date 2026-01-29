@@ -64,6 +64,7 @@ dependencies:
   fl_chart: ^0.66.2
   photo_view: ^0.15.0
   collection: ^1.19.1
+  flutter_widget_from_html: ^0.17.1
 
 
 dev_dependencies:
