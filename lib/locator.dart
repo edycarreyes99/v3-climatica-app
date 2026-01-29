@@ -33,6 +33,8 @@ import 'package:v3_climatica_app/data/db/dao/disease_livestock_transmission_dao.
 import 'package:v3_climatica_app/data/db/dao/disease_livestock_treatment_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_highlight_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/farm_livestock_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/farm_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/gender_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/land_tenure_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_birth_weight_dao.dart';
@@ -87,6 +89,8 @@ import 'package:v3_climatica_app/data/db/repositories/disease_livestock_transmis
 import 'package:v3_climatica_app/data/db/repositories/disease_livestock_treatment_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_highlight_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_livestock_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/gender_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/land_tenure_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_birth_weight_repository.dart';
@@ -137,6 +141,8 @@ import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/forecast_service.dart';
 import 'package:v3_climatica_app/domain/services/gender_service.dart';
@@ -262,6 +268,8 @@ Future<void> setupLocator() async {
     () => database.userLivestockFavoriteDao,
   );
   locator.registerLazySingleton<FarmCropDao>(() => database.farmCropDao);
+  locator.registerLazySingleton<FarmLivestockDao>(() => database.farmLivestockDao);
+  locator.registerLazySingleton<FarmPastureDao>(() => database.farmPastureDao);
   locator.registerLazySingleton<PestDao>(() => database.pestDao);
   locator.registerLazySingleton<PestCropDao>(() => database.pestCropDao);
   locator.registerLazySingleton<DiseaseCropDao>(() => database.diseaseCropDao);
@@ -379,6 +387,8 @@ Future<void> setupLocator() async {
     () => UserLivestockFavoriteRepository(locator()),
   );
   locator.registerLazySingleton(() => FarmCropRepository(locator()));
+  locator.registerLazySingleton(() => FarmLivestockRepository(locator()));
+  locator.registerLazySingleton(() => FarmPastureRepository(locator()));
   locator.registerLazySingleton(() => PestRepository(locator()));
   locator.registerLazySingleton(() => PestCropRepository(locator()));
   locator.registerLazySingleton(() => DiseaseCropRepository(locator()));
@@ -487,6 +497,8 @@ Future<void> setupLocator() async {
       purposeRepository: locator(),
       userLivestockFavoriteRepository: locator(),
       farmCropRepository: locator(),
+      farmLivestockRepository: locator(),
+      farmPastureRepository: locator(),
       pestRepository: locator(),
       pestCropRepository: locator(),
       diseaseCropRepository: locator(),
@@ -643,6 +655,8 @@ Future<void> setupLocator() async {
           userDiseaseLivestockFavoriteService: locator(),
       ));
   locator.registerLazySingleton(() => FarmCropService(farmCropRepository: locator()));
+  locator.registerLazySingleton(() => FarmLivestockService(farmLivestockRepository: locator()));
+  locator.registerLazySingleton(() => FarmPastureService(farmPastureRepository: locator()));
   locator.registerLazySingleton(() =>
       PestService(
           pestRepository: locator(),

@@ -7,6 +7,9 @@ class FarmInsert {
   final int landTenureId;
   final int? departmentId;
   final String uuid;
+  final List<int> farmCrops;
+  final List<int> farmLivestock;
+  final List<int> farmPastures;
 
   FarmInsert({
     required this.latitude,
@@ -17,6 +20,9 @@ class FarmInsert {
     required this.landTenureId,
     this.departmentId,
     required this.uuid,
+    required this.farmCrops,
+    required this.farmLivestock,
+    required this.farmPastures,
   });
 
   Map<String, dynamic> toJson() => {
@@ -28,18 +34,8 @@ class FarmInsert {
     "landTenureId": landTenureId,
     "departmentId": departmentId,
     "uuid": uuid,
+    "farmCrops": farmCrops,
+    "farmLivestock": farmLivestock,
+    "farmPastures": farmPastures,
   };
-
-  factory FarmInsert.fromJson(Map<String, dynamic> json) {
-    return FarmInsert(
-      latitude: json['latitude'] ?? 0,
-      longitude: json['longitude'] ?? 0,
-      name: json['name'] ?? "",
-      plantingArea: json['plantingArea'] ?? 0,
-      measurementUnitId: json['measurementUnitId'] ?? 0,
-      landTenureId: json['landTenureId'] ?? 0,
-      departmentId: json['departmentId'] ?? 0,
-      uuid: json['uuid'] ?? '',
-    );
-  }
 }

@@ -1,4 +1,6 @@
-import 'package:v3_climatica_app/data/api/dtos/sync/farm_crop_sync_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/farm_crop_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/farm_livestock_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/farm_pasture_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_disease_crop_favorite_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_disease_livestock_favorite_sync_item_response.dart';
@@ -31,6 +33,8 @@ class UserSyncData {
   final List<FarmSyncItemResponse> farms;
   final List<UserLivestockFavoriteSyncItemResponse> userLivestockFavorites;
   final List<FarmCropSyncItemResponse> farmCrops;
+  final List<FarmLivestockSyncItemResponse> farmLivestock;
+  final List<FarmPastureSyncItemResponse> farmPastures;
   final List<UserPestFavoriteSyncItemResponse> userPestFavorites;
   final List<UserDiseaseCropFavoriteSyncItemResponse> userDiseaseCropFavorites;
   final List<UserParasiteLivestockFavoriteSyncItemResponse> userParasiteLivestockFavorites;
@@ -43,6 +47,8 @@ class UserSyncData {
     required this.farms,
     required this.userLivestockFavorites,
     required this.farmCrops,
+    required this.farmLivestock,
+    required this.farmPastures,
     required this.userPestFavorites,
     required this.userDiseaseCropFavorites,
     required this.userParasiteLivestockFavorites,
@@ -68,6 +74,12 @@ class UserSyncData {
           .toList(),
       farmCrops: (json['farmCrops'] as List? ?? [])
           .map((e) => FarmCropSyncItemResponse.fromJson(e))
+          .toList(),
+      farmLivestock: (json['farmLivestock'] as List? ?? [])
+          .map((e) => FarmLivestockSyncItemResponse.fromJson(e))
+          .toList(),
+      farmPastures: (json['farmPastures'] as List? ?? [])
+          .map((e) => FarmPastureSyncItemResponse.fromJson(e))
           .toList(),
       userPestFavorites: (json['userPestFavorites'] as List? ?? [])
           .map((e) => UserPestFavoriteSyncItemResponse.fromJson(e))

@@ -1,0 +1,21 @@
+import 'package:v3_climatica_app/data/db/repositories/farm_livestock_repository.dart';
+import 'package:v3_climatica_app/domain/models/farm_livestock_model.dart';
+
+class FarmLivestockService {
+  final FarmLivestockRepository farmLivestockRepository;
+
+  FarmLivestockService({required this.farmLivestockRepository});
+
+  Future<List<FarmLivestockModel>> loadFarmLivestock() async {
+    final farmLivestockEntities = await farmLivestockRepository.getAll();
+
+    return farmLivestockEntities
+        .map(
+          (fc) => FarmLivestockModel(
+            farmId: fc.farmId,
+            livestockId: fc.livestockId,
+          ),
+        )
+        .toList();
+  }
+}

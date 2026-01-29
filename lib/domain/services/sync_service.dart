@@ -25,6 +25,8 @@ import 'package:v3_climatica_app/data/db/entities/disease_livestock_prevention_e
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_symptom_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_transmission_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_treatment_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/gender_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
@@ -77,7 +79,9 @@ import 'package:v3_climatica_app/data/db/repositories/disease_livestock_reposito
 import 'package:v3_climatica_app/data/db/repositories/disease_livestock_symptom_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_livestock_transmission_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_livestock_treatment_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/gender_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/land_tenure_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_birth_weight_repository.dart';
@@ -144,6 +148,8 @@ class SyncService {
   final UserLivestockFavoriteRepository userLivestockFavoriteRepository;
 
   final FarmCropRepository farmCropRepository;
+  final FarmLivestockRepository farmLivestockRepository;
+  final FarmPastureRepository farmPastureRepository;
 
   final PestRepository pestRepository;
   final PestCropRepository pestCropRepository;
@@ -207,6 +213,8 @@ class SyncService {
     required this.purposeRepository,
     required this.userLivestockFavoriteRepository,
     required this.farmCropRepository,
+    required this.farmLivestockRepository,
+    required this.farmPastureRepository,
     required this.pestRepository,
     required this.pestCropRepository,
     required this.diseaseCropRepository,
@@ -918,14 +926,34 @@ class SyncService {
     final farmCrops = response.data.farmCrops
         .map((e) =>
         FarmCropEntity(
-          farmCropId: e.farmCropId,
           farmId: e.farmId,
-          cropId: e.cropId,
-          cropVarietyId: e.cropVarietyId,
+          cropId: e.cropId
         )).toList();
 
     // Persist
     await farmCropRepository.syncFarmCrop(farmCrops);
+
+    // -------------------- Farm Livestock --------------------
+    final farmlivestock = response.data.farmLivestock
+        .map((e) =>
+        FarmLivestockEntity(
+          farmId: e.farmId,
+          livestockId: e.livestockId
+        )).toList();
+
+    // Persist
+    await farmLivestockRepository.syncFarmLivestock(farmlivestock);
+
+    // -------------------- Farm Livestock --------------------
+    final farmPastures = response.data.farmPastures
+        .map((e) =>
+        FarmPastureEntity(
+          farmId: e.farmId,
+          pastureId: e.pastureId
+        )).toList();
+
+    // Persist
+    await farmPastureRepository.syncFarmPasture(farmPastures);
 
     // -------------------- User Pest Favorites --------------------
     final userPestFavorites = response.data.userPestFavorites

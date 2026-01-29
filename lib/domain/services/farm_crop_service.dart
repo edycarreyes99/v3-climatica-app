@@ -12,10 +12,8 @@ class FarmCropService {
     return farmCropEntities
         .map(
           (fc) => FarmCropModel(
-            farmCropId: fc.farmCropId,
             farmId: fc.farmId,
             cropId: fc.cropId,
-            cropVarietyId: fc.cropVarietyId,
           ),
         )
         .toList();
