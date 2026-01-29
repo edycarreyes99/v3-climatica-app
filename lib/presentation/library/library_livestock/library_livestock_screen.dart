@@ -165,8 +165,11 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
 
       child: PopScope(
         canPop: true,
+        onPopInvokedWithResult: (_, _) {
+          libraryProvider.mainProvider.setShowSearchButton(true);
+        },
         child: AnimatedBuilder(
-          animation: provider,
+          animation: Listenable.merge([provider, libraryProvider]),
           builder: (context, _) {
             return provider.status == LibraryLivestockEnum.loadingInitialData
                 ? const Center(child: CircularProgressIndicator())
@@ -276,7 +279,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
   }
 
   Widget _buildCurrentTabContent(AppLocalizations l10n, ThemeData theme) {
- 
+
     if (_tabController.index == LibraryLivestockSectionEnum.breed.value) {
       return _buildLibraryLivestockInfoType(l10n);
     }
@@ -603,6 +606,12 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                           .first;
 
                       return ListTile(
+                        minVerticalPadding: 0,
+                        minLeadingWidth: 25,
+                        titleAlignment: ListTileTitleAlignment.top,
+                        horizontalTitleGap: 10,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                        minTileHeight: 0,
                         leading: SizedBox(
                           width: 25,
                           child: Text(
@@ -611,13 +620,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                             style: AppTextStyles.bodyMedium(color: AppColors.orange),
                           ),
                         ),
-                        minLeadingWidth: 25,
-                        titleAlignment: ListTileTitleAlignment.top,
-                        horizontalTitleGap: 10,
-                        contentPadding: EdgeInsets.zero,
-                        minTileHeight: 0,
                         title: Text(item.description, style: AppTextStyles.bodyMedium()),
-                        minVerticalPadding: 5,
                       );
                     },
                   ),

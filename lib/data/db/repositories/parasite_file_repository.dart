@@ -10,6 +10,10 @@ class ParasiteFileRepository {
     return await _dao.getAll();
   }
 
+  Future<List<ParasiteFileEntity>> getAllByParasiteLivestockId(int parasiteLivestockId) async {
+    return await _dao.getAllByParasiteLivestockId(parasiteLivestockId);
+  }
+
   Future<void> syncParasiteFile(List<ParasiteFileEntity> list) async {
     await _dao.syncParasiteFile(list);
   }

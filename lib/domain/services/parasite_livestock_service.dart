@@ -1,45 +1,34 @@
 import 'package:v3_climatica_app/data/db/entities/parasite_file_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/parasite_livestock_classification_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_damage_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/parasite_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_file_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_classification_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_damage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_repository.dart';
 import 'package:v3_climatica_app/domain/models/library_parasite_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_file_model.dart';
-import 'package:v3_climatica_app/domain/models/parasite_livestock_classification_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_control_model.dart';
-import 'package:v3_climatica_app/domain/models/parasite_livestock_control_type_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_damage_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_model.dart';
 
 class ParasiteLivestockService {
   final ParasiteFileRepository parasiteFileRepository;
   final ParasiteLivestockRepository parasiteLivestockRepository;
-  final ParasiteLivestockClassificationRepository parasiteLivestockClassificationRepository;
   final ParasiteLivestockControlRepository parasiteLivestockControlRepository;
-  final ParasiteLivestockControlTypeRepository parasiteLivestockControlTypeRepository;
   final ParasiteLivestockDamageRepository parasiteLivestockDamageRepository;
 
   ParasiteLivestockService({
     required this.parasiteFileRepository,
     required this.parasiteLivestockRepository,
-    required this.parasiteLivestockClassificationRepository,
     required this.parasiteLivestockControlRepository,
-    required this.parasiteLivestockControlTypeRepository,
     required this.parasiteLivestockDamageRepository,
   });
 
   Future<LibraryParasiteLivestockModel> loadLibraryParasites() async {
     final results = await Future.wait([
       parasiteFileRepository.getAll(),
-      parasiteLivestockClassificationRepository.getAll(),
       parasiteLivestockControlRepository.getAll(),
-      parasiteLivestockControlTypeRepository.getAll(),
       parasiteLivestockDamageRepository.getAll(),
     ]);
 
@@ -54,18 +43,7 @@ class ParasiteLivestockService {
           )
           .toList();
 
-      final parasiteLivestockClassifications =
-          (results[1] as List<ParasiteLivestockClassificationEntity>)
-              .map(
-                (pLCE) => ParasiteLivestockClassificationModel(
-                  parasiteLivestockClassificationId: pLCE.parasiteLivestockClassificationId,
-                  name: pLCE.name,
-                  status: pLCE.status,
-                ),
-              )
-              .toList();
-
-      final parasiteLivestockControls = (results[2] as List<ParasiteLivestockControlEntity>)
+      final parasiteLivestockControls = (results[1] as List<ParasiteLivestockControlEntity>)
           .map(
             (pLCE) => ParasiteLivestockControlModel(
               parasiteLivestockControl: pLCE.parasiteLivestockControl,
@@ -77,17 +55,7 @@ class ParasiteLivestockService {
           )
           .toList();
 
-      final parasiteLivestockControlTypes = (results[3] as List<ParasiteLivestockControlTypeEntity>)
-          .map(
-            (pLCTE) => ParasiteLivestockControlTypeModel(
-              parasiteLivestockControlTypeId: pLCTE.parasiteLivestockControlTypeId,
-              name: pLCTE.name,
-              status: pLCTE.status,
-            ),
-          )
-          .toList();
-
-      final parasiteLivestockDamages = (results[4] as List<ParasiteLivestockDamageEntity>)
+      final parasiteLivestockDamages = (results[2] as List<ParasiteLivestockDamageEntity>)
           .map(
             (pLDE) => ParasiteLivestockDamageModel(
               parasiteLivestockDamageId: pLDE.parasiteLivestockDamageId,
@@ -100,14 +68,71 @@ class ParasiteLivestockService {
 
       return LibraryParasiteLivestockModel(
         parasiteFiles: parasiteFiles,
-        parasiteLivestockClassifications: parasiteLivestockClassifications,
         parasiteLivestockControls: parasiteLivestockControls,
-        parasiteLivestockControlTypes: parasiteLivestockControlTypes,
         parasiteLivestockDamages: parasiteLivestockDamages,
       );
     } catch (_) {
       rethrow;
     }
+  }
+
+  Future<LibraryParasiteLivestockModel> loadLibraryParasite(int parasiteLivestockId) async {
+    final results = await Future.wait([
+      parasiteFileRepository.getAllByParasiteLivestockId(parasiteLivestockId),
+      parasiteLivestockControlRepository.getAllByParasiteLivestockId(parasiteLivestockId),
+      parasiteLivestockDamageRepository.getAllByParasiteLivestockId(parasiteLivestockId),
+      parasiteLivestockRepository.getById(parasiteLivestockId),
+    ]);
+
+    final parasiteLivestockEntity = (results[3] as ParasiteLivestockEntity);
+
+    final parasiteLivestockModel = ParasiteLivestockModel(
+      parasiteLivestockId: parasiteLivestockEntity.parasiteLivestockId,
+      name: parasiteLivestockEntity.name,
+      parasiteLivestockClassificationId: parasiteLivestockEntity.parasiteLivestockClassificationId,
+      scientificallyName: parasiteLivestockEntity.scientificallyName,
+      status: parasiteLivestockEntity.status,
+    );
+
+    final parasiteFiles = (results[0] as List<ParasiteFileEntity>)
+        .map(
+          (pF) => ParasiteFileModel(
+            fileId: pF.fileId,
+            parasiteId: pF.parasiteId,
+            imageUrl: pF.imageUrl,
+          ),
+        )
+        .toList();
+
+    final parasiteLivestockControls = (results[1] as List<ParasiteLivestockControlEntity>)
+        .map(
+          (pLC) => ParasiteLivestockControlModel(
+            parasiteLivestockControl: pLC.parasiteLivestockControl,
+            parasiteLivestockId: pLC.parasiteLivestockId,
+            parasiteLivestockControlTypeId: pLC.parasiteLivestockControlTypeId,
+            description: pLC.description,
+            position: pLC.position,
+          ),
+        )
+        .toList();
+
+    final parasiteLivestockDamages = (results[2] as List<ParasiteLivestockDamageEntity>)
+        .map(
+          (pLD) => ParasiteLivestockDamageModel(
+            parasiteLivestockDamageId: pLD.parasiteLivestockDamageId,
+            parasiteLivestockId: pLD.parasiteLivestockId,
+            description: pLD.description,
+            position: pLD.position,
+          ),
+        )
+        .toList();
+
+    return LibraryParasiteLivestockModel(
+      parasiteLivestock: parasiteLivestockModel,
+      parasiteFiles: parasiteFiles,
+      parasiteLivestockControls: parasiteLivestockControls,
+      parasiteLivestockDamages: parasiteLivestockDamages,
+    );
   }
 
   Future<List<ParasiteLivestockModel>> loadParasiteLivestock() async {

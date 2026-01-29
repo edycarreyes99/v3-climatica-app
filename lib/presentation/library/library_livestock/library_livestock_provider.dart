@@ -176,8 +176,6 @@ class LibraryLivestockProvider extends ChangeNotifier {
         _livestockService.loadLibraryLivestock(livestockId), // 2
         _parasiteLivestockService.loadLibraryParasites(), // 3
         _diseaseLivestockService.loadLibraryDiseases(), // 4
-        _favoriteService.loadUserParasiteLivestockFavorites(), // 5
-        _favoriteService.loadUserDiseaseLivestockFavorites(), // 6
       ]);
 
       _purposes = _libraryProvider.purposes;
@@ -207,10 +205,9 @@ class LibraryLivestockProvider extends ChangeNotifier {
       // 3
       _parasiteLivestock = _libraryProvider.parasiteLivestock;
       _parasiteFiles = libraryParasiteLivestockModel.parasiteFiles;
-      _parasiteLivestockClassifications =
-          libraryParasiteLivestockModel.parasiteLivestockClassifications;
+      _parasiteLivestockClassifications = _libraryProvider.parasiteLivestockClassifications;
       _parasiteLivestockControls = libraryParasiteLivestockModel.parasiteLivestockControls;
-      _parasiteLivestockControlTypes = libraryParasiteLivestockModel.parasiteLivestockControlTypes;
+      _parasiteLivestockControlTypes = _libraryProvider.parasiteLivestockControlTypes;
       _parasiteLivestockDamages = libraryParasiteLivestockModel.parasiteLivestockDamages;
 
       LibraryDiseaseLivestockModel libraryDiseaseLivestockModel =
@@ -226,12 +223,10 @@ class LibraryLivestockProvider extends ChangeNotifier {
       _diseaseLivestockTreatments = libraryDiseaseLivestockModel.diseaseLivestockTreatments;
 
       // 5
-      _favoriteParasiteIds = (results[5] as List).map((e) => e.parasiteLivestockId as int).toSet();
+      _favoriteParasiteIds = _libraryProvider.userParasiteLivestockFavorites;
 
       // 6
-      _favoriteDiseaseLivestockIds = (results[6] as List)
-          .map((e) => e.diseaseLivestockId as int)
-          .toSet();
+      _favoriteDiseaseLivestockIds = _libraryProvider.userDiseaseLivestockFavorites;
 
       _applyFiltersSync();
 

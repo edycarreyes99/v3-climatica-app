@@ -138,6 +138,7 @@ class DiseaseLivestockService {
             status: e.status,
             diseaseLivestockClassificationId: e.diseaseLivestockClassificationId,
             causalAgent: e.causalAgent,
+            thumbnail: e.thumbnail,
           ),
         )
         .toList();

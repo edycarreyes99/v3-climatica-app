@@ -24,7 +24,6 @@ class LibraryCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Card.filled(
       color: AppColors.cardColor,
       clipBehavior: Clip.antiAlias,
@@ -52,19 +51,28 @@ class LibraryCardWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: 24.0),
-                          child: Text(
-                            title,
-                            style: AppTextStyles.bodyMediumBold(),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                title,
+                                style: AppTextStyles.bodyMediumBold(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 24), // Reserve space for the favorite button
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.xxs),
-                        DefaultTextStyle(
-                          style: AppTextStyles.bodyMedium(),
-                          child: description,
+                        Flexible(
+                          child: DefaultTextStyle(
+                            style: AppTextStyles.bodyMedium(),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            child: description,
+                          ),
                         ),
                       ],
                     ),
@@ -73,7 +81,7 @@ class LibraryCardWidget extends StatelessWidget {
               ],
             ),
             Positioned(
-              bottom: 52,
+              bottom: 40,
               right: 4,
               child: Material(
                 color: Colors.transparent,

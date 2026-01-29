@@ -7,7 +7,9 @@ import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/livestock_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/order_enum.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_disease_crop_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_disease_livestock_favorite/user_disease_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_livestock_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_parasite_livestock_favorite/user_parasite_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
 import 'package:v3_climatica_app/domain/models/crop_disease_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
@@ -17,6 +19,8 @@ import 'package:v3_climatica_app/domain/models/gender_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_characteristic_type_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
+import 'package:v3_climatica_app/domain/models/parasite_livestock_classification_model.dart';
+import 'package:v3_climatica_app/domain/models/parasite_livestock_control_type_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_model.dart';
@@ -27,11 +31,14 @@ import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/gender_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_characteristic_type_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
+import 'package:v3_climatica_app/domain/services/parasite_livestock_classification_service.dart';
+import 'package:v3_climatica_app/domain/services/parasite_livestock_control_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_file_service.dart';
@@ -39,6 +46,8 @@ import 'package:v3_climatica_app/domain/services/pest_service.dart';
 import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/stage_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_disease_livestock_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_parasite_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -102,11 +111,12 @@ class LibraryProvider extends ChangeNotifier {
   final _pestFileService = locator<PestFileService>();
   final _pestCropService = locator<PestCropService>();
   final _cropService = locator<CropService>();
-  final _diseaseService = locator<DiseaseCropService>();
-  final _diseaseFileService = locator<DiseaseCropFileService>();
+  final _diseaseCropService = locator<DiseaseCropService>();
+  final _diseaseCropFileService = locator<DiseaseCropFileService>();
   final _cropDiseaseCropService = locator<CropDiseaseCropService>();
   final _userPestFavoriteService = locator<UserPestFavoriteService>();
-  final _userDiseaseFavoriteService = locator<UserDiseaseCropFavoriteService>();
+  final _userDiseaseCropFavoriteService = locator<UserDiseaseCropFavoriteService>();
+  final _farmCropService = locator<FarmCropService>();
   final mainProvider = locator<MainProvider>();
   final _measurementUnitsService = locator<MeasurementUnitService>();
   final _genderService = locator<GenderService>();
@@ -115,33 +125,55 @@ class LibraryProvider extends ChangeNotifier {
   final _livestockCharacteristicTypeService =
       locator<LivestockCharacteristicTypeService>();
   final _stageService = locator<StageService>();
+  final _parasiteLivestockClassificationService = locator<ParasiteLivestockClassificationService>();
+  final _parasiteLivestockControlTypeService = locator<ParasiteLivestockControlTypeService>();
+  final _userParasiteLivestockFavoriteService = locator<UserParasiteLivestockFavoriteService>();
+  final _userDiseaseLivestockFavoriteService = locator<UserDiseaseLivestockFavoriteService>();
 
   // Data Lists
+  // Purpose
   List<PurposeModel> _purposes = [];
+
+  // Measurement Unit
   List<MeasurementUnitModel> _measurementUnits = [];
+
+  // Gender
   List<GenderModel> _genders = [];
+
+  // Livestock
   List<LivestockModel> _allLivestock = [];
-  List<ParasiteLivestockModel> _parasiteLivestock = [];
-  List<DiseaseLivestockModel> _diseaseLivestock = [];
   List<LivestockModel> _filteredLivestock = [];
   List<LivestockCharacteristicTypeModel> _livestockCharacteristicTypes = [];
+
+  // Stage
   List<StageModel> _stages = [];
 
+  // Pest
   List<PestModel> _allPests = [];
   List<PestModel> _filteredPests = [];
   List<PestCropModel> _pestCrops = [];
 
-  List<DiseaseCropModel> _allDiseases = [];
+  // Disease
+  List<DiseaseCropModel> _allDiseaseCrops = [];
   List<DiseaseCropModel> _filteredDiseases = [];
-  List<CropDiseaseCropModel> _cropsDiseaseCrops = [];
+  List<DiseaseLivestockModel> _diseaseLivestock = [];
 
+  // Crop
+  List<CropDiseaseCropModel> _cropsDiseaseCrops = [];
   List<CropModel> _crops = [];
   List<CropModel> _plantedCrops = [];
+
+  // Parasite
+  List<ParasiteLivestockModel> _parasiteLivestock = [];
+  List<ParasiteLivestockControlTypeModel> _parasiteLivestockControltypes = [];
+  List<ParasiteLivestockClassificationModel> _parasiteLivestockClassifications = [];
 
   // Favorites
   Set<int> _favoriteLivestockIds = {};
   Set<int> _favoritePestIds = {};
-  Set<int> _favoriteDiseaseIds = {};
+  Set<int> _favoriteDiseaseCropIds = {};
+  Set<int> _favoriteParasiteLivestockIds = {};
+  Set<int> _favoriteDiseaseLivestockIds = {};
 
   // Filters & State
   int? _selectedPurposeId;
@@ -185,6 +217,18 @@ class LibraryProvider extends ChangeNotifier {
 
   OrderEnum get currentOrder => _currentOrder;
 
+  List<ParasiteLivestockClassificationModel> get parasiteLivestockClassifications =>
+      _parasiteLivestockClassifications;
+
+  List<ParasiteLivestockControlTypeModel> get parasiteLivestockControlTypes =>
+      _parasiteLivestockControltypes;
+
+  Set<int> get userParasiteLivestockFavorites => _favoriteParasiteLivestockIds;
+
+  Set<int> get userDiseaseLivestockFavorites => _favoriteDiseaseLivestockIds;
+
+
+  // Methods
   Future<void> fetchInitialData({bool forceRefresh = false}) async {
     _status = LibraryStateEnum.loadingInitialData;
     notifyListeners();
@@ -206,10 +250,14 @@ class LibraryProvider extends ChangeNotifier {
         _loadPestCrops(),
         _loadUserPestFavorites(),
         _loadPestFiles(),
-        _loadDiseases(),
+        _loadDiseaseCrops(),
         _loadCropDiseaseCrops(),
-        _loadUserDiseaseFavorites(),
-        _loadDiseaseFiles(),
+        _loadUserDiseaseCropFavorites(),
+        _loadDiseaseCropFiles(),
+        _loadParasiteLivestockClassifications(),
+        _loadParasiteLivestockControlTypes(),
+        _loadUserParasiteFavorites(),
+        _loadDiseaseLivestockFavorites(),
       ]);
 
       await Future.microtask(() => _applyFiltersSync());
@@ -271,20 +319,33 @@ class LibraryProvider extends ChangeNotifier {
     _favoritePestIds = favs.map((e) => e.pestId).toSet();
   }
 
-  Future<void> _loadDiseases() async =>
-      _allDiseases = await _diseaseService.loadDiseaseCrops();
+  Future<void> _loadDiseaseCrops() async => _allDiseaseCrops = await _diseaseCropService.loadDiseaseCrops();
 
-  Future<void> _loadDiseaseFiles() async =>
-      await _diseaseFileService.loadDiseaseCropFiles();
+  Future<void> _loadDiseaseCropFiles() async => await _diseaseCropFileService.loadDiseaseCropFiles();
 
   Future<void> _loadCropDiseaseCrops() async =>
       _cropsDiseaseCrops = await _cropDiseaseCropService.loadCropDiseaseCrops();
 
-  Future<void> _loadUserDiseaseFavorites() async {
-    final favs = await _userDiseaseFavoriteService
-        .loadUserDiseaseCropFavorites();
-    _favoriteDiseaseIds = favs.map((e) => e.diseaseCropId).toSet();
+  Future<void> _loadUserDiseaseCropFavorites() async {
+    final favs = await _userDiseaseCropFavoriteService.loadUserDiseaseCropFavorites();
+    _favoriteDiseaseCropIds = favs.map((e) => e.diseaseCropId).toSet();
   }
+
+  Future<void> _loadUserParasiteFavorites() async {
+    final favs = await _userParasiteLivestockFavoriteService.loadUserParasiteLivestockFavorites();
+    _favoriteParasiteLivestockIds = favs.map((e) => e.parasiteLivestockId).toSet();
+  }
+
+  Future<void> _loadDiseaseLivestockFavorites() async {
+    final favs = await _userDiseaseLivestockFavoriteService.loadUserDiseaseLivestockFavorites();
+    _favoriteDiseaseLivestockIds = favs.map((e) => e.diseaseLivestockId).toSet();
+  }
+
+  Future<void> _loadParasiteLivestockClassifications() async => _parasiteLivestockClassifications =
+      await _parasiteLivestockClassificationService.loadParasiteLivestockClassifications();
+
+  Future<void> _loadParasiteLivestockControlTypes() async => _parasiteLivestockControltypes =
+      await _parasiteLivestockControlTypeService.loadParasiteLivestockControlTypes();
 
   // Search & Filter Actions
   void setSearchQuery(String query) {
@@ -329,7 +390,7 @@ class LibraryProvider extends ChangeNotifier {
   void _applyFiltersSync() {
     _applyLivestockFilters();
     _applyPestFilters();
-    _applyDiseaseFilters();
+    _applyDiseaseCropFilters();
   }
 
   void _applyLivestockFilters() {
@@ -383,14 +444,10 @@ class LibraryProvider extends ChangeNotifier {
     _filteredPests = temp;
   }
 
-  void _applyDiseaseFilters() {
-    List<DiseaseCropModel> temp = List.from(_allDiseases);
+  void _applyDiseaseCropFilters() {
+    List<DiseaseCropModel> temp = List.from(_allDiseaseCrops);
     if (_selectedLibraryActivityTypeEnum == LibraryActivityTypeEnum.crop) {
-      temp = temp
-          .where(
-            (element) => _favoriteDiseaseIds.contains(element.diseaseCropId),
-          )
-          .toList();
+      temp = temp.where((element) => _favoriteDiseaseCropIds.contains(element.diseaseCropId)).toList();
     }
     if (_searchQuery.isNotEmpty) {
       final queryLower = _searchQuery.toLowerCase();
@@ -478,13 +535,33 @@ class LibraryProvider extends ChangeNotifier {
     );
   }
 
-  Future<bool> toggleUserDiseaseFavorite(int diseaseId) async {
+  Future<bool> toggleUserDiseaseCropFavorite(int diseaseCropId) async {
     return _toggleFavorite(
-      id: diseaseId,
-      favoriteSet: _favoriteDiseaseIds,
-      onUpdateFilters: _applyDiseaseFilters,
+      id: diseaseCropId,
+      favoriteSet: _favoriteDiseaseCropIds,
+      onUpdateFilters: _applyDiseaseCropFilters,
       apiCall: () => _favoriteService.upsertUserDiseaseCropFavorite(
-        UserDiseaseCropFavoriteUpsert(diseaseCropId: diseaseId),
+        UserDiseaseCropFavoriteUpsert(diseaseCropId: diseaseCropId),
+      ),
+    );
+  }
+
+  Future<bool> toggleUserParasiteLivestockFavorite(int parasiteLivestockId) async {
+    return _toggleFavorite(
+      id: parasiteLivestockId,
+      favoriteSet: _favoriteParasiteLivestockIds,
+      apiCall: () => _favoriteService.upsertUserParasiteLivestockFavorite(
+        UserParasiteLivestockFavoriteUpsert(parasiteLivestockId: parasiteLivestockId),
+      ),
+    );
+  }
+
+  Future<bool> toggleUserDiseaseLivestockFavorite(int diseaseLivestockId) async {
+    return _toggleFavorite(
+      id: diseaseLivestockId,
+      favoriteSet: _favoriteDiseaseLivestockIds,
+      apiCall: () => _favoriteService.upsertUserDiseaseLivestockFavorite(
+        UserDiseaseLivestockFavoriteUpsert(diseaseLivestockId: diseaseLivestockId),
       ),
     );
   }
@@ -567,7 +644,7 @@ class LibraryProvider extends ChangeNotifier {
         isFavorite: isDiseaseFavorite(disease.diseaseCropId),
         upsertFavorite: (value) async {
           try {
-            await toggleUserDiseaseFavorite(value);
+            await toggleUserDiseaseCropFavorite(value);
           } catch (error) {
             _showError();
           }
@@ -595,8 +672,7 @@ class LibraryProvider extends ChangeNotifier {
 
   bool isPestFavorite(int pestId) => _favoritePestIds.contains(pestId);
 
-  bool isDiseaseFavorite(int diseaseId) =>
-      _favoriteDiseaseIds.contains(diseaseId);
+  bool isDiseaseFavorite(int diseaseId) => _favoriteDiseaseCropIds.contains(diseaseId);
 
   List<PestModel> getPestsForCrop(int cropId) {
     final pestIds = _pestCrops
@@ -633,7 +709,7 @@ class LibraryProvider extends ChangeNotifier {
         .where((cdc) => cdc.cropId == cropId)
         .map((cdc) => cdc.diseaseCropId)
         .toSet();
-    List<DiseaseCropModel> temp = _allDiseases
+    List<DiseaseCropModel> temp = _allDiseaseCrops
         .where((d) => diseaseIds.contains(d.diseaseCropId))
         .toList();
 

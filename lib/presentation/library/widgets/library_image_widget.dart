@@ -10,7 +10,9 @@ class LibraryImageWidget extends StatelessWidget {
   final List<LibraryImageModel> items;
   final double height;
   final String actionText;
+  final bool? isFavorite;
   final Function(LibraryImageModel)? onTap;
+  final Function(int)? onFavoriteTap;
 
   const LibraryImageWidget({
     super.key,
@@ -18,6 +20,8 @@ class LibraryImageWidget extends StatelessWidget {
     required this.actionText,
     this.height = 220,
     this.onTap,
+    this.isFavorite,
+    this.onFavoriteTap,
   });
 
   void _openFullScreen(BuildContext context, int index) {
@@ -45,6 +49,8 @@ class LibraryImageWidget extends StatelessWidget {
           actionText: actionText,
           onTap: onTap,
           onFullscreenTap: () => _openFullScreen(context, index),
+          isFavorite: isFavorite,
+          onFavoriteTap: (id) => onFavoriteTap?.call(id),
         );
       },
     );
@@ -56,12 +62,16 @@ class _LibraryImageCard extends StatelessWidget {
   final String actionText;
   final Function(LibraryImageModel)? onTap;
   final VoidCallback onFullscreenTap;
+  final bool? isFavorite;
+  final Function(int)? onFavoriteTap;
 
   const _LibraryImageCard({
     required this.item,
     required this.actionText,
     this.onTap,
     required this.onFullscreenTap,
+    this.isFavorite,
+    this.onFavoriteTap,
   });
 
   @override
@@ -105,6 +115,19 @@ class _LibraryImageCard extends StatelessWidget {
                 onPressed: onFullscreenTap,
                 icon: const Icon(Icons.fullscreen),
                 color: Colors.white,
+              ),
+            ),
+
+            Positioned(
+              top: 0,
+              right: 10,
+              child: IconButton(
+                iconSize: 40,
+                onPressed: () => onFavoriteTap?.call(item.id!),
+                icon: Icon(
+                  isFavorite == true ? Icons.favorite_rounded : Icons.favorite_outline_rounded,
+                ),
+                color: Colors.orange,
               ),
             ),
           ],

@@ -1,5 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_widget.dart';
+import 'package:v3_climatica_app/core/enums/library_livestock_parasite_section_enum.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/domain/models/parasite_livestock_control_model.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/library_livestock_parasite/library_livestock_parasite_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_provider.dart';
+import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class LibraryLivestockParasiteScreen extends StatefulWidget {
   final int parasiteLivestockId;
@@ -10,9 +23,250 @@ class LibraryLivestockParasiteScreen extends StatefulWidget {
   State<LibraryLivestockParasiteScreen> createState() => _LibraryLivestockParasiteScreenState();
 }
 
-class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasiteScreen> {
+class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasiteScreen>
+    with SingleTickerProviderStateMixin {
+  late final LibraryLivestockParasiteProvider provider;
+  late final LibraryProvider libraryProvider;
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    provider = locator<LibraryLivestockParasiteProvider>();
+    libraryProvider = locator<LibraryProvider>();
+
+    provider.addListener(_providerListener);
+    libraryProvider.addListener(_providerListener);
+
+    provider.parasiteLivestockId = widget.parasiteLivestockId;
+
+    _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(_onTabChanged);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted) {
+        libraryProvider.mainProvider.setShowSearchBar(false);
+        libraryProvider.mainProvider.setShowSearchButton(false);
+        await provider.fetchInitialData();
+        if (mounted) setState(() {});
+      }
+    });
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    provider.removeListener(_providerListener);
+    libraryProvider.removeListener(_providerListener);
+    super.dispose();
+  }
+
+  void _onTabChanged() {
+    if (!_tabController.indexIsChanging) {
+      final l10n = AppLocalizations.of(context)!;
+      _updateSearchConfiguration(l10n);
+    }
+  }
+
+  void _providerListener() async {
+    if (!mounted) return;
+
+    final notif = locator<NotificationService>();
+    final l10n = AppLocalizations.of(context)!;
+    final status = provider.status;
+
+    setState(() {});
+
+    if (status == LibraryParasiteLivestockStateEnum.error) {
+      notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+    }
+  }
+
+  void _updateSearchConfiguration(AppLocalizations l10n) {
+    if (_tabController.index == LibraryLivestockParasiteSectionEnum.damageType.value) {
+      provider.selectedSection = LibraryLivestockParasiteSectionEnum.damageType.value;
+    } else if (_tabController.index == LibraryLivestockParasiteSectionEnum.controlMeasures.value) {
+      provider.selectedSection = LibraryLivestockParasiteSectionEnum.controlMeasures.value;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBarWidget(title: 'Parasite'));
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    final String appBarTitle = provider.status == LibraryParasiteLivestockStateEnum.loading
+        ? ''
+        : provider.selectedParasiteLivestock?.name ?? '';
+
+    return AppPageWidget(
+      padding: EdgeInsets.zero,
+      scroll: false,
+      appBarTitle: appBarTitle,
+      enableSearch: libraryProvider.mainProvider.showSearchButton,
+      searchHintText: libraryProvider.mainProvider.searchBarHintText,
+      child: provider.status == LibraryParasiteLivestockStateEnum.loadingInitialData
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                TabBar(
+                  controller: _tabController,
+                  labelColor: colorScheme.primary,
+                  unselectedLabelColor: colorScheme.onSurfaceVariant,
+                  labelStyle: theme.textTheme.labelLarge,
+                  unselectedLabelStyle: theme.textTheme.labelLarge,
+                  tabs: [
+                    Tab(text: l10n.libraryParasiteLivestockDamageTypeSectionTabLabel),
+                    Tab(text: l10n.libraryParasiteLivestockControlMeasureSectionTabLabel),
+                  ],
+                ),
+
+                Expanded(
+                  child: ListView(
+                    children: [
+                      LibraryImageWidget(
+                        items: provider.buildParasiteLivestockImages(),
+                        actionText: '',
+                        isFavorite: provider.getIsParasiteLivestockFavorite(),
+                        onFavoriteTap: (id) async {
+                          await libraryProvider.toggleUserParasiteLivestockFavorite(
+                            provider.parasiteLivestockId,
+                          );
+                        },
+                      ),
+
+                      SizedBox(height: AppSpacing.sm),
+
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${provider.parasiteLivestockName} (${provider.selectedParasiteLivestock?.scientificallyName ?? ''})',
+                              style: AppTextStyles.bodyLargeBold(),
+                            ),
+
+                            SizedBox(height: AppSpacing.xxs),
+
+                            Text(
+                              '${l10n.libraryParasiteLivestockClassificationLabel} ${provider.getParasiteLivestockClassificationName()}',
+                              style: AppTextStyles.bodyMedium(),
+                            ),
+
+                            Text(
+                              '${l10n.libraryParasiteLivestockScientificallyNameLabel} ${provider.selectedParasiteLivestock?.scientificallyName ?? ''}',
+                              style: AppTextStyles.bodyMedium(),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(height: AppSpacing.sm),
+
+                      Divider(),
+
+                      SizedBox(height: AppSpacing.sm),
+
+                      Padding(
+                        padding: EdgeInsets.only(
+                          left: AppDimens.paddingBody,
+                          right: AppDimens.paddingBody,
+                          bottom: AppDimens.paddingBody,
+                        ),
+                        child: _buildLibraryParasiteLivestockSection(l10n),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildLibraryParasiteLivestockSection(AppLocalizations l10n) {
+    if (_tabController.index == LibraryLivestockParasiteSectionEnum.damageType.value) {
+      return FilledCardWidget(
+        child: ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: provider.parasiteLivestockDamages.length,
+          itemBuilder: (context, index) {
+            final livestockDamage = provider.parasiteLivestockDamages
+                .where((lD) => lD.position == index + 1)
+                .first;
+            return ListTile(
+              minLeadingWidth: 25,
+              titleAlignment: ListTileTitleAlignment.top,
+              horizontalTitleGap: 10,
+              contentPadding: EdgeInsets.zero,
+              minTileHeight: 0,
+              leading: SizedBox(
+                width: 25,
+                child: Text(
+                  '${livestockDamage.position}. ',
+                  textAlign: TextAlign.end,
+                  style: AppTextStyles.bodyMedium(color: AppColors.orange).copyWith(height: 1.2),
+                ),
+              ),
+              title: Text(livestockDamage.description, style: AppTextStyles.bodyMedium()),
+            );
+          },
+        ),
+      );
+    } else if (_tabController.index == LibraryLivestockParasiteSectionEnum.controlMeasures.value) {
+      return Column(
+        spacing: AppSpacing.sm,
+        children: libraryProvider.parasiteLivestockControlTypes.map((pLC) {
+          final List<ParasiteLivestockControlModel> parasiteLivestockControlByControlType = provider
+              .parasiteLivestockControls
+              .where(
+                (lC) => lC.parasiteLivestockControlTypeId == pLC.parasiteLivestockControlTypeId,
+              )
+              .toList();
+          return FilledCardWidget(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(pLC.name, style: AppTextStyles.bodyMediumBold()),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: parasiteLivestockControlByControlType.length,
+                  itemBuilder: (context, index) {
+                    final parasiteLivestockControl = parasiteLivestockControlByControlType
+                        .where((pLC) => pLC.position == index + 1)
+                        .first;
+                    return ListTile(
+                      minLeadingWidth: 25,
+                      titleAlignment: ListTileTitleAlignment.top,
+                      horizontalTitleGap: 10,
+                      contentPadding: EdgeInsets.zero,
+                      minTileHeight: 0,
+                      leading: SizedBox(
+                        width: 25,
+                        child: Text(
+                          '${parasiteLivestockControl.position}. ',
+                          textAlign: TextAlign.end,
+                          style: AppTextStyles.bodyMedium(
+                            color: AppColors.orange,
+                          ).copyWith(height: 1.2),
+                        ),
+                      ),
+                      title: Text(
+                        parasiteLivestockControl.description,
+                        style: AppTextStyles.bodyMedium().copyWith(height: 1.2),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          );
+        }).toList(),
+      );
+    }
+
+    return SizedBox.shrink();
   }
 }
