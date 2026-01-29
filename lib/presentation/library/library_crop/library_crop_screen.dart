@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_crop_info_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/stage_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
@@ -10,7 +11,7 @@ import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_provider.dart';
-import 'package:v3_climatica_app/presentation/library/library_crop_pest/library_crop_pest_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
@@ -48,6 +49,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
+        libraryProvider.mainProvider.bottomNavigationSelection = BottomNavigationEnum.library;
         libraryProvider.mainProvider.setShowSearchButton(false);
         libraryProvider.mainProvider.setShowSearchBar(false);
         libraryProvider.mainProvider.searchBarController.addListener(_onSearchChanged);
@@ -492,8 +494,11 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                           context,
                           MaterialPageRoute(
                             builder: (context) => isPests
-                                ? LibraryCropPestScreen(pestId: model.id)
-                                : LibraryDiseaseCropScreen(diseaseCropId: model.id),
+                                ? LibraryPestScreen(pestId: model.id, cropId: widget.cropId)
+                                : LibraryDiseaseCropScreen(
+                                    diseaseCropId: model.id,
+                                    cropId: widget.cropId,
+                                  ),
                           ),
                         );
                       },

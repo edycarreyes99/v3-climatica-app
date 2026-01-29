@@ -13,4 +13,8 @@ class DiseaseCropFileRepository {
   Future<void> syncDiseaseCropFile(List<DiseaseCropFileEntity> list) async {
     await _dao.syncDiseaseCropFile(list);
   }
+
+  Future<List<DiseaseCropFileEntity>>getAllByDiseaseCropId(int diseaseCropId) async {
+    return await _dao.getAllByDiseaseCropId(diseaseCropId);
+  }
 }

@@ -19,4 +19,19 @@ class PestCropService {
       rethrow;
     }
   }
+
+  Future<List<PestCropModel>> loadAllByPestId(int pestId) async {
+    try {
+      final entities = await pestCropRepository.getAll();
+      return entities.map((e) {
+        return PestCropModel(
+          pestId: e.pestId,
+          cropId: e.cropId,
+        );
+      }).toList();
+    } catch (error) {
+      rethrow;
+    }
+  }
+
 }

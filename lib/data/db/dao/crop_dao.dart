@@ -35,4 +35,7 @@ abstract class CropDao {
   Future<List<CropEntity>> getAllMarketPrice();
 
   
+
+  @Query('SELECT * FROM Crop WHERE cropId IN (:ids)')
+  Future<List<CropEntity>> getAllByIds(List<int> ids);
 }

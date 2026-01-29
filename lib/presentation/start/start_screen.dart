@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
+import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/type_highlight_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/library/library_disease_screen.dart';
-import 'package:v3_climatica_app/presentation/library/library_pest_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/market_price/market_price_screen.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
@@ -44,17 +47,17 @@ class StartScreenState extends State<StartScreen> {
 
     items.addAll(
       provider.userCrop.map(
-        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl),
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl, typeId: ItemHorizontalTypeEnum.crop.value, id: e.cropId),
       ),
     );
     items.addAll(
       provider.userPasture.map(
-        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl),
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl, typeId: ItemHorizontalTypeEnum.pasture.value, id: e.pastureId),
       ),
     );
     items.addAll(
       provider.userLivestock.map(
-        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl!),
+        (e) => ItemHorizontalModel(name: e.name, imageUrl: e.iconUrl!, typeId: ItemHorizontalTypeEnum.livestock.value, id: e.livestockId),
       ),
     );
 
@@ -91,7 +94,20 @@ class StartScreenState extends State<StartScreen> {
                   ),
 
                   const SizedBox(height: AppSpacing.sm),
-                  ListHorizontalWidget(items: items, onTap: (item) {}),
+
+                  ListHorizontalWidget(items: items, onTap: (item) {
+                    if (item.typeId == ItemHorizontalTypeEnum.crop.value) {
+                      Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!))
+                      );
+                    } else
+                    if (item.typeId == ItemHorizontalTypeEnum.livestock.value) {
+                      Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) => LibraryLivestockScreen(livestockId: item.id!))
+                      );
+                    }
+                  }),
 
                   if (mainProvider.hasService(AppServiceKey.forecast)) ...[
                     FarmForecastCardWidget(
@@ -142,9 +158,9 @@ class StartScreenState extends State<StartScreen> {
                         items: startProvider.highlights,
                         height: 200,
                         actionText: l10n.startScreenHighlightActionText,
-                        onTap: (itemSeleccionado) {
+                        onTap: (selectedItem) {
                           final typeEnum = TypeHighlightEnum.fromValue(
-                            itemSeleccionado.type,
+                            selectedItem.type,
                           );
                           if (typeEnum == null) return;
 
@@ -153,7 +169,7 @@ class StartScreenState extends State<StartScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const LibraryPestScreen(pestId: 0,),
+                                  builder: (_) => LibraryPestScreen(pestId: selectedItem.id,),
                                 ),
                               );
                               break;
@@ -161,7 +177,7 @@ class StartScreenState extends State<StartScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => const LibraryDiseaseScreen(),
+                                  builder: (_) => LibraryDiseaseCropScreen(diseaseCropId: selectedItem.id,),
                                 ),
                               );
                               break;

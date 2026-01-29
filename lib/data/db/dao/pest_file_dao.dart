@@ -17,4 +17,7 @@ abstract class PestFileDao {
     await clear();
     await insertAll(list);
   }
+
+  @Query('SELECT * FROM PestFile WHERE pestId = :pestId')
+  Future<List<PestFileEntity>> getAllByPestId(int pestId);
 }

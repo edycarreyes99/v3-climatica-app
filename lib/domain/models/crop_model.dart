@@ -3,7 +3,6 @@ class CropModel {
   final String name;
   final String scientificallyName;
   final String iconUrl;
-  final String? homologation;
   final double minTemp;
   final double maxTemp;
   final double minRh;
@@ -15,6 +14,7 @@ class CropModel {
   final double minSlope;
   final double maxSlope;
   final double minSoilDepth;
+  final String? homologation;
   final bool status;
   final String? thumbnail;
 
@@ -36,7 +36,7 @@ class CropModel {
     required this.minSlope,
     required this.maxSlope,
     required this.minSoilDepth,
-    this.thumbnail
+    this.thumbnail,
   });
 
   factory CropModel.fromJson(Map<String, dynamic> json) {
@@ -67,7 +67,6 @@ class CropModel {
       "cropId": cropId,
       "name": name,
       "iconUrl": iconUrl,
-      "homologation": homologation,
       "status": status,
       "scientificallyName": scientificallyName,
       "minTemp": minTemp,
@@ -81,7 +80,8 @@ class CropModel {
       "minSlope": minSlope,
       "maxSlope": maxSlope,
       "minSoilDepth": minSoilDepth,
-      'thumbnail': thumbnail
+      'thumbnail': thumbnail,
+      "homologation": homologation,
     };
   }
 }
