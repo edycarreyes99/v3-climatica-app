@@ -18,7 +18,6 @@ import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 
 class MainProvider extends ChangeNotifier {
   LoadingStatusEnum status = LoadingStatusEnum.idle;
@@ -31,13 +30,10 @@ class MainProvider extends ChangeNotifier {
   final pastureService = locator<PastureService>();
   final departmentService = locator<DepartmentService>();
   final serviceService = locator<CountryServiceService>();
-  final landTenuresService = locator<LandTenureService>();
-
   final farmService = locator<FarmService>();
   final openWeatherService = locator<OpenweatherService>();
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
-
   int get currentIndex => bottomNavigationSelection.index;
   FarmModel? selectedFarm; // Currently selected farm ID
 

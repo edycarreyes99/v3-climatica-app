@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_livestock_info_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_livestock_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/livestock_gender_enum.dart';
@@ -55,6 +56,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
+        libraryProvider.mainProvider.bottomNavigationSelection = BottomNavigationEnum.library;
         libraryProvider.mainProvider.setShowSearchButton(false);
         libraryProvider.mainProvider.setShowSearchBar(false);
         provider.mainProvider.searchBarController.addListener(_onSearchChanged);

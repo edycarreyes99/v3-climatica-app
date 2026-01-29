@@ -20,4 +20,21 @@ class DiseaseCropFileService {
       rethrow;
     }
   }
+
+  Future<List<DiseaseCropFileModel>> loadDiseaseCropFilesById(int diseaseCropId) async {
+    try {
+      final entities = await diseaseCropFileRepository.getAllByDiseaseCropId(diseaseCropId);
+      return entities
+          .map(
+            (e) => DiseaseCropFileModel(
+              diseaseCropId: e.diseaseCropId,
+              fileId: e.fileId,
+              imageUrl: e.imageUrl,
+            ),
+          )
+          .toList();
+    } catch (error) {
+      rethrow;
+    }
+  }
 }

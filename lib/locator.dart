@@ -178,6 +178,8 @@ import 'package:v3_climatica_app/presentation/farm/choose_farm_location_provider
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
@@ -201,7 +203,9 @@ Future<void> setupLocator() async {
   final baseUrl = dotenv.env['BASE_URL'] ?? 'http://localhost:3000';
 
   // database instance async
-  final database = await $FloorAppDatabase.databaseBuilder('app_database.db').build();
+  final database = await $FloorAppDatabase
+      .databaseBuilder('app_database.db')
+      .build();
 
   locator.registerSingletonAsync<AuthPreferences>(() async {
     return await AuthPreferences.getInstance();
@@ -369,8 +373,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => FavoriteController(dio: locator()));
   locator.registerLazySingleton(() => OpenWeatherController(dio: locator()));
   locator.registerLazySingleton(() => MeteoblueController(dio: locator()));
-  locator.registerLazySingleton(() => ForecastController(dio: locator()));
   locator.registerLazySingleton(() => MarketPriceController(dio: locator()));
+  locator.registerLazySingleton(() => ForecastController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -550,9 +554,21 @@ Future<void> setupLocator() async {
           userDiseaseLivestockFavoriteService: locator(),
       ));
   locator.registerLazySingleton(() => FarmCropService(farmCropRepository: locator()));
-  locator.registerLazySingleton(() => PestService(pestRepository: locator()));
+  locator.registerLazySingleton(() =>
+      PestService(
+          pestRepository: locator(),
+          pestFileRepository: locator(),
+          pestCropRepository: locator()
+      )
+  );
   locator.registerLazySingleton(() => PestCropService(pestCropRepository: locator()));
-  locator.registerLazySingleton(() => DiseaseCropService(diseaseCropRepository: locator()));
+  locator.registerLazySingleton(() =>
+      DiseaseCropService(
+          diseaseCropRepository: locator(),
+          diseaseCropFileRepository: locator(),
+          cropDiseaseCropRepository: locator()
+      )
+  );
   locator.registerLazySingleton(() => CropDiseaseCropService(cropDiseaseCropRepository: locator()));
   locator.registerLazySingleton(() =>
       UserPestFavoriteService(
@@ -573,8 +589,12 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<OpenweatherService>(
     () => OpenweatherService(openWeatherController: locator()),
   );
+
   locator.registerLazySingleton<MeteoblueService>(
     () => MeteoblueService(meteoblueController: locator()),
+  );
+  locator.registerLazySingleton<ForecastService>(
+    () => ForecastService(forecastController: locator()),
   );
 
   locator.registerLazySingleton<GenderService>(() => GenderService(genderRepository: locator()));
@@ -610,9 +630,6 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<LivestockCharacteristicTypeService>(() =>
       LivestockCharacteristicTypeService(livestockCharacteristicTypeRepository: locator())
-  );
-  locator.registerLazySingleton<ForecastService>(
-    () => ForecastService(forecastController: locator()),
   );
 
   locator.registerLazySingleton<MarketPriceService>(
@@ -662,6 +679,10 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MarketPriceDetailProvider>(() => MarketPriceDetailProvider());
 
   locator.registerLazySingleton<LibraryCropProvider>(() => LibraryCropProvider());
+
+  locator.registerLazySingleton<LibraryDiseaseCropProvider>(() => LibraryDiseaseCropProvider());
+
+  locator.registerLazySingleton<LibraryPestProvider>(() => LibraryPestProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

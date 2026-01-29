@@ -172,4 +172,30 @@ class CropService {
       rethrow;
     }
   }
+
+  Future<List<CropModel>> getAllByIds(List<int> ids) async {
+    final entities = await cropRepository.getAllByIds(ids);
+
+    return entities.map((e) {
+      return CropModel(
+        cropId: e.cropId,
+        name: e.name,
+        iconUrl: e.iconUrl,
+        status: e.status,
+        scientificallyName: e.scientificallyName,
+        minTemp: e.minTemp,
+        maxTemp: e.maxTemp,
+        minRh: e.minRh,
+        maxRh: e.maxRh,
+        minPrecipitation: e.minPrecipitation,
+        maxPrecipitation: e.maxPrecipitation,
+        minElevation: e.minElevation,
+        maxElevation: e.maxElevation,
+        minSlope: e.minSlope,
+        maxSlope: e.maxSlope,
+        minSoilDepth: e.minSoilDepth,
+        homologation: e.homologation
+      );
+    }).toList();
+  }
 }

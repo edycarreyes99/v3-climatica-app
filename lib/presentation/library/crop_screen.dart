@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/crop_favorite_section_enum.dart';
+import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/widgets/ordering_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
-import 'package:v3_climatica_app/presentation/library/library_crop_pest/library_crop_pest_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
@@ -213,7 +214,7 @@ class _CropScreenState extends State<CropScreen> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => isPests
-                                      ? LibraryCropPestScreen(pestId: model.id)
+                                      ? LibraryPestScreen(pestId: model.id)
                                       : LibraryDiseaseCropScreen(diseaseCropId: model.id),
                                 ),
                               );
@@ -240,7 +241,12 @@ class _CropScreenState extends State<CropScreen> {
   List<ItemHorizontalModel> _buildPlantedCropsList() {
     return libraryProvider.plantedCrops.map((pc) {
       final crop = mainProvider.userCrop.firstWhere((c) => c.cropId == pc.cropId);
-      return ItemHorizontalModel(name: crop.name, imageUrl: crop.iconUrl, id: crop.cropId);
+      return ItemHorizontalModel(
+        name: crop.name,
+        imageUrl: crop.iconUrl,
+        id: crop.cropId,
+        typeId: ItemHorizontalTypeEnum.crop.value,
+      );
     }).toList();
   }
 }
