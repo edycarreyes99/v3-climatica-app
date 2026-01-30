@@ -12,8 +12,6 @@ class PrivacyPolicyWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
 
     return RichText(
       textAlign: TextAlign.center,

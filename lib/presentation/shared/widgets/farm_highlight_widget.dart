@@ -88,7 +88,7 @@ class _HighlightCard extends StatelessWidget {
                 children: [
                   Text(
                     item.name,
-                    style: AppTextStyles.bodyLarge(color: Colors.white),
+                    style: AppTextStyles.bodyLargeBold(color: Colors.white),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -96,7 +96,7 @@ class _HighlightCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item.description,
-                          style: AppTextStyles.bodyLarge(color: Colors.white),
+                          style: AppTextStyles.bodyMedium(color: Colors.white),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -105,7 +105,7 @@ class _HighlightCard extends StatelessWidget {
                         children: [
                           Text(
                             actionText,
-                            style: AppTextStyles.bodySmall(color: Colors.white),
+                            style: AppTextStyles.bodyMedium(color: Colors.white),
                           ),
                           const Icon(
                             Icons.chevron_right,

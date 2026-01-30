@@ -221,6 +221,7 @@ class StartScreenState extends State<StartScreen> {
                       }
                     },
                   ),
+                    const SizedBox(height: AppSpacing.sm),
                 ],
               );
             },

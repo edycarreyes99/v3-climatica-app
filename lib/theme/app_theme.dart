@@ -30,7 +30,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          textStyle: AppTextStyles.titleLarge(color: Colors.white),
+          textStyle: AppTextStyles.bodyMedium(color: Colors.white),
           padding: const EdgeInsets.symmetric(vertical: 14),
           disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.4),
           disabledForegroundColor: Colors.white.withValues(alpha: 0.8),

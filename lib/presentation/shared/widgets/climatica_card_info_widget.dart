@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/presentation/shared/models/climatica_card_model.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ClimateInfoCardWidget extends StatelessWidget {
   final ClimateCardModel item;
@@ -11,10 +12,6 @@ class ClimateInfoCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final text = theme.textTheme;
-
-
     final bgColor = AppColors.cardColor;
 
     return Container(
@@ -29,33 +26,24 @@ class ClimateInfoCardWidget extends StatelessWidget {
           Text(
             item.title,
             textAlign: TextAlign.center,
-            style: text.labelMedium?.copyWith(
-              color: AppColors.orange
-            ),
+            style: AppTextStyles.bodyMediumBold(color: AppColors.orange),
           ),
 
           if (item.value != null)
-            Text(
-              item.value!,
-              style: text.bodyMedium?.copyWith(
-              ),
-            ),
+            Text(item.value!, style: AppTextStyles.bodyMedium()),
 
           if (item.iconPath != null)
             SizedBox(
               height: 25,
               width: 25,
-              child: SvgPicture.asset(
-                item.iconPath!,
-                fit: BoxFit.contain,
-              ),
+              child: SvgPicture.asset(item.iconPath!, fit: BoxFit.contain),
             ),
 
           if (item.subTitle != null)
             Text(
               item.subTitle!,
               textAlign: TextAlign.center,
-              style: text.bodyMedium,
+              style: AppTextStyles.bodyMedium(),
             ),
         ],
       ),

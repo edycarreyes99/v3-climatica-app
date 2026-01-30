@@ -79,7 +79,6 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
 
     return AnimatedBuilder(
       animation: provider,

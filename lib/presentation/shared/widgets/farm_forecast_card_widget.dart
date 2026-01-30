@@ -3,6 +3,7 @@ import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_weather_model.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class FarmForecastCardWidget extends StatelessWidget {
   final List<FarmModel> farms;
@@ -34,9 +35,7 @@ class FarmForecastCardWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: AppTextStyles.bodyMedium(),
           ),
         ),
         const SizedBox(height: 10),
@@ -117,7 +116,7 @@ class _ClimateCard extends StatelessWidget {
                         farmName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleMedium,
+                        style: AppTextStyles.bodyLargeBold(),
                       ),
                       if (location != null) ...[
                         const SizedBox(height: 2),
@@ -126,9 +125,7 @@ class _ClimateCard extends StatelessWidget {
                             location!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodySmall!.copyWith(
-                              color: AppColors.primaryLight,
-                            ),
+                            style: AppTextStyles.bodyMedium(color: AppColors.primaryLight),
                           ),
                         ),
                       ],
@@ -147,15 +144,14 @@ class _ClimateCard extends StatelessWidget {
                             valueText,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: textTheme.displayMedium,
+                            style: AppTextStyles.displayLarge(),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             accionText,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodySmall!.copyWith(
-                              color: AppColors.orange,
+                            style: AppTextStyles.bodyMedium(color: AppColors.orange).copyWith(
                               decoration: TextDecoration.underline,
                               decorationColor: AppColors.orange,
                             ),

@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ToolsGridWidget extends StatelessWidget {
   final List<CountryServiceModel> services;
@@ -66,45 +67,43 @@ class ToolsGridWidget extends StatelessWidget {
     AppServiceKey key,
     BuildContext context,
   ) {
-    final theme = Theme.of(context);
-
     switch (key) {
       case AppServiceKey.forecast:
         return Text(
           l10n.toolsForecastWidget,
-          style: theme.textTheme.titleSmall,
+          style: AppTextStyles.bodyMedium(),
         );
       case AppServiceKey.earlyAlerts:
         return Text(
           l10n.toolsEarlyAlertsWidget,
-          style: theme.textTheme.titleSmall,
+          style: AppTextStyles.bodyMedium(),
         );
       case AppServiceKey.sowingCalendar:
         return Text(
           l10n.toolsSowingCalendarWidget,
-          style: theme.textTheme.titleSmall,
+          style: AppTextStyles.bodyMedium(),
         );
       case AppServiceKey.library:
-        return Text(l10n.toolsLibraryWidget, style: theme.textTheme.titleSmall);
+        return Text(l10n.toolsLibraryWidget, style: AppTextStyles.bodyMedium());
       case AppServiceKey.soilDescriptor:
         return Text(
           l10n.toolsSoilDescriptorWidget,
-          style: theme.textTheme.titleSmall,
+          style: AppTextStyles.bodyMedium(),
         );
       case AppServiceKey.climateMap:
         return Text(
           l10n.toolsClimateMapWidget,
-          style: theme.textTheme.titleSmall,
+          style: AppTextStyles.bodyMedium(),
         );
       case AppServiceKey.riskScore:
         return Text(
           l10n.toolsRiskScoreWidget,
-          style: theme.textTheme.titleSmall,
+          style: AppTextStyles.bodyMedium(),
         );
       case AppServiceKey.marketPrice:
         return Text(
           l10n.toolsMarketPriceWidget,
-          style: theme.textTheme.titleSmall,
+          style: AppTextStyles.bodyMedium(),
         );
       
     }

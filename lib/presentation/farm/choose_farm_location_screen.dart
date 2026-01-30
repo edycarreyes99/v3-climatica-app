@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/presentation/farm/manage_farm_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 import 'choose_farm_location_provider.dart';
 
@@ -120,14 +121,14 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 child: Text(
                   l10n.chooseFarmSuccessModalTitle,
-                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 25),
+                  style: AppTextStyles.bodyLargeBold(),
                 ),
               ),
 
               Text(
                 l10n.chooseFarmSuccessModalDescription,
                 textAlign: TextAlign.center,
-                style: textTheme.bodyMedium,
+                style: AppTextStyles.bodyMedium(),
               ),
 
               Padding(
@@ -135,8 +136,8 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(),
                     child: Text(l10n.chooseFarmSuccessModalAddFarmButtonText),
+                    onPressed: () => Navigator.of(dialogContext).pop()
                   ),
                 ),
               ),
@@ -167,11 +168,9 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 },
                 child: Text(
                   l10n.chooseFarmSuccessModalContinueWithoutFarmButtonText,
-                  style: const TextStyle(
-                    color: AppColors.orange,
+                  style: AppTextStyles.bodyMedium(color: AppColors.orange).copyWith(
                     decoration: TextDecoration.underline,
-                    decorationColor: AppColors.orange,
-                    fontWeight: FontWeight.w600,
+                    decorationColor: AppColors.orange
                   ),
                 ),
               ),
@@ -327,10 +326,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                                       child: Center(
                                         child: Text(
                                           department.name,
-                                          style: TextStyle(
-                                            color: theme.primaryColor,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                          style: AppTextStyles.bodyMediumBold(),
                                         ),
                                       ),
                                     ),
