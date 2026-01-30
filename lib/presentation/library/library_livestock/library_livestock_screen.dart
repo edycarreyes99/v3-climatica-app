@@ -58,11 +58,8 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
 
-      // (si esto lo necesitas para tu bottom nav global, lo dejamos)
       libraryProvider.mainProvider.bottomNavigationSelection =
           BottomNavigationEnum.library;
-
-      // ✅ Inicialmente: buscador apagado (tab 0 = breed)
       provider.mainProvider.setShowSearchButton(false);
 
       provider.livestockId = widget.livestockId;
