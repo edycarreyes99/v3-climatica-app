@@ -583,9 +583,13 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   List<DiseaseCropModel> getDiseasesForCrop(int cropId) {
-    final diseaseIds =
-        _cropsDiseaseCrops.where((cdc) => cdc.cropId == cropId).map((cdc) => cdc.diseaseCropId).toSet();
-    List<DiseaseCropModel> temp = _allDiseases.where((d) => diseaseIds.contains(d.diseaseCropId)).toList();
+    final diseaseIds = _cropsDiseaseCrops
+        .where((cdc) => cdc.cropId == cropId)
+        .map((cdc) => cdc.diseaseCropId)
+        .toSet();
+    List<DiseaseCropModel> temp = _allDiseases
+        .where((d) => diseaseIds.contains(d.diseaseCropId))
+        .toList();
 
     if (_searchQuery.isNotEmpty) {
       final queryLower = _searchQuery.toLowerCase();

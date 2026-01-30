@@ -109,7 +109,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
 
     _updateSearchConfiguration(l10n);
 
-    // ✅ limpia el query al cambiar de tab
     provider.setSearchQuery('');
 
     setState(() {
@@ -140,7 +139,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
       return;
     }
 
-    // Breed tab: no search
     provider.mainProvider.setShowSearchButton(false);
     provider.setSearchQuery('');
   }
@@ -159,10 +157,8 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
 
     return AppPageWidget(
       padding: EdgeInsets.zero,
-      scroll: false, // ✅ porque ya usas ListView interno
+      scroll: false,
       appBarTitle: appBarTitle,
-
-      // ✅ buscador nuevo (AppBarWidget)
       enableSearch: provider.mainProvider.showSearchButton,
       searchHintText: provider.mainProvider.searchBarHintText,
       onSearchChanged: (value) {
