@@ -19,8 +19,11 @@ class LivestockScreen extends StatefulWidget {
   State<LivestockScreen> createState() => _LivestockScreenState();
 }
 
-class _LivestockScreenState extends State<LivestockScreen> {
+class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAliveClientMixin {
   late final LibraryProvider provider;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -51,6 +54,7 @@ class _LivestockScreenState extends State<LivestockScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
@@ -119,7 +123,15 @@ class _LivestockScreenState extends State<LivestockScreen> {
 
           SizedBox(height: AppSpacing.sm),
 
-          _buildLivestockSection(l10n, theme),
+          IndexedStack(
+            index: provider.selectedLivestockSection.value,
+            children: [
+              _buildLivestockBreedSection(l10n, theme),
+              const Placeholder(),
+              const Placeholder(),
+              const Placeholder(),
+            ],
+          ),
         ],
       ),
     );
@@ -148,19 +160,6 @@ class _LivestockScreenState extends State<LivestockScreen> {
         provider.mainProvider.setShowSearchButton(true);
       }
     });
-  }
-
-  Widget _buildLivestockSection(AppLocalizations l10n, ThemeData theme) {
-    switch (provider.selectedLivestockSection) {
-      case LivestockSectionEnum.breed:
-        return _buildLivestockBreedSection(l10n, theme);
-      case LivestockSectionEnum.pastures:
-        return const Placeholder();
-      case LivestockSectionEnum.parasites:
-        return const Placeholder();
-      case LivestockSectionEnum.diseases:
-        return const Placeholder();
-    }
   }
 
   Widget _buildLivestockBreedSection(AppLocalizations l10n, ThemeData theme) {
