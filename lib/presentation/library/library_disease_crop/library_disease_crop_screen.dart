@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_disease_crop_section_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_provider.dart';
-import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
@@ -32,16 +30,16 @@ class LibraryDiseaseCropScreen extends StatefulWidget {
 class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     with SingleTickerProviderStateMixin {
   late final LibraryDiseaseCropProvider provider;
-  late final LibraryProvider libraryProvider;
   late final TabController _tabController;
+
 
   @override
   void initState() {
+    super.initState();
+
     provider = locator<LibraryDiseaseCropProvider>();
-    libraryProvider = locator<LibraryProvider>();
 
     provider.addListener(_providerListener);
-    libraryProvider.addListener(_providerListener);
 
     provider.diseaseCropId = widget.diseaseCropId;
 
@@ -49,43 +47,68 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     _tabController.addListener(_onTabChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        libraryProvider.mainProvider.setShowSearchButton(false);
-        libraryProvider.mainProvider.bottomNavigationSelection =
-            BottomNavigationEnum.library;
-        await provider.fetchInitialData();
-        if (mounted) setState(() {});
-      }
+      if (!mounted) return;
+
+      await provider.fetchInitialData();
+      if (!mounted) return;
+
+      final l10n = AppLocalizations.of(context)!;
+      _updateSearchConfiguration(l10n);
+
+      setState(() {});
     });
-    super.initState();
   }
 
   @override
   void dispose() {
     provider.removeListener(_providerListener);
-    libraryProvider.removeListener(_providerListener);
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
     super.dispose();
   }
 
-  void _providerListener() async {
+  void _providerListener() {
     if (!mounted) return;
 
     final notif = locator<NotificationService>();
     final l10n = AppLocalizations.of(context)!;
-    final status = provider.status;
 
-    setState(() {});
-
-    if (status == LibraryDiseaseCropStateEnum.error) {
+    if (provider.status == LibraryDiseaseCropStateEnum.error) {
       notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
     }
+
+    setState(() {});
   }
 
   void _onTabChanged() {
-    if (!_tabController.indexIsChanging) {
-      final l10n = AppLocalizations.of(context)!;
-      _updateSearchConfiguration(l10n);
+    if (_tabController.indexIsChanging) return;
+    if (!mounted) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    _updateSearchConfiguration(l10n);
+
+
+    setState(() {});
+  }
+
+  void _updateSearchConfiguration(AppLocalizations l10n) {
+
+
+    if (_tabController.index ==
+        LibraryDiseaseCropSectionEnum.description.value) {
+      provider.selectedDiseaseCropSection =
+          LibraryDiseaseCropSectionEnum.description.value;
+      return;
     }
+
+    if (_tabController.index == LibraryDiseaseCropSectionEnum.symptoms.value) {
+      provider.selectedDiseaseCropSection =
+          LibraryDiseaseCropSectionEnum.symptoms.value;
+      return;
+    }
+
+    provider.selectedDiseaseCropSection =
+        LibraryDiseaseCropSectionEnum.controlMeasurements.value;
   }
 
   @override
@@ -95,12 +118,19 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
+    final appBarTitle =
+        provider.status == LibraryDiseaseCropStateEnum.loadingInitialData
+        ? ''
+        : (provider.diseaseCropName);
+
     return AnimatedBuilder(
-      animation: Listenable.merge([provider, libraryProvider]),
+      animation: Listenable.merge([provider]),
       builder: (context, _) {
         return AppPageWidget(
-          appBarTitle: provider.diseaseCropName,
+          appBarTitle: appBarTitle,
           padding: EdgeInsets.zero,
+          scroll: false,
+
           child:
               provider.status == LibraryDiseaseCropStateEnum.loadingInitialData
               ? const Center(child: CircularProgressIndicator())
@@ -128,15 +158,17 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                         ),
                       ],
                     ),
+
                     Expanded(
                       child: ListView(
+                        padding: EdgeInsets.zero,
                         children: [
                           LibraryImageWidget(
                             items: provider.buildDiseaseCropImages(),
                             actionText: '',
                           ),
 
-                          SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacing.sm),
 
                           Padding(
                             padding: EdgeInsets.symmetric(
@@ -149,11 +181,12 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                                   '${provider.diseaseCropName} (${provider.selectedDiseaseCrop?.scientificallyName ?? ''})',
                                   style: textTheme.titleLarge,
                                 ),
-                                if (provider.selectedDiseaseCropSection ==
+
+                                if (_tabController.index ==
                                     LibraryDiseaseCropSectionEnum
                                         .description
                                         .value) ...[
-                                  SizedBox(height: AppSpacing.sm),
+                                  const SizedBox(height: AppSpacing.sm),
                                   HtmlWidget(
                                     provider.selectedDiseaseCrop?.description ??
                                         '',
@@ -166,11 +199,9 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                             ),
                           ),
 
-                          SizedBox(height: AppSpacing.sm),
-
-                          Divider(),
-
-                          SizedBox(height: AppSpacing.sm),
+                          const SizedBox(height: AppSpacing.sm),
+                          const Divider(),
+                          const SizedBox(height: AppSpacing.sm),
 
                           Padding(
                             padding: EdgeInsets.symmetric(
@@ -191,28 +222,6 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     );
   }
 
-  void _updateSearchConfiguration(AppLocalizations l10n) {
-    if (_tabController.index ==
-        LibraryDiseaseCropSectionEnum.description.value) {
-      libraryProvider.mainProvider.setShowSearchButton(false);
-      libraryProvider.mainProvider.setShowSearchBar(false);
-      libraryProvider.setSearchQuery('');
-      provider.selectedDiseaseCropSection =
-          LibraryDiseaseCropSectionEnum.description.value;
-    } else if (_tabController.index ==
-        LibraryDiseaseCropSectionEnum.symptoms.value) {
-      provider.selectedDiseaseCropSection =
-          LibraryDiseaseCropSectionEnum.symptoms.value;
-    } else {
-      libraryProvider.mainProvider.setShowSearchButton(false);
-      libraryProvider.mainProvider.setShowSearchBar(false);
-      libraryProvider.setSearchQuery('');
-      libraryProvider.mainProvider.searchBarController.clear();
-      provider.selectedDiseaseCropSection =
-          LibraryDiseaseCropSectionEnum.controlMeasurements.value;
-    }
-  }
-
   Widget _buildLibraryDiseaseCropSection(
     AppLocalizations l10n,
     TextTheme textTheme,
@@ -226,7 +235,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
             l10n.libraryDiseaseCropHostCropsLabel,
             style: textTheme.titleLarge,
           ),
-          SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.sm),
           ListHorizontalWidget(
             padding: 0,
             items: provider.buildDiseaseCropHostCrops(),
@@ -244,17 +253,18 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
           ),
         ],
       );
-    } else if (_tabController.index ==
-        LibraryDiseaseCropSectionEnum.symptoms.value) {
+    }
+
+    if (_tabController.index == LibraryDiseaseCropSectionEnum.symptoms.value) {
       return HtmlWidget(
         provider.selectedDiseaseCrop?.symptom ?? '',
         textStyle: textTheme.bodyMedium?.copyWith(height: 1.2),
       );
-    } else {
-      return HtmlWidget(
-        provider.selectedDiseaseCrop?.controlMeasure ?? '',
-        textStyle: textTheme.bodyMedium?.copyWith(height: 1.1),
-      );
     }
+
+    return HtmlWidget(
+      provider.selectedDiseaseCrop?.controlMeasure ?? '',
+      textStyle: textTheme.bodyMedium?.copyWith(height: 1.1),
+    );
   }
 }
