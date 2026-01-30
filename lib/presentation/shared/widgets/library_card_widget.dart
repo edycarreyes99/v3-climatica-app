@@ -24,7 +24,6 @@ class LibraryCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
 
     return Card.filled(
       color: AppColors.cardColor,
@@ -64,7 +63,7 @@ class LibraryCardWidget extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         DefaultTextStyle(
-                          style: AppTextStyles.bodySmall(),
+                          style: AppTextStyles.bodyMedium(),
                           child: description,
                         ),
                       ],

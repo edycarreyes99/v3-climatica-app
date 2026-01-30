@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class LivestockScreen extends StatefulWidget {
   const LivestockScreen({super.key});
@@ -47,13 +48,12 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
     super.build(context);
 
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
 
     return SingleChildScrollView(
       child: Column(
         children: [
-          Text(l10n.libraryLivestockDescription, style: textTheme.titleLarge),
+          Text(l10n.libraryLivestockDescription, style: AppTextStyles.bodyMedium()),
           const SizedBox(height: AppSpacing.sm),
 
           Row(
@@ -94,7 +94,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                         child: Text(
                           provider.buildLivestockSectionLabel(section, l10n),
                           textAlign: TextAlign.center,
-                          style: textTheme.titleSmall,
+                          style: AppTextStyles.bodyMedium(),
                         ),
                       ),
                     ],
@@ -169,7 +169,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                     child: Center(
                       child: Text(
                         l10n.itemsNotFound,
-                        style: theme.textTheme.titleLarge,
+                        style: AppTextStyles.bodyMedium(),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -183,7 +183,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                     children: cards.map((model) {
                       return LibraryCardWidget(
                         title: model.title,
-                        description: Text(model.description),
+                        description: Text(model.description, style: AppTextStyles.bodyMedium(),),
                         imageUrl: model.imageUrl,
                         isFavorite: model.isFavorite,
                         onFavoriteToggle: () => model.upsertFavorite(model.id),

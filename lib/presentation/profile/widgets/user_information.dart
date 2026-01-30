@@ -7,6 +7,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class UserInformation extends StatefulWidget {
   const UserInformation({super.key});
@@ -40,7 +41,6 @@ class _UserInformationState extends State<UserInformation> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
 
     if (provider.status == ProfileState.loading) {
@@ -76,7 +76,7 @@ class _UserInformationState extends State<UserInformation> {
               currentUser?.firstName == '' && currentUser?.lastName == ''
                   ? l10n.profileUserNameLabelPlaceholder
                   : '${currentUser?.firstName ?? ''} ${currentUser?.lastName ?? ''}',
-              style: textTheme.titleLarge?.copyWith(color: AppColors.primary),
+              style: AppTextStyles.bodyMedium(),
             ),
           ),
           const Divider(
@@ -96,9 +96,7 @@ class _UserInformationState extends State<UserInformation> {
               const SizedBox(width: 5),
               Text(
                 phoneNumber,
-                style: textTheme.titleMedium?.copyWith(
-                  color: AppColors.primary,
-                ),
+                style: AppTextStyles.bodyMedium(),
               ),
             ],
           ),
@@ -115,11 +113,9 @@ class _UserInformationState extends State<UserInformation> {
             },
             child: Text(
               l10n.profileEditUserInfoBtnText,
-              style: textTheme.titleMedium?.copyWith(
-                color: AppColors.orange,
+              style: AppTextStyles.bodyMedium(color: AppColors.orange).copyWith(
                 decoration: TextDecoration.underline,
                 decorationColor: AppColors.orange,
-                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -146,10 +142,7 @@ class _UserInformationState extends State<UserInformation> {
                 children: [
                   Text(
                     l10n.profileShareAppBtnText,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTextStyles.bodyMedium(),
                   ),
                   const SizedBox(width: 5),
                   const Icon(Icons.send, color: AppColors.primary),
