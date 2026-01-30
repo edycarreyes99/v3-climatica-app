@@ -1,10 +1,10 @@
 enum LivestockSectionEnum {
-  breed('breeds'),
-  pastures('pastures'),
-  parasites('parasites'),
-  diseases('diseases');
+  breed(0),
+  pastures(1),
+  parasites(2),
+  diseases(3);
 
-  final String value;
+  final int value;
 
   const LivestockSectionEnum(this.value);
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/crop_favorite_section_enum.dart';
@@ -52,6 +54,7 @@ class LibraryProvider extends ChangeNotifier {
   LivestockSectionEnum _selectedLivestockSection = LivestockSectionEnum.breed;
   CropFavoriteSectionEnum _selectedCropSection = CropFavoriteSectionEnum.pests;
   LibraryStateEnum _status = LibraryStateEnum.idle;
+  Timer? _debounceTimer;
 
   LibraryActivityTypeEnum get selectedLibraryActivityTypeEnum => _selectedLibraryActivityTypeEnum;
 
@@ -174,7 +177,7 @@ class LibraryProvider extends ChangeNotifier {
 
   OrderEnum get currentOrder => _currentOrder;
 
-  Future<void> fetchInitialData() async {
+  Future<void> fetchInitialData({bool forceRefresh = false}) async {
     _status = LibraryStateEnum.loadingInitialData;
     notifyListeners();
 
@@ -201,7 +204,7 @@ class LibraryProvider extends ChangeNotifier {
         _loadDiseaseFiles(),
       ]);
 
-      _applyFiltersSync();
+      await Future.microtask(() => _applyFiltersSync());
       _status = LibraryStateEnum.loaded;
     } catch (error) {
       _status = LibraryStateEnum.error;
@@ -295,12 +298,17 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   Future<void> _triggerFilterUpdate() async {
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+
     _status = LibraryStateEnum.processing;
     notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 50));
-    _applyFiltersSync();
-    _status = LibraryStateEnum.loaded;
-    notifyListeners();
+
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
+      await Future.microtask(() => _applyFiltersSync());
+
+      _status = LibraryStateEnum.loaded;
+      notifyListeners();
+    });
   }
 
   void _applyFiltersSync() {
