@@ -23,8 +23,7 @@ class LibraryPestScreen extends StatefulWidget {
   State<LibraryPestScreen> createState() => _LibraryPestScreenState();
 }
 
-class _LibraryPestScreenState extends State<LibraryPestScreen>
-    with SingleTickerProviderStateMixin {
+class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTickerProviderStateMixin {
   late final LibraryPestProvider provider;
   late final TabController _tabController;
 
@@ -90,8 +89,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
-    final appBarTitle =
-        provider.status == LibraryPestStateEnum.loadingInitialData
+    final appBarTitle = provider.status == LibraryPestStateEnum.loadingInitialData
         ? ''
         : provider.pestName;
 
@@ -114,9 +112,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
                   tabs: [
                     Tab(text: l10n.libraryPestDescriptionSectionTabLabel),
                     Tab(text: l10n.libraryPestDamageTypeLabel),
-                    Tab(
-                      text: l10n.libraryPestControlMeasurementSectionTabLabel,
-                    ),
+                    Tab(text: l10n.libraryPestControlMeasurementSectionTabLabel),
                   ],
                 ),
 
@@ -124,17 +120,12 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
                   child: ListView(
                     padding: EdgeInsets.zero,
                     children: [
-                      LibraryImageWidget(
-                        items: provider.buildPestImages(),
-                        actionText: '',
-                      ),
+                      LibraryImageWidget(items: provider.buildPestImages(), actionText: ''),
 
                       const SizedBox(height: AppSpacing.sm),
 
                       Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppDimens.paddingBody,
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -148,9 +139,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
                               const SizedBox(height: AppSpacing.sm),
                               HtmlWidget(
                                 provider.selectedPest?.description ?? '',
-                                textStyle: textTheme.bodyMedium?.copyWith(
-                                  height: 1,
-                                ),
+                                textStyle: textTheme.bodyMedium?.copyWith(height: 1),
                               ),
                             ],
                           ],
@@ -162,9 +151,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
                       const SizedBox(height: AppSpacing.sm),
 
                       Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppDimens.paddingBody,
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
                         child: _buildSection(l10n, textTheme),
                       ),
                     ],
@@ -182,10 +169,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.libraryDiseaseCropHostCropsLabel,
-            style: textTheme.titleLarge,
-          ),
+          Text(l10n.libraryDiseaseCropHostCropsLabel, style: textTheme.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           ListHorizontalWidget(
             padding: 0,
@@ -195,9 +179,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
                 Navigator.of(context).pop();
               } else {
                 Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (_) => LibraryCropScreen(cropId: item.id!),
-                  ),
+                  MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!)),
                 );
               }
             },

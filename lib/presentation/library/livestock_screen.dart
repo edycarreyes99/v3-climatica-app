@@ -19,8 +19,7 @@ class LivestockScreen extends StatefulWidget {
   State<LivestockScreen> createState() => _LivestockScreenState();
 }
 
-class _LivestockScreenState extends State<LivestockScreen>
-    with AutomaticKeepAliveClientMixin {
+class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAliveClientMixin {
   late final LibraryProvider provider;
 
   @override
@@ -127,10 +126,7 @@ class _LivestockScreenState extends State<LivestockScreen>
       builder: (context, _) {
         if (provider.status == LibraryStateEnum.loadingInitialData ||
             provider.status == LibraryStateEnum.loading) {
-          return const SizedBox(
-            height: 200,
-            child: Center(child: CircularProgressIndicator()),
-          );
+          return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
         }
 
         final isProcessing = provider.status == LibraryStateEnum.processing;
@@ -195,8 +191,7 @@ class _LivestockScreenState extends State<LivestockScreen>
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) =>
-                                  LibraryLivestockScreen(livestockId: model.id),
+                              builder: (_) => LibraryLivestockScreen(livestockId: model.id),
                             ),
                           );
 

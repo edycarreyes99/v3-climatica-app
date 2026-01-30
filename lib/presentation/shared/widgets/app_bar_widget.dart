@@ -101,9 +101,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
       leading: canShowBack
           ? IconButton(
               icon: Icon(Icons.arrow_back, color: iconColor),
-              onPressed:
-                  widget.onBackButtonPressed ??
-                  () => Navigator.of(context).pop(),
+              onPressed: widget.onBackButtonPressed ?? () => Navigator.of(context).pop(),
             )
           : const SizedBox.shrink(),
       leadingWidth: canShowBack ? null : 0,
@@ -130,10 +128,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
           ? []
           : [
               if (widget.enableSearch)
-                IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: _openSearch,
-                ),
+                IconButton(icon: const Icon(Icons.search), onPressed: _openSearch),
               ...(widget.actions ?? []),
             ],
     );

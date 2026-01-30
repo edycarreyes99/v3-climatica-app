@@ -11,10 +11,10 @@ import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
-class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
+class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
 
-  const MainBarWidget({super.key, this.title});
+  const MainAppBarWidget({super.key, this.title});
 
   @override
   Size get preferredSize => const Size.fromHeight(60);
@@ -47,8 +47,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
         final l10n = AppLocalizations.of(context)!;
         final theme = Theme.of(context);
 
-        final isHome =
-            mainProvider.bottomNavigationSelection == BottomNavigationEnum.home;
+        final isHome = mainProvider.bottomNavigationSelection == BottomNavigationEnum.home;
 
         final resolvedTitle = (title != null && title!.trim().isNotEmpty)
             ? title!.trim()
@@ -64,15 +63,10 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
           leading: isHome ? _buildMenuButton(context) : null,
           centerTitle: !isHome,
           title: isHome
-              ? _buildHomeTitle(
-                  theme,
-                  l10n,
-                  mainProvider.userName,
-                  _formattedDate(context),
-                )
+              ? _buildHomeTitle(theme, l10n, mainProvider.userName, _formattedDate(context))
               : mainProvider.showSearchBar
               ? _buildSearchTitle(context, mainProvider)
-              : Text(resolvedTitle, style: AppTextStyles.titleLarge()),
+              : Text(resolvedTitle, style: AppTextStyles.titleLarge(null)),
           actions: _buildActions(context, mainProvider, isHome),
         );
       },
@@ -107,7 +101,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
             l10n.welcomeWidgetText(userName),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.titleLarge(),
+            style: AppTextStyles.titleLarge(null),
           ),
         ),
         const SizedBox(width: 12),
@@ -115,7 +109,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
           formattedDate,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.titleLarge(),
+          style: AppTextStyles.titleLarge(null),
         ),
       ],
     );
@@ -137,11 +131,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  List<Widget> _buildActions(
-    BuildContext context,
-    MainProvider mainProvider,
-    bool isHome,
-  ) {
+  List<Widget> _buildActions(BuildContext context, MainProvider mainProvider, bool isHome) {
     if (mainProvider.showSearchBar) return const [];
 
     return [
@@ -154,10 +144,8 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
       IconButton(
         padding: isHome ? const EdgeInsets.only(right: 8.0) : EdgeInsets.zero,
         icon: SvgPicture.asset(AppIcons.alert, height: 24, width: 24),
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const AlertScreen()),
-        ),
+        onPressed: () =>
+            Navigator.push(context, MaterialPageRoute(builder: (_) => const AlertScreen())),
       ),
     ];
   }

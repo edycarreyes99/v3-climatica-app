@@ -24,8 +24,7 @@ class CropScreen extends StatefulWidget {
   State<CropScreen> createState() => _CropScreenState();
 }
 
-class _CropScreenState extends State<CropScreen>
-    with AutomaticKeepAliveClientMixin {
+class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMixin {
   late final LibraryProvider libraryProvider;
   late final MainProvider mainProvider;
 
@@ -67,8 +66,7 @@ class _CropScreenState extends State<CropScreen>
         bool isListEmpty = false;
         bool isPests = false;
 
-        if (libraryProvider.selectedCropSection ==
-            CropFavoriteSectionEnum.pests) {
+        if (libraryProvider.selectedCropSection == CropFavoriteSectionEnum.pests) {
           gridItems = libraryProvider.buildPestCards(context);
           isListEmpty = libraryProvider.pests.isEmpty;
           isPests = true;
@@ -78,11 +76,10 @@ class _CropScreenState extends State<CropScreen>
           isPests = false;
         }
 
-        final isProcessing =
-            libraryProvider.status == LibraryStateEnum.processing;
+        final isProcessing = libraryProvider.status == LibraryStateEnum.processing;
         final isLoadingInitial =
             libraryProvider.status == LibraryStateEnum.loadingInitialData ||
-                libraryProvider.status == LibraryStateEnum.loading;
+            libraryProvider.status == LibraryStateEnum.loading;
 
         return SingleChildScrollView(
           child: Column(
@@ -95,24 +92,16 @@ class _CropScreenState extends State<CropScreen>
                 padding: 0,
                 items: plantedCropsItems,
                 onTap: (item) {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => LibraryCropScreen(cropId: item.id!),
-                    ),
-                  );
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!)));
                 },
               ),
 
-              Text(
-                l10n.libraryCropMyCropsDescription,
-                style: textTheme.titleMedium,
-              ),
+              Text(l10n.libraryCropMyCropsDescription, style: textTheme.titleMedium),
 
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.libraryCropFavoritesTitle,
-                style: textTheme.displayMedium,
-              ),
+              Text(l10n.libraryCropFavoritesTitle, style: textTheme.displayMedium),
 
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -125,10 +114,7 @@ class _CropScreenState extends State<CropScreen>
                         initialSelectedValue: libraryProvider.selectedCropSection,
                         children: CropFavoriteSectionEnum.values.map((cfs) {
                           return TabGroupButtonWidget<CropFavoriteSectionEnum>(
-                            label: libraryProvider.buildCropFavoriteSectionLabel(
-                              cfs,
-                              l10n,
-                            ),
+                            label: libraryProvider.buildCropFavoriteSectionLabel(cfs, l10n),
                             value: cfs,
                           );
                         }).toList(),
@@ -143,10 +129,7 @@ class _CropScreenState extends State<CropScreen>
                   Expanded(
                     flex: 1,
                     child: Transform.translate(
-                      offset: const Offset(
-                        AppSpacing.buttonGroupBetweenSpacing,
-                        -AppSpacing.sm,
-                      ),
+                      offset: const Offset(AppSpacing.buttonGroupBetweenSpacing, -AppSpacing.sm),
                       child: OrderingWidget(
                         initialOrder: libraryProvider.currentOrder,
                         onOrderChange: (value) {
@@ -159,10 +142,7 @@ class _CropScreenState extends State<CropScreen>
               ),
 
               if (isLoadingInitial)
-                const SizedBox(
-                  height: 200,
-                  child: Center(child: CircularProgressIndicator()),
-                )
+                const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()))
               else
                 Stack(
                   children: [
@@ -189,17 +169,14 @@ class _CropScreenState extends State<CropScreen>
                             description: Text(model.description),
                             imageUrl: model.imageUrl,
                             isFavorite: model.isFavorite,
-                            onFavoriteToggle: () =>
-                                model.upsertFavorite(model.id),
+                            onFavoriteToggle: () => model.upsertFavorite(model.id),
                             onTap: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => isPests
                                       ? LibraryPestScreen(pestId: model.id)
-                                      : LibraryDiseaseCropScreen(
-                                          diseaseCropId: model.id,
-                                        ),
+                                      : LibraryDiseaseCropScreen(diseaseCropId: model.id),
                                 ),
                               );
                             },

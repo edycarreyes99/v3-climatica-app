@@ -17,8 +17,7 @@ class LibraryScreen extends StatefulWidget {
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
-class _LibraryScreenState extends State<LibraryScreen>
-    with SingleTickerProviderStateMixin {
+class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProviderStateMixin {
   late final LibraryProvider provider;
   late final MainProvider mainProvider;
   late final TabController _tabController;
@@ -89,15 +88,11 @@ class _LibraryScreenState extends State<LibraryScreen>
     provider.selectedLibraryActivityTypeEnum = selected;
   }
 
-  void _syncMainSearchConfig(
-    AppLocalizations l10n, {
-    required bool clearQuery,
-  }) {
+  void _syncMainSearchConfig(AppLocalizations l10n, {required bool clearQuery}) {
     // 🔑 La Library siempre permite búsqueda (según tu requisito)
     mainProvider.setShowSearchButton(true);
 
-    final hint =
-        provider.selectedLibraryActivityTypeEnum == LibraryActivityTypeEnum.crop
+    final hint = provider.selectedLibraryActivityTypeEnum == LibraryActivityTypeEnum.crop
         ? _cropHint(l10n)
         : _livestockHint(l10n);
 
@@ -160,9 +155,7 @@ class _LibraryScreenState extends State<LibraryScreen>
               const SizedBox(height: AppSpacing.sm),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.paddingBody,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
                   child: TabBarView(
                     controller: _tabController,
                     children: const [CropScreen(), LivestockScreen()],

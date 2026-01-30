@@ -13,6 +13,6 @@ class LibraryLivestockDiseaseScreen extends StatefulWidget {
 class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseScreen> {
   @override
   Widget build(BuildContext context) {
-    return AppPageWidget(appBarTitle: "Disease", child: Text(''),);
+    return AppPageWidget(appBarTitle: "Disease", child: Text(''));
   }
 }
