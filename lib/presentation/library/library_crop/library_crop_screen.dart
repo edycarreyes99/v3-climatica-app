@@ -37,6 +37,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
   late final LibraryProvider libraryProvider;
   late final TabController _tabController;
 
+  bool _enableSearch = false;
+  String _searchHint = '';
+
   @override
   void initState() {
     super.initState();
@@ -52,11 +55,15 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+
       provider.cropId = widget.cropId;
       await provider.fetchInitialData();
       if (!mounted) return;
+
       final l10n = AppLocalizations.of(context)!;
       _updateSearchConfiguration(l10n);
+
+      setState(() {});
     });
   }
 
@@ -96,6 +103,8 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
         LibraryCropInfoSectionEnum.goodPractices.value) {
       provider.selectedGoodPracticeStage = StageEnum.preSowing.value;
     }
+
+    setState(() {});
   }
 
   void _updateSearchConfiguration(AppLocalizations l10n) {
@@ -105,23 +114,19 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
         _tabController.index == LibraryCropInfoSectionEnum.diseases.value;
 
     if (isPests) {
-      libraryProvider.mainProvider.setShowSearchButton(true);
-      libraryProvider.mainProvider.setSearchBarHintText(
-        l10n.libraryCropSearchPestCropHintText,
-      );
+      _enableSearch = true;
+      _searchHint = l10n.libraryCropSearchPestCropHintText;
       return;
     }
 
     if (isDiseases) {
-      libraryProvider.mainProvider.setShowSearchButton(true);
-      libraryProvider.mainProvider.setSearchBarHintText(
-        l10n.libraryCropSearchDiseaseCropHintText,
-      );
+      _enableSearch = true;
+      _searchHint = l10n.libraryCropSearchDiseaseCropHintText;
       return;
     }
 
-    libraryProvider.mainProvider.setShowSearchButton(false);
-    libraryProvider.setSearchQuery('');
+    _enableSearch = false;
+    _searchHint = '';
   }
 
   @override
@@ -139,14 +144,12 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
-      enableSearch: libraryProvider.mainProvider.showSearchButton,
-      searchHintText: libraryProvider.mainProvider.searchBarHintText,
-      onSearchChanged: (value) {
-        libraryProvider.setSearchQuery(value);
-      },
-      onSearchClosed: () {
-        libraryProvider.setSearchQuery('');
-      },
+
+      // ✅ AppBarWidget interno del AppPageWidget con buscador
+      enableSearch: _enableSearch,
+      searchHintText: _searchHint,
+      onSearchChanged: (value) => libraryProvider.setSearchQuery(value),
+      onSearchClosed: () => libraryProvider.setSearchQuery(''),
 
       child: PopScope(
         child: AnimatedBuilder(
@@ -173,6 +176,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                     Tab(text: l10n.libraryCropInfoGoodPracticesTabLabel),
                   ],
                 ),
+
                 Expanded(
                   child: ListView(
                     padding: EdgeInsets.zero,
@@ -181,6 +185,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                         items: provider.buildCropImages(),
                         actionText: '',
                       ),
+
                       Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: AppDimens.paddingBody,
@@ -235,9 +240,11 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                           ],
                         ),
                       ),
+
                       const SizedBox(height: AppSpacing.xs),
                       const Divider(),
                       const SizedBox(height: AppSpacing.xs),
+
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppDimens.paddingBody,
@@ -268,6 +275,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
             style: textTheme.displayMedium,
           ),
           const SizedBox(height: AppSpacing.xs),
+
           IntrinsicHeight(
             child: Row(
               children: [
@@ -340,24 +348,19 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                     padding: AppSpacing.md,
                     child: Column(
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              l10n.libraryCropInfoRelativeHumidityLabel,
-                              style: textTheme.titleLarge,
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            SvgPicture.asset(AppSvg.humidity, height: 50),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              '${provider.selectedCrop?.minRh ?? 0} - ${provider.selectedCrop?.maxRh ?? 0} %',
-                              style: textTheme.titleLarge?.copyWith(
-                                color: AppColors.muted,
-                              ),
-                            ),
-                          ],
+                        Text(
+                          l10n.libraryCropInfoRelativeHumidityLabel,
+                          style: textTheme.titleLarge,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        SvgPicture.asset(AppSvg.humidity, height: 50),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          '${provider.selectedCrop?.minRh ?? 0} - ${provider.selectedCrop?.maxRh ?? 0} %',
+                          style: textTheme.titleLarge?.copyWith(
+                            color: AppColors.muted,
+                          ),
                         ),
                       ],
                     ),
@@ -366,9 +369,11 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
               ],
             ),
           ),
+
           const SizedBox(height: AppSpacing.sm),
           Text(l10n.libraryCropInfoSoilLabel, style: textTheme.displayMedium),
           const SizedBox(height: AppSpacing.xs),
+
           IntrinsicHeight(
             child: Row(
               children: [
@@ -404,7 +409,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                           ],
                         ),
                       ),
+
                       const SizedBox(height: AppSpacing.sm),
+
                       OutlinedCardWidget(
                         padding: AppSpacing.md,
                         child: Row(
@@ -441,7 +448,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                     ],
                   ),
                 ),
+
                 const SizedBox(width: AppSpacing.sm),
+
                 Expanded(
                   flex: 2,
                   child: OutlinedCardWidget(
@@ -537,6 +546,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                     );
                   },
                 ),
+
               if (isProcessing)
                 const Center(
                   child: Padding(
@@ -561,6 +571,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
             style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: AppSpacing.sm),
+
           TabGroupWidget<int>(
             initialSelectedValue: provider.selectedGoodPracticeStage,
             showLabel: false,
@@ -573,10 +584,10 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                 active: stage.stageId == provider.selectedGoodPracticeStage,
               );
             }).toList(),
-            onSelectionChange: (value) {
-              provider.selectedGoodPracticeStage = value;
-            },
+            onSelectionChange: (value) =>
+                provider.selectedGoodPracticeStage = value,
           ),
+
           const SizedBox(height: AppSpacing.sm),
           _buildGoodPracticeSection(l10n, theme),
         ],

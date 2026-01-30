@@ -19,7 +19,8 @@ class LivestockScreen extends StatefulWidget {
   State<LivestockScreen> createState() => _LivestockScreenState();
 }
 
-class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAliveClientMixin {
+class _LivestockScreenState extends State<LivestockScreen>
+    with AutomaticKeepAliveClientMixin {
   late final LibraryProvider provider;
 
   @override
@@ -29,65 +30,48 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
   void initState() {
     super.initState();
     provider = locator<LibraryProvider>();
-
     provider.addListener(_providerListener);
-
-    provider.mainProvider.searchBarController.addListener(_onSearchChanged);
   }
 
   @override
   void dispose() {
-    provider.mainProvider.searchBarController.removeListener(_onSearchChanged);
     provider.removeListener(_providerListener);
     super.dispose();
   }
 
-  void _onSearchChanged() {
-    provider.setSearchQuery(provider.mainProvider.searchBarController.text);
-  }
-
   void _providerListener() {
-    if (mounted) {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
+
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
-
-    _updateHintText(provider.selectedLivestockSection, l10n);
 
     return SingleChildScrollView(
       child: Column(
         children: [
           Text(l10n.libraryLivestockDescription, style: textTheme.titleLarge),
-
-          SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.sm),
 
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: LivestockSectionEnum.values.map((livestockSection) {
+            children: LivestockSectionEnum.values.map((section) {
               return Expanded(
                 child: GestureDetector(
                   onTap: () {
-                    provider.selectedLivestockSection = livestockSection;
+                    provider.selectedLivestockSection = section;
                     provider.resetFilters();
-
-                    _updateHintText(livestockSection, l10n);
-
                     setState(() {});
                   },
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          border: provider.selectedLivestockSection == livestockSection
+                          border: provider.selectedLivestockSection == section
                               ? Border.all(color: AppColors.primary, width: 3)
                               : null,
                           borderRadius: BorderRadius.circular(50),
@@ -98,7 +82,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                             radius: 35,
                             backgroundColor: AppColors.cardColor,
                             child: CachedImageWidget(
-                              path: provider.buildLivestockSectionIcon(livestockSection),
+                              path: provider.buildLivestockSectionIcon(section),
                               fit: BoxFit.cover,
                               svgScale: 0.85,
                             ),
@@ -109,7 +93,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                       SizedBox(
                         width: AppSpacing.xxl * 2,
                         child: Text(
-                          provider.buildLivestockSectionLabel(livestockSection, l10n),
+                          provider.buildLivestockSectionLabel(section, l10n),
                           textAlign: TextAlign.center,
                           style: textTheme.titleSmall,
                         ),
@@ -121,7 +105,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
             }).toList(),
           ),
 
-          SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.sm),
 
           IndexedStack(
             index: provider.selectedLivestockSection.value,
@@ -137,38 +121,16 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
     );
   }
 
-  void _updateHintText(LivestockSectionEnum section, AppLocalizations l10n) {
-    String hint = '';
-    switch (section) {
-      case LivestockSectionEnum.breed:
-        hint = l10n.libraryLivestockSearchLivestockBreedsHintText;
-        break;
-      case LivestockSectionEnum.pastures:
-        hint = l10n.libraryLivestockSearchLivestockPasturesHintText;
-        break;
-      case LivestockSectionEnum.parasites:
-        hint = l10n.libraryLivestockSearchLivestockParasitesHintText;
-        break;
-      case LivestockSectionEnum.diseases:
-        hint = l10n.libraryLivestockSearchLivestockDiseasesHintText;
-        break;
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (provider.mainProvider.searchBarHintText != hint) {
-        provider.mainProvider.setSearchBarHintText(hint);
-        provider.mainProvider.setShowSearchButton(true);
-      }
-    });
-  }
-
   Widget _buildLivestockBreedSection(AppLocalizations l10n, ThemeData theme) {
     return AnimatedBuilder(
       animation: provider,
       builder: (context, _) {
         if (provider.status == LibraryStateEnum.loadingInitialData ||
             provider.status == LibraryStateEnum.loading) {
-          return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
+          return const SizedBox(
+            height: 200,
+            child: Center(child: CircularProgressIndicator()),
+          );
         }
 
         final isProcessing = provider.status == LibraryStateEnum.processing;
@@ -192,8 +154,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                 );
               }).toList(),
             ),
-
-            SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.sm),
 
             OrderingWidget(
               initialOrder: provider.livestockOrder,
@@ -204,7 +165,6 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                 });
               },
             ),
-
             Stack(
               children: [
                 if (isEmpty && !isProcessing)
@@ -235,7 +195,8 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => LibraryLivestockScreen(livestockId: model.id),
+                              builder: (_) =>
+                                  LibraryLivestockScreen(livestockId: model.id),
                             ),
                           );
 
