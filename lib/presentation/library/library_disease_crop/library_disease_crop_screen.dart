@@ -9,7 +9,6 @@ import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
