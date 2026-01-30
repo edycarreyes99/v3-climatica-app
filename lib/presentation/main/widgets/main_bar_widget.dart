@@ -9,6 +9,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/alert/alert_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -66,7 +67,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
               ? _buildHomeTitle(theme, l10n, mainProvider.userName, _formattedDate(context))
               : mainProvider.showSearchBar
                   ? _buildSearchTitle(context, mainProvider)
-                  : Text(resolvedTitle),
+                  : Text(resolvedTitle,style: AppTextStyles.titleLarge(null),),
           actions: _buildActions(context, mainProvider, isHome),
         );
       },
@@ -101,7 +102,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
             l10n.welcomeWidgetText(userName),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleSmall,
+            style: AppTextStyles.titleLarge(null),
           ),
         ),
         const SizedBox(width: 12),
@@ -109,7 +110,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
           formattedDate,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleSmall,
+          style: AppTextStyles.titleLarge(null),
         ),
       ],
     );

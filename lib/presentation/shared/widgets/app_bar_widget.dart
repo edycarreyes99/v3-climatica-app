@@ -11,10 +11,9 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final Color? titleColor;
   final VoidCallback? onBackButtonPressed;
 
-  // ✅ NEW: controlar back siempre
+
   final bool showBackButton;
 
-  // Search
   final bool enableSearch;
   final String searchHintText;
   final ValueChanged<String>? onSearchChanged;
@@ -22,7 +21,6 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final TextEditingController? searchController;
   final FocusNode? searchFocusNode;
 
-  // Extra actions (cuando NO está buscando)
   final List<Widget>? actions;
 
   const AppBarWidget({
@@ -34,10 +32,8 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
     this.titleColor,
     this.onBackButtonPressed,
 
-    // ✅ NEW
     this.showBackButton = true,
 
-    // search
     this.enableSearch = false,
     this.searchHintText = '',
     this.onSearchChanged,

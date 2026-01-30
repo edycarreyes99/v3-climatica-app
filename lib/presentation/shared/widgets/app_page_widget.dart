@@ -79,7 +79,6 @@ class AppPageWidget extends StatelessWidget {
         ? SingleChildScrollView(padding: padding, child: child)
         : Padding(padding: padding, child: child);
 
-    // footer: si no pasas footerHeight, lo calcula automático
     final showFooter = footer != null;
     final bottomBar = showFooter
         ? SafeArea(
