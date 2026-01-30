@@ -92,8 +92,6 @@ class _ClimateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Material(
       color: Theme.of(context).cardColor,
       borderRadius: BorderRadius.circular(15),

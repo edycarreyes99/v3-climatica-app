@@ -47,8 +47,6 @@ class _TodayScreenState extends State<TodayScreen>
     super.build(context);
 
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final cards = _buildCards(l10n);
 

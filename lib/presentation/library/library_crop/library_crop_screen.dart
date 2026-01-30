@@ -247,7 +247,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
   }
 
   Widget _buildCurrentTabContent(AppLocalizations l10n, ThemeData theme) {
-    final textTheme = theme.textTheme;
 
     // -------------------- CROP TAB --------------------
     if (_tabController.index == LibraryCropInfoSectionEnum.crop.value) {
