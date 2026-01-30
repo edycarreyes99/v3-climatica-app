@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
-import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
-import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/crop_screen.dart';
@@ -19,23 +17,44 @@ class LibraryScreen extends StatefulWidget {
   LibraryScreenState createState() => LibraryScreenState();
 }
 
-class LibraryScreenState extends State<LibraryScreen> {
+class LibraryScreenState extends State<LibraryScreen> with SingleTickerProviderStateMixin {
   late final LibraryProvider provider;
+  late final TabController _tabController;
 
   @override
   void initState() {
     super.initState();
     provider = locator<LibraryProvider>();
     provider.addListener(_providerListener);
+    _tabController = TabController(length: 2, vsync: this);
+
+    _tabController.addListener(_onTabChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       provider.fetchInitialData();
     });
   }
 
+  void _onTabChanged() {
+    if (!_tabController.indexIsChanging) {
+      final l10n = AppLocalizations.of(context)!;
+      _updateSearchConfiguration(l10n);
+    }
+  }
+
+  void _updateSearchConfiguration(AppLocalizations l10n) {
+    if (_tabController.index == LibraryActivityTypeEnum.crop.value) {
+      provider.selectedLibraryActivityTypeEnum = LibraryActivityTypeEnum.crop;
+    } else if (_tabController.index == LibraryActivityTypeEnum.livestock.value) {
+      provider.selectedLibraryActivityTypeEnum = LibraryActivityTypeEnum.livestock;
+    }
+  }
+
   @override
   void dispose() {
     provider.removeListener(_providerListener);
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
     super.dispose();
   }
 
@@ -49,55 +68,51 @@ class LibraryScreenState extends State<LibraryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return AnimatedBuilder(
       animation: provider,
       builder: (_, _) {
         return Scaffold(
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
-              child: Column(
-                children: [
-                  SafeArea(
-                    child: TabGroupWidget<LibraryActivityTypeEnum>(
-                      showLabel: false,
-                      labelSpacing: 0,
-                      initialSelectedValue: provider.selectedLibraryActivityTypeEnum,
-                      children: LibraryActivityTypeEnum.values.map((libraryType) {
-                        return TabGroupButtonWidget<LibraryActivityTypeEnum>(
-                          label: provider.buildLibraryTypeLabel(libraryType, l10n),
-                          value: libraryType,
-                          icon: _buildLibraryTypeIcon(libraryType, theme),
-                          verticalPadding: 2,
-                        );
-                      }).toList(),
-                      onSelectionChange: (value) {
-                        provider.selectedLibraryActivityTypeEnum = value;
-                      },
-                    ),
+          body: Column(
+            children: [
+              TabBar(
+                controller: _tabController,
+                labelColor: colorScheme.primary,
+                unselectedLabelColor: colorScheme.onSurfaceVariant,
+                labelStyle: theme.textTheme.labelLarge,
+                unselectedLabelStyle: theme.textTheme.labelLarge,
+                tabs: [
+                  Tab(
+                    text: l10n.libraryCropTabLabel,
                   ),
-
-                  SizedBox(height: AppSpacing.md),
-
-                  Expanded(
-                    child: IndexedStack(
-                      index: provider.selectedLibraryActivityTypeEnum.value,
-                      children: [CropScreen(), LivestockScreen()],
-                    ),
+                  Tab(
+                    text: l10n.libraryLivestockTabLabel,
                   ),
-
-                  SizedBox(height: AppSpacing.xxs),
                 ],
               ),
-            ),
+
+              SizedBox(height: AppSpacing.sm),
+
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [CropScreen(), LivestockScreen()],
+                  ),
+                ),
+              ),
+
+              SizedBox(height: AppSpacing.xxs),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget? _buildLibraryTypeIcon(LibraryActivityTypeEnum libraryType, ThemeData theme) {
+  Widget _buildLibraryTypeIcon(LibraryActivityTypeEnum libraryType, ThemeData theme) {
     switch (libraryType) {
       case LibraryActivityTypeEnum.crop:
         return SvgPicture.asset(
