@@ -66,7 +66,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
               ? _buildHomeTitle(theme, l10n, mainProvider.userName, _formattedDate(context))
               : mainProvider.showSearchBar
               ? _buildSearchTitle(context, mainProvider)
-              : Text(resolvedTitle, style: AppTextStyles.titleLarge(null)),
+              : Text(resolvedTitle, style: AppTextStyles.titleLarge()),
           actions: _buildActions(context, mainProvider, isHome),
         );
       },
@@ -101,7 +101,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
             l10n.welcomeWidgetText(userName),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.titleLarge(null),
+            style: AppTextStyles.titleLarge(),
           ),
         ),
         const SizedBox(width: 12),
@@ -109,7 +109,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
           formattedDate,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.titleLarge(null),
+          style: AppTextStyles.titleLarge(),
         ),
       ],
     );
