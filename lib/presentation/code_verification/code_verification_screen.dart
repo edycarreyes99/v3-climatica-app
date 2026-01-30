@@ -213,7 +213,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                   maxLength: 1,
                   autofillHints: const [AutofillHints.oneTimeCode],
                   enableInteractiveSelection: true,
-                  style: AppTextStyles.displayMedium(AppColors.text),
+                  style: AppTextStyles.displayMedium(),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
                   ],

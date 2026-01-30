@@ -23,14 +23,14 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primary,
         iconTheme: const IconThemeData(color: AppColors.primary),
-        titleTextStyle: AppTextStyles.titleLarge(Colors.white),
+        titleTextStyle: AppTextStyles.titleLarge(color: Colors.white),
         elevation: 0,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          textStyle: AppTextStyles.titleLarge(Colors.white),
+          textStyle: AppTextStyles.titleLarge(color: Colors.white),
           padding: const EdgeInsets.symmetric(vertical: 14),
           disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.4),
           disabledForegroundColor: Colors.white.withValues(alpha: 0.8),
@@ -56,6 +56,4 @@ class AppTheme {
       ),
     );
   }
-
-  
 }

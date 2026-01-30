@@ -11,7 +11,6 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final Color? titleColor;
   final VoidCallback? onBackButtonPressed;
 
-
   final bool showBackButton;
 
   final bool enableSearch;
@@ -34,6 +33,7 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
 
     this.showBackButton = true,
 
+    // search
     this.enableSearch = false,
     this.searchHintText = '',
     this.onSearchChanged,
@@ -121,7 +121,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
             )
           : Text(
               widget.title,
-              style: AppTextStyles.titleLarge(widget.titleColor),
+              style: AppTextStyles.titleLarge(color: widget.titleColor),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

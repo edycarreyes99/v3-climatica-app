@@ -47,8 +47,8 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
         final l10n = AppLocalizations.of(context)!;
         final theme = Theme.of(context);
 
-        final isHome = mainProvider.bottomNavigationSelection ==
-            BottomNavigationEnum.home;
+        final isHome =
+            mainProvider.bottomNavigationSelection == BottomNavigationEnum.home;
 
         final resolvedTitle = (title != null && title!.trim().isNotEmpty)
             ? title!.trim()
@@ -64,10 +64,15 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
           leading: isHome ? _buildMenuButton(context) : null,
           centerTitle: !isHome,
           title: isHome
-              ? _buildHomeTitle(theme, l10n, mainProvider.userName, _formattedDate(context))
+              ? _buildHomeTitle(
+                  theme,
+                  l10n,
+                  mainProvider.userName,
+                  _formattedDate(context),
+                )
               : mainProvider.showSearchBar
-                  ? _buildSearchTitle(context, mainProvider)
-                  : Text(resolvedTitle,style: AppTextStyles.titleLarge(null),),
+              ? _buildSearchTitle(context, mainProvider)
+              : Text(resolvedTitle, style: AppTextStyles.titleLarge()),
           actions: _buildActions(context, mainProvider, isHome),
         );
       },
@@ -102,7 +107,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
             l10n.welcomeWidgetText(userName),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.titleLarge(null),
+            style: AppTextStyles.titleLarge(),
           ),
         ),
         const SizedBox(width: 12),
@@ -110,7 +115,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
           formattedDate,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.titleLarge(null),
+          style: AppTextStyles.titleLarge(),
         ),
       ],
     );
@@ -123,7 +128,7 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
         focusNode: mainProvider.searchFocusNode,
         hintText: mainProvider.searchBarHintText,
         controller: mainProvider.searchBarController,
-        onChanged: (_) {}, 
+        onChanged: (_) {},
         onClose: () {
           mainProvider.setShowSearchBar(false);
           FocusScope.of(context).unfocus();
@@ -137,7 +142,6 @@ class MainBarWidget extends StatelessWidget implements PreferredSizeWidget {
     MainProvider mainProvider,
     bool isHome,
   ) {
-
     if (mainProvider.showSearchBar) return const [];
 
     return [
