@@ -235,6 +235,8 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                         padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
                         child: _buildCurrentTabContent(l10n, theme),
                       ),
+
+                      const SizedBox(height: AppDimens.paddingBody),
                     ],
                   ),
                 ),
@@ -465,7 +467,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
         ],
       );
     }

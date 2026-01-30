@@ -225,7 +225,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                                       },
                                     ),
 
-                                  const SizedBox(height: AppSpacing.sm),
+                                  const SizedBox(height: AppSpacing.xxs),
 
                                   Text(
                                     provider.selectedLivestock?.name ?? '',
@@ -250,14 +250,20 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                                 ],
                               ),
                             ),
+
+                            const SizedBox(height: AppSpacing.xxs),
+
                             const Divider(),
+
+                            const SizedBox(height: AppSpacing.xxs),
+
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: AppDimens.paddingBody,
                               ),
                               child: _buildCurrentTabContent(l10n, theme),
                             ),
-                            const SizedBox(height: AppSpacing.xl),
+                            const SizedBox(height: AppDimens.paddingBody),
                           ],
                         ),
                       ),
