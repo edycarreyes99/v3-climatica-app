@@ -63,7 +63,7 @@ class LibraryCardWidget extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         DefaultTextStyle(
-                          style: AppTextStyles.bodySmall(),
+                          style: AppTextStyles.bodyMedium(),
                           child: description,
                         ),
                       ],

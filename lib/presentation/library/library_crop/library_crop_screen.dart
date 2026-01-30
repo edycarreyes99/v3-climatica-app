@@ -21,6 +21,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class LibraryCropScreen extends StatefulWidget {
   final int cropId;
@@ -129,7 +130,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
     final appBarTitle = provider.status == LibraryCropStateEnum.loading
@@ -199,23 +199,23 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
                                     provider.selectedCrop?.name ?? '',
-                                    style: textTheme.titleLarge,
+                                    style: AppTextStyles.bodyLargeBold(),
                                   ),
                                   Text(
                                     provider.selectedCrop?.scientificallyName ?? '',
-                                    style: textTheme.bodyLarge,
+                                    style: AppTextStyles.bodyMedium(),
                                   ),
                                   const SizedBox(height: AppSpacing.xs),
                                   RichText(
                                     text: TextSpan(
-                                      style: textTheme.titleLarge,
+                                      style: AppTextStyles.bodyMedium(),
                                       text: '${l10n.libraryCropInfoVarietiesLabel}: ',
                                       children: [
                                         TextSpan(
                                           text: provider.getCropVarietiesNames(
                                             provider.selectedCrop?.cropId,
                                           ),
-                                          style: textTheme.bodyLarge,
+                                          style: AppTextStyles.bodyMedium(),
                                         ),
                                       ],
                                     ),
@@ -254,7 +254,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.libraryCropInfoClimateLabel, style: textTheme.displayMedium),
+          Text(l10n.libraryCropInfoClimateLabel, style: AppTextStyles.bodyLargeBold()),
           const SizedBox(height: AppSpacing.xs),
 
           IntrinsicHeight(
@@ -277,14 +277,13 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                                 children: [
                                   Text(
                                     l10n.libraryCropInfoTemperatureLabel,
-                                    style: textTheme.titleLarge,
+                                    style: AppTextStyles.bodyMediumBold(),
                                   ),
                                   Text(
                                     'min ${provider.selectedCrop?.minTemp ?? 0} °C max ${provider.selectedCrop?.maxTemp ?? 0}°C',
-                                    style: textTheme.titleLarge?.copyWith(
+                                    style: AppTextStyles.bodyMedium(
                                       color: AppColors.muted,
-                                      overflow: TextOverflow.clip,
-                                    ),
+                                    ).copyWith(overflow: TextOverflow.clip),
                                   ),
                                 ],
                               ),
@@ -292,7 +291,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                           ],
                         ),
                       ),
+
                       const SizedBox(height: AppSpacing.sm),
+
                       OutlinedCardWidget(
                         padding: AppSpacing.md,
                         child: Row(
@@ -304,12 +305,12 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    l10n.libraryCropInfoTemperatureLabel,
-                                    style: textTheme.titleLarge,
+                                    l10n.libraryCropInfoClimateLabel,
+                                    style: AppTextStyles.bodyMediumBold(),
                                   ),
                                   Text(
                                     '${provider.selectedCrop?.minPrecipitation ?? 0} - ${provider.selectedCrop?.maxPrecipitation ?? 0}mm',
-                                    style: textTheme.titleLarge?.copyWith(color: AppColors.muted),
+                                    style: AppTextStyles.bodyMedium(color: AppColors.muted),
                                   ),
                                 ],
                               ),
@@ -320,7 +321,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                     ],
                   ),
                 ),
+
                 const SizedBox(width: AppSpacing.sm),
+
                 Expanded(
                   flex: 2,
                   child: OutlinedCardWidget(
@@ -329,15 +332,18 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                       children: [
                         Text(
                           l10n.libraryCropInfoRelativeHumidityLabel,
-                          style: textTheme.titleLarge,
+                          style: AppTextStyles.bodyMediumBold(),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: AppSpacing.sm),
+
                         SvgPicture.asset(AppSvg.humidity, height: 50),
+
                         const SizedBox(height: AppSpacing.sm),
+
                         Text(
                           '${provider.selectedCrop?.minRh ?? 0} - ${provider.selectedCrop?.maxRh ?? 0} %',
-                          style: textTheme.titleLarge?.copyWith(color: AppColors.muted),
+                          style: AppTextStyles.bodyMedium(color: AppColors.muted),
                         ),
                       ],
                     ),
@@ -348,7 +354,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
           ),
 
           const SizedBox(height: AppSpacing.sm),
-          Text(l10n.libraryCropInfoSoilLabel, style: textTheme.displayMedium),
+
+          Text(l10n.libraryCropInfoSoilLabel, style: AppTextStyles.bodyLargeBold()),
+
           const SizedBox(height: AppSpacing.xs),
 
           IntrinsicHeight(
@@ -364,18 +372,22 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                         child: Row(
                           children: [
                             SvgPicture.asset(AppSvg.slope),
+
                             const SizedBox(width: AppSpacing.sm),
+
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(l10n.libraryCropInfoSlopeLabel, style: textTheme.titleLarge),
+                                  Text(
+                                    l10n.libraryCropInfoSlopeLabel,
+                                    style: AppTextStyles.bodyMediumBold(),
+                                  ),
                                   Text(
                                     '${provider.selectedCrop?.minSlope ?? 0} - ${provider.selectedCrop?.maxSlope ?? 0} %',
-                                    style: textTheme.titleLarge?.copyWith(
+                                    style: AppTextStyles.bodyMedium(
                                       color: AppColors.muted,
-                                      overflow: TextOverflow.clip,
-                                    ),
+                                    ).copyWith(overflow: TextOverflow.clip),
                                   ),
                                 ],
                               ),
@@ -394,21 +406,22 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                               offset: const Offset(-10, 0),
                               child: SvgPicture.asset(AppSvg.elevation, width: 60),
                             ),
+
                             const SizedBox(width: AppSpacing.xxs),
+
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     l10n.libraryCropInfoElevationLabel,
-                                    style: textTheme.titleLarge,
+                                    style: AppTextStyles.bodyMediumBold(),
                                   ),
                                   Text(
                                     '${provider.selectedCrop?.minElevation ?? 0} - ${provider.selectedCrop?.maxElevation ?? 0} m.s.n.m.',
-                                    style: textTheme.titleLarge?.copyWith(
+                                    style: AppTextStyles.bodyMedium(
                                       color: AppColors.muted,
-                                      overflow: TextOverflow.clip,
-                                    ),
+                                    ).copyWith(overflow: TextOverflow.clip),
                                   ),
                                 ],
                               ),
@@ -431,15 +444,19 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                       children: [
                         Text(
                           l10n.libraryCropInfoDepthLabel,
-                          style: textTheme.titleLarge,
+                          style: AppTextStyles.bodyMediumBold(),
                           textAlign: TextAlign.center,
                         ),
+
                         const SizedBox(height: AppSpacing.sm),
+
                         SvgPicture.asset(AppSvg.soilDepth, height: 50),
+
                         const SizedBox(height: AppSpacing.sm),
+
                         Text(
                           '${l10n.libraryCropInfoAboveLabel} ${provider.selectedCrop?.minSoilDepth} cm',
-                          style: textTheme.titleLarge?.copyWith(color: AppColors.muted),
+                          style: AppTextStyles.bodyMedium(color: AppColors.muted),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -449,6 +466,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
         ],
       );
     }
@@ -531,7 +549,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
         children: [
           Text(
             l10n.libraryCropInfoGoodPracticesDescriptionText,
-            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+            style: AppTextStyles.bodyMedium(),
           ),
           const SizedBox(height: AppSpacing.sm),
 
@@ -584,6 +602,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
           final displayIndex = practice.position;
 
           return ListTile(
+            minVerticalPadding: 0,
             leading: SizedBox(
               width: 25,
               child: Text(
@@ -597,7 +616,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
             horizontalTitleGap: 10,
             contentPadding: const EdgeInsets.symmetric(vertical: 4),
             minTileHeight: 0,
-            title: Text(practice.description, style: textTheme.titleMedium),
+            title: Text(practice.description, style: AppTextStyles.bodyMedium().copyWith(height: 1.2)),
           );
         },
       ),

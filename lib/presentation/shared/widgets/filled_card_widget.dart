@@ -11,7 +11,7 @@ class FilledCardWidget extends StatefulWidget {
   const FilledCardWidget({
     super.key,
     required this.child,
-    this.borderRadius = AppSpacing.buttonGroupBorderRadius * 2,
+    this.borderRadius = AppSpacing.cardBorderRadius,
     this.fillColor = AppColors.cardColor,
     this.padding = AppSpacing.sm,
   });

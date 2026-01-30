@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dar
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class LibraryDiseaseCropScreen extends StatefulWidget {
   final int diseaseCropId;
@@ -102,7 +103,6 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
     final appBarTitle = provider.status == LibraryDiseaseCropStateEnum.loadingInitialData
@@ -125,8 +125,8 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                       controller: _tabController,
                       labelColor: colorScheme.primary,
                       unselectedLabelColor: colorScheme.onSurfaceVariant,
-                      labelStyle: theme.textTheme.labelLarge,
-                      unselectedLabelStyle: theme.textTheme.labelLarge,
+                      labelStyle: AppTextStyles.bodyMedium(),
+                      unselectedLabelStyle: AppTextStyles.bodyMedium(),
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,
                       tabs: [
@@ -154,7 +154,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                               children: [
                                 Text(
                                   '${provider.diseaseCropName} (${provider.selectedDiseaseCrop?.scientificallyName ?? ''})',
-                                  style: textTheme.titleLarge,
+                                  style: AppTextStyles.bodyLargeBold(),
                                 ),
 
                                 if (_tabController.index ==
@@ -162,7 +162,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                                   const SizedBox(height: AppSpacing.sm),
                                   HtmlWidget(
                                     provider.selectedDiseaseCrop?.description ?? '',
-                                    textStyle: textTheme.bodyMedium?.copyWith(height: 1),
+                                    textStyle: AppTextStyles.bodyMedium().copyWith(height: 1),
                                   ),
                                 ],
                               ],
@@ -175,7 +175,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
 
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
-                            child: _buildLibraryDiseaseCropSection(l10n, textTheme),
+                            child: _buildLibraryDiseaseCropSection(l10n),
                           ),
                         ],
                       ),
@@ -187,12 +187,12 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     );
   }
 
-  Widget _buildLibraryDiseaseCropSection(AppLocalizations l10n, TextTheme textTheme) {
+  Widget _buildLibraryDiseaseCropSection(AppLocalizations l10n) {
     if (_tabController.index == LibraryDiseaseCropSectionEnum.description.value) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.libraryDiseaseCropHostCropsLabel, style: textTheme.titleLarge),
+          Text(l10n.libraryDiseaseCropHostCropsLabel, style: AppTextStyles.bodyLargeBold()),
           const SizedBox(height: AppSpacing.sm),
           ListHorizontalWidget(
             padding: 0,
@@ -214,13 +214,13 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     if (_tabController.index == LibraryDiseaseCropSectionEnum.symptoms.value) {
       return HtmlWidget(
         provider.selectedDiseaseCrop?.symptom ?? '',
-        textStyle: textTheme.bodyMedium?.copyWith(height: 1.2),
+        textStyle: AppTextStyles.bodyMedium().copyWith(height: 1.2),
       );
     }
 
     return HtmlWidget(
       provider.selectedDiseaseCrop?.controlMeasure ?? '',
-      textStyle: textTheme.bodyMedium?.copyWith(height: 1.1),
+      textStyle: AppTextStyles.bodyMedium().copyWith(height: 1.1),
     );
   }
 }

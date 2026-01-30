@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
@@ -24,7 +25,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:collection/collection.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 import 'library_livestock_provider.dart';
 
@@ -143,7 +144,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
     final appBarTitle = provider.status == LibraryLivestockEnum.loadingInitialData
@@ -229,22 +229,20 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
 
                                   Text(
                                     provider.selectedLivestock?.name ?? '',
-                                    style: textTheme.titleLarge,
+                                    style: AppTextStyles.bodyLargeBold(),
                                     textAlign: TextAlign.start,
                                   ),
 
                                   RichText(
                                     text: TextSpan(
-                                      style: textTheme.titleLarge,
+                                      style: AppTextStyles.bodyMedium(),
                                       text: '${l10n.libraryLivestockPurposeLabel}: ',
                                       children: [
                                         TextSpan(
                                           text: provider.getPurposeName(
                                             provider.selectedLivestock?.purposeId,
                                           ),
-                                          style: textTheme.titleLarge?.copyWith(
-                                            color: AppColors.gray,
-                                          ),
+                                          style: AppTextStyles.bodyMedium(color: AppColors.muted),
                                         ),
                                       ],
                                     ),
@@ -303,7 +301,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                 child: Center(
                   child: Text(
                     l10n.itemsNotFound,
-                    style: theme.textTheme.titleLarge,
+                    style: AppTextStyles.bodyMedium(),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -323,7 +321,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                     title: parasite.name,
                     description: Text(
                       '${l10n.libraryLivestockParasiteParasiteClassificationLabel}: ${provider.getParasiteClassificationName(parasite.parasiteLivestockClassificationId)}',
-                      style: theme.textTheme.bodySmall,
+                      style: AppTextStyles.bodyMedium(),
                     ),
                     imageUrl: parasite.thumbnail ?? '',
                     onTap: () {
@@ -451,10 +449,10 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                     children: [
                       Text(
                         l10n.libraryLivestockDescriptionPerformanceLabel,
-                        style: textTheme.titleLarge,
+                        style: AppTextStyles.bodyMediumBold(),
                       ),
                       ...productivityGroups.entries.toList().reversed.map((entry) {
-                        return _buildProductivityGroup(entry, textTheme);
+                        return _buildProductivityGroup(entry);
                       }),
                     ],
                   ),
@@ -468,10 +466,10 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                     children: [
                       Text(
                         l10n.libraryLivestockDescriptionBirthWeightLabel,
-                        style: textTheme.titleLarge,
+                        style: AppTextStyles.bodyMediumBold(),
                       ),
                       ...birthWeights.map((entry) {
-                        return _buildBirthWeightGroup(entry, textTheme);
+                        return _buildBirthWeightGroup(entry);
                       }),
                     ],
                   ),
@@ -489,13 +487,16 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
               Row(
                 spacing: AppSpacing.xs,
                 children: [
-                  SvgPicture.asset(AppSvg.climate, width: 30, height: 30),
-                  Text(l10n.libraryLivestockDescriptionClimateLabel, style: textTheme.titleLarge),
+                  SvgPicture.asset(AppSvg.climate, width: 25, height: 27),
+                  Text(
+                    l10n.libraryLivestockDescriptionClimateLabel,
+                    style: AppTextStyles.bodyLargeBold(),
+                  ),
                 ],
               ),
               Text(
                 provider.selectedLivestock?.climateDescription ?? '',
-                style: textTheme.bodyLarge?.copyWith(color: AppColors.gray),
+                style: AppTextStyles.bodyMedium(),
               ),
             ],
           ),
@@ -518,7 +519,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
               children: [
                 Text(
                   '${l10n.libraryLivestockCharacteristicsTabLabel} ${lCT.name}',
-                  style: textTheme.titleLarge,
+                  style: AppTextStyles.bodyLargeBold(),
                 ),
                 ...provider.characteristics
                     .where(
@@ -529,8 +530,10 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                       return RichText(
                         text: TextSpan(
                           text: '$characteristicIndex. ',
-                          style: textTheme.titleMedium?.copyWith(color: AppColors.orange),
-                          children: [TextSpan(text: lC.description, style: textTheme.titleMedium)],
+                          style: AppTextStyles.bodyMedium(color: AppColors.orange),
+                          children: [
+                            TextSpan(text: lC.description, style: AppTextStyles.bodyMedium()),
+                          ],
                         ),
                       );
                     }),
@@ -571,7 +574,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                 children: [
                   Padding(
                     padding: EdgeInsets.only(left: AppSpacing.xs),
-                    child: Text(o.name, style: textTheme.titleLarge),
+                    child: Text(o.name, style: AppTextStyles.bodyLargeBold()),
                   ),
                   ListView.builder(
                     itemCount: provider.managements
@@ -600,7 +603,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                           child: Text(
                             '$managementIndex. ',
                             textAlign: TextAlign.end,
-                            style: textTheme.titleMedium?.copyWith(color: AppColors.orange),
+                            style: AppTextStyles.bodyMedium(color: AppColors.orange),
                           ),
                         ),
                         minLeadingWidth: 25,
@@ -608,7 +611,8 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                         horizontalTitleGap: 10,
                         contentPadding: EdgeInsets.zero,
                         minTileHeight: 0,
-                        title: Text(item.description, style: textTheme.titleMedium),
+                        title: Text(item.description, style: AppTextStyles.bodyMedium()),
+                        minVerticalPadding: 5,
                       );
                     },
                   ),
@@ -621,10 +625,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
     );
   }
 
-  Widget _buildProductivityGroup(
-    MapEntry<int, List<LivestockProductivityModel>> entry,
-    TextTheme textTheme,
-  ) {
+  Widget _buildProductivityGroup(MapEntry<int, List<LivestockProductivityModel>> entry) {
     final firstItem = entry.value.first;
     final isMilk = firstItem.purposeId == PurposeEnum.milk.value;
     final purposeName = provider.getPurposeName(firstItem.purposeId);
@@ -638,13 +639,13 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
           children: [
             SvgPicture.asset(
               isMilk ? AppSvg.milk : AppSvg.meat,
-              width: isMilk ? 30 : 20,
-              height: isMilk ? 30 : 20,
+              width: isMilk ? 30 : 25,
+              height: isMilk ? 30 : 25,
             ),
             Expanded(
               child: Text(
                 purposeName,
-                style: textTheme.titleMedium,
+                style: AppTextStyles.bodyMediumBold(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -653,14 +654,14 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
         ...entry.value.map(
           (p) => Text(
             '${provider.getGenderName(p.genderId)}: ${p.min.toInt()} - ${p.max.toInt()} ${provider.getMeasurementUnitAbbr(p.measurementUnitId)}',
-            style: textTheme.titleMedium?.copyWith(color: AppColors.gray),
+            style: AppTextStyles.bodyMedium(color: AppColors.muted),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildBirthWeightGroup(LivestockBirthWeightModel entry, TextTheme textTheme) {
+  Widget _buildBirthWeightGroup(LivestockBirthWeightModel entry) {
     final genderName = provider.getGenderName(entry.genderId);
 
     return Column(
@@ -672,8 +673,8 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
           children: [
             SvgPicture.asset(
               entry.genderId == LivestockGenderEnum.male.value ? AppSvg.male : AppSvg.female,
-              width: entry.genderId == LivestockGenderEnum.female.value ? 34 : 40,
-              height: entry.genderId == LivestockGenderEnum.female.value ? 35 : 40,
+              width: entry.genderId == LivestockGenderEnum.female.value ? 30 : 30,
+              height: entry.genderId == LivestockGenderEnum.female.value ? 30 : 30,
             ),
             Expanded(
               child: Column(
@@ -681,12 +682,12 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                 children: [
                   Text(
                     genderName,
-                    style: textTheme.titleMedium?.copyWith(color: AppColors.gray),
+                    style: AppTextStyles.bodyMediumBold(),
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     '${entry.min.toInt()} - ${entry.max.toInt()} kg',
-                    style: textTheme.titleMedium?.copyWith(color: AppColors.gray),
+                    style: AppTextStyles.bodyMediumBold(color: AppColors.gray),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
