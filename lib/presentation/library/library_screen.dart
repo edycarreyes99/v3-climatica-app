@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
