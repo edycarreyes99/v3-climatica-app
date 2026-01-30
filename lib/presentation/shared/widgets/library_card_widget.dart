@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class LibraryCardWidget extends StatelessWidget {
   final String title;
@@ -24,7 +25,6 @@ class LibraryCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
 
     return Card.filled(
       color: AppColors.cardColor,
@@ -51,23 +51,20 @@ class LibraryCardWidget extends StatelessWidget {
                     padding: const EdgeInsets.all(8),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(right: 24.0),
                           child: Text(
                             title,
-                            style: textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
+                            style: AppTextStyles.bodyMediumBold(),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         DefaultTextStyle(
-                          style: textTheme.bodySmall?.copyWith(fontSize: 11) ?? const TextStyle(),
+                          style: AppTextStyles.bodySmall(),
                           child: description,
                         ),
                       ],
@@ -77,7 +74,7 @@ class LibraryCardWidget extends StatelessWidget {
               ],
             ),
             Positioned(
-              bottom: 38,
+              bottom: 52,
               right: 4,
               child: Material(
                 color: Colors.transparent,

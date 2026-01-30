@@ -16,6 +16,7 @@ import 'package:v3_climatica_app/presentation/shared/models/library_card_model.d
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class CropScreen extends StatefulWidget {
   const CropScreen({super.key});
@@ -52,9 +53,6 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
@@ -85,7 +83,7 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.libraryCropMyCropsTitle, style: textTheme.titleLarge),
+              Text(l10n.libraryCropMyCropsTitle, style: AppTextStyles.bodyMedium()),
               const SizedBox(height: AppSpacing.sm),
 
               ListHorizontalWidget(
@@ -98,10 +96,10 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
                 },
               ),
 
-              Text(l10n.libraryCropMyCropsDescription, style: textTheme.titleMedium),
+              Text(l10n.libraryCropMyCropsDescription, style: AppTextStyles.bodyMedium()),
 
               const SizedBox(height: AppSpacing.sm),
-              Text(l10n.libraryCropFavoritesTitle, style: textTheme.displayMedium),
+              Text(l10n.libraryCropFavoritesTitle, style: AppTextStyles.bodyLargeBold()),
 
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -119,7 +117,6 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
                           );
                         }).toList(),
                         onSelectionChange: (value) {
-                          // ✅ Aquí solo cambiamos estado del provider
                           libraryProvider.selectedCropSection = value;
                           libraryProvider.resetFilters();
                         },
@@ -152,7 +149,7 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
                         child: Center(
                           child: Text(
                             l10n.itemsNotFound,
-                            style: textTheme.titleLarge,
+                            style: AppTextStyles.bodyMedium(),
                             textAlign: TextAlign.center,
                           ),
                         ),

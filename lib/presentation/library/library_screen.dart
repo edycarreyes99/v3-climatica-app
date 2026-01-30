@@ -9,6 +9,7 @@ import 'package:v3_climatica_app/presentation/library/livestock_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -145,8 +146,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 controller: _tabController,
                 labelColor: colorScheme.primary,
                 unselectedLabelColor: colorScheme.onSurfaceVariant,
-                labelStyle: theme.textTheme.labelLarge,
-                unselectedLabelStyle: theme.textTheme.labelLarge,
+                labelStyle: AppTextStyles.bodyMedium(),
+                unselectedLabelStyle: AppTextStyles.bodyMedium(),
                 tabs: [
                   Tab(text: l10n.libraryCropTabLabel),
                   Tab(text: l10n.libraryLivestockTabLabel),

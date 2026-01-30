@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class TabGroupButtonWidget<T> extends StatelessWidget {
   final ValueChanged<T>? onSelect;
@@ -46,11 +47,7 @@ class TabGroupButtonWidget<T> extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
             ],
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: theme.primaryColor, fontWeight: FontWeight.w600),
-            ),
+            Text(label, style: AppTextStyles.bodyMedium()),
           ],
         ),
       ),
