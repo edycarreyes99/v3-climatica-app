@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class GroupedSelectorWidget<T> extends StatefulWidget {
   /// Full list of items
@@ -154,10 +155,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                     padding: const EdgeInsets.only(left: 18, top: 6, bottom: 6),
                     child: Text(
                       entry.key,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTextStyles.bodyLargeBold()
                     ),
                   ),
 
@@ -262,7 +260,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, height: 1.1),
+                            style: AppTextStyles.bodyMedium(),
                           ),
                         ),
                       ),

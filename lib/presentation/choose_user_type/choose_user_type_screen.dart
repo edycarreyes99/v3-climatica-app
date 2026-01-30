@@ -12,6 +12,7 @@ import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ChooseUserTypeScreen extends StatefulWidget {
   const ChooseUserTypeScreen({super.key});
@@ -113,18 +114,14 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               Text(
                 l10n.chooseUserTypeKeepSafeCrops,
                 textAlign: TextAlign.center,
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.bodyLargeBold()
               ),
 
               const SizedBox(height: AppSpacing.sm),
 
               Text(
                 l10n.chooseUserTypeChooseIdentificationUserType,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.bodyLargeBold()
               ),
 
               const SizedBox(height: AppSpacing.sm),
@@ -186,17 +183,12 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                               children: [
                                 Text(
                                   userType.name,
-                                  style: textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: AppTextStyles.bodyLargeBold()
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   userType.description,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.grey[600],
-                                  ),
+                                  style: AppTextStyles.bodyMedium()
                                 ),
                               ],
                             ),
@@ -214,10 +206,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
               Text(
                 l10n.chooseUserTypeIfYouHaveAnyProblem,
                 textAlign: TextAlign.center,
-                style: textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.muted,
-                ),
+                style: AppTextStyles.bodyMedium()
               ),
 
               const SizedBox(height: AppSpacing.xxl),

@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:v3_climatica_app/core/utils/webview_util.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class PrivacyPolicyWidget extends StatelessWidget {
   const PrivacyPolicyWidget({super.key});
@@ -17,19 +18,14 @@ class PrivacyPolicyWidget extends StatelessWidget {
     return RichText(
       textAlign: TextAlign.center,
       text: TextSpan(
-        style: textTheme.bodySmall?.copyWith(
-          fontWeight: FontWeight.normal,
-          color: AppColors.muted,
-        ),
+        style: AppTextStyles.bodyMedium(),
         children: [
           TextSpan(text: l10n.codeVerificationTermsPart1),
           TextSpan(
             text: l10n.codeVerificationTermsPart2,
-            style: const TextStyle(
-              color: Colors.orange,
-              decorationColor: Colors.orange,
-              decoration: TextDecoration.underline,
-            ),
+            style: AppTextStyles.bodyMedium(
+              color: AppColors.orange,
+            ).copyWith(decoration: TextDecoration.underline),
             recognizer: TapGestureRecognizer()
               ..onTap = () {
                 Navigator.of(context).push(

@@ -3,7 +3,6 @@ import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
-import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -16,6 +15,7 @@ import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class InterestScreen extends StatefulWidget {
   const InterestScreen({super.key});
@@ -26,14 +26,19 @@ class InterestScreen extends StatefulWidget {
 
 class _InterestScreenState extends State<InterestScreen> {
   int currentIndex = 0;
-  bool showSearch = false;
+
+  // 🔎 query controlado por el buscador del AppPageWidget
   String query = "";
+
+  // Importante: controller/focus para que AppPageWidget maneje buscador
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
 
   List<CropModel> selectedCrops = [];
   List<LivestockModel> selectedBreeds = [];
   List<PastureModel> selectedPastures = [];
 
-  late InterestProvider provider;
+  late final InterestProvider provider;
 
   @override
   void initState() {
@@ -43,14 +48,21 @@ class _InterestScreenState extends State<InterestScreen> {
     provider.loadData();
   }
 
+  @override
+  void dispose() {
+    provider.removeListener(_providerListener);
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
   void _providerListener() async {
     if (!mounted) return;
 
     final notif = locator<NotificationService>();
     final l10n = notif.l10n;
-    final status = provider.status;
 
-    switch (status) {
+    switch (provider.status) {
       case InterestStatus.loading:
         notif.showLoading();
         break;
@@ -85,12 +97,6 @@ class _InterestScreenState extends State<InterestScreen> {
     }
   }
 
-  @override
-  void dispose() {
-    provider.removeListener(_providerListener);
-    super.dispose();
-  }
-
   Future<void> _onContinuePressed() async {
     final crops = provider.selectedCrops;
     final livestock = provider.selectedBreeds;
@@ -120,59 +126,49 @@ class _InterestScreenState extends State<InterestScreen> {
     });
   }
 
-  @override
+  String _hintText(AppLocalizations l10n) {
+    if (currentIndex == 0) return l10n.interestScreenSearchCrops;
+    if (currentIndex == 1) return l10n.interestScreenSearchBreeds;
+    return l10n.interestScreenSearchPastures;
+  }
+
+  void _onTabSelected(int index, AppLocalizations l10n) {
+    if (currentIndex == index) return;
+
+    setState(() {
+      currentIndex = index;
+      query = '';
+    });
+
+    // Limpia el texto del buscador al cambiar de tab
+    _searchController.clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
-    String hintText() {
-      if (currentIndex == 0) return l10n.interestScreenSearchCrops;
-      if (currentIndex == 1) return l10n.interestScreenSearchBreeds;
-      return l10n.interestScreenSearchPastures;
-    }
 
     return AnimatedBuilder(
       animation: provider,
       builder: (_, __) {
         return AppPageWidget(
           scroll: false,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-
-          customAppBar: AppBar(
-            backgroundColor: theme.scaffoldBackgroundColor,
-            elevation: 0,
-            automaticallyImplyLeading: !showSearch,
-            leading: showSearch ? const SizedBox.shrink() : null,
-            leadingWidth: showSearch ? 0 : null,
-            title: showSearch
-                ? SizedBox(
-                    width: double.infinity,
-                    child: SearchBarFloatingWidget(
-                      hintText: hintText(),
-                      onChanged: (value) => setState(() => query = value),
-                      onClose: () => setState(() {
-                        showSearch = false;
-                        query = '';
-                      }),
-                    ),
-                  )
-                : Text(
-                    l10n.interestScreenTitle,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-            actions: showSearch
-                ? const []
-                : [
-                    IconButton(
-                      icon: const Icon(Icons.search, size: 26),
-                      onPressed: () => setState(() => showSearch = true),
-                    ),
-                  ],
-          ),
-          footerHeight: AppDimens.footerHeight, 
+          padding: AppDimens.paddingPage,
+          showBackButton: false,
+          appBarTitle: l10n.interestScreenTitle,
+          enableSearch: true,
+          searchHintText: _hintText(l10n),
+          searchController: _searchController,
+          searchFocusNode: _searchFocusNode,
+          onSearchChanged: (value) {
+            setState(() => query = value);
+          },
+          onSearchClosed: () {
+            setState(() => query = '');
+            _searchController.clear();
+            FocusScope.of(context).unfocus();
+          },
+          footerHeight: AppDimens.footerHeight,
           footerPadding: AppDimens.footerPadding,
           footer: SizedBox(
             width: double.infinity,
@@ -203,17 +199,13 @@ class _InterestScreenState extends State<InterestScreen> {
     );
   }
 
-  Widget _tabButton(String title, int index, int count) {
+  Widget _tabButton(String title, int index, int count, AppLocalizations l10n) {
     final bool active = currentIndex == index;
     final theme = Theme.of(context);
 
     return Expanded(
       child: GestureDetector(
-        onTap: () {
-          setState(() {
-            currentIndex = index;
-          });
-        },
+        onTap: () => _onTabSelected(index, l10n),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
@@ -225,7 +217,7 @@ class _InterestScreenState extends State<InterestScreen> {
           alignment: Alignment.center,
           child: Text(
             count > 0 ? "$title ($count)" : title,
-            style: TextStyle(
+            style: AppTextStyles.bodyLargeBold().copyWith(
               color: active
                   ? theme.colorScheme.onPrimary
                   : theme.colorScheme.onSurface.withValues(alpha: 0.7),
@@ -240,11 +232,21 @@ class _InterestScreenState extends State<InterestScreen> {
   Widget _tabs(AppLocalizations l10n) {
     return Row(
       children: [
-        _tabButton(l10n.interestScreenCrops, 0, selectedCrops.length),
+        _tabButton(l10n.interestScreenCrops, 0, selectedCrops.length, l10n),
         const SizedBox(width: AppSpacing.sm),
-        _tabButton(l10n.interestScreenCattleBreed, 1, selectedBreeds.length),
+        _tabButton(
+          l10n.interestScreenCattleBreed,
+          1,
+          selectedBreeds.length,
+          l10n,
+        ),
         const SizedBox(width: AppSpacing.sm),
-        _tabButton(l10n.interestScreenPasture, 2, selectedPastures.length),
+        _tabButton(
+          l10n.interestScreenPasture,
+          2,
+          selectedPastures.length,
+          l10n,
+        ),
       ],
     );
   }
@@ -254,14 +256,11 @@ class _InterestScreenState extends State<InterestScreen> {
       case 0:
         return _buildTab<CropModel>(
           key: const ValueKey("crops"),
-          hint: l10n.interestScreenSearchCrops,
           query: query,
-          onQueryChanged: (v) => setState(() => query = v),
           list: provider.crops,
           selected: selectedCrops,
           onChanged: (v) async {
             setState(() => selectedCrops = v);
-
             final success = await provider.updateSelectedCrops(v);
             if (!success && mounted) {
               locator<NotificationService>().showSystemError(
@@ -275,14 +274,11 @@ class _InterestScreenState extends State<InterestScreen> {
       case 1:
         return _buildTab<LivestockModel>(
           key: const ValueKey("breeds"),
-          hint: l10n.interestScreenSearchBreeds,
           query: query,
-          onQueryChanged: (v) => setState(() => query = v),
           list: provider.livestock,
           selected: selectedBreeds,
           onChanged: (v) async {
             setState(() => selectedBreeds = v);
-
             final success = await provider.updateSelectedLivestock(v);
             if (!success && mounted) {
               locator<NotificationService>().showSystemError(
@@ -296,14 +292,11 @@ class _InterestScreenState extends State<InterestScreen> {
       default:
         return _buildTab<PastureModel>(
           key: const ValueKey("pastures"),
-          hint: l10n.interestScreenSearchPastures,
           query: query,
-          onQueryChanged: (v) => setState(() => query = v),
           list: provider.pastures,
           selected: selectedPastures,
           onChanged: (v) async {
             setState(() => selectedPastures = v);
-
             final success = await provider.updateSelectedPastures(v);
             if (!success && mounted) {
               locator<NotificationService>().showSystemError(
@@ -318,12 +311,10 @@ class _InterestScreenState extends State<InterestScreen> {
 
   Widget _buildTab<T>({
     required Key key,
-    required String hint,
     required String query,
     required List<T> list,
     required List<T> selected,
     required Function(List<T>) onChanged,
-    required Function(String) onQueryChanged,
     required String emptyMessage,
   }) {
     final theme = Theme.of(context);
@@ -359,10 +350,10 @@ class _InterestScreenState extends State<InterestScreen> {
                     ? i.iconUrl
                     : (i as PastureModel).iconUrl;
 
-                final isSvg = url!.toLowerCase().endsWith(".svg");
+                final isSvg = (url ?? '').toLowerCase().endsWith(".svg");
 
                 return CachedImageWidget(
-                  path: url,
+                  path: url ?? '',
                   width: isSvg ? 32 : 50,
                   height: isSvg ? 32 : 50,
                   fit: isSvg ? BoxFit.contain : BoxFit.cover,

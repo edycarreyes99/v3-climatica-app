@@ -14,6 +14,7 @@ import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dar
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -162,9 +163,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       onPressed: () => onboardingProvider.skipOnboarding(),
                       child: Text(
                         l10n.onboardingOmit,
-                        style: textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTextStyles.bodyLargeBold()
                       ),
                     ),
                   ),
@@ -200,9 +199,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Text(
                                 item['title']!,
                                 textAlign: TextAlign.center,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: AppTextStyles.bodyLargeBold(),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -210,6 +207,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Text(
                                 item['description']!,
                                 textAlign: TextAlign.center,
+                                style: AppTextStyles.bodyMedium(),
                               ),
                             ],
                           ),

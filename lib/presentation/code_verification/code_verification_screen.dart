@@ -184,9 +184,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
 
           Text(
             l10n.codeVerificationTitle,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.bodyLargeBold(),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -194,7 +192,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
           Text(
             l10n.codeVerificationSubtitle,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+            style: AppTextStyles.bodyMedium(color: AppColors.muted),
           ),
           const SizedBox(height: AppSpacing.lg),
 
@@ -254,8 +252,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                   children: [
                     Text(
                       l10n.codeVerificationNoCode,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                      ),
+                      style: AppTextStyles.bodyMedium()
                     ),
                     GestureDetector(
                       onTap: canResend
@@ -270,11 +267,10 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
                         canResend
                             ? l10n.codeVerificationResend
                             : mmss(secondsLeft),
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: AppTextStyles.bodySmallBold().copyWith(
                           color: canResend
                               ? AppColors.primary
-                              : AppColors.muted.withValues(alpha: 0.6),
-                          fontWeight: FontWeight.bold,
+                              : AppColors.muted,
                         ),
                       ),
                     ),
@@ -289,11 +285,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
               padding: const EdgeInsets.only(top: AppSpacing.xxs),
               child: Text(
                 _errorText!,
-                style: const TextStyle(
-                  color: Colors.red,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.bodySmall()
               ),
             ),
 
@@ -324,10 +316,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
             onTap: () => Navigator.pop(context),
             child: Text(
               l10n.btnCancel,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: AppColors.error,
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTextStyles.bodyMedium(color: AppColors.error)
             ),
           ),
 
