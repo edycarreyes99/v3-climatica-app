@@ -47,7 +47,8 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
         final l10n = AppLocalizations.of(context)!;
         final theme = Theme.of(context);
 
-        final isHome = mainProvider.bottomNavigationSelection == BottomNavigationEnum.home;
+        final isHome =
+            mainProvider.bottomNavigationSelection == BottomNavigationEnum.home;
 
         final resolvedTitle = (title != null && title!.trim().isNotEmpty)
             ? title!.trim()
@@ -63,7 +64,12 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
           leading: isHome ? _buildMenuButton(context) : null,
           centerTitle: !isHome,
           title: isHome
-              ? _buildHomeTitle(theme, l10n, mainProvider.userName, _formattedDate(context))
+              ? _buildHomeTitle(
+                  theme,
+                  l10n,
+                  mainProvider.userName,
+                  _formattedDate(context),
+                )
               : mainProvider.showSearchBar
               ? _buildSearchTitle(context, mainProvider)
               : Text(resolvedTitle, style: AppTextStyles.titleLarge()),
@@ -131,7 +137,11 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  List<Widget> _buildActions(BuildContext context, MainProvider mainProvider, bool isHome) {
+  List<Widget> _buildActions(
+    BuildContext context,
+    MainProvider mainProvider,
+    bool isHome,
+  ) {
     if (mainProvider.showSearchBar) return const [];
 
     return [
@@ -144,8 +154,10 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
       IconButton(
         padding: isHome ? const EdgeInsets.only(right: 8.0) : EdgeInsets.zero,
         icon: SvgPicture.asset(AppIcons.alert, height: 24, width: 24),
-        onPressed: () =>
-            Navigator.push(context, MaterialPageRoute(builder: (_) => const AlertScreen())),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const AlertScreen()),
+        ),
       ),
     ];
   }
