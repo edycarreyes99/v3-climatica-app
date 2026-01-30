@@ -55,8 +55,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       provider.cropId = widget.cropId;
       await provider.fetchInitialData();
       if (!mounted) return;
-
-      // ✅ set initial search config after load (optional)
       final l10n = AppLocalizations.of(context)!;
       _updateSearchConfiguration(l10n);
     });
@@ -90,13 +88,10 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
 
     final l10n = AppLocalizations.of(context)!;
 
-    // ✅ configura buscador para el tab actual
     _updateSearchConfiguration(l10n);
 
-    // ✅ limpia query al cambiar tab (evita filtros cruzados)
     libraryProvider.setSearchQuery('');
 
-    // ✅ solo reinicia stage al entrar a good practices
     if (_tabController.index ==
         LibraryCropInfoSectionEnum.goodPractices.value) {
       provider.selectedGoodPracticeStage = StageEnum.preSowing.value;
@@ -125,7 +120,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       return;
     }
 
-    // other tabs: disable search
     libraryProvider.mainProvider.setShowSearchButton(false);
     libraryProvider.setSearchQuery('');
   }
@@ -143,10 +137,8 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
 
     return AppPageWidget(
       padding: EdgeInsets.zero,
-      scroll: false, // ✅ importante: el contenido usa ListView interno
+      scroll: false,
       appBarTitle: appBarTitle,
-
-      // ✅ buscador integrado al AppBarWidget
       enableSearch: libraryProvider.mainProvider.showSearchButton,
       searchHintText: libraryProvider.mainProvider.searchBarHintText,
       onSearchChanged: (value) {
