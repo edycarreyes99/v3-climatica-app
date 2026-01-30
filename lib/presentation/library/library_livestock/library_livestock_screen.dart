@@ -16,7 +16,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_parasite/library_livestock_parasite_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
-import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
+import 'package:v3_climatica_app/presentation/main/widgets/main_bar_widget.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';

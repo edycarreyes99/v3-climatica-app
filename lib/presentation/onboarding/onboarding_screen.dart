@@ -116,7 +116,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         if (onboardingProvider.isLoading &&
             onboardingProvider.onboardingData.isEmpty) {
           return AppPageWidget(
-            center: true,
             scroll: true,
             padding: EdgeInsets.zero,
             child: CircularProgressIndicator(color: colorScheme.primary),

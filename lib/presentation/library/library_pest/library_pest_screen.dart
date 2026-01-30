@@ -8,7 +8,6 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
-import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -25,7 +24,8 @@ class LibraryPestScreen extends StatefulWidget {
   State<LibraryPestScreen> createState() => _LibraryPestScreenState();
 }
 
-class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTickerProviderStateMixin {
+class _LibraryPestScreenState extends State<LibraryPestScreen>
+    with SingleTickerProviderStateMixin {
   late final LibraryPestProvider provider;
   late final LibraryProvider libraryProvider;
   late final TabController _tabController;
@@ -46,7 +46,8 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
         libraryProvider.mainProvider.setShowSearchButton(false);
-        libraryProvider.mainProvider.bottomNavigationSelection = BottomNavigationEnum.library;
+        libraryProvider.mainProvider.bottomNavigationSelection =
+            BottomNavigationEnum.library;
         await provider.fetchInitialData();
         if (mounted) setState(() {});
       }
@@ -70,10 +71,13 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
   void _updateSearchConfiguration(AppLocalizations l10n) {
     if (_tabController.index == LibraryPestSectionEnum.description.value) {
       provider.selectedPestSection = LibraryPestSectionEnum.description.value;
-    } else if (_tabController.index == LibraryPestSectionEnum.damageType.value) {
+    } else if (_tabController.index ==
+        LibraryPestSectionEnum.damageType.value) {
       provider.selectedPestSection = LibraryPestSectionEnum.damageType.value;
-    } else if (_tabController.index == LibraryPestSectionEnum.controlMeasurements.value) {
-      provider.selectedPestSection = LibraryPestSectionEnum.controlMeasurements.value;
+    } else if (_tabController.index ==
+        LibraryPestSectionEnum.controlMeasurements.value) {
+      provider.selectedPestSection =
+          LibraryPestSectionEnum.controlMeasurements.value;
     }
   }
 
@@ -102,7 +106,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
       builder: (context, _) {
         return AppPageWidget(
           padding: EdgeInsets.zero,
-          customAppBar: AppBarWidget(title: provider.pestName, showBackButton: true),
+          appBarTitle: provider.pestName,
           child: provider.status == LibraryPestStateEnum.loadingInitialData
               ? const Center(child: CircularProgressIndicator())
               : Column(
@@ -118,19 +122,27 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
                       tabs: [
                         Tab(text: l10n.libraryPestDescriptionSectionTabLabel),
                         Tab(text: l10n.libraryPestDamageTypeLabel),
-                        Tab(text: l10n.libraryPestControlMeasurementSectionTabLabel),
+                        Tab(
+                          text:
+                              l10n.libraryPestControlMeasurementSectionTabLabel,
+                        ),
                       ],
                     ),
 
                     Expanded(
                       child: ListView(
                         children: [
-                          LibraryImageWidget(items: provider.buildPestImages(), actionText: ''),
+                          LibraryImageWidget(
+                            items: provider.buildPestImages(),
+                            actionText: '',
+                          ),
 
                           SizedBox(height: AppSpacing.sm),
 
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppDimens.paddingBody,
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -139,11 +151,15 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
                                   style: textTheme.titleLarge,
                                 ),
                                 if (provider.selectedPestSection ==
-                                    LibraryPestSectionEnum.description.value) ...[
+                                    LibraryPestSectionEnum
+                                        .description
+                                        .value) ...[
                                   SizedBox(height: AppSpacing.sm),
                                   HtmlWidget(
                                     provider.selectedPest?.description ?? '',
-                                    textStyle: textTheme.bodyMedium?.copyWith(height: 1),
+                                    textStyle: textTheme.bodyMedium?.copyWith(
+                                      height: 1,
+                                    ),
                                   ),
                                 ],
                               ],
@@ -157,7 +173,9 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
                           SizedBox(height: AppSpacing.sm),
 
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppDimens.paddingBody,
+                            ),
                             child: _buildLibraryPestSection(l10n, textTheme),
                           ),
                         ],
@@ -175,7 +193,10 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.libraryDiseaseCropHostCropsLabel, style: textTheme.titleLarge),
+          Text(
+            l10n.libraryDiseaseCropHostCropsLabel,
+            style: textTheme.titleLarge,
+          ),
           SizedBox(height: AppSpacing.sm),
           ListHorizontalWidget(
             padding: 0,
@@ -185,14 +206,17 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
                 Navigator.of(context).pop();
               } else {
                 Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!)),
+                  MaterialPageRoute(
+                    builder: (_) => LibraryCropScreen(cropId: item.id!),
+                  ),
                 );
               }
             },
           ),
         ],
       );
-    } else if (_tabController.index == LibraryPestSectionEnum.damageType.value) {
+    } else if (_tabController.index ==
+        LibraryPestSectionEnum.damageType.value) {
       return HtmlWidget(
         provider.selectedPest?.damageCause ?? '',
         textStyle: textTheme.bodyMedium?.copyWith(height: 1.2),

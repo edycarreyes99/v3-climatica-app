@@ -168,7 +168,6 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
     final provider = locator<CodeVerificationProvider>();
 
     return AppPageWidget(
-      center: true,
       scroll: true,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

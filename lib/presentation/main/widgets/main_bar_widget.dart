@@ -10,20 +10,19 @@ import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/alert/alert_screen.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 
-class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
+class MainBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final String? title;
-  final bool showBackButton;
 
-  const AppBarWidget({super.key, this.title, this.showBackButton = false});
+  const MainBarWidget({super.key, this.title});
 
   @override
-  State<AppBarWidget> createState() => _AppBarWidgetState();
+  State<MainBarWidget> createState() => _AppBarWidgetState();
 
   @override
   Size get preferredSize => const Size.fromHeight(60);
 }
 
-class _AppBarWidgetState extends State<AppBarWidget> {
+class _AppBarWidgetState extends State<MainBarWidget> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -56,7 +55,8 @@ class _AppBarWidgetState extends State<AppBarWidget> {
     return AnimatedBuilder(
       animation: mainProvider,
       builder: (context, _) {
-        final isHomeScreen = mainProvider.bottomNavigationSelection == BottomNavigationEnum.home;
+        final isHomeScreen =
+            mainProvider.bottomNavigationSelection == BottomNavigationEnum.home;
 
         return AppBar(
           backgroundColor: Colors.white,
@@ -65,25 +65,20 @@ class _AppBarWidgetState extends State<AppBarWidget> {
           centerTitle: !isHomeScreen,
           toolbarHeight: 60,
           automaticallyImplyLeading: false,
-
-          leadingWidth: isHomeScreen ? 52 : (widget.showBackButton ? 56 : 0),
           leading: isHomeScreen
               ? Builder(
                   builder: (context) => Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: IconButton(
                       icon: const Icon(Icons.menu),
-                      tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).openAppDrawerTooltip,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => Scaffold.of(context).openDrawer(),
                     ),
                   ),
-                )
-              : widget.showBackButton && !mainProvider.showSearchBar
-              ? IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.adaptive.arrow_back),
                 )
               : null,
 
@@ -110,7 +105,9 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                 )
               : mainProvider.showSearchBar
               ? Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimens.paddingBody,
+                  ),
                   child: SearchBarFloatingWidget(
                     focusNode: mainProvider.searchFocusNode,
                     hintText: mainProvider.searchBarHintText,
@@ -133,8 +130,14 @@ class _AppBarWidgetState extends State<AppBarWidget> {
                       icon: const Icon(Icons.search),
                     ),
                   IconButton(
-                    padding: isHomeScreen ? const EdgeInsets.only(right: 8.0) : EdgeInsets.zero,
-                    icon: SvgPicture.asset(AppIcons.alert, height: 24, width: 24),
+                    padding: isHomeScreen
+                        ? const EdgeInsets.only(right: 8.0)
+                        : EdgeInsets.zero,
+                    icon: SvgPicture.asset(
+                      AppIcons.alert,
+                      height: 24,
+                      width: 24,
+                    ),
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const AlertScreen()),

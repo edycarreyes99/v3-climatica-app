@@ -109,14 +109,12 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
     if (provider.status == PhoneRegistrationStatus.loadingCountry &&
         provider.countries.isEmpty) {
       return const AppPageWidget(
-        center: true,
         scroll: false,
         child: CircularProgressIndicator(),
       );
     }
 
     return AppPageWidget(
-      center: true,
       scroll: true,
       child: Form(
         key: provider.formKey,

@@ -120,75 +120,77 @@ class _InterestScreenState extends State<InterestScreen> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+
+    String hintText() {
+      if (currentIndex == 0) return l10n.interestScreenSearchCrops;
+      if (currentIndex == 1) return l10n.interestScreenSearchBreeds;
+      return l10n.interestScreenSearchPastures;
+    }
 
     return AnimatedBuilder(
       animation: provider,
       builder: (_, __) {
         return AppPageWidget(
           scroll: false,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+
+          // ✅ AppBar con buscador (usando TU plugin)
+          customAppBar: AppBar(
+            backgroundColor: theme.scaffoldBackgroundColor,
+            elevation: 0,
+            automaticallyImplyLeading: !showSearch,
+            leading: showSearch ? const SizedBox.shrink() : null,
+            leadingWidth: showSearch ? 0 : null,
+            title: showSearch
+                ? SizedBox(
+                    width: double.infinity,
+                    child: SearchBarFloatingWidget(
+                      hintText: hintText(),
+                      onChanged: (value) => setState(() => query = value),
+                      onClose: () => setState(() {
+                        showSearch = false;
+                        query = '';
+                      }),
+                    ),
+                  )
+                : Text(
+                    l10n.interestScreenTitle,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+            actions: showSearch
+                ? const []
+                : [
+                    IconButton(
+                      icon: const Icon(Icons.search, size: 26),
+                      onPressed: () => setState(() => showSearch = true),
+                    ),
+                  ],
+          ),
+
+          // ✅ Footer fijo SIEMPRE visible
+          footerPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          footerHeight: 80, 
           footer: SizedBox(
             width: double.infinity,
+            height: 52,
             child: ElevatedButton(
               onPressed: _onContinuePressed,
               child: Text(l10n.btnContinue),
             ),
           ),
+
           child: Column(
             children: [
-              SizedBox(
-                child: Stack(
-                  alignment: Alignment.centerLeft,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.interestScreenTitle,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.search, size: 26),
-                          onPressed: () {
-                            setState(() {
-                              showSearch = true;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                    if (showSearch)
-                      Positioned.fill(
-                        child: SearchBarFloatingWidget(
-                          hintText: currentIndex == 0
-                              ? l10n.interestScreenSearchCrops
-                              : currentIndex == 1
-                              ? l10n.interestScreenSearchBreeds
-                              : l10n.interestScreenSearchPastures,
-                          onChanged: (value) {
-                            setState(() {
-                              query = value;
-                            });
-                          },
-                          onClose: () {
-                            setState(() {
-                              showSearch = false;
-                              query = "";
-                            });
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
               _tabs(l10n),
               const SizedBox(height: AppSpacing.sm),
+
+              // ✅ Esto ahora sí funciona porque el footer ya no está dentro del body
               Expanded(
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),

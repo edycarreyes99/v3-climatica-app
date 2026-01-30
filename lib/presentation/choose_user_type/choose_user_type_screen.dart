@@ -88,7 +88,6 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
       builder: (context, _) {
         if (provider.isLoading && provider.userList.isEmpty) {
           return AppPageWidget(
-            center: true,
             scroll: false,
             padding: EdgeInsets.zero,
             child: Center(
@@ -101,7 +100,6 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
 
         return AppPageWidget(
           scroll: false,
-          safeArea: true,
           child: ListView(
             physics: const NeverScrollableScrollPhysics(),
             children: [
