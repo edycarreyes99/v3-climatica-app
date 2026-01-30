@@ -1,45 +1,52 @@
 import 'package:flutter/material.dart';
 
 class AppTextStyles {
-   static TextStyle displayLarge(Color color) => TextStyle(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: color,
-      );
+  
+  // Display
+  static TextStyle displayLarge(Color color) => const TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.w400,
+      ).copyWith(color: color);
 
-  static TextStyle displayMedium(Color color) => TextStyle(
-        fontSize: 22,
-        fontWeight: FontWeight.w600,
-        color: color,
-      );
+  static TextStyle displayMedium(Color color) => const TextStyle(
+        fontSize: 21,
+        fontWeight: FontWeight.w400,
+      ).copyWith(color: color);
 
-  static TextStyle displaySmall(Color color) => TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w500,
-        color: color,
-      ); 
-
-  static TextStyle titleLarge(Color color) => TextStyle(
+  // Title
+  static TextStyle titleLarge(Color color) => const TextStyle(
         fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: color,
-      );
+        fontWeight: FontWeight.w400,
+      ).copyWith(color: color);
 
-  static TextStyle bodyLarge(Color color) => TextStyle(
+  // Body
+  static TextStyle bodyLarge(Color color) => const TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w400,
-        color: color,
-      );
+      ).copyWith(color: color);
 
-  static TextStyle bodyMedium(Color color) => TextStyle(
+  static TextStyle bodyLargeBold(Color color) => const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+      ).copyWith(color: color);
+
+  static TextStyle bodyMedium(Color color) => const TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w400,
-        color: color,
-      );
+      ).copyWith(color: color);
 
-  static TextStyle bodySmall(Color color) => TextStyle(
+  static TextStyle bodyMediumBold(Color color) => const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+      ).copyWith(color: color);
+
+  static TextStyle bodySmall(Color color) => const TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w400,
-        color: color,
-      );
+      ).copyWith(color: color);
+
+  static TextStyle bodySmallBold(Color color) => const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+      ).copyWith(color: color);
 }
