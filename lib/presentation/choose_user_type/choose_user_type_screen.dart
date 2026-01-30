@@ -27,7 +27,6 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
   void initState() {
     super.initState();
     provider = locator<ChooseUserTypeProvider>();
-
     provider.addListener(_providerListener);
     provider.fetchUserTypeData();
   }
@@ -37,9 +36,8 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
 
     final notif = locator<NotificationService>();
     final l10n = notif.l10n;
-    final status = provider.status;
 
-    switch (status) {
+    switch (provider.status) {
       case ChoseUserStatusEnum.loading:
         notif.showLoading();
         break;
@@ -55,7 +53,6 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
 
       case ChoseUserStatusEnum.noInternet:
         notif.hideLoading();
-
         WidgetsBinding.instance.addPostFrameCallback((_) {
           notif.showValidationError(
             title: l10n.noInternet,
@@ -88,6 +85,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
       builder: (context, _) {
         if (provider.isLoading && provider.userList.isEmpty) {
           return AppPageWidget(
+            showAppBar: false,
             scroll: false,
             padding: EdgeInsets.zero,
             child: Center(
@@ -99,15 +97,18 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
         final userTypes = provider.userList;
 
         return AppPageWidget(
+          showAppBar: false, 
           scroll: false,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: ListView(
-            physics: const NeverScrollableScrollPhysics(),
             children: [
               const SizedBox(height: AppSpacing.sm),
               SvgPicture.asset(
                 AppSvg.bannerApp,
                 width: MediaQuery.of(context).size.width * 0.6,
               ),
+
+              const SizedBox(height: AppSpacing.sm),
 
               Text(
                 l10n.chooseUserTypeKeepSafeCrops,
@@ -116,37 +117,41 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
               const SizedBox(height: AppSpacing.sm),
+
               Text(
                 l10n.chooseUserTypeChooseIdentificationUserType,
                 style: textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
               const SizedBox(height: AppSpacing.sm),
-              for (var userType in userTypes) ...{
+
+              for (final userType in userTypes) ...[
                 InkWell(
                   onTap: () async {
                     final ok = await provider.updateUserType(
                       userType.userTypeId,
                     );
-                    if (ok && mounted) {
-                      final notif = locator<NotificationService>();
-                      notif.hideLoading();
+                    if (!ok || !mounted) return;
 
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                            builder: (_) => const InterestScreen(),
-                          ),
-                          (_) => false,
-                        );
-                      });
-                    }
+                    final notif = locator<NotificationService>();
+                    notif.hideLoading();
+
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (_) => const InterestScreen(),
+                        ),
+                        (_) => false,
+                      );
+                    });
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color:  AppColors.cardColor,
+                      color: AppColors.cardColor,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: colorScheme.primary, width: 2),
                     ),
@@ -182,7 +187,7 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                                 Text(
                                   userType.name,
                                   style: textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -202,8 +207,10 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-              },
+              ],
+
               const SizedBox(height: AppSpacing.sm),
+
               Text(
                 l10n.chooseUserTypeIfYouHaveAnyProblem,
                 textAlign: TextAlign.center,
@@ -213,10 +220,11 @@ class _ChooseUserTypeScreenState extends State<ChooseUserTypeScreen> {
                 ),
               ),
 
-              const Padding(
-                padding: EdgeInsets.only(top: AppSpacing.xxl),
-                child: PrivacyPolicyWidget(),
-              ),
+              const SizedBox(height: AppSpacing.xxl),
+
+              const PrivacyPolicyWidget(),
+
+              const SizedBox(height: AppSpacing.md),
             ],
           ),
         );

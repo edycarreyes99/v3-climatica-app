@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_widget.dart';
-
 class AppPageWidget extends StatelessWidget {
   final Widget child;
 
@@ -13,7 +12,9 @@ class AppPageWidget extends StatelessWidget {
   final String? appBarTitle;
   final PreferredSizeWidget? customAppBar;
 
-  // Search (para AppBarWidget default)
+  final bool showBackButton;
+
+  // Search
   final bool enableSearch;
   final String searchHintText;
   final ValueChanged<String>? onSearchChanged;
@@ -33,12 +34,12 @@ class AppPageWidget extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.scroll = true,
 
-    // appbar
     this.showAppBar = true,
     this.appBarTitle,
     this.customAppBar,
 
-    // search
+    this.showBackButton = true,
+
     this.enableSearch = false,
     this.searchHintText = '',
     this.onSearchChanged,
@@ -47,7 +48,6 @@ class AppPageWidget extends StatelessWidget {
     this.searchFocusNode,
     this.appBarActions,
 
-    // footer
     this.footer,
     this.footerPadding = EdgeInsets.zero,
     this.footerHeight,
@@ -64,6 +64,7 @@ class AppPageWidget extends StatelessWidget {
           AppBarWidget(
             title: appBarTitle ?? '',
             backgroundColor: theme.scaffoldBackgroundColor,
+            showBackButton: showBackButton,
             enableSearch: enableSearch,
             searchHintText: searchHintText,
             onSearchChanged: onSearchChanged,
@@ -74,19 +75,16 @@ class AppPageWidget extends StatelessWidget {
           );
     }
 
-    final Widget body = scroll
+    final body = scroll
         ? SingleChildScrollView(padding: padding, child: child)
         : Padding(padding: padding, child: child);
 
-    final bool showFooter = footer != null && (footerHeight ?? 0) > 0;
-
-    final Widget? bottomBar = showFooter
+    // footer: si no pasas footerHeight, lo calcula automático
+    final showFooter = footer != null;
+    final bottomBar = showFooter
         ? SafeArea(
             top: false,
-            child: SizedBox(
-              height: footerHeight,
-              child: Padding(padding: footerPadding, child: footer!),
-            ),
+            child: Padding(padding: footerPadding, child: footer!),
           )
         : null;
 

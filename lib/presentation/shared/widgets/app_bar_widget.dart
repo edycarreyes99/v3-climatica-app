@@ -5,24 +5,25 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final String title;
-
   final bool centerTitle;
   final Color? backgroundColor;
   final Color? iconColor;
   final Color? titleColor;
   final VoidCallback? onBackButtonPressed;
 
-  final List<Widget>? actions;
+  // ✅ NEW: controlar back siempre
+  final bool showBackButton;
 
-  // ✅ Search
+  // Search
   final bool enableSearch;
   final String searchHintText;
   final ValueChanged<String>? onSearchChanged;
   final VoidCallback? onSearchClosed;
-
-  // Opcional si quieres manejar controller desde afuera
   final TextEditingController? searchController;
   final FocusNode? searchFocusNode;
+
+  // Extra actions (cuando NO está buscando)
+  final List<Widget>? actions;
 
   const AppBarWidget({
     super.key,
@@ -32,7 +33,9 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
     this.iconColor,
     this.titleColor,
     this.onBackButtonPressed,
-    this.actions,
+
+    // ✅ NEW
+    this.showBackButton = true,
 
     // search
     this.enableSearch = false,
@@ -41,6 +44,7 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
     this.onSearchClosed,
     this.searchController,
     this.searchFocusNode,
+    this.actions,
   });
 
   @override
@@ -51,13 +55,19 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
 }
 
 class _AppBarWidgetState extends State<AppBarWidget> {
-  late FocusNode _focusNode;
   bool _showSearch = false;
+  TextEditingController? _internalController;
+
+  TextEditingController get _controller {
+    if (widget.searchController != null) return widget.searchController!;
+    _internalController ??= TextEditingController();
+    return _internalController!;
+  }
 
   @override
-  void initState() {
-    super.initState();
-    _focusNode = widget.searchFocusNode ?? FocusNode();
+  void dispose() {
+    _internalController?.dispose();
+    super.dispose();
   }
 
   void _openSearch() {
@@ -65,75 +75,71 @@ class _AppBarWidgetState extends State<AppBarWidget> {
 
     setState(() => _showSearch = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _focusNode.requestFocus();
+      (widget.searchFocusNode ?? FocusNode()).requestFocus();
     });
   }
 
   void _closeSearch() {
-    if (!widget.enableSearch) return;
-
     setState(() => _showSearch = false);
 
-    // ✅ limpia desde afuera
+    _controller.clear();
     widget.onSearchChanged?.call('');
     widget.onSearchClosed?.call();
-
     FocusScope.of(context).unfocus();
   }
 
   @override
-  void dispose() {
-    if (widget.searchFocusNode == null) _focusNode.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final bg = widget.backgroundColor ?? AppColors.background;
-    final iconColor = widget.iconColor ?? AppColors.primary;
-    final titleColor = widget.titleColor ?? AppColors.primary;
+    final theme = Theme.of(context);
 
-    final mergedActions = <Widget>[
-      ...(widget.actions ?? []),
-      if (widget.enableSearch && !_showSearch)
-        IconButton(
-          icon: Icon(Icons.search, color: iconColor),
-          onPressed: _openSearch,
-        ),
-    ];
+    final bg = widget.backgroundColor ?? theme.scaffoldBackgroundColor;
+    final iconColor = widget.iconColor ?? AppColors.primary;
+    final canShowBack = !_showSearch && widget.showBackButton;
 
     return AppBar(
       backgroundColor: bg,
       elevation: 0,
       centerTitle: widget.centerTitle,
 
-      // 🔑 cuando está buscando ocultamos back
-      automaticallyImplyLeading: !_showSearch,
-      leading: _showSearch
-          ? const SizedBox.shrink()
-          : IconButton(
+      automaticallyImplyLeading: canShowBack,
+      leading: canShowBack
+          ? IconButton(
               icon: Icon(Icons.arrow_back, color: iconColor),
               onPressed:
                   widget.onBackButtonPressed ??
                   () => Navigator.of(context).pop(),
-            ),
-      leadingWidth: _showSearch ? 0 : null,
+            )
+          : const SizedBox.shrink(),
+      leadingWidth: canShowBack ? null : 0,
 
       title: _showSearch
           ? SizedBox(
               width: double.infinity,
               child: SearchBarFloatingWidget(
-                focusNode: _focusNode,
-                controller: widget.searchController,
+                focusNode: widget.searchFocusNode,
+                controller: _controller,
                 hintText: widget.searchHintText,
-                // ✅ aquí está el fix del error:
                 onChanged: (v) => widget.onSearchChanged?.call(v),
                 onClose: _closeSearch,
               ),
             )
-          : Text(widget.title, style: AppTextStyles.titleLarge(titleColor)),
+          : Text(
+              widget.title,
+              style: AppTextStyles.titleLarge(widget.titleColor),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
 
-      actions: _showSearch ? const [] : mergedActions,
+      actions: _showSearch
+          ? []
+          : [
+              if (widget.enableSearch)
+                IconButton(
+                  icon: const Icon(Icons.search),
+                  onPressed: _openSearch,
+                ),
+              ...(widget.actions ?? []),
+            ],
     );
   }
 }

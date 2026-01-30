@@ -12,6 +12,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
@@ -138,7 +139,6 @@ class _InterestScreenState extends State<InterestScreen> {
           scroll: false,
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
 
-          // ✅ AppBar con buscador (usando TU plugin)
           customAppBar: AppBar(
             backgroundColor: theme.scaffoldBackgroundColor,
             elevation: 0,
@@ -172,10 +172,8 @@ class _InterestScreenState extends State<InterestScreen> {
                     ),
                   ],
           ),
-
-          // ✅ Footer fijo SIEMPRE visible
-          footerPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          footerHeight: 80, 
+          footerHeight: AppDimens.footerHeight, 
+          footerPadding: AppDimens.footerPadding,
           footer: SizedBox(
             width: double.infinity,
             height: 52,
@@ -189,8 +187,6 @@ class _InterestScreenState extends State<InterestScreen> {
             children: [
               _tabs(l10n),
               const SizedBox(height: AppSpacing.sm),
-
-              // ✅ Esto ahora sí funciona porque el footer ya no está dentro del body
               Expanded(
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),

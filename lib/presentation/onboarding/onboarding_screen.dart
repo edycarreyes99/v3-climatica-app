@@ -12,6 +12,7 @@ import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -133,6 +134,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 : l10n.onboardingContinue,
             onPressed: onClickContinue,
           ),
+          footerHeight: AppDimens.footerHeight, 
+          footerPadding: AppDimens.footerPadding,
           child: Column(
             children: [
               const SizedBox(height: AppSpacing.xxl),
