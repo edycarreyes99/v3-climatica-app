@@ -9,7 +9,9 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final Color? backgroundColor;
   final Color? iconColor;
   final Color? titleColor;
-  final VoidCallback? onBackButtonPressed;
+  
+  // 🛠️ Cambiamos el nombre a onBackAction para que coincida con AppPageWidget
+  final VoidCallback? onBackAction;
 
   final bool showBackButton;
 
@@ -29,7 +31,7 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
     this.backgroundColor,
     this.iconColor,
     this.titleColor,
-    this.onBackButtonPressed,
+    this.onBackAction,
 
     this.showBackButton = true,
 
@@ -101,7 +103,7 @@ class _AppBarWidgetState extends State<AppBarWidget> {
       leading: canShowBack
           ? IconButton(
               icon: Icon(Icons.arrow_back, color: iconColor),
-              onPressed: widget.onBackButtonPressed ?? () => Navigator.of(context).pop(),
+              onPressed: widget.onBackAction ?? () => Navigator.of(context).pop(),
             )
           : const SizedBox.shrink(),
       leadingWidth: canShowBack ? null : 0,
@@ -128,7 +130,11 @@ class _AppBarWidgetState extends State<AppBarWidget> {
           ? []
           : [
               if (widget.enableSearch)
-                IconButton(icon: const Icon(Icons.search), onPressed: _openSearch),
+                IconButton(
+                  icon: const Icon(Icons.search), 
+                  color: iconColor, 
+                  onPressed: _openSearch
+                ),
               ...(widget.actions ?? []),
             ],
     );

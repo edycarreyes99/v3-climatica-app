@@ -45,7 +45,6 @@ class FarmService extends ChangeNotifier {
         if (remoteSaveResponse.data == null) return false;
         if (remoteSaveResponse.errorCode != null) return false;
 
-        // Update local farm with remote farm ID
         final remoteFarmId = remoteSaveResponse.data!;
         await farmRepository.updateFarmId(remoteFarmId, localFarmId);
         

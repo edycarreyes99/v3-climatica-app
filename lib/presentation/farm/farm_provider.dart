@@ -11,7 +11,6 @@ import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
-import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
@@ -30,16 +29,16 @@ enum FarmScreenStateEnum {
 }
 
 class FarmProvider extends ChangeNotifier {
+  final formKey = GlobalKey<FormState>();
+
   final FarmService _farmService = locator<FarmService>();
   final usersService = locator<UserService>();
-  final departmentService = locator<DepartmentService>();
   final measurementUnitService = locator<MeasurementUnitService>();
   final landTenureService = locator<LandTenureService>();
 
   late TextFieldValidator farmNameValidator;
   late TextFieldValidator farmAreaValidator;
 
-  List<DepartmentModel> _allDepartments = [];
   List<DepartmentModel> _filteredDepartments = [];
   List<MeasurementUnitModel> _measurementUnits = [];
   List<LandTenureModel> _landTenures = [];
@@ -56,7 +55,6 @@ class FarmProvider extends ChangeNotifier {
 
   int? measurementUnit;
   int? farmTenure;
-  DepartmentModel? selectedDepartment;
 
   // ===== Production selections =====
   // Recomendación estándar:
@@ -131,36 +129,42 @@ class FarmProvider extends ChangeNotifier {
       emptyMessage: requiredFieldMessage,
       minLength: 1,
       maxLength: 50,
+      required: true,
     );
 
     farmAreaValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
       invalidMessage: invalidNumberMessage,
       pattern: RegExp(r'^(?!^0+(\.0+)?$)\d+(\.\d{1,2})?$'),
+      required: true,
     );
   }
 
   bool validateForm() {
-    bool isValid = true;
+    // 1. Activa los bordes rojos en la UI
+    bool isFormValid = formKey.currentState?.validate() ?? false;
 
+    // 2. Ejecuta tu lógica de validación interna
     farmNameValidator.validateField();
-    if (!farmNameValidator.isValid) isValid = false;
-
     farmAreaValidator.validateField();
-    if (!farmAreaValidator.isValid) isValid = false;
+
+    // 3. Verificamos los objetos validadores y los otros campos
+    if (!farmNameValidator.isValid || !farmAreaValidator.isValid) {
+      isFormValid = false;
+    }
 
     if (selectedLocation == null ||
         measurementUnit == null ||
         farmTenure == null) {
-      isValid = false;
+      isFormValid = false;
     }
 
-    if (!isValid) {
+    if (!isFormValid) {
       _status = FarmScreenStateEnum.validateError;
       notifyListeners();
     }
 
-    return isValid;
+    return isFormValid;
   }
 
   void clearControllers({bool clearProduction = false}) {
@@ -217,13 +221,12 @@ class FarmProvider extends ChangeNotifier {
 
   Future<void> fetchInitialData() async {
     _status = FarmScreenStateEnum.loadingInitialData;
+    selectedLocation = null;
     notifyListeners();
 
     try {
-      _allDepartments = await departmentService.loadDepartments();
       _measurementUnits = await measurementUnitService.loadMeasurementUnits();
       _landTenures = await landTenureService.loadLandTenures();
-      _filteredDepartments = List.from(_allDepartments);
       _status = FarmScreenStateEnum.loaded;
     } catch (_) {
       _status = FarmScreenStateEnum.error;
@@ -233,71 +236,7 @@ class FarmProvider extends ChangeNotifier {
     }
   }
 
-  void filterDepartments(String query) {
-    if (query.isEmpty) {
-      _filteredDepartments = List.from(_allDepartments);
-    } else {
-      _filteredDepartments = _allDepartments
-          .where((d) => d.name.toLowerCase().contains(query.toLowerCase()))
-          .toList();
-    }
-    notifyListeners();
-  }
 
-  /// ⚠️ Esto depende del modelo que devuelve tu API.
-  /// Lo dejo como lo tenías: con dynamic para no inventar campos.
-  Future<void> loadFarmForEdit(int farmId) async {
-    _status = FarmScreenStateEnum.loading;
-    notifyListeners();
-
-    try {
-      final dynamic svc = _farmService;
-
-      dynamic farm;
-      try {
-        farm = await svc.getFarmById(farmId);
-      } catch (_) {
-        farm = await svc.getFarm(farmId);
-      }
-
-      farmNameValidator.controller.text = (farm.name ?? '').toString();
-      farmAreaValidator.controller.text = (farm.plantingArea ?? '').toString();
-
-      final lat = farm.latitude;
-      final lng = farm.longitude;
-      if (lat != null && lng != null) {
-        selectedLocation = LatLng(lat.toDouble(), lng.toDouble());
-      } else {
-        selectedLocation = null;
-      }
-
-      measurementUnit = farm.measurementUnitId;
-      farmTenure = farm.landTenureId;
-
-      final deptId = farm.departmentId;
-      if (deptId != null && _allDepartments.isNotEmpty) {
-        selectedDepartment = _allDepartments.firstWhere(
-          (d) => d.departmentId == deptId,
-          orElse: () => _allDepartments.first,
-        );
-      }
-
-      // ✅ Opcional: si tu API devuelve ids seleccionados
-      // farm.farmCrops, farm.farmLivestock, farm.farmPastures
-      // aquí podríamos mapearlos a modelos de catálogos si los tuvieras cargados.
-      // De momento no lo hago para no inventar.
-
-      _status = FarmScreenStateEnum.loaded;
-      notifyListeners();
-    } catch (_) {
-      _status = FarmScreenStateEnum.error;
-      notifyListeners();
-      rethrow;
-    }
-  }
-
-  /// ✅ Inserta si farmId == null, actualiza si farmId != null
-  /// ✅ Mandamos farmCrops/farmLivestock/farmPastures en el DTO
   Future<bool> saveFarm(
     String uuid, {
     int? farmId,
@@ -315,9 +254,6 @@ class FarmProvider extends ChangeNotifier {
         return false;
       }
 
-      selectedDepartment ??= _allDepartments.isNotEmpty
-          ? _allDepartments.first
-          : null;
 
       final cropIds = _crops.map((e) => e.cropId).toList();
       final livestockIds = _livestock.map((e) => e.livestockId).toList();
@@ -330,26 +266,17 @@ class FarmProvider extends ChangeNotifier {
         plantingArea: double.parse(farmAreaValidator.controller.text),
         measurementUnitId: measurementUnit!,
         landTenureId: farmTenure!,
-        departmentId: selectedDepartment?.departmentId,
+        departmentId: null,
         uuid: uuid,
         farmCrops: cropIds,
         farmLivestock: livestockIds,
         farmPastures: pastureIds,
       );
 
-      bool result;
+      bool result = false;
 
       if (farmId == null) {
         result = await _farmService.insertFarm(farmDto);
-      } else {
-        // Ajusta si tu service tiene firma diferente.
-        // Mantengo try/catch por si updateFarm recibe (id, dto) o solo (dto).
-        final dynamic svc = _farmService;
-        try {
-          result = await svc.updateFarm(farmId, farmDto);
-        } catch (_) {
-          result = await svc.updateFarm(farmDto);
-        }
       }
 
       if (!result) {

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class TextFieldWidget extends FormField<String> {
   final String labelText;
@@ -9,48 +12,28 @@ class TextFieldWidget extends FormField<String> {
   final FocusNode? focusNode;
   final bool obscureText;
   final TextInputType? keyboardType;
-  final TextInputAction? textInputAction;
-  final VoidCallback? onEditingComplete;
-  final ValueChanged<String>? onSubmitted;
   final int? maxLength;
   final int maxLines;
-  final int? minLines;
-  final bool readOnly;
-  final VoidCallback? onTap;
-  final TextStyle? textLabelStyle;
-  final double spacing;
   final List<TextInputFormatter>? inputFormatters;
-  final bool showMaxString;
   final TextFieldValidator? fieldValidator;
-  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
   final bool enabled;
-  final bool showCharCounter;
 
   TextFieldWidget({
     super.key,
-    this.controller,
     required this.labelText,
     this.hintText,
     this.focusNode,
     this.obscureText = false,
     this.keyboardType,
-    this.textInputAction,
-    this.onEditingComplete,
-    this.onSubmitted,
     this.maxLength,
     this.maxLines = 1,
-    this.minLines,
-    this.readOnly = false,
-    this.onTap,
-    this.textLabelStyle,
-    this.spacing = AppSpacing.textFieldLabelSpacing,
     this.inputFormatters,
-    this.showMaxString = true,
     this.fieldValidator,
+    this.onChanged,
     this.enabled = true,
-    this.showCharCounter = false,
-    ValueChanged<String>? onChanged,
   }) : super(
+         initialValue: fieldValidator?.controller.text ?? '',
          validator: (value) {
            if (fieldValidator != null) {
              fieldValidator.validateField();
@@ -60,80 +43,62 @@ class TextFieldWidget extends FormField<String> {
          },
          autovalidateMode: AutovalidateMode.onUserInteraction,
          builder: (FormFieldState<String> state) {
-           final effectiveController = fieldValidator?.controller ?? controller;
-           return Builder(
-             builder: (context) {
-               final theme = Theme.of(context);
-               final displayErrorText = fieldValidator?.error ?? state.errorText;
-               return Column(
-                 mainAxisAlignment: MainAxisAlignment.center,
-                 crossAxisAlignment: CrossAxisAlignment.start,
-                 children: [
-                   Text(
-                     labelText,
-                     style:
-                         textLabelStyle ??
-                         theme.textTheme.titleMedium?.copyWith(color: theme.primaryColor),
+           final controller = fieldValidator?.controller;
+
+           return Column(
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: [
+               Text(labelText, style: AppTextStyles.bodyMediumBold()),
+               const SizedBox(height: AppSpacing.textFieldLabelSpacing),
+               TextField(
+                 controller: controller,
+                 focusNode: focusNode,
+                 keyboardType: keyboardType,
+                 obscureText: obscureText,
+                 maxLength: maxLength,
+                 maxLines: maxLines,
+                 inputFormatters: inputFormatters,
+                 enabled: enabled,
+                 style: AppTextStyles.bodyMedium(),
+                 decoration: InputDecoration(
+                   hintText: hintText,
+                   errorText: state.errorText, // Esto activa el color rojo
+                   counterText: '',
+                   contentPadding: const EdgeInsets.symmetric(
+                     horizontal: 12,
+                     vertical: 12,
                    ),
-                   SizedBox(height: spacing),
-                   TextField(
-                     controller: effectiveController,
-                     focusNode: focusNode,
-                     keyboardType: keyboardType,
-                     textInputAction: textInputAction,
-                     obscureText: obscureText,
-                     onEditingComplete: onEditingComplete,
-                     onSubmitted: onSubmitted,
-                     maxLength: maxLength,
-                     maxLines: maxLines,
-                     minLines: minLines,
-                     readOnly: readOnly,
-                     inputFormatters: inputFormatters,
-                     onTap: onTap,
-                     enabled: enabled,
-                     decoration: InputDecoration(
-                       hintText: hintText,
-                       errorText: displayErrorText,
-                       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                       enabledBorder: OutlineInputBorder(
-                         borderRadius: BorderRadius.circular(15),
-                         borderSide: BorderSide(color: theme.primaryColor, width: 1),
-                       ),
-                       border: OutlineInputBorder(
-                         borderRadius: BorderRadius.circular(15),
-                         borderSide: BorderSide(color: theme.primaryColor),
-                       ),
-                       suffixIcon:
-                           effectiveController != null && effectiveController.text.isNotEmpty
-                           ? IconButton(
-                               icon: const Icon(Icons.clear, color: Colors.grey),
-                               onPressed: () {
-                                 effectiveController.clear();
-                                 state.didChange('');
-                                 onChanged?.call('');
-                                 fieldValidator?.clearIfValid();
-                               },
-                             )
-                           : null,
-                       counterText: showCharCounter ? null : '',
+                   enabledBorder: OutlineInputBorder(
+                     borderRadius: BorderRadius.circular(AppDimens.radius),
+                     borderSide: BorderSide(
+                       color: AppColors.primary.withAlpha(5),
                      ),
-                     onChanged: (value) {
-                       state.didChange(value);
-                       onChanged?.call(value);
-                       fieldValidator?.clearIfValid();
-                     },
                    ),
-                   if (maxLength != null && showMaxString && !showCharCounter)
-                     Padding(
-                       padding: const EdgeInsets.only(left: 15, top: 5),
-                       child: Text(
-                         'Max: $maxLength',
-                         style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
-                       ),
+                   focusedBorder: OutlineInputBorder(
+                     borderRadius: BorderRadius.circular(AppDimens.radius),
+                     borderSide: BorderSide(
+                       color: AppColors.primary,
+                       width: 2,
                      ),
-                 ],
-               );
-             },
+                   ),
+                   errorBorder: OutlineInputBorder(
+                     borderRadius: BorderRadius.circular(AppDimens.radius),
+                     borderSide: const BorderSide(color: Colors.red, width: 1),
+                   ),
+                   focusedErrorBorder: OutlineInputBorder(
+                     borderRadius: BorderRadius.circular(AppDimens.radius),
+                     borderSide: const BorderSide(color: Colors.red, width: 2),
+                   ),
+                 ),
+                 onChanged: (value) {
+                   state.didChange(value);
+                   onChanged?.call(value);
+                   fieldValidator?.clearIfValid();
+                 },
+               ),
+               if (state.hasError)
+                 const SizedBox(height: AppSpacing.xxs), // Espaciado extra para el mensaje
+             ],
            );
          },
        );

@@ -4,7 +4,6 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
-import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -13,6 +12,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 
 class FarmProductionResult {
   final List<CropModel> crops;
@@ -45,14 +45,13 @@ class FarmProductionScreen extends StatefulWidget {
 class _FarmProductionScreenState extends State<FarmProductionScreen>
     with SingleTickerProviderStateMixin {
   late final FarmProductionProvider provider;
-
   late final TabController _tabController;
 
-  late final FocusNode _searchFocus;
-  bool showSearch = false;
+  // 🔎 Controladores para el buscador integrado en AppPageWidget
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
   String query = '';
 
-  // Selecciones locales (NO guardamos aquí, solo devolvemos)
   List<CropModel> selectedCrops = [];
   List<LivestockModel> selectedBreeds = [];
   List<PastureModel> selectedPastures = [];
@@ -67,7 +66,16 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
     provider.updateSelectedPastures(widget.pastures);
 
     _tabController = TabController(length: 3, vsync: this);
-    _searchFocus = FocusNode();
+
+    // Escuchar cambios de tab para resetear buscador
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) {
+        setState(() {
+          query = '';
+          _searchController.clear();
+        });
+      }
+    });
 
     provider.addListener(_providerListener);
     provider.loadData();
@@ -77,7 +85,8 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
   void dispose() {
     provider.removeListener(_providerListener);
     _tabController.dispose();
-    _searchFocus.dispose();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -130,20 +139,6 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
     return l10n.farmProductionScreenSearchPastures;
   }
 
-  void _openSearch() {
-    setState(() => showSearch = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _searchFocus.requestFocus();
-    });
-  }
-
-  void _closeSearch() {
-    setState(() {
-      showSearch = false;
-      query = '';
-    });
-  }
-
   void _onAcceptPressed() async {
     final hasAnySelection =
         selectedCrops.isNotEmpty ||
@@ -175,64 +170,37 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
       builder: (_, __) {
         return AppPageWidget(
           scroll: false,
-          showAppBar: false,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-
-          // ✅ AppBar estilo MarketPrice (buscador flotante)
-          customAppBar: AppBar(
-            backgroundColor: theme.scaffoldBackgroundColor,
-            elevation: 0,
-            automaticallyImplyLeading: !showSearch,
-            leading: showSearch ? const SizedBox.shrink() : null,
-            leadingWidth: showSearch ? 0 : null,
-            title: showSearch
-                ? SizedBox(
-                    width: double.infinity,
-                    child: SearchBarFloatingWidget(
-                      focusNode: _searchFocus,
-                      hintText: _hintForCurrentTab(l10n),
-                      onChanged: (value) => setState(() => query = value),
-                      onClose: _closeSearch,
-                    ),
-                  )
-                : Text(
-                    l10n.farmProductionScreenTitle,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-            actions: showSearch
-                ? []
-                : [
-                    IconButton(
-                      icon: const Icon(Icons.search, size: 26),
-                      onPressed: _openSearch,
-                    ),
-                  ],
-          ),
-
-          // ✅ Botón Aceptar abajo (footer)
+          padding: AppDimens.paddingPage,
+          appBarTitle: l10n.farmProductionScreenTitle,
+          enableSearch: true,
+          searchHintText: _hintForCurrentTab(l10n),
+          searchController: _searchController,
+          searchFocusNode: _searchFocusNode,
+          onSearchChanged: (value) => setState(() => query = value),
+          onSearchClosed: () {
+            setState(() => query = '');
+            _searchController.clear();
+            FocusScope.of(context).unfocus();
+          },
+          footerHeight: AppDimens.footerHeight,
+          footerPadding: AppDimens.footerPadding,
           footer: SizedBox(
             width: double.infinity,
+            height: 52,
             child: ElevatedButton(
               onPressed: _onAcceptPressed,
-              child: Text(l10n.accept),
+              child: Text(l10n.acceptText),
             ),
           ),
 
           child: Column(
             children: [
-              // ✅ Tabs estilo Forecast (TabBar)
               TabBar(
                 controller: _tabController,
                 labelColor: colorScheme.primary,
                 unselectedLabelColor: colorScheme.onSurfaceVariant,
                 labelStyle: theme.textTheme.labelLarge,
                 unselectedLabelStyle: theme.textTheme.labelLarge,
-                onTap: (_) {
-                  // al cambiar de tab, mantenemos el query (si querés resetearlo, hacelo aquí)
-                  setState(() {});
-                },
                 tabs: [
                   Tab(
                     text: selectedCrops.isNotEmpty

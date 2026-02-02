@@ -136,6 +136,10 @@
   "chooseFarmSuccessModalDescription": "Ahora podrás consultar información sobre el manejo de cultivos y ganado.",
   "chooseFarmSuccessModalAddFarmButtonText": "Agregar parcela",
   "chooseFarmSuccessModalContinueWithoutFarmButtonText": "Continuar sin registrar parcela",
+
+  "chooseFarmExitWarningTitle": "¿Seguro que no quieres agregar tu parcela?",
+  "chooseFarmExitWarningDescription": "Si continúas sin registrar una parcela, no podrás ver pronósticos climáticos ni recomendaciones específicas para tus cultivos.",
+
   "chooseFarmCorrectFarmQuestionTitle": "¿Estás ubicado en tu parcela?",
   "chooseFarmChooseNewFarmNameLabel": "Nombre de la parcela",
   "chooseFarmChooseNewFarmNameHint": "Ingrese el nombre de la parcela",
@@ -152,6 +156,10 @@
   "searchDepartmentHintInputText": "Buscar departamento...",
   "farmInfo": "Información de la parcela",
   "newFarmTitle": "Nueva parcela",
+  "editFarmTitle": "Editar parcela",
+  "farmScreenTenureLabel": "Tenencia de la tierra",
+  "farmScreenlocation": "Ubicación",
+  "farmScreenSelectlocation": "Seleccionar ubicación",
 
   "farmProductionScreenTitle": "Producción de la finca",
   "farmProductionScreenCrops": "Cultivos",

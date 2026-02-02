@@ -11,7 +11,6 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
@@ -27,11 +26,7 @@ class InterestScreen extends StatefulWidget {
 
 class _InterestScreenState extends State<InterestScreen> {
   int currentIndex = 0;
-
-  // 🔎 query controlado por el buscador del AppPageWidget
   String query = "";
-
-  // Importante: controller/focus para que AppPageWidget maneje buscador
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
 
@@ -120,7 +115,7 @@ class _InterestScreenState extends State<InterestScreen> {
         MaterialPageRoute(
           builder: (_) => hasFarmData
               ? const MainScreen()
-              : const FarmScreen(lockScreen: true , showContinueWithoutSavingModal: true),
+              : const FarmScreen(lockScreen: true),
         ),
         (_) => false,
       );
@@ -140,8 +135,6 @@ class _InterestScreenState extends State<InterestScreen> {
       currentIndex = index;
       query = '';
     });
-
-    // Limpia el texto del buscador al cambiar de tab
     _searchController.clear();
   }
 
