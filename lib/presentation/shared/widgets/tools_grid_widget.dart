@@ -111,7 +111,6 @@ class ToolsGridWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     final Map<String, CountryServiceModel> byNameKey = {
@@ -142,9 +141,7 @@ class ToolsGridWidget extends StatelessWidget {
         children: [
           Text(
             l10n.toolsSectionTitleWidget,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.bodyMedium()
           ),
           const SizedBox(height: 12),
           LayoutBuilder(

@@ -13,6 +13,7 @@ import 'package:v3_climatica_app/presentation/farm_production/farm_production_pr
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class FarmProductionResult {
   final List<CropModel> crops;
@@ -199,8 +200,8 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
                 controller: _tabController,
                 labelColor: colorScheme.primary,
                 unselectedLabelColor: colorScheme.onSurfaceVariant,
-                labelStyle: theme.textTheme.labelLarge,
-                unselectedLabelStyle: theme.textTheme.labelLarge,
+                labelStyle: AppTextStyles.bodyMedium(),
+                unselectedLabelStyle: AppTextStyles.bodyMedium(),
                 tabs: [
                   Tab(
                     text: selectedCrops.isNotEmpty
