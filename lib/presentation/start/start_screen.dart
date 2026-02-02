@@ -20,6 +20,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.d
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -87,9 +88,7 @@ class StartScreenState extends State<StartScreen> {
                     ),
                     child: Text(
                       l10n.startScreenMyCropsLiveStockPastureTitle,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTextStyles.bodyMedium(),
                     ),
                   ),
 
@@ -222,6 +221,7 @@ class StartScreenState extends State<StartScreen> {
                       }
                     },
                   ),
+                    const SizedBox(height: AppSpacing.sm),
                 ],
               );
             },

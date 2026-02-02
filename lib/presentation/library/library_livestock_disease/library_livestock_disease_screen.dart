@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class LibraryLivestockDiseaseScreen extends StatefulWidget {
   final int diseaseLivestockId;
@@ -13,6 +13,6 @@ class LibraryLivestockDiseaseScreen extends StatefulWidget {
 class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseScreen> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBarWidget(title: 'Disease', showBackButton: true));
+    return AppPageWidget(appBarTitle: "Disease", child: Text(''));
   }
 }

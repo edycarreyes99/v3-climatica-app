@@ -34,6 +34,7 @@ class MainProvider extends ChangeNotifier {
   final openWeatherService = locator<OpenweatherService>();
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
+
   int get currentIndex => bottomNavigationSelection.index;
   FarmModel? selectedFarm; // Currently selected farm ID
 

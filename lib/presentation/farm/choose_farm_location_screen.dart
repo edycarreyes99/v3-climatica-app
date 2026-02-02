@@ -7,10 +7,11 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/farm/manage_farm_screen.dart';
-import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
+import 'package:v3_climatica_app/presentation/main/main_screen.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 import 'choose_farm_location_provider.dart';
 
@@ -26,40 +27,38 @@ class ChooseFarmLocationScreen extends StatefulWidget {
 
 class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
   bool _hasShownModal = false;
-  final MapController _mapController = MapController();
-  final TextEditingController _searchDepartmentController =
-  TextEditingController();
-  LatLng? _selectedPosition;
 
-  bool showSearch = false;
-  final FocusNode _searchFocusNode = FocusNode();
+  final MapController _mapController = MapController();
+  final TextEditingController _searchController = TextEditingController();
+
+  LatLng? _selectedPosition;
 
   final provider = locator<ChooseFarmLocationProvider>();
 
   @override
   void initState() {
     super.initState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await provider.fetchInitialData();
-
-      if (mounted) {
-        await _getUserLocation();
-      }
+      if (!mounted) return;
+      await _getUserLocation();
     });
   }
 
   @override
   void dispose() {
-    _searchDepartmentController.dispose();
-    _searchFocusNode.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
     if (!_hasShownModal && widget.showSuccessModal) {
       _hasShownModal = true;
+
       final l10n = AppLocalizations.of(context)!;
       final theme = Theme.of(context);
       final textTheme = theme.textTheme;
@@ -77,15 +76,13 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
 
     try {
       final LatLng? position = await provider.getUserLocation();
-
       if (!mounted) return;
 
       if (position != null) {
         _mapController.move(position, 15.0);
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
-
       notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
     }
   }
@@ -95,52 +92,56 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
       selectedDepartment.latitude,
       selectedDepartment.longitude,
     );
+
     _mapController.move(target, 10.0);
     FocusScope.of(context).unfocus();
+
     setState(() {
       provider.selectedDepartment = selectedDepartment;
     });
   }
 
   void _showSuccessModal(
-      BuildContext context,
-      AppLocalizations l10n,
-      ThemeData theme,
-      TextTheme textTheme,
-      ) {
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    TextTheme textTheme,
+  ) {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext dialogContext) {
+      builder: (dialogContext) {
         return AlertDialog(
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SvgPicture.asset(AppSvg.successIllustration),
+
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 child: Text(
                   l10n.chooseFarmSuccessModalTitle,
-                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 25),
+                  style: AppTextStyles.bodyLargeBold(),
                 ),
               ),
+
               Text(
                 l10n.chooseFarmSuccessModalDescription,
                 textAlign: TextAlign.center,
-                style: textTheme.bodyMedium,
+                style: AppTextStyles.bodyMedium(),
               ),
+
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(dialogContext).pop();
-                    },
                     child: Text(l10n.chooseFarmSuccessModalAddFarmButtonText),
+                    onPressed: () => Navigator.of(dialogContext).pop()
                   ),
                 ),
               ),
+
               TextButton(
                 onPressed: () async {
                   Navigator.of(dialogContext).pop();
@@ -148,16 +149,15 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   final notif = locator<NotificationService>();
                   await notif.showLoading();
 
-                  final success =
-                  await provider.setToCompletedOnboardingState();
-
+                  final success = await provider
+                      .setToCompletedOnboardingState();
                   await notif.hideLoading();
 
                   if (success && mounted) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
                       Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(builder: (_) => const MainScreen()),
-                            (route) => false,
+                        (_) => false,
                       );
                     });
                   } else if (mounted) {
@@ -168,11 +168,9 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                 },
                 child: Text(
                   l10n.chooseFarmSuccessModalContinueWithoutFarmButtonText,
-                  style: const TextStyle(
-                    color: AppColors.orange,
+                  style: AppTextStyles.bodyMedium(color: AppColors.orange).copyWith(
                     decoration: TextDecoration.underline,
-                    decorationColor: AppColors.orange,
-                    fontWeight: FontWeight.w600,
+                    decorationColor: AppColors.orange
                   ),
                 ),
               ),
@@ -183,6 +181,18 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
     );
   }
 
+  void _goToManageFarm(LatLng point) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ManageFarmScreen(
+          farmGeoposition: point,
+          navigateToMainScreenOnSave: widget.showSuccessModal,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -190,48 +200,28 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
 
     return AnimatedBuilder(
       animation: provider,
-      builder: (context, child) {
-        return Scaffold(
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            iconTheme: IconThemeData(color: theme.primaryColor),
-            centerTitle: true,
-            title: showSearch
-                ? SearchBarFloatingWidget(
-              focusNode: _searchFocusNode,
-              hintText: l10n.searchDepartmentHintInputText,
-              onChanged: (value) {
-                provider.filterDepartments(value);
-              },
-              onClose: () {
-                setState(() {
-                  showSearch = false;
-                  _searchDepartmentController.clear();
-                  provider.filterDepartments('');
-                  FocusScope.of(context).unfocus();
-                });
-              },
-            )
-                : Text(l10n.farmInfo, style: theme.textTheme.titleLarge),
-            actions: !showSearch
-                ? [
-              IconButton(
-                onPressed: () {
-                  setState(() {
-                    showSearch = true;
-                  });
+      builder: (_, __) {
+        return AppPageWidget(
+          padding: EdgeInsets.zero,
+          scroll: false,
+          showBackButton: !widget.showSuccessModal,
+          appBarTitle: l10n.farmInfo,
 
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _searchFocusNode.requestFocus();
-                  });
-                },
-                icon: const Icon(Icons.search),
-              ),
-            ]
-                : null,
-          ),
-          resizeToAvoidBottomInset: false,
-          body: Stack(
+          enableSearch: true,
+          searchHintText: l10n.searchDepartmentHintInputText,
+          searchController: _searchController,
+
+          onSearchChanged: (value) {
+            provider.filterDepartments(value);
+          },
+
+          onSearchClosed: () {
+            _searchController.clear();
+            provider.filterDepartments('');
+            FocusScope.of(context).unfocus();
+          },
+
+          child: Stack(
             children: [
               FlutterMap(
                 mapController: _mapController,
@@ -245,26 +235,19 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   ),
                   onTap: (tapPosition, point) {
                     if (provider.isLoading) return;
+
                     setState(() {
                       _selectedPosition = point;
                       provider.selectedLocation = point;
                     });
 
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ManageFarmScreen(
-                          farmGeoposition: _selectedPosition!,
-                          navigateToMainScreenOnSave: widget.showSuccessModal,
-                        ),
-                      ),
-                    );
+                    _goToManageFarm(point);
                   },
                 ),
                 children: [
                   TileLayer(
                     urlTemplate:
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.climatica',
                   ),
                   MarkerLayer(
@@ -293,6 +276,8 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   ),
                 ],
               ),
+
+              // Chips de departamentos
               Positioned(
                 top: 0,
                 left: 0,
@@ -312,11 +297,12 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               itemCount: provider.filteredDepartments.length,
-                              separatorBuilder: (ctx, index) =>
-                              const SizedBox(width: 8),
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 8),
                               itemBuilder: (context, index) {
                                 final department =
-                                provider.filteredDepartments[index];
+                                    provider.filteredDepartments[index];
+
                                 return Material(
                                   color: Colors.white,
                                   elevation: 0,
@@ -331,8 +317,8 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                                       ),
                                       decoration: BoxDecoration(
                                         border: Border.all(
-                                          color: theme.primaryColor.withOpacity(
-                                            0.3,
+                                          color: theme.primaryColor.withAlpha(
+                                            3,
                                           ),
                                         ),
                                         borderRadius: BorderRadius.circular(20),
@@ -340,10 +326,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                                       child: Center(
                                         child: Text(
                                           department.name,
-                                          style: TextStyle(
-                                            color: theme.primaryColor,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                          style: AppTextStyles.bodyMediumBold(),
                                         ),
                                       ),
                                     ),
@@ -357,6 +340,8 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   ),
                 ),
               ),
+
+              // Botón ubicación
               Positioned(
                 bottom: 16,
                 right: 16,
@@ -368,13 +353,13 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   child: const Icon(Icons.my_location),
                 ),
               ),
+
+              // Loading overlay
               if (provider.isLoading)
                 Container(
                   width: double.infinity,
                   height: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.5),
-                  ),
+                  color: Colors.black,
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

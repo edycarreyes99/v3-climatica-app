@@ -8,6 +8,7 @@ import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.d
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 import 'today_screen.dart';
 import 'ten_days_screen.dart';
@@ -65,8 +66,6 @@ class ForecastScreenState extends State<ForecastScreen>
     super.dispose();
   }
 
-
-
   void _maybeEnterForecast() {
     if (!mainProvider.isForecastVisible) return;
 
@@ -121,19 +120,17 @@ class ForecastScreenState extends State<ForecastScreen>
                   SizedBox(height: AppSpacing.md),
                   Text(
                     l10n.forecastScreenNoFarmTitle,
-                    style: theme.textTheme.titleMedium,
+                    style: AppTextStyles.bodyLargeBold(),
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.forecastScreenNoFarmMessage,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: AppTextStyles.bodyMedium(),
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: AppSpacing.lg),
-                  FilledButton(
+                  ElevatedButton(
                     onPressed: () => _goToFarmScreen(context),
                     child: Text(l10n.forecastScreenAddFarmButton),
                   ),
@@ -152,9 +149,24 @@ class ForecastScreenState extends State<ForecastScreen>
               labelStyle: theme.textTheme.labelLarge,
               unselectedLabelStyle: theme.textTheme.labelLarge,
               tabs: [
-                Tab(text: l10n.forecastScreenTabToday),
-                Tab(text: l10n.forecastScreenTabTenDays),
-                Tab(text: l10n.forecastScreenTabThreeMonths),
+                Tab(
+                  child: Text(
+                    l10n.forecastScreenTabToday,
+                    style: AppTextStyles.bodyMedium(),
+                  ),
+                ),
+                Tab(
+                  child: Text(
+                    l10n.forecastScreenTabTenDays,
+                    style: AppTextStyles.bodyMedium(),
+                  ),
+                ),
+                Tab(
+                  child: Text(
+                    l10n.forecastScreenTabThreeMonths,
+                    style: AppTextStyles.bodyMedium(),
+                  ),
+                ),
               ],
             ),
             Expanded(

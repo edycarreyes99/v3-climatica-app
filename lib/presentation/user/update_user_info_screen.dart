@@ -11,7 +11,7 @@ import 'package:v3_climatica_app/core/widgets/text_field_date_picker_widget.dart
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/custom_bar_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -222,13 +222,9 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
     return PopScope(
       canPop: false,
-      onPopInvoked: (didPop) {
-        if (didPop) return;
-        _onWillPop();
-      },
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        appBar: CustomAppBar(
+        appBar: AppBarWidget(
           title: l10n.manageUserInfoAppBarTitle,
           onBackButtonPressed: _onWillPop,
           iconColor: theme.primaryColor,

@@ -1,5 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class WindPoint {
   final String name; // cardinal (ej: "SSO", "S", "E", "OSO")
@@ -7,15 +9,8 @@ class WindPoint {
   const WindPoint({required this.name, required this.value});
 }
 
-/// Normaliza cardinal: trim + uppercase.
-/// (✅ ya NO reemplaza W->O)
 String _normalizeCardinal(String c) => c.trim().toUpperCase();
 
-/// Construye el subtítulo tipo:
-/// "SSO: Sur suroeste, SO: Suroeste, OSO: Oeste suroeste"
-///
-/// ✅ Ahora recibe windRose como parámetro
-/// ✅ Y también cuántos items máximo querés mostrar
 String buildWindSubtitleFromSeries({
   required List<WindPoint> wind,
   required List<WindPoint> gust,
@@ -135,18 +130,18 @@ class _AppWindGustChartWidgetState extends State<AppWindGustChartWidget> {
       children: [
         Text(
           widget.title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          style: AppTextStyles.bodyLargeBold(),
         ),
         const SizedBox(height: 2),
         Text(
           widget.unitLabel,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style: AppTextStyles.bodyMedium(color: AppColors.muted),
         ),
         if (subtitle.isNotEmpty) ...[
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            style: AppTextStyles.bodyMedium(color: AppColors.muted),
           ),
         ],
 
@@ -169,10 +164,7 @@ class _AppWindGustChartWidgetState extends State<AppWindGustChartWidget> {
                     child: Text(
                       widget.yAxisLabel,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade700,
-                      ),
+                      style: AppTextStyles.bodyMedium(),
                     ),
                   ),
                 ),
@@ -252,8 +244,8 @@ class _LegendToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final boxColor = enabled ? color : Colors.grey.shade300;
-    final textColor = enabled ? Colors.black : Colors.grey.shade600;
+    final boxColor = enabled ? color : AppColors.muted;
+    final textColor = enabled ? AppColors.primary : AppColors.muted;
 
     return InkWell(
       onTap: onTap,
@@ -274,7 +266,7 @@ class _LegendToggle extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(text, style: TextStyle(fontSize: 12, color: textColor)),
+              Text(text, style: AppTextStyles.bodyMedium(color: textColor)),
             ],
           ),
         ),
@@ -329,7 +321,7 @@ class _WindGustRow extends StatelessWidget {
             width: 28,
             child: Text(
               day,
-              style: TextStyle(fontSize: 10, color: Colors.grey.shade700),
+              style: AppTextStyles.bodyMedium(),
             ),
           ),
           const SizedBox(width: 10),
@@ -415,11 +407,11 @@ class _SmallLabel extends StatelessWidget {
       children: [
         Text(
           '$value',
-          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+          style: AppTextStyles.bodySmall(),
         ),
         Text(
           cardinal,
-          style: const TextStyle(fontSize: 10),
+          style: AppTextStyles.bodySmall(),
         ),
       ],
     );

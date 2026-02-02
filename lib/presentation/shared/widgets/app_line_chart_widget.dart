@@ -2,6 +2,8 @@ import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/presentation/shared/models/line_series_input_model.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class AppLineChart extends StatefulWidget {
   final String title;
@@ -163,12 +165,12 @@ class _AppLineChartState extends State<AppLineChart> {
       children: [
         Text(
           widget.title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          style: AppTextStyles.bodyLargeBold(),
         ),
         const SizedBox(height: 2),
         Text(
           widget.unitLabel,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style: AppTextStyles.bodyMedium(color: AppColors.muted),
         ),
         const SizedBox(height: 10),
 
@@ -214,10 +216,7 @@ class _AppLineChartState extends State<AppLineChart> {
 
                       return Text(
                         txt,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: Colors.black54,
-                        ),
+                        style: AppTextStyles.bodyMedium()
                       );
                     },
                   ),
@@ -236,7 +235,7 @@ class _AppLineChartState extends State<AppLineChart> {
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
                           xCats[i],
-                          style: const TextStyle(fontSize: 10),
+                          style: AppTextStyles.bodyMedium(),
                         ),
                       );
                     },
@@ -249,7 +248,7 @@ class _AppLineChartState extends State<AppLineChart> {
                 enabled: true,
                 handleBuiltInTouches: true,
                 touchTooltipData: LineTouchTooltipData(
-                  tooltipBgColor: Colors.white, // ✅ white background
+                  tooltipBgColor: Colors.white, 
                   tooltipRoundedRadius: 8,
                   tooltipPadding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -265,11 +264,7 @@ class _AppLineChartState extends State<AppLineChart> {
                       ); 
                       return LineTooltipItem(
                         value,
-                        const TextStyle(
-                          color: Colors.black, 
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        AppTextStyles.bodyMedium(),
                       );
                     }).toList();
                   },
@@ -284,7 +279,7 @@ class _AppLineChartState extends State<AppLineChart> {
           Center(
             child: Text(
               widget.xAxisLabel!,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+              style: AppTextStyles.bodyMedium(),
             ),
           ),
         ],
@@ -309,7 +304,7 @@ class _AppLineChartState extends State<AppLineChart> {
                   children: [
                     _legendIcon(c),
                     const SizedBox(width: 6),
-                    Text(s.name, style: const TextStyle(fontSize: 12)),
+                    Text(s.name, style: AppTextStyles.bodyMedium()),
                   ],
                 ),
               ),

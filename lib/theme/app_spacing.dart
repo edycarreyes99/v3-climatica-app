@@ -35,4 +35,7 @@ class AppSpacing {
   // ListViews
   static const double listViewHorizontalPadding = 15.0;
   static const double listViewVerticalPadding = 15.0;
+
+  // Cards
+  static const double cardBorderRadius = 10.0;
 }
