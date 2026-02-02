@@ -152,8 +152,8 @@ class ForecastScreenState extends State<ForecastScreen>
               controller: _tabController,
               labelColor: colorScheme.primary,
               unselectedLabelColor: colorScheme.onSurfaceVariant,
-              labelStyle: theme.textTheme.labelLarge,
-              unselectedLabelStyle: theme.textTheme.labelLarge,
+              labelStyle: AppTextStyles.bodyMedium(),
+              unselectedLabelStyle: AppTextStyles.bodyMedium(),
               tabs: [
                 Tab(
                   child: Text(

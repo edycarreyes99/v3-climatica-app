@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dar
 import 'package:v3_climatica_app/presentation/shared/widgets/no_data_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 import 'market_price_detail_provider.dart';
 
@@ -241,12 +242,10 @@ class _VariantCard extends StatelessWidget {
                   children: [
                     Text(
                       cropName,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTextStyles.bodyMedium(),
                     ),
                     const SizedBox(height: 2),
-                    Text(item.presentation, style: theme.textTheme.bodyMedium),
+                    Text(item.presentation, style: AppTextStyles.bodyMedium()),
                   ],
                 ),
               ),
@@ -257,7 +256,7 @@ class _VariantCard extends StatelessWidget {
 
           Text(
             l10n.marketPriceScreenPricePer(item.measure),
-            style: theme.textTheme.titleSmall,
+            style: AppTextStyles.bodyMedium(),
           ),
 
           const SizedBox(height: AppSpacing.xs),
@@ -279,7 +278,7 @@ class _VariantCard extends StatelessWidget {
                     isExpanded
                         ? l10n.marketPriceScreenHideHistory
                         : l10n.marketPriceScreenShowHistory,
-                    style: theme.textTheme.bodyLarge?.copyWith(
+                    style: AppTextStyles.bodyLarge().copyWith(
                       color: AppColors.orange,
                       fontWeight: FontWeight.w600,
                       decoration: TextDecoration.underline,
@@ -416,16 +415,12 @@ class _LatestPriceCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           market,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTextStyles.bodyLargeBold(),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 4),
@@ -433,7 +428,7 @@ class _LatestPriceCell extends StatelessWidget {
           price == null
               ? l10n.marketPriceScreenNoPrice
               : l10n.marketPriceScreenCurrency(price!),
-          style: theme.textTheme.titleMedium,
+          style: AppTextStyles.bodyMedium(),
           textAlign: TextAlign.center,
         ),
       ],

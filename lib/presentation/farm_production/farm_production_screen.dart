@@ -330,7 +330,6 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final textTheme = theme.textTheme;
 
     return showDialog(
       context: context,
@@ -357,15 +356,13 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
                 Text(
                   l10n.farmProductionScreenNoSelectionTitle,
                   textAlign: TextAlign.center,
-                  style: textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.bodyMediumBold()
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   l10n.farmProductionScreenNoSelectionDescription,
                   textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium,
+                  style: AppTextStyles.bodyMedium(),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SizedBox(

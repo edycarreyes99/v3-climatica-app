@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/models/market_price_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class MarketHistoryTableWidget extends StatelessWidget {
   const MarketHistoryTableWidget({
@@ -118,11 +119,8 @@ class _HeaderRowSingle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
 
-    final headerStyle = theme.textTheme.bodyMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
+    final headerStyle = AppTextStyles.bodyMediumBold();
 
     return Row(
       children: [
@@ -158,8 +156,8 @@ class _DataRowSingle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final baseStyle = theme.textTheme.bodyMedium;
-    final highlightStyle = baseStyle?.copyWith(fontWeight: FontWeight.w700);
+    final baseStyle = AppTextStyles.bodyMedium();
+    final highlightStyle = AppTextStyles.bodyMediumBold();
     final dividerColor = theme.colorScheme.onSurface.withAlpha(10);
 
     final price = _findPrice(dateModel, market);
@@ -292,11 +290,8 @@ class _HeaderRowDynamic extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
 
-    final headerStyle = theme.textTheme.bodyMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
+    final headerStyle = AppTextStyles.bodyMediumBold();
 
     return Row(
       children: [
@@ -339,8 +334,8 @@ class _DataRowDynamic extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final baseStyle = theme.textTheme.bodyMedium;
-    final highlightStyle = baseStyle?.copyWith(fontWeight: FontWeight.w700);
+    final baseStyle = AppTextStyles.bodyMedium();
+    final highlightStyle = AppTextStyles.bodyMediumBold();
     final dividerColor = theme.colorScheme.onSurface.withAlpha(10);
 
     String priceText(num? v) {

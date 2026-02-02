@@ -183,7 +183,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final textColor = theme.textTheme.bodyLarge?.color;
+    final textColor = AppColors.text;
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class TextFieldDatePickerWidget extends FormField<String> {
   final String labelText;
@@ -66,7 +67,7 @@ class TextFieldDatePickerWidget extends FormField<String> {
                      labelText,
                      style:
                          textLabelStyle ??
-                         theme.textTheme.titleMedium?.copyWith(color: theme.primaryColor),
+                         AppTextStyles.bodyMedium().copyWith(color: theme.primaryColor),
                    ),
                    SizedBox(height: spacing),
                    TextField(

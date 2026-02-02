@@ -16,6 +16,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_widget.dart
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ManageUserInfoScreen extends StatefulWidget {
   const ManageUserInfoScreen({super.key});
@@ -219,7 +220,6 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
 
     return PopScope(
       canPop: false,
@@ -318,17 +318,13 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                               provider.currentUser?.lastName == ''
                           ? l10n.profileUserNameLabelPlaceholder
                           : '${provider.currentUser?.firstName ?? ''} ${provider.currentUser?.lastName ?? ''}',
-                      style: textTheme.titleLarge?.copyWith(
-                        color: AppColors.primary,
-                      ),
+                      style: AppTextStyles.titleLarge(color: AppColors.primary),
                     ),
 
                     Text(
                       textAlign: TextAlign.center,
                       provider.phoneNumber,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: AppColors.muted,
-                      ),
+                      style: AppTextStyles.bodyMedium(color: AppColors.muted),
                     ),
 
                     const SizedBox(height: AppSpacing.sm),

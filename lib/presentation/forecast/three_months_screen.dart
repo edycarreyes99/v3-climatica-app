@@ -162,7 +162,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DefaultTextStyle(
-                    style: theme.textTheme.bodyMedium!,
+                    style: AppTextStyles.bodyMedium(),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -305,12 +305,11 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
     required String iconPath,
     required String title,
   }) {
-    final theme = Theme.of(context);
     return Row(
       children: [
         SvgPicture.asset(iconPath, width: 18, height: 18),
         const SizedBox(width: AppSpacing.sm),
-        Text(title, style: theme.textTheme.titleMedium),
+        Text(title, style: AppTextStyles.bodyMedium()),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_chip_grid_model.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ListChipGridWidget extends StatelessWidget {
   final List<ItemChipGridModel> items;
@@ -115,9 +116,7 @@ class _ChipItem extends StatelessWidget {
                   item.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.bodyMediumBold(),
                 ),
               ),
               if (canRemove) ...[
