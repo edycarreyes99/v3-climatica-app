@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
@@ -16,7 +17,6 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_parasite/library_livestock_parasite_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
-import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
@@ -25,7 +25,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:collection/collection.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 import 'library_livestock_provider.dart';
 
@@ -47,67 +47,37 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
   @override
   void initState() {
     super.initState();
+
     provider = locator<LibraryLivestockProvider>();
     libraryProvider = locator<LibraryProvider>();
-    provider.addListener(_providerListener);
-    _tabController = TabController(length: 3, vsync: this);
 
+    provider.addListener(_providerListener);
+
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(_onTabChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        libraryProvider.mainProvider.bottomNavigationSelection = BottomNavigationEnum.library;
-        libraryProvider.mainProvider.setShowSearchButton(false);
-        libraryProvider.mainProvider.setShowSearchBar(false);
-        provider.mainProvider.searchBarController.addListener(_onSearchChanged);
-        provider.livestockId = widget.livestockId;
-        await provider.fetchInitialData();
-        if (mounted) setState(() {});
-      }
+      if (!mounted) return;
+
+      libraryProvider.mainProvider.bottomNavigationSelection = BottomNavigationEnum.library;
+      provider.mainProvider.setShowSearchButton(false);
+
+      provider.livestockId = widget.livestockId;
+      await provider.fetchInitialData();
+      if (!mounted) return;
+
+      final l10n = AppLocalizations.of(context)!;
+      _updateSearchConfiguration(l10n);
+      setState(() {});
     });
   }
 
   @override
   void dispose() {
-    provider.mainProvider.searchBarController.removeListener(_onSearchChanged);
     provider.removeListener(_providerListener);
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
-  }
-
-  void _onSearchChanged() {
-    provider.setSearchQuery(provider.mainProvider.searchBarController.text);
-  }
-
-  void _onTabChanged() {
-    if (!_tabController.indexIsChanging) {
-      final l10n = AppLocalizations.of(context)!;
-      _updateSearchConfiguration(l10n);
-      setState(() {
-        provider.showInfoTypeTabs = _tabController.index == LibraryLivestockSectionEnum.breed.value;
-      });
-    }
-  }
-
-  void _updateSearchConfiguration(AppLocalizations l10n) {
-    if (_tabController.index == LibraryLivestockSectionEnum.parasites.value) {
-      // Parasites tab
-      provider.mainProvider.setShowSearchButton(true);
-      provider.mainProvider.setSearchBarHintText(
-        l10n.libraryLivestockSearchLivestockParasitesHintText,
-      );
-    } else if (_tabController.index == LibraryLivestockSectionEnum.diseases.value) {
-      provider.mainProvider.setShowSearchButton(true);
-      provider.mainProvider.setSearchBarHintText(
-        l10n.libraryLivestockSearchLivestockDiseasesHintText,
-      );
-    } else {
-      provider.mainProvider.setShowSearchButton(false);
-      provider.mainProvider.setShowSearchBar(false);
-      provider.setSearchQuery('');
-      provider.mainProvider.searchBarController.clear();
-    }
   }
 
   void _providerListener() async {
@@ -115,15 +85,10 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
 
     final notif = locator<NotificationService>();
     final l10n = AppLocalizations.of(context)!;
-    final status = provider.status;
 
     setState(() {});
 
-    switch (status) {
-      case LibraryLivestockEnum.loading:
-        break;
-      case LibraryLivestockEnum.loadingInitialData:
-        break;
+    switch (provider.status) {
       case LibraryLivestockEnum.loaded:
         await notif.hideLoading();
         break;
@@ -136,27 +101,73 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
     }
   }
 
+  void _onTabChanged() {
+    if (_tabController.indexIsChanging) return;
+    if (!mounted) return;
+
+    final l10n = AppLocalizations.of(context)!;
+
+    _updateSearchConfiguration(l10n);
+
+    provider.setSearchQuery('');
+
+    setState(() {
+      provider.showInfoTypeTabs = _tabController.index == LibraryLivestockSectionEnum.breed.value;
+    });
+  }
+
+  void _updateSearchConfiguration(AppLocalizations l10n) {
+    final isParasites = _tabController.index == LibraryLivestockSectionEnum.parasites.value;
+    final isDiseases = _tabController.index == LibraryLivestockSectionEnum.diseases.value;
+
+    if (isParasites) {
+      provider.mainProvider.setShowSearchButton(true);
+      provider.mainProvider.setSearchBarHintText(
+        l10n.libraryLivestockSearchLivestockParasitesHintText,
+      );
+      return;
+    }
+
+    if (isDiseases) {
+      provider.mainProvider.setShowSearchButton(true);
+      provider.mainProvider.setSearchBarHintText(
+        l10n.libraryLivestockSearchLivestockDiseasesHintText,
+      );
+      return;
+    }
+
+    provider.mainProvider.setShowSearchButton(false);
+    provider.setSearchQuery('');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
+
+    final appBarTitle = provider.status == LibraryLivestockEnum.loadingInitialData
+        ? ''
+        : (provider.selectedLivestock?.name ?? '');
 
     return AppPageWidget(
       padding: EdgeInsets.zero,
-      customAppBar: AppBarWidget(
-        title: provider.selectedLivestock != null ? provider.selectedLivestock?.name : '',
-        showBackButton: true,
-      ),
+      scroll: false,
+      appBarTitle: appBarTitle,
+      enableSearch: provider.mainProvider.showSearchButton,
+      searchHintText: provider.mainProvider.searchBarHintText,
+      onSearchChanged: (value) {
+        provider.setSearchQuery(value);
+      },
+      onSearchClosed: () {
+        provider.setSearchQuery('');
+      },
+
       child: PopScope(
         canPop: true,
-        onPopInvokedWithResult: (_, _) {
-          libraryProvider.mainProvider.setShowSearchButton(true);
-        },
         child: AnimatedBuilder(
           animation: provider,
-          builder: (BuildContext context, Widget? child) {
+          builder: (context, _) {
             return provider.status == LibraryLivestockEnum.loadingInitialData
                 ? const Center(child: CircularProgressIndicator())
                 : Column(
@@ -173,22 +184,22 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                           Tab(text: l10n.libraryLivestockInfoDiseasesTabLabel),
                         ],
                       ),
-
                       Expanded(
                         child: ListView(
+                          padding: EdgeInsets.zero,
                           children: [
                             LibraryImageWidget(
                               items: provider.buildLivestockImages(),
                               actionText: '',
                             ),
-
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (provider.showInfoTypeTabs) SizedBox(height: AppSpacing.sm),
+                                  if (provider.showInfoTypeTabs)
+                                    const SizedBox(height: AppSpacing.sm),
 
                                   if (provider.showInfoTypeTabs)
                                     TabGroupWidget<LibraryLivestockInfoTypeEnum>(
@@ -214,26 +225,24 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                                       },
                                     ),
 
-                                  const SizedBox(height: AppSpacing.sm),
+                                  const SizedBox(height: AppSpacing.xxs),
 
                                   Text(
                                     provider.selectedLivestock?.name ?? '',
-                                    style: textTheme.titleLarge,
+                                    style: AppTextStyles.bodyLargeBold(),
                                     textAlign: TextAlign.start,
                                   ),
 
                                   RichText(
                                     text: TextSpan(
-                                      style: textTheme.titleLarge,
+                                      style: AppTextStyles.bodyMedium(),
                                       text: '${l10n.libraryLivestockPurposeLabel}: ',
                                       children: [
                                         TextSpan(
                                           text: provider.getPurposeName(
                                             provider.selectedLivestock?.purposeId,
                                           ),
-                                          style: textTheme.titleLarge?.copyWith(
-                                            color: AppColors.gray,
-                                          ),
+                                          style: AppTextStyles.bodyMedium(color: AppColors.muted),
                                         ),
                                       ],
                                     ),
@@ -242,7 +251,11 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                               ),
                             ),
 
-                            Divider(),
+                            const SizedBox(height: AppSpacing.xxs),
+
+                            const Divider(),
+
+                            const SizedBox(height: AppSpacing.xxs),
 
                             Padding(
                               padding: const EdgeInsets.symmetric(
@@ -250,8 +263,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                               ),
                               child: _buildCurrentTabContent(l10n, theme),
                             ),
-
-                            const SizedBox(height: AppSpacing.xl),
+                            const SizedBox(height: AppDimens.paddingBody),
                           ],
                         ),
                       ),
@@ -295,7 +307,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                 child: Center(
                   child: Text(
                     l10n.itemsNotFound,
-                    style: theme.textTheme.titleLarge,
+                    style: AppTextStyles.bodyMedium(),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -315,14 +327,14 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                     title: parasite.name,
                     description: Text(
                       '${l10n.libraryLivestockParasiteParasiteClassificationLabel}: ${provider.getParasiteClassificationName(parasite.parasiteLivestockClassificationId)}',
-                      style: theme.textTheme.bodySmall,
+                      style: AppTextStyles.bodyMedium(),
                     ),
                     imageUrl: parasite.thumbnail ?? '',
                     onTap: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => LibraryLivestockParasiteScreen(
+                          builder: (_) => LibraryLivestockParasiteScreen(
                             parasiteLivestockId: parasite.parasiteLivestockId,
                           ),
                         ),
@@ -389,7 +401,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => LibraryLivestockDiseaseScreen(
+                          builder: (_) => LibraryLivestockDiseaseScreen(
                             diseaseLivestockId: disease.diseaseLivestockId,
                           ),
                         ),
@@ -443,16 +455,15 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                     children: [
                       Text(
                         l10n.libraryLivestockDescriptionPerformanceLabel,
-                        style: textTheme.titleLarge,
+                        style: AppTextStyles.bodyMediumBold(),
                       ),
                       ...productivityGroups.entries.toList().reversed.map((entry) {
-                        return _buildProductivityGroup(entry, textTheme);
+                        return _buildProductivityGroup(entry);
                       }),
                     ],
                   ),
                 ),
               ),
-
               Expanded(
                 child: OutlinedCardWidget(
                   child: Column(
@@ -461,11 +472,10 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                     children: [
                       Text(
                         l10n.libraryLivestockDescriptionBirthWeightLabel,
-                        style: textTheme.titleLarge,
+                        style: AppTextStyles.bodyMediumBold(),
                       ),
-
                       ...birthWeights.map((entry) {
-                        return _buildBirthWeightGroup(entry, textTheme);
+                        return _buildBirthWeightGroup(entry);
                       }),
                     ],
                   ),
@@ -474,9 +484,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
             ],
           ),
         ),
-
         const SizedBox(height: AppSpacing.sm),
-
         OutlinedCardWidget(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -485,13 +493,16 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
               Row(
                 spacing: AppSpacing.xs,
                 children: [
-                  SvgPicture.asset(AppSvg.climate, width: 30, height: 30),
-                  Text(l10n.libraryLivestockDescriptionClimateLabel, style: textTheme.titleLarge),
+                  SvgPicture.asset(AppSvg.climate, width: 25, height: 27),
+                  Text(
+                    l10n.libraryLivestockDescriptionClimateLabel,
+                    style: AppTextStyles.bodyLargeBold(),
+                  ),
                 ],
               ),
               Text(
                 provider.selectedLivestock?.climateDescription ?? '',
-                style: textTheme.bodyLarge?.copyWith(color: AppColors.gray),
+                style: AppTextStyles.bodyMedium(),
               ),
             ],
           ),
@@ -514,7 +525,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
               children: [
                 Text(
                   '${l10n.libraryLivestockCharacteristicsTabLabel} ${lCT.name}',
-                  style: textTheme.titleLarge,
+                  style: AppTextStyles.bodyLargeBold(),
                 ),
                 ...provider.characteristics
                     .where(
@@ -525,8 +536,10 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                       return RichText(
                         text: TextSpan(
                           text: '$characteristicIndex. ',
-                          style: textTheme.titleMedium?.copyWith(color: AppColors.orange),
-                          children: [TextSpan(text: lC.description, style: textTheme.titleMedium)],
+                          style: AppTextStyles.bodyMedium(color: AppColors.orange),
+                          children: [
+                            TextSpan(text: lC.description, style: AppTextStyles.bodyMedium()),
+                          ],
                         ),
                       );
                     }),
@@ -557,7 +570,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
             return TabGroupButtonWidget<int>(label: tL.name, value: tL.technologyLevelId);
           }).toList(),
         ),
-
         ...provider.managementTypes.map((o) {
           return SizedBox(
             width: double.infinity,
@@ -568,7 +580,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                 children: [
                   Padding(
                     padding: EdgeInsets.only(left: AppSpacing.xs),
-                    child: Text(o.name, style: textTheme.titleLarge),
+                    child: Text(o.name, style: AppTextStyles.bodyLargeBold()),
                   ),
                   ListView.builder(
                     itemCount: provider.managements
@@ -579,16 +591,25 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                         )
                         .length,
                     shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
+                    physics: const NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
-                      int managementIndex = index + 1;
+                      final managementIndex = index + 1;
+                      final item = provider.managements
+                          .where(
+                            (m) =>
+                                m.managementTypeId == o.managementTypeId &&
+                                m.technologyLevelId == provider.selectedTechnologyLevel &&
+                                m.position == managementIndex,
+                          )
+                          .first;
+
                       return ListTile(
                         leading: SizedBox(
                           width: 25,
                           child: Text(
                             '$managementIndex. ',
                             textAlign: TextAlign.end,
-                            style: textTheme.titleMedium?.copyWith(color: AppColors.orange),
+                            style: AppTextStyles.bodyMedium(color: AppColors.orange),
                           ),
                         ),
                         minLeadingWidth: 25,
@@ -596,18 +617,8 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                         horizontalTitleGap: 10,
                         contentPadding: EdgeInsets.zero,
                         minTileHeight: 0,
-                        title: Text(
-                          provider.managements
-                              .where(
-                                (m) =>
-                                    m.managementTypeId == o.managementTypeId &&
-                                    m.technologyLevelId == provider.selectedTechnologyLevel &&
-                                    m.position == managementIndex,
-                              )
-                              .first
-                              .description,
-                          style: textTheme.titleMedium,
-                        ),
+                        title: Text(item.description, style: AppTextStyles.bodyMedium()),
+                        minVerticalPadding: 5,
                       );
                     },
                   ),
@@ -620,10 +631,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
     );
   }
 
-  Widget _buildProductivityGroup(
-    MapEntry<int, List<LivestockProductivityModel>> entry,
-    TextTheme textTheme,
-  ) {
+  Widget _buildProductivityGroup(MapEntry<int, List<LivestockProductivityModel>> entry) {
     final firstItem = entry.value.first;
     final isMilk = firstItem.purposeId == PurposeEnum.milk.value;
     final purposeName = provider.getPurposeName(firstItem.purposeId);
@@ -637,13 +645,13 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
           children: [
             SvgPicture.asset(
               isMilk ? AppSvg.milk : AppSvg.meat,
-              width: isMilk ? 30 : 20,
-              height: isMilk ? 30 : 20,
+              width: isMilk ? 30 : 25,
+              height: isMilk ? 30 : 25,
             ),
             Expanded(
               child: Text(
                 purposeName,
-                style: textTheme.titleMedium,
+                style: AppTextStyles.bodyMediumBold(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -652,15 +660,16 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
         ...entry.value.map(
           (p) => Text(
             '${provider.getGenderName(p.genderId)}: ${p.min.toInt()} - ${p.max.toInt()} ${provider.getMeasurementUnitAbbr(p.measurementUnitId)}',
-            style: textTheme.titleMedium?.copyWith(color: AppColors.gray),
+            style: AppTextStyles.bodyMedium(color: AppColors.muted),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildBirthWeightGroup(LivestockBirthWeightModel entry, TextTheme textTheme) {
-    String genderName = provider.getGenderName(entry.genderId);
+  Widget _buildBirthWeightGroup(LivestockBirthWeightModel entry) {
+    final genderName = provider.getGenderName(entry.genderId);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.xs,
@@ -670,22 +679,21 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
           children: [
             SvgPicture.asset(
               entry.genderId == LivestockGenderEnum.male.value ? AppSvg.male : AppSvg.female,
-              width: entry.genderId == LivestockGenderEnum.female.value ? 34 : 40,
-              height: entry.genderId == LivestockGenderEnum.female.value ? 35 : 40,
+              width: entry.genderId == LivestockGenderEnum.female.value ? 30 : 30,
+              height: entry.genderId == LivestockGenderEnum.female.value ? 30 : 30,
             ),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     genderName,
-                    style: textTheme.titleMedium?.copyWith(color: AppColors.gray),
+                    style: AppTextStyles.bodyMediumBold(),
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     '${entry.min.toInt()} - ${entry.max.toInt()} kg',
-                    style: textTheme.titleMedium?.copyWith(color: AppColors.gray),
+                    style: AppTextStyles.bodyMediumBold(color: AppColors.gray),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],

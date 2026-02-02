@@ -28,11 +28,7 @@ class FarmHighlightCarouselWidget extends StatelessWidget {
       autoPlay: true,
       showDots: true,
       itemBuilder: (context, item, index) {
-        return _HighlightCard(
-          item: item, 
-          actionText: actionText,
-          onTap: onTap, 
-        );
+        return _HighlightCard(item: item, actionText: actionText, onTap: onTap);
       },
     );
   }
@@ -41,10 +37,10 @@ class FarmHighlightCarouselWidget extends StatelessWidget {
 class _HighlightCard extends StatelessWidget {
   final FarmHighlightModel item;
   final String actionText;
-  final Function(FarmHighlightModel)? onTap; 
+  final Function(FarmHighlightModel)? onTap;
 
   const _HighlightCard({
-    required this.item, 
+    required this.item,
     required this.actionText,
     this.onTap,
   });
@@ -56,17 +52,14 @@ class _HighlightCard extends StatelessWidget {
       elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
-      child: InkWell( 
+      child: InkWell(
         onTap: onTap != null ? () => onTap!(item) : null,
         child: Stack(
           children: [
             Positioned.fill(
               child: item.imageUrl.isEmpty
                   ? Container(color: Colors.grey.shade300)
-                  : CachedImageWidget(
-                      path: item.imageUrl,
-                      fit: BoxFit.cover,
-                    ),
+                  : CachedImageWidget(path: item.imageUrl, fit: BoxFit.cover),
             ),
 
             Positioned.fill(
@@ -76,8 +69,8 @@ class _HighlightCard extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.transparent, 
-                      Colors.black.withValues(alpha: 0.8)
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.8),
                     ],
                     stops: const [0.6, 1.0],
                   ),
@@ -95,7 +88,7 @@ class _HighlightCard extends StatelessWidget {
                 children: [
                   Text(
                     item.name,
-                    style: AppTextStyles.bodyLarge(Colors.white),
+                    style: AppTextStyles.bodyLargeBold(color: Colors.white),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -103,7 +96,7 @@ class _HighlightCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item.description,
-                          style: AppTextStyles.bodyLarge(Colors.white),
+                          style: AppTextStyles.bodyMedium(color: Colors.white),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -112,7 +105,7 @@ class _HighlightCard extends StatelessWidget {
                         children: [
                           Text(
                             actionText,
-                            style: AppTextStyles.bodySmall(Colors.white),
+                            style: AppTextStyles.bodyMedium(color: Colors.white),
                           ),
                           const Icon(
                             Icons.chevron_right,

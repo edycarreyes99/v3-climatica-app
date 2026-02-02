@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class LivestockScreen extends StatefulWidget {
   const LivestockScreen({super.key});
@@ -19,71 +20,57 @@ class LivestockScreen extends StatefulWidget {
   State<LivestockScreen> createState() => _LivestockScreenState();
 }
 
-class _LivestockScreenState extends State<LivestockScreen> {
+class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAliveClientMixin {
   late final LibraryProvider provider;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
     provider = locator<LibraryProvider>();
-
     provider.addListener(_providerListener);
-
-    provider.mainProvider.searchBarController.addListener(_onSearchChanged);
   }
 
   @override
   void dispose() {
-    provider.mainProvider.searchBarController.removeListener(_onSearchChanged);
     provider.removeListener(_providerListener);
     super.dispose();
   }
 
-  void _onSearchChanged() {
-    provider.setSearchQuery(provider.mainProvider.searchBarController.text);
-  }
-
   void _providerListener() {
-    if (mounted) {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final l10n = AppLocalizations.of(context)!;
+    super.build(context);
 
-    _updateHintText(provider.selectedLivestockSection, l10n);
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return SingleChildScrollView(
       child: Column(
         children: [
-          Text(l10n.libraryLivestockDescription, style: textTheme.titleLarge),
-
-          SizedBox(height: AppSpacing.sm),
+          Text(l10n.libraryLivestockDescription, style: AppTextStyles.bodyMedium()),
+          const SizedBox(height: AppSpacing.sm),
 
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: LivestockSectionEnum.values.map((livestockSection) {
+            children: LivestockSectionEnum.values.map((section) {
               return Expanded(
                 child: GestureDetector(
                   onTap: () {
-                    provider.selectedLivestockSection = livestockSection;
+                    provider.selectedLivestockSection = section;
                     provider.resetFilters();
-
-                    _updateHintText(livestockSection, l10n);
-
                     setState(() {});
                   },
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          border: provider.selectedLivestockSection == livestockSection
+                          border: provider.selectedLivestockSection == section
                               ? Border.all(color: AppColors.primary, width: 3)
                               : null,
                           borderRadius: BorderRadius.circular(50),
@@ -94,7 +81,7 @@ class _LivestockScreenState extends State<LivestockScreen> {
                             radius: 35,
                             backgroundColor: AppColors.cardColor,
                             child: CachedImageWidget(
-                              path: provider.buildLivestockSectionIcon(livestockSection),
+                              path: provider.buildLivestockSectionIcon(section),
                               fit: BoxFit.cover,
                               svgScale: 0.85,
                             ),
@@ -105,9 +92,9 @@ class _LivestockScreenState extends State<LivestockScreen> {
                       SizedBox(
                         width: AppSpacing.xxl * 2,
                         child: Text(
-                          provider.buildLivestockSectionLabel(livestockSection, l10n),
+                          provider.buildLivestockSectionLabel(section, l10n),
                           textAlign: TextAlign.center,
-                          style: textTheme.titleSmall,
+                          style: AppTextStyles.bodyMedium(),
                         ),
                       ),
                     ],
@@ -117,50 +104,20 @@ class _LivestockScreenState extends State<LivestockScreen> {
             }).toList(),
           ),
 
-          SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.sm),
 
-          _buildLivestockSection(l10n, theme),
+          IndexedStack(
+            index: provider.selectedLivestockSection.value,
+            children: [
+              _buildLivestockBreedSection(l10n, theme),
+              const Placeholder(),
+              const Placeholder(),
+              const Placeholder(),
+            ],
+          ),
         ],
       ),
     );
-  }
-
-  void _updateHintText(LivestockSectionEnum section, AppLocalizations l10n) {
-    String hint = '';
-    switch (section) {
-      case LivestockSectionEnum.breed:
-        hint = l10n.libraryLivestockSearchLivestockBreedsHintText;
-        break;
-      case LivestockSectionEnum.pastures:
-        hint = l10n.libraryLivestockSearchLivestockPasturesHintText;
-        break;
-      case LivestockSectionEnum.parasites:
-        hint = l10n.libraryLivestockSearchLivestockParasitesHintText;
-        break;
-      case LivestockSectionEnum.diseases:
-        hint = l10n.libraryLivestockSearchLivestockDiseasesHintText;
-        break;
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (provider.mainProvider.searchBarHintText != hint) {
-        provider.mainProvider.setSearchBarHintText(hint);
-        provider.mainProvider.setShowSearchButton(true);
-      }
-    });
-  }
-
-  Widget _buildLivestockSection(AppLocalizations l10n, ThemeData theme) {
-    switch (provider.selectedLivestockSection) {
-      case LivestockSectionEnum.breed:
-        return _buildLivestockBreedSection(l10n, theme);
-      case LivestockSectionEnum.pastures:
-        return const Placeholder();
-      case LivestockSectionEnum.parasites:
-        return const Placeholder();
-      case LivestockSectionEnum.diseases:
-        return const Placeholder();
-    }
   }
 
   Widget _buildLivestockBreedSection(AppLocalizations l10n, ThemeData theme) {
@@ -193,8 +150,7 @@ class _LivestockScreenState extends State<LivestockScreen> {
                 );
               }).toList(),
             ),
-
-            SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.sm),
 
             OrderingWidget(
               initialOrder: provider.livestockOrder,
@@ -205,7 +161,6 @@ class _LivestockScreenState extends State<LivestockScreen> {
                 });
               },
             ),
-
             Stack(
               children: [
                 if (isEmpty && !isProcessing)
@@ -214,7 +169,7 @@ class _LivestockScreenState extends State<LivestockScreen> {
                     child: Center(
                       child: Text(
                         l10n.itemsNotFound,
-                        style: theme.textTheme.titleLarge,
+                        style: AppTextStyles.bodyMedium(),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -228,7 +183,7 @@ class _LivestockScreenState extends State<LivestockScreen> {
                     children: cards.map((model) {
                       return LibraryCardWidget(
                         title: model.title,
-                        description: Text(model.description),
+                        description: Text(model.description, style: AppTextStyles.bodyMedium(),),
                         imageUrl: model.imageUrl,
                         isFavorite: model.isFavorite,
                         onFavoriteToggle: () => model.upsertFavorite(model.id),

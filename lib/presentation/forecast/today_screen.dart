@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
@@ -46,17 +47,14 @@ class _TodayScreenState extends State<TodayScreen>
     super.build(context);
 
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final cards = _buildCards(l10n);
 
     return AnimatedBuilder(
       animation: fp,
       builder: (_, __) {
-
         final currentFarmId = fp.farm?.farmId;
-        
+
         if (_lastFarmIdSeen != currentFarmId) {
           _lastFarmIdSeen = currentFarmId;
           _lastHtmlLoaded = null;
@@ -108,17 +106,13 @@ class _TodayScreenState extends State<TodayScreen>
                                 Text(
                                   l10n.forecastScreenWebViewError,
                                   textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colorScheme.onSurface,
-                                  ),
+                                  style: AppTextStyles.bodyLargeBold(),
                                 ),
                                 SizedBox(height: AppSpacing.sm),
                                 Text(
                                   l10n.forecastScreenWebViewRetryHint,
                                   textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
+                                  style: AppTextStyles.bodyMedium(),
                                 ),
                               ],
                             ),
@@ -143,9 +137,7 @@ class _TodayScreenState extends State<TodayScreen>
                 ),
                 child: Text(
                   l10n.forecastScreenLegendTitle,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                  ),
+                  style: AppTextStyles.bodyLargeBold(),
                 ),
               ),
             ),
@@ -161,7 +153,7 @@ class _TodayScreenState extends State<TodayScreen>
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.70,
+                  childAspectRatio: 0.6,
                 ),
               ),
             ),

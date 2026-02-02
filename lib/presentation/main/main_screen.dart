@@ -6,7 +6,7 @@ import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
-import 'package:v3_climatica_app/presentation/main/widgets/app_bar_widget.dart';
+import 'package:v3_climatica_app/presentation/main/widgets/main_app_bar_widget.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/home/home_screen.dart';
@@ -58,7 +58,7 @@ class MainScreenState extends State<MainScreen> {
         }
 
         return Scaffold(
-          appBar: const AppBarWidget(),
+          appBar: const MainAppBarWidget(),
           drawer: _buildDrawer(),
           body: HomeScreen(
             key: _homeScreenKey,

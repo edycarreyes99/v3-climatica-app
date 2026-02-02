@@ -218,7 +218,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     Text(
                       message,
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.titleLarge(textColor!),
+                      style: AppTextStyles.titleLarge(color: textColor!),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     LinearProgressIndicator(

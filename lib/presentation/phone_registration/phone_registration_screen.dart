@@ -12,6 +12,7 @@ import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class PhoneRegistrationScreen extends StatefulWidget {
   const PhoneRegistrationScreen({super.key});
@@ -109,15 +110,14 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
     if (provider.status == PhoneRegistrationStatus.loadingCountry &&
         provider.countries.isEmpty) {
       return const AppPageWidget(
-        center: true,
         scroll: false,
         child: CircularProgressIndicator(),
       );
     }
 
     return AppPageWidget(
-      center: true,
       scroll: true,
+      showBackButton: false,
       child: Form(
         key: provider.formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -136,10 +136,9 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
 
             Builder(
               builder: (context) {
-                final theme = Theme.of(context);
                 return Text(
                   l10n.phoneRegistrationTitle,
-                  style: theme.textTheme.titleLarge,
+                  style: AppTextStyles.displayMedium(),
                 );
               },
             ),
@@ -149,7 +148,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
               alignment: Alignment.centerLeft,
               child: Text(
                 l10n.phoneRegistrationCountryLabel,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: AppTextStyles.bodyMediumBold(),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -157,6 +156,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
             DropdownButtonFormField<CountryModel>(
               decoration: InputDecoration(
                 hintText: l10n.phoneRegistrationCountryPlaceholder,
+                hintStyle: AppTextStyles.bodyLarge()
               ),
               items: provider.countries.map((country) {
                 final flagPath = AppFlags.getFlag(country.isoAlpha2Code);
@@ -167,7 +167,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                       if (flagPath != null)
                         SvgPicture.asset(flagPath, height: 20, width: 28),
                       const SizedBox(width: 8),
-                      Text('${country.name} (${country.entryNumber})'),
+                      Text('${country.name} (${country.entryNumber})' , style: AppTextStyles.bodyMediumBold(),),
                     ],
                   ),
                 );
@@ -187,7 +187,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
               alignment: Alignment.centerLeft,
               child: Text(
                 l10n.phoneRegistrationPhoneLabel,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: AppTextStyles.bodyMediumBold(),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -203,6 +203,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
               ],
               decoration: InputDecoration(
                 hintText: l10n.phoneRegistrationPhonePlaceholder,
+                hintStyle: AppTextStyles.bodyMedium()
               ),
               validator: (_) => provider.phoneValidator.error,
               onChanged: (_) {

@@ -16,6 +16,7 @@ import 'package:v3_climatica_app/presentation/shared/models/library_card_model.d
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class CropScreen extends StatefulWidget {
   const CropScreen({super.key});
@@ -24,42 +25,23 @@ class CropScreen extends StatefulWidget {
   State<CropScreen> createState() => _CropScreenState();
 }
 
-class _CropScreenState extends State<CropScreen> {
+class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMixin {
   late final LibraryProvider libraryProvider;
   late final MainProvider mainProvider;
-  bool _isInit = true;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
     libraryProvider = locator<LibraryProvider>();
     mainProvider = locator<MainProvider>();
-
     libraryProvider.addListener(_providerListener);
-
-    mainProvider.searchBarController.addListener(_onSearchChanged);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      libraryProvider.fetchInitialData();
-    });
-  }
-
-  void _onSearchChanged() {
-    libraryProvider.setSearchQuery(mainProvider.searchBarController.text);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_isInit) {
-      _updateSearchHint();
-      _isInit = false;
-    }
   }
 
   @override
   void dispose() {
-    mainProvider.searchBarController.removeListener(_onSearchChanged);
     libraryProvider.removeListener(_providerListener);
     super.dispose();
   }
@@ -68,28 +50,9 @@ class _CropScreenState extends State<CropScreen> {
     if (mounted) setState(() {});
   }
 
-  void _updateSearchHint() {
-    final l10n = AppLocalizations.of(context)!;
-    String hint = '';
-
-    if (libraryProvider.selectedCropSection == CropFavoriteSectionEnum.pests) {
-      hint = l10n.libraryCropSearchPestCropHintText;
-    } else {
-      hint = l10n.libraryLivestockSearchLivestockDiseasesHintText;
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && mainProvider.searchBarHintText != hint) {
-        mainProvider.setSearchBarHintText(hint);
-        mainProvider.setShowSearchButton(true);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
+    super.build(context);
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
@@ -99,7 +62,6 @@ class _CropScreenState extends State<CropScreen> {
 
         List<LibraryCardModel> gridItems = [];
         bool isListEmpty = false;
-
         bool isPests = false;
 
         if (libraryProvider.selectedCropSection == CropFavoriteSectionEnum.pests) {
@@ -120,10 +82,8 @@ class _CropScreenState extends State<CropScreen> {
         return SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text(l10n.libraryCropMyCropsTitle, style: textTheme.titleLarge),
-
+              Text(l10n.libraryCropMyCropsTitle, style: AppTextStyles.bodyMedium()),
               const SizedBox(height: AppSpacing.sm),
 
               ListHorizontalWidget(
@@ -136,11 +96,10 @@ class _CropScreenState extends State<CropScreen> {
                 },
               ),
 
-              Text(l10n.libraryCropMyCropsDescription, style: textTheme.titleMedium),
+              Text(l10n.libraryCropMyCropsDescription, style: AppTextStyles.bodyMedium()),
 
               const SizedBox(height: AppSpacing.sm),
-
-              Text(l10n.libraryCropFavoritesTitle, style: textTheme.displayMedium),
+              Text(l10n.libraryCropFavoritesTitle, style: AppTextStyles.bodyLargeBold()),
 
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -160,7 +119,6 @@ class _CropScreenState extends State<CropScreen> {
                         onSelectionChange: (value) {
                           libraryProvider.selectedCropSection = value;
                           libraryProvider.resetFilters();
-                          _updateSearchHint();
                         },
                       ),
                     ),
@@ -191,7 +149,7 @@ class _CropScreenState extends State<CropScreen> {
                         child: Center(
                           child: Text(
                             l10n.itemsNotFound,
-                            style: textTheme.titleLarge,
+                            style: AppTextStyles.bodyMedium(),
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -213,7 +171,7 @@ class _CropScreenState extends State<CropScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => isPests
+                                  builder: (_) => isPests
                                       ? LibraryPestScreen(pestId: model.id)
                                       : LibraryDiseaseCropScreen(diseaseCropId: model.id),
                                 ),

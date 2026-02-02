@@ -1,5 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class AppBarChart extends StatefulWidget {
   final String title;
@@ -58,12 +60,12 @@ class _AppBarChartState extends State<AppBarChart> {
       children: [
         Text(
           widget.title,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          style: AppTextStyles.bodyLargeBold(),
         ),
         const SizedBox(height: 2),
         Text(
           widget.unitLabel,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style: AppTextStyles.bodyMedium(color: AppColors.muted),
         ),
         const SizedBox(height: 10),
 
@@ -103,7 +105,7 @@ class _AppBarChartState extends State<AppBarChart> {
                       if (value % 1 != 0) return const SizedBox.shrink();
                       return Text(
                         value.toInt().toString(),
-                        style: const TextStyle(fontSize: 10),
+                        style: AppTextStyles.bodyMedium(),
                       );
                     },
                   ),
@@ -123,7 +125,7 @@ class _AppBarChartState extends State<AppBarChart> {
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
                           xCats[i],
-                          style: const TextStyle(fontSize: 10),
+                          style: AppTextStyles.bodyMedium(),
                         ),
                       );
                     },
@@ -197,7 +199,7 @@ class _AppBarChartState extends State<AppBarChart> {
           Center(
             child: Text(
               widget.xAxisLabel!,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+              style: AppTextStyles.bodyMedium(),
             ),
           ),
         ],
@@ -222,7 +224,7 @@ class _AppBarChartState extends State<AppBarChart> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(widget.legend, style: const TextStyle(fontSize: 12)),
+                  Text(widget.legend, style: AppTextStyles.bodyMedium()),
                 ],
               ),
             ),

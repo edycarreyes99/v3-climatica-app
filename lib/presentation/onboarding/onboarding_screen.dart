@@ -12,7 +12,9 @@ import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -108,7 +110,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
 
     return AnimatedBuilder(
       animation: onboardingProvider,
@@ -116,7 +117,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         if (onboardingProvider.isLoading &&
             onboardingProvider.onboardingData.isEmpty) {
           return AppPageWidget(
-            center: true,
             scroll: true,
             padding: EdgeInsets.zero,
             child: CircularProgressIndicator(color: colorScheme.primary),
@@ -134,6 +134,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 : l10n.onboardingContinue,
             onPressed: onClickContinue,
           ),
+          footerHeight: AppDimens.footerHeight, 
+          footerPadding: AppDimens.footerPadding,
           child: Column(
             children: [
               const SizedBox(height: AppSpacing.xxl),
@@ -160,9 +162,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       onPressed: () => onboardingProvider.skipOnboarding(),
                       child: Text(
                         l10n.onboardingOmit,
-                        style: textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTextStyles.bodyLargeBold()
                       ),
                     ),
                   ),
@@ -198,9 +198,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Text(
                                 item['title']!,
                                 textAlign: TextAlign.center,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: AppTextStyles.bodyLargeBold(),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -208,6 +206,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Text(
                                 item['description']!,
                                 textAlign: TextAlign.center,
+                                style: AppTextStyles.bodyMedium(),
                               ),
                             ],
                           ),
