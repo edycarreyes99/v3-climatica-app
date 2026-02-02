@@ -85,11 +85,9 @@ class ForecastScreenState extends State<ForecastScreen>
   }
 
   Future<void> _goToFarmScreen(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const FarmScreen(),
-      ),
-    );
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const FarmScreen()));
     await mainProvider.loadInitialData();
     final farmId = mainProvider.selectedFarm;
     if (farmId != null) {
@@ -130,9 +128,17 @@ class ForecastScreenState extends State<ForecastScreen>
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: AppSpacing.lg),
-                  ElevatedButton(
-                    onPressed: () => _goToFarmScreen(context),
-                    child: Text(l10n.forecastScreenAddFarmButton),
+                  SizedBox(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 12,
+                        ),
+                      ),
+                      onPressed: () => _goToFarmScreen(context),
+                      child: Text(l10n.forecastScreenAddFarmButton),
+                    ),
                   ),
                 ],
               ),

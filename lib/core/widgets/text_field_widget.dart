@@ -62,8 +62,10 @@ class TextFieldWidget extends FormField<String> {
                  style: AppTextStyles.bodyMedium(),
                  decoration: InputDecoration(
                    hintText: hintText,
-                   errorText: state.errorText, // Esto activa el color rojo
+                   errorText: state.errorText,
                    counterText: '',
+                   filled: true,
+                   fillColor: Colors.white,
                    contentPadding: const EdgeInsets.symmetric(
                      horizontal: 12,
                      vertical: 12,
@@ -71,12 +73,14 @@ class TextFieldWidget extends FormField<String> {
                    enabledBorder: OutlineInputBorder(
                      borderRadius: BorderRadius.circular(AppDimens.radius),
                      borderSide: BorderSide(
-                       color: AppColors.primary.withAlpha(5),
+                       // Usamos withValues para evitar deprecados
+                       color: AppColors.primary.withValues(alpha: 0.5),
+                       width: 1,
                      ),
                    ),
                    focusedBorder: OutlineInputBorder(
                      borderRadius: BorderRadius.circular(AppDimens.radius),
-                     borderSide: BorderSide(
+                     borderSide: const BorderSide(
                        color: AppColors.primary,
                        width: 2,
                      ),
@@ -96,8 +100,7 @@ class TextFieldWidget extends FormField<String> {
                    fieldValidator?.clearIfValid();
                  },
                ),
-               if (state.hasError)
-                 const SizedBox(height: AppSpacing.xxs), // Espaciado extra para el mensaje
+               if (state.hasError) const SizedBox(height: AppSpacing.xxs),
              ],
            );
          },

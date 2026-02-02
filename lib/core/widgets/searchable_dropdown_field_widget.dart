@@ -67,7 +67,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                    DropdownMenu<T>(
                      width: dropdownWidth,
                      controller: effectiveController,
-                     enableFilter: true, // Siempre buscable como pediste
+                     enableFilter: true,
                      requestFocusOnTap: true,
                      menuHeight: menuHeight,
                      leadingIcon: leadingIcon,
@@ -75,7 +75,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                      textStyle: AppTextStyles.bodyMedium(),
                      inputDecorationTheme: InputDecorationTheme(
                        filled: true,
-                       fillColor: fillColor,
+                       fillColor: fillColor, 
                        contentPadding: const EdgeInsets.symmetric(
                          horizontal: 10,
                          vertical: 10,
@@ -83,7 +83,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                        enabledBorder: OutlineInputBorder(
                          borderRadius: BorderRadius.circular(AppDimens.radius),
                          borderSide: BorderSide(
-                           color: theme.primaryColor,
+                           color: theme.primaryColor.withValues(alpha: 0.5),
                            width: 1,
                          ),
                        ),

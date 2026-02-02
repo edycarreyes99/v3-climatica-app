@@ -6,7 +6,6 @@ import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
-import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
@@ -23,6 +22,7 @@ enum FarmScreenStateEnum {
   loadingInitialData,
   loading,
   loaded,
+  success, // Nuevo estado para navegación
   noInternet,
   validateError,
   error,
@@ -39,13 +39,10 @@ class FarmProvider extends ChangeNotifier {
   late TextFieldValidator farmNameValidator;
   late TextFieldValidator farmAreaValidator;
 
-  List<DepartmentModel> _filteredDepartments = [];
   List<MeasurementUnitModel> _measurementUnits = [];
   List<LandTenureModel> _landTenures = [];
 
   LatLng? _currentLocation;
-
-  // ===== Location =====
   LatLng? _selectedLocation;
   LatLng? get selectedLocation => _selectedLocation;
   set selectedLocation(LatLng? value) {
@@ -56,9 +53,6 @@ class FarmProvider extends ChangeNotifier {
   int? measurementUnit;
   int? farmTenure;
 
-  // ===== Production selections =====
-  // Recomendación estándar:
-  // 1 = crops, 2 = livestock, 3 = pastures
   static const int typeCrop = 1;
   static const int typeLivestock = 2;
   static const int typePasture = 3;
@@ -100,7 +94,6 @@ class FarmProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ===== UI state =====
   FarmScreenStateEnum _status = FarmScreenStateEnum.idle;
 
   List<LandTenureModel> get landTenures => _landTenures;
@@ -109,9 +102,9 @@ class FarmProvider extends ChangeNotifier {
 
   bool get isLoading =>
       _status == FarmScreenStateEnum.loadingLocation ||
-      _status == FarmScreenStateEnum.loadingInitialData;
+      _status == FarmScreenStateEnum.loadingInitialData ||
+      _status == FarmScreenStateEnum.loading;
 
-  List<DepartmentModel> get filteredDepartments => _filteredDepartments;
   LatLng? get currentLocation => _currentLocation;
 
   @override
@@ -141,14 +134,10 @@ class FarmProvider extends ChangeNotifier {
   }
 
   bool validateForm() {
-    // 1. Activa los bordes rojos en la UI
     bool isFormValid = formKey.currentState?.validate() ?? false;
-
-    // 2. Ejecuta tu lógica de validación interna
     farmNameValidator.validateField();
     farmAreaValidator.validateField();
 
-    // 3. Verificamos los objetos validadores y los otros campos
     if (!farmNameValidator.isValid || !farmAreaValidator.isValid) {
       isFormValid = false;
     }
@@ -171,16 +160,12 @@ class FarmProvider extends ChangeNotifier {
     farmNameValidator.controller.clear();
     farmAreaValidator.controller.clear();
     selectedLocation = null;
-
-    if (clearProduction) {
-      clearProductions();
-    }
+    if (clearProduction) clearProductions();
   }
 
   Future<LatLng?> getUserLocation() async {
     _status = FarmScreenStateEnum.loadingLocation;
     notifyListeners();
-
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
@@ -188,7 +173,6 @@ class FarmProvider extends ChangeNotifier {
         notifyListeners();
         return null;
       }
-
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
@@ -198,19 +182,10 @@ class FarmProvider extends ChangeNotifier {
           return null;
         }
       }
-
-      if (permission == LocationPermission.deniedForever) {
-        _status = FarmScreenStateEnum.validateError;
-        notifyListeners();
-        return null;
-      }
-
       final position = await Geolocator.getCurrentPosition();
       _currentLocation = LatLng(position.latitude, position.longitude);
-
       _status = FarmScreenStateEnum.loaded;
       notifyListeners();
-
       return _currentLocation;
     } catch (_) {
       _status = FarmScreenStateEnum.error;
@@ -223,27 +198,24 @@ class FarmProvider extends ChangeNotifier {
     _status = FarmScreenStateEnum.loadingInitialData;
     selectedLocation = null;
     notifyListeners();
-
     try {
       _measurementUnits = await measurementUnitService.loadMeasurementUnits();
       _landTenures = await landTenureService.loadLandTenures();
       _status = FarmScreenStateEnum.loaded;
     } catch (_) {
       _status = FarmScreenStateEnum.error;
-      rethrow;
     } finally {
       notifyListeners();
     }
   }
 
-
-  Future<bool> saveFarm(
+  Future<void> saveFarm(
     String uuid, {
     int? farmId,
     bool updateOnboardingState = false,
   }) async {
     try {
-      if (!validateForm()) return false;
+      if (!validateForm()) return;
 
       _status = FarmScreenStateEnum.loading;
       notifyListeners();
@@ -251,13 +223,8 @@ class FarmProvider extends ChangeNotifier {
       if (!await NetworkUtil.hasConnection()) {
         _status = FarmScreenStateEnum.noInternet;
         notifyListeners();
-        return false;
+        return;
       }
-
-
-      final cropIds = _crops.map((e) => e.cropId).toList();
-      final livestockIds = _livestock.map((e) => e.livestockId).toList();
-      final pastureIds = _pastures.map((e) => e.pastureId).toList();
 
       final farmDto = FarmInsert(
         latitude: selectedLocation!.latitude,
@@ -268,13 +235,12 @@ class FarmProvider extends ChangeNotifier {
         landTenureId: farmTenure!,
         departmentId: null,
         uuid: uuid,
-        farmCrops: cropIds,
-        farmLivestock: livestockIds,
-        farmPastures: pastureIds,
+        farmCrops: _crops.map((e) => e.cropId).toList(),
+        farmLivestock: _livestock.map((e) => e.livestockId).toList(),
+        farmPastures: _pastures.map((e) => e.pastureId).toList(),
       );
 
       bool result = false;
-
       if (farmId == null) {
         result = await _farmService.insertFarm(farmDto);
       }
@@ -282,40 +248,32 @@ class FarmProvider extends ChangeNotifier {
       if (!result) {
         _status = FarmScreenStateEnum.validateError;
         notifyListeners();
-        return false;
+        return;
       }
 
       if (updateOnboardingState) {
         final userModel = await usersService.getUser();
-        final updated = await usersService.updateUserInformation(
+        await usersService.updateUserInformation(
           userModel.userTypeId,
           UserOnboardingStateEnum.completed.value,
         );
-        if (!updated) {
-          _status = FarmScreenStateEnum.validateError;
-          notifyListeners();
-          return false;
-        }
       }
 
-      _status = FarmScreenStateEnum.loaded;
+      _status = FarmScreenStateEnum.success; 
       notifyListeners();
-      return true;
     } catch (_) {
       _status = FarmScreenStateEnum.error;
       notifyListeners();
-      rethrow;
     }
   }
 
   Future<bool> setToCompletedOnboardingState() async {
     try {
       final userModel = await usersService.getUser();
-      final result = await usersService.updateUserInformation(
+      return await usersService.updateUserInformation(
         userModel.userTypeId,
         UserOnboardingStateEnum.completed.value,
       );
-      return result;
     } catch (_) {
       return false;
     }

@@ -46,7 +46,7 @@ class _FarmScreenState extends State<FarmScreen> {
   late String farmUUID;
 
   bool _initialized = false;
-  bool _loadingEditFarm = false;
+  final bool _loadingEditFarm = false;
 
   final FocusNode _nameFocusNode = FocusNode();
   final FocusNode _areaFocusNode = FocusNode();
@@ -76,15 +76,10 @@ class _FarmScreenState extends State<FarmScreen> {
       if (!mounted) return;
       await provider.fetchInitialData();
       _setDefaultSelections();
-
       if (isEditMode) {
-        setState(() => _loadingEditFarm = true);
-        setState(() => _loadingEditFarm = false);
         _syncLocationField();
       }
-
       _captureInitialState();
-
       if (widget.showContinueWithoutSavingModal && !_shownEntryModal) {
         _shownEntryModal = true;
         _showSuccessModal();
@@ -117,17 +112,43 @@ class _FarmScreenState extends State<FarmScreen> {
   void _providerListener() {
     if (!mounted) return;
     final notif = locator<NotificationService>();
-    if (provider.status == FarmScreenStateEnum.loading) {
-      notif.showLoading();
-    } else if (provider.status == FarmScreenStateEnum.validateError) {
-      notif.hideLoading();
-      if (provider.farmNameValidator.error != null) {
-        _nameFocusNode.requestFocus();
-      } else if (provider.farmAreaValidator.error != null) {
-        _areaFocusNode.requestFocus();
-      }
-    } else {
-      notif.hideLoading();
+
+    switch (provider.status) {
+      case FarmScreenStateEnum.loading:
+      case FarmScreenStateEnum.loadingLocation:
+      case FarmScreenStateEnum.loadingInitialData:
+        notif.showLoading();
+        break;
+      case FarmScreenStateEnum.loaded:
+        notif.hideLoading();
+        break;
+      case FarmScreenStateEnum.success:
+        notif.hideLoading();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          if (widget.lockScreen) {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const MainScreen()),
+              (route) => false,
+            );
+          } else {
+            Navigator.of(context).pop(true);
+          }
+        });
+        break;
+
+      case FarmScreenStateEnum.validateError:
+      case FarmScreenStateEnum.error:
+      case FarmScreenStateEnum.noInternet:
+        notif.hideLoading();
+        if (provider.farmNameValidator.error != null) {
+          _nameFocusNode.requestFocus();
+        } else if (provider.farmAreaValidator.error != null) {
+          _areaFocusNode.requestFocus();
+        }
+        break;
+      default:
+        break;
     }
     setState(() {});
   }
@@ -145,10 +166,9 @@ class _FarmScreenState extends State<FarmScreen> {
     if (provider.farmAreaValidator.controller.text != _initialArea) return true;
     if (provider.measurementUnit != _initialMeasurementUnit) return true;
     if (provider.farmTenure != _initialFarmTenure) return true;
-
-    final a = provider.selectedLocation;
-    final b = _initialLocation;
-    if (a?.latitude != b?.latitude || a?.longitude != b?.longitude) return true;
+    if (provider.selectedLocation?.latitude != _initialLocation?.latitude) {
+      return true;
+    }
     return false;
   }
 
@@ -157,12 +177,10 @@ class _FarmScreenState extends State<FarmScreen> {
       _showSuccessModal(isWarning: true);
       return;
     }
-
     if (!_isDirty()) {
       Navigator.of(context).pop();
       return;
     }
-
     final l10n = AppLocalizations.of(context)!;
     final notif = locator<NotificationService>();
     final result = await notif.showConfirmDialog(
@@ -171,7 +189,6 @@ class _FarmScreenState extends State<FarmScreen> {
       cancelText: l10n.btnCancel,
       confirmText: l10n.accept,
     );
-
     if (result == true && mounted) Navigator.of(context).pop();
   }
 
@@ -210,7 +227,6 @@ class _FarmScreenState extends State<FarmScreen> {
         _livestock = result.livestock;
         _pastures = result.pastures;
       });
-
       provider.setFarmProductions(
         crops: result.crops,
         livestock: result.livestock,
@@ -219,30 +235,6 @@ class _FarmScreenState extends State<FarmScreen> {
     }
   }
 
-  Future<void> _saveFarm() async {
-  final isValid = provider.formKey.currentState?.validate() ?? false;
-
-  if (!isValid) {
-    return;
-  }
-  final success = await provider.saveFarm(
-    farmUUID,
-    updateOnboardingState: true,
-  );
-
-  if (!mounted || !success) return;
-
-  if (widget.lockScreen) {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const MainScreen()),
-      (r) => false,
-    );
-  } else {
-    Navigator.of(context).pop(true);
-  }
-}
-
-  // --- UI ---
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -257,7 +249,11 @@ class _FarmScreenState extends State<FarmScreen> {
       footerPadding: AppDimens.footerPadding,
       footer: SizedBox(
         width: double.infinity,
-        child: ElevatedButton(onPressed: _saveFarm, child: Text(l10n.save)),
+        child: ElevatedButton(
+          onPressed: () =>
+              provider.saveFarm(farmUUID, updateOnboardingState: true),
+          child: Text(l10n.save),
+        ),
       ),
       child: Form(
         key: provider.formKey,
@@ -269,7 +265,6 @@ class _FarmScreenState extends State<FarmScreen> {
                 padding: EdgeInsets.symmetric(vertical: 20),
                 child: Center(child: CircularProgressIndicator()),
               ),
-
             TextFieldWidget(
               fieldValidator: provider.farmNameValidator,
               focusNode: _nameFocusNode,
@@ -333,15 +328,10 @@ class _FarmScreenState extends State<FarmScreen> {
               ),
             const SizedBox(height: AppSpacing.sm),
 
-            // Location
             FormField<LatLng>(
               initialValue: provider.selectedLocation,
-              validator: (value) {
-                if (provider.selectedLocation == null) {
-                  return l10n.requiredField; 
-                }
-                return null;
-              },
+              validator: (value) =>
+                  provider.selectedLocation == null ? l10n.requiredField : null,
               builder: (FormFieldState<LatLng> state) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,9 +351,7 @@ class _FarmScreenState extends State<FarmScreen> {
                         );
                         if (loc != null) {
                           provider.selectedLocation = loc;
-                          state.didChange(
-                            loc,
-                          ); 
+                          state.didChange(loc);
                         }
                       },
                       child: Container(
@@ -372,7 +360,7 @@ class _FarmScreenState extends State<FarmScreen> {
                           borderRadius: BorderRadius.circular(AppDimens.radius),
                           border: Border.all(
                             color: state.hasError
-                                ? Colors.red
+                                ? AppColors.error
                                 : AppColors.primary,
                             width: state.hasError ? 1.5 : 1,
                           ),
@@ -382,7 +370,7 @@ class _FarmScreenState extends State<FarmScreen> {
                             Icon(
                               Icons.location_on,
                               color: state.hasError
-                                  ? Colors.red
+                                  ? AppColors.error
                                   : AppColors.primary,
                             ),
                             const SizedBox(width: 8),
@@ -406,7 +394,7 @@ class _FarmScreenState extends State<FarmScreen> {
                         child: Text(
                           state.errorText!,
                           style: const TextStyle(
-                            color: Colors.red,
+                            color: AppColors.error,
                             fontSize: 12,
                           ),
                         ),
@@ -497,6 +485,7 @@ class _FarmScreenState extends State<FarmScreen> {
                   );
                 }
               });
+              provider.removeProductionItem(typeId: typeId, id: item.id);
             },
           ),
         ],
@@ -506,11 +495,9 @@ class _FarmScreenState extends State<FarmScreen> {
 
   void _showSuccessModal({bool isWarning = false}) {
     final l10n = AppLocalizations.of(context)!;
-
     final title = isWarning
         ? l10n.chooseFarmExitWarningTitle
         : l10n.chooseFarmSuccessModalTitle;
-
     final description = isWarning
         ? l10n.chooseFarmExitWarningDescription
         : l10n.chooseFarmSuccessModalDescription;

@@ -4,7 +4,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -28,8 +27,8 @@ class _LocationScreenState extends State<LocationScreen> {
   final provider = locator<LocationProvider>();
   final notif = locator<NotificationService>();
 
+  late final TextEditingController _searchController;
   late final FocusNode _searchFocus;
-  bool showSearch = false;
   String query = '';
 
   @override
@@ -37,6 +36,7 @@ class _LocationScreenState extends State<LocationScreen> {
     super.initState();
 
     _searchFocus = FocusNode();
+    _searchController = TextEditingController();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await provider.fetchInitialData();
@@ -57,6 +57,7 @@ class _LocationScreenState extends State<LocationScreen> {
   @override
   void dispose() {
     _searchFocus.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -87,57 +88,6 @@ class _LocationScreenState extends State<LocationScreen> {
     provider.selectedDepartment = selectedDepartment;
   }
 
-
-  PreferredSizeWidget _buildCustomAppBar(
-    ThemeData theme,
-    AppLocalizations l10n,
-  ) {
-    return AppBar(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      elevation: 0,
-      automaticallyImplyLeading: !showSearch,
-      leading: showSearch ? const SizedBox.shrink() : null,
-      leadingWidth: showSearch ? 0 : null,
-      title: showSearch
-          ? SizedBox(
-              width: double.infinity,
-              child: SearchBarFloatingWidget(
-                focusNode: _searchFocus,
-                hintText: l10n.searchDepartmentHintInputText,
-                onChanged: (value) {
-                  setState(() => query = value);
-                  provider.filterDepartments(value);
-                },
-                onClose: () {
-                  setState(() {
-                    showSearch = false;
-                    query = '';
-                  });
-                  provider.filterDepartments('');
-                  FocusScope.of(context).unfocus();
-                },
-              ),
-            )
-          : Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(l10n.locationScreenTitle, style: theme.textTheme.titleLarge),
-            ),
-      actions: showSearch
-          ? []
-          : [
-              IconButton(
-                icon: const Icon(Icons.search),
-                onPressed: () {
-                  setState(() => showSearch = true);
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _searchFocus.requestFocus();
-                  });
-                },
-              ),
-            ],
-    );
-  }
-
   void _onAcceptWithValidation() {
     if (_selectedPosition == null) {
       notif.showValidationError(
@@ -159,9 +109,25 @@ class _LocationScreenState extends State<LocationScreen> {
       builder: (_, __) {
         return AppPageWidget(
           scroll: false,
-          showAppBar: false,
+          showAppBar: true,
           padding: EdgeInsets.zero,
-          customAppBar: _buildCustomAppBar(theme, l10n),
+          appBarTitle: l10n.locationScreenTitle,
+          enableSearch: true,
+          searchHintText: l10n.searchDepartmentHintInputText,
+          searchController: _searchController,
+          searchFocusNode: _searchFocus,
+          onSearchChanged: (value) {
+            setState(() => query = value);
+            provider.filterDepartments(value);
+          },
+          onSearchClosed: () {
+            setState(() {
+              query = '';
+              _searchController.clear();
+            });
+            provider.filterDepartments('');
+            FocusScope.of(context).unfocus();
+          },
           child: Stack(
             children: [
               FlutterMap(
@@ -304,7 +270,7 @@ class _LocationScreenState extends State<LocationScreen> {
 
               Positioned(
                 right: 16,
-                bottom: 12 + 54 + 16, // 12 margen + alto botón + separación
+                bottom: 12 + 54 + 16, // 12 margin + button height + spacing
                 child: FloatingActionButton(
                   heroTag: "btnLocation",
                   onPressed: provider.isLoading ? null : _getUserLocation,
