@@ -155,7 +155,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                     padding: const EdgeInsets.only(left: 18, top: 6, bottom: 6),
                     child: Text(
                       entry.key,
-                      style: AppTextStyles.bodyLargeBold()
+                      style: AppTextStyles.bodyMediumBold()
                     ),
                   ),
 
@@ -258,7 +258,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                           child: Text(
                             widget.getName(item),
                             textAlign: TextAlign.center,
-                            maxLines: 2,
+                            maxLines: 4,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodyMedium(),
                           ),

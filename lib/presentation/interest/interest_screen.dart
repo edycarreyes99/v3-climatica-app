@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
@@ -249,14 +250,7 @@ class _InterestScreenState extends State<InterestScreen>
             children: [
               TabBar(
                 controller: _tabController,
-                labelColor: theme.colorScheme.onPrimary,
-                unselectedLabelColor: theme.colorScheme.onSurface.withValues(
-                  alpha: 0.7,
-                ),
-                indicator: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                labelColor: AppColors.primary,
                 labelStyle: AppTextStyles.bodyMedium(),
                 unselectedLabelStyle: AppTextStyles.bodyMedium(),
                 tabs: [
