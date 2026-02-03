@@ -4,7 +4,7 @@ class AppDimens {
   static const paddingPage = EdgeInsets.all(16);
   static const footerHeight= 80.0;
   static const footerPadding = EdgeInsets.fromLTRB(16, 8, 16, 12);
-  static const radius = 30.0;
+  static const radius = 15.0;
   static const logoWidth = 240.0;
   static const paddingBody = 16.0;
 }

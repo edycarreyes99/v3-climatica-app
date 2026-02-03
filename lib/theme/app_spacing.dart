@@ -18,6 +18,7 @@ class AppSpacing {
   static const double textFieldVerticalPadding = 12.0;
   static const double textFieldHorizontalPadding = 16.0;
   static const double textFieldBorderRadius = 10.0;
+  static const double textFieldsHeight = 50.0;
 
   // SearchableDropdown
   static const double searchableDropdownLabelSpacing = 6.0;

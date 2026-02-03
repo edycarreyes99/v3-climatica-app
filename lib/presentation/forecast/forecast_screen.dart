@@ -4,7 +4,7 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
+import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -85,11 +85,9 @@ class ForecastScreenState extends State<ForecastScreen>
   }
 
   Future<void> _goToFarmScreen(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const ChooseFarmLocationScreen(showSuccessModal: false),
-      ),
-    );
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const FarmScreen()));
     await mainProvider.loadInitialData();
     final farmId = mainProvider.selectedFarm;
     if (farmId != null) {
@@ -130,9 +128,17 @@ class ForecastScreenState extends State<ForecastScreen>
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: AppSpacing.lg),
-                  ElevatedButton(
-                    onPressed: () => _goToFarmScreen(context),
-                    child: Text(l10n.forecastScreenAddFarmButton),
+                  SizedBox(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 12,
+                        ),
+                      ),
+                      onPressed: () => _goToFarmScreen(context),
+                      child: Text(l10n.forecastScreenAddFarmButton),
+                    ),
                   ),
                 ],
               ),
@@ -146,8 +152,8 @@ class ForecastScreenState extends State<ForecastScreen>
               controller: _tabController,
               labelColor: colorScheme.primary,
               unselectedLabelColor: colorScheme.onSurfaceVariant,
-              labelStyle: theme.textTheme.labelLarge,
-              unselectedLabelStyle: theme.textTheme.labelLarge,
+              labelStyle: AppTextStyles.bodyMedium(),
+              unselectedLabelStyle: AppTextStyles.bodyMedium(),
               tabs: [
                 Tab(
                   child: Text(

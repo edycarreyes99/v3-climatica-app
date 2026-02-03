@@ -107,7 +107,13 @@ class ForecastProvider extends ChangeNotifier {
   Future<void> loadTenDays({bool force = false}) async {
     if (_farm == null) return;
     final id = _farm!.departmentId;
-    if (id == null) return;
+    if (id == null) {
+      tenDaysLoading = false;
+      tenDaysError = null;
+      tenDaysStatus = ForecastStatus.noData;
+      notifyListeners();
+      return;
+    }
     if (tenDaysLoading && !force) return;
 
     _departmentModel = await departmentService.getDepartmentById(id);

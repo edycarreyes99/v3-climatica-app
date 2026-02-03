@@ -75,7 +75,8 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
                   hintText: widget.hintText,
                   hintStyle: const TextStyle(color: Colors.black38),
                   border: InputBorder.none,
-
+                  filled: true,
+                  fillColor: Colors.white,
                   isDense: true,
                   contentPadding: EdgeInsets.zero,
                 ),

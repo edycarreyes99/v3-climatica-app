@@ -37,7 +37,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     final String location = fp.departmentModel != null
         ? fp.departmentModel!.name
@@ -86,7 +85,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DefaultTextStyle(
-                    style: theme.textTheme.bodyMedium!,
+                    style: AppTextStyles.bodyMedium(),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

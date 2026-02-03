@@ -107,7 +107,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
             l10n.welcomeWidgetText(userName),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.titleLarge(),
+            style: AppTextStyles.bodyMedium(),
           ),
         ),
         const SizedBox(width: 12),
@@ -115,7 +115,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
           formattedDate,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.titleLarge(),
+          style: AppTextStyles.bodyMedium(),
         ),
       ],
     );

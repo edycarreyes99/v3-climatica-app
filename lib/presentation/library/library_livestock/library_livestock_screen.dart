@@ -176,8 +176,8 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                         controller: _tabController,
                         labelColor: colorScheme.primary,
                         unselectedLabelColor: colorScheme.onSurfaceVariant,
-                        labelStyle: theme.textTheme.labelLarge,
-                        unselectedLabelStyle: theme.textTheme.labelLarge,
+                        labelStyle: AppTextStyles.bodyMedium(),
+                        unselectedLabelStyle: AppTextStyles.bodyMedium(),
                         tabs: [
                           Tab(text: l10n.libraryLivestockInfoBreedTabLabel),
                           Tab(text: l10n.libraryLivestockInfoParasitesTabLabel),
@@ -276,10 +276,9 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
   }
 
   Widget _buildCurrentTabContent(AppLocalizations l10n, ThemeData theme) {
-    final textTheme = theme.textTheme;
-
+ 
     if (_tabController.index == LibraryLivestockSectionEnum.breed.value) {
-      return _buildLibraryLivestockInfoType(l10n, textTheme);
+      return _buildLibraryLivestockInfoType(l10n);
     }
 
     if (_tabController.index == LibraryLivestockSectionEnum.parasites.value) {
@@ -373,7 +372,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                 child: Center(
                   child: Text(
                     l10n.itemsNotFound,
-                    style: theme.textTheme.titleLarge,
+                    style: AppTextStyles.bodyMedium(),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -393,7 +392,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                     title: disease.name,
                     description: Text(
                       '${l10n.libraryLivestockParasiteDiseaseClassificationLabel}: ${provider.getDiseaseClassificationName(disease.diseaseLivestockClassificationId)}',
-                      style: theme.textTheme.bodySmall,
+                      style: AppTextStyles.bodyMedium(),
                     ),
                     imageUrl: disease.thumbnail,
                     isFavorite: provider.isDiseaseLivestockFavorite(disease.diseaseLivestockId),
@@ -425,18 +424,18 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
     );
   }
 
-  Widget _buildLibraryLivestockInfoType(AppLocalizations l10n, TextTheme textTheme) {
+  Widget _buildLibraryLivestockInfoType(AppLocalizations l10n) {
     switch (provider.selectedLibraryLivestockInfoTypeEnum) {
       case LibraryLivestockInfoTypeEnum.description:
-        return _buildLivestockDescriptionInfoType(l10n, textTheme);
+        return _buildLivestockDescriptionInfoType(l10n);
       case LibraryLivestockInfoTypeEnum.characteristics:
-        return _buildLivestockCharacteristicsInfoType(l10n, textTheme);
+        return _buildLivestockCharacteristicsInfoType(l10n);
       case LibraryLivestockInfoTypeEnum.management:
-        return _buildLivestockManagementInfoType(l10n, textTheme);
+        return _buildLivestockManagementInfoType(l10n);
     }
   }
 
-  Widget _buildLivestockDescriptionInfoType(AppLocalizations l10n, TextTheme textTheme) {
+  Widget _buildLivestockDescriptionInfoType(AppLocalizations l10n) {
     final productivityGroups = groupBy(provider.productivity, (lP) => lP.purposeId);
     final birthWeights = provider.birthWeights;
 
@@ -511,7 +510,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
     );
   }
 
-  Widget _buildLivestockCharacteristicsInfoType(AppLocalizations l10n, TextTheme textTheme) {
+  Widget _buildLivestockCharacteristicsInfoType(AppLocalizations l10n) {
     return Column(
       spacing: AppSpacing.sm,
       children: provider.characteristicTypes.map((lCT) {
@@ -551,7 +550,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
     );
   }
 
-  Widget _buildLivestockManagementInfoType(AppLocalizations l10n, TextTheme textTheme) {
+  Widget _buildLivestockManagementInfoType(AppLocalizations l10n) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.sm,

@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:v3_climatica_app/core/enums/gender_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/core/widgets/searchable_dropdown_widget.dart';
+import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
+import 'package:v3_climatica_app/core/widgets/searchable_dropdown_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_date_picker_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_widget.dart
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ManageUserInfoScreen extends StatefulWidget {
   const ManageUserInfoScreen({super.key});
@@ -218,7 +220,6 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
 
     return PopScope(
       canPop: false,
@@ -226,7 +227,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
         resizeToAvoidBottomInset: false,
         appBar: AppBarWidget(
           title: l10n.manageUserInfoAppBarTitle,
-          onBackButtonPressed: _onWillPop,
+          onBackAction: _onWillPop,
           iconColor: theme.primaryColor,
           titleColor: theme.primaryColor,
         ),
@@ -235,7 +236,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
             Expanded(
               child: Form(
                 key: _updateUserFormKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
+                autovalidateMode: AutovalidateMode.disabled,
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   children: [
@@ -317,17 +318,13 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                               provider.currentUser?.lastName == ''
                           ? l10n.profileUserNameLabelPlaceholder
                           : '${provider.currentUser?.firstName ?? ''} ${provider.currentUser?.lastName ?? ''}',
-                      style: textTheme.titleLarge?.copyWith(
-                        color: AppColors.primary,
-                      ),
+                      style: AppTextStyles.titleLarge(color: AppColors.primary),
                     ),
 
                     Text(
                       textAlign: TextAlign.center,
                       provider.phoneNumber,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: AppColors.muted,
-                      ),
+                      style: AppTextStyles.bodyMedium(color: AppColors.muted),
                     ),
 
                     const SizedBox(height: AppSpacing.sm),
@@ -338,7 +335,6 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                       labelText: l10n.manageUserInfoNameLabel,
                       hintText: l10n.manageUserInfoNameHintText,
                       maxLength: provider.firstNameValidator.maxLength,
-                      showMaxString: false,
                     ),
 
                     const SizedBox(height: AppSpacing.sm),
@@ -348,7 +344,6 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                       labelText: l10n.manageUserInfoLastNameLabel,
                       hintText: l10n.manageUserInfoLastNameHintText,
                       maxLength: provider.lastNameValidator.maxLength,
-                      showMaxString: false,
                     ),
 
                     const SizedBox(height: AppSpacing.sm),
@@ -359,7 +354,6 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                       hintText: l10n.manageUserInfoEmailHintText,
                       keyboardType: TextInputType.emailAddress,
                       maxLength: provider.emailValidator.maxLength,
-                      showMaxString: false,
                     ),
 
                     if (!provider.isGlobalUser) ...[
@@ -370,7 +364,6 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                         hintText: l10n.manageUserInfoDpiHintText,
                         keyboardType: TextInputType.text,
                         maxLength: provider.dpiValidator.maxLength,
-                        showMaxString: false,
                         inputFormatters: [
                           TextInputFormatter.withFunction((oldValue, newValue) {
                             final text = newValue.text;
@@ -386,23 +379,21 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
                     const SizedBox(height: AppSpacing.sm),
 
-                    SearchableDropdown<GenderEnum>(
-                      fieldValidator: provider.genreValidator,
-                      initialValue: provider.selectedGender,
-                      isSearchable: false,
-                      entries: [
-                        DropdownMenuEntry<GenderEnum>(
+                    DropdownFieldWidget<GenderEnum>(
+                      labelText: l10n.manageUserInfoGenderLabel,
+                      hintText: l10n.manageUserInfoGenderHintText,
+                      value: provider.selectedGender,
+                      items: [
+                        DropdownMenuItem<GenderEnum>(
                           value: GenderEnum.male,
-                          label: l10n.manageUserInfoMaleGender,
+                          child: Text(l10n.manageUserInfoMaleGender),
                         ),
-                        DropdownMenuEntry<GenderEnum>(
+                        DropdownMenuItem<GenderEnum>(
                           value: GenderEnum.female,
-                          label: l10n.manageUserInfoFemaleGender,
+                          child: Text(l10n.manageUserInfoFemaleGender),
                         ),
                       ],
-                      label: l10n.manageUserInfoGenderLabel,
-                      hintText: l10n.manageUserInfoGenderHintText,
-                      onSelected: (value) {
+                      onChanged: (value) {
                         if (value != null) {
                           provider.setGender(value, context);
                         }
@@ -419,7 +410,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
 
                     const SizedBox(height: AppSpacing.sm),
 
-                    SearchableDropdown<int>(
+                    SearchableDropdownFieldWidget<int>(
                       fieldValidator: provider.departmentValidator,
                       initialValue: provider.selectedDepartment,
                       label: l10n.manageUserInfoDepartmentLabel,
@@ -448,9 +439,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
                 padding: const EdgeInsets.all(15),
                 child: ElevatedButton(
                   onPressed: _attemptSave,
-                  child: Text(
-                    l10n.manageUserInfoUpdateBtnText
-                  ),
+                  child: Text(l10n.manageUserInfoUpdateBtnText),
                 ),
               ),
             ),

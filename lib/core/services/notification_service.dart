@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class NotificationService {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -11,7 +12,6 @@ class NotificationService {
 
   ThemeData get _theme => Theme.of(_context);
   ColorScheme get _colors => _theme.colorScheme;
-  TextTheme get _text => _theme.textTheme;
 
   void showSystemError([String? message]) {
     showSnackbar(
@@ -25,7 +25,7 @@ class NotificationService {
       SnackBar(
         content: Text(
           message,
-          style: _text.bodyMedium?.copyWith(color: Colors.white),
+          style: AppTextStyles.bodyMedium().copyWith(color: Colors.white),
         ),
         backgroundColor: color ?? _colors.primary,
       ),
@@ -46,11 +46,11 @@ class NotificationService {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           title,
-          style: _text.titleLarge?.copyWith(color: _colors.onSurface),
+          style: AppTextStyles.bodyMedium().copyWith(color: _colors.onSurface),
         ),
         content: Text(
           message,
-          style: _text.bodyMedium?.copyWith(color: _colors.onSurface),
+          style: AppTextStyles.bodyMedium().copyWith(color: _colors.onSurface),
         ),
         actions: [
           TextButton(
@@ -60,7 +60,7 @@ class NotificationService {
             },
             child: Text(
               button ?? l10n.accept,
-              style: _text.titleMedium?.copyWith(
+              style: AppTextStyles.bodyMedium().copyWith(
                 color: _colors.primary,
                 fontWeight: FontWeight.bold,
               ),
@@ -88,11 +88,11 @@ class NotificationService {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           title,
-          style: _text.titleLarge?.copyWith(color: _colors.onSurface),
+          style: AppTextStyles.titleLarge().copyWith(color: _colors.onSurface),
         ),
         content: Text(
           message,
-          style: _text.bodyMedium?.copyWith(color: _colors.onSurface),
+          style: AppTextStyles.bodyMedium().copyWith(color: _colors.onSurface),
         ),
         actions: [
           TextButton(
@@ -102,7 +102,7 @@ class NotificationService {
             },
             child: Text(
               l10n.accept,
-              style: _text.titleMedium?.copyWith(
+              style: AppTextStyles.bodyMedium().copyWith(
                 color: _colors.primary,
                 fontWeight: FontWeight.bold,
               ),
@@ -139,7 +139,7 @@ class NotificationService {
                   Flexible(
                     child: Text(
                       message ?? l10n.loadingMessage,
-                      style: _text.bodyLarge?.copyWith(
+                      style: AppTextStyles.bodyMedium().copyWith(
                         color: _colors.onSurface,
                       ),
                     ),
@@ -179,11 +179,11 @@ class NotificationService {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           title,
-          style: _text.titleLarge?.copyWith(color: _colors.onSurface),
+          style: AppTextStyles.bodyMedium().copyWith(color: _colors.onSurface),
         ),
         content: Text(
           message,
-          style: _text.bodyMedium?.copyWith(color: _colors.onSurface),
+          style: AppTextStyles.bodyMedium().copyWith(color: _colors.onSurface),
         ),
         actions: [
           if(showCancelButton)

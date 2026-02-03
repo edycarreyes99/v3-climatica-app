@@ -142,6 +142,9 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
       ..sort((a, b) => a.key.compareTo(b.key));
 
     return ListView.builder(
+      padding: const EdgeInsets.only(
+        bottom: 20,
+      ),
       itemCount: sortedGroups.length,
       itemBuilder: (_, groupIndex) {
         final entry = sortedGroups[groupIndex];
@@ -155,119 +158,126 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                     padding: const EdgeInsets.only(left: 18, top: 6, bottom: 6),
                     child: Text(
                       entry.key,
-                      style: AppTextStyles.bodyLargeBold()
+                      style: AppTextStyles.bodyMediumBold(),
                     ),
                   ),
 
             if (widget.groupSeparator != null)
               widget.groupSeparator!(entry.key),
 
-            // Grid layout (4 columns)
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: entry.value.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 10,
-                childAspectRatio: 0.75,
-              ),
-              itemBuilder: (_, itemIndex) {
-                final item = entry.value[itemIndex];
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  const int columns = 4;
+                  const double crossAxisSpacing = 10;
+                  const double runSpacing = 14;
 
-                final selected = _isSelected(item);
-                final bool isPressed = _pressedItem == item;
-                final double opacity = isPressed ? 0.5 : 1.0;
+                  final double totalSpacing = crossAxisSpacing * (columns - 1);
+                  final double itemWidth =
+                      (constraints.maxWidth - totalSpacing) / columns;
 
-                return GestureDetector(
-                  onTapDown: (_) {
-                    setState(() => _pressedItem = item);
-                  },
+                  return Wrap(
+                    spacing: crossAxisSpacing,
+                    runSpacing: runSpacing,
+                    children: List.generate(entry.value.length, (itemIndex) {
+                      final item = entry.value[itemIndex];
 
-                  onTapUp: (_) {
-                    // keep opacity visible
-                    Future.delayed(const Duration(milliseconds: 250), () {
-                      if (mounted && _pressedItem == item) {
-                        setState(() => _pressedItem = null);
-                      }
-                    });
-                    _toggle(item);
-                  },
+                      final selected = _isSelected(item);
+                      final bool isPressed = _pressedItem == item;
+                      final double opacity = isPressed ? 0.5 : 1.0;
 
-                  onTapCancel: () {
-                    setState(() => _pressedItem = null);
-                  },
-
-                  child: Column(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        clipBehavior: Clip.none,
-                        children: [
-                          // Grey circle container
-                          Container(
-                            width: widget.itemSize,
-                            height: widget.itemSize,
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade200,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: selected
-                                    ? widget.selectionColor
-                                    : Colors.transparent,
-                                width: 2,
-                              ),
-                            ),
-                            child: ClipOval(
-                              child: AnimatedOpacity(
-                                duration: const Duration(milliseconds: 120),
-                                opacity: opacity, // image fade
-                                child: widget.getImage(item),
-                              ),
-                            ),
-                          ),
-                          if (widget.showCheck && selected)
-                            Positioned(
-                              top: -4,
-                              right: -4,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: widget.checkColor,
-                                  shape: BoxShape.circle,
-                                ),
-                                padding: const EdgeInsets.all(4),
-                                child: const Icon(
-                                  Icons.check,
-                                  color: Colors.white,
-                                  size: 14,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 4),
-
-                      AnimatedOpacity(
-                        duration: const Duration(milliseconds: 250),
-                        opacity: opacity,
+                      return GestureDetector(
+                        onTapDown: (_) {
+                          setState(() => _pressedItem = item);
+                        },
+                        onTapUp: (_) {
+                          Future.delayed(const Duration(milliseconds: 250), () {
+                            if (mounted && _pressedItem == item) {
+                              setState(() => _pressedItem = null);
+                            }
+                          });
+                          _toggle(item);
+                        },
+                        onTapCancel: () {
+                          setState(() => _pressedItem = null);
+                        },
                         child: SizedBox(
-                          width: widget.itemSize + 8,
-                          child: Text(
-                            widget.getName(item),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.bodyMedium(),
+                          width: itemWidth,
+                          child: Column(
+                            children: [
+                              Stack(
+                                alignment: Alignment.center,
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Container(
+                                    width: widget.itemSize,
+                                    height: widget.itemSize,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.shade200,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: selected
+                                            ? widget.selectionColor
+                                            : Colors.transparent,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: ClipOval(
+                                      child: AnimatedOpacity(
+                                        duration: const Duration(
+                                          milliseconds: 120,
+                                        ),
+                                        opacity: opacity,
+                                        child: widget.getImage(item),
+                                      ),
+                                    ),
+                                  ),
+                                  if (widget.showCheck && selected)
+                                    Positioned(
+                                      top: -4,
+                                      right: -4,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: widget.checkColor,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        padding: const EdgeInsets.all(4),
+                                        child: const Icon(
+                                          Icons.check,
+                                          color: Colors.white,
+                                          size: 14,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 4),
+
+                              AnimatedOpacity(
+                                duration: const Duration(milliseconds: 250),
+                                opacity: opacity,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: itemWidth,
+                                  ),
+                                  child: Text(
+                                    widget.getName(item),
+                                    textAlign: TextAlign.center,
+                                    softWrap: true,
+                                    style: AppTextStyles.bodyMedium(),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              },
+                      );
+                    }),
+                  );
+                },
+              ),
             ),
 
             const SizedBox(height: 10),
