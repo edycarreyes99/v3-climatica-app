@@ -213,7 +213,6 @@ class _InterestScreenState extends State<InterestScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     return AnimatedBuilder(
       animation: provider,

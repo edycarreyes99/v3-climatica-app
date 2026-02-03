@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
@@ -35,7 +36,7 @@ class AppTheme {
           disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.4),
           disabledForegroundColor: Colors.white.withValues(alpha: 0.8),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppDimens.radius),
           ),
         ),
       ),
@@ -48,7 +49,7 @@ class AppTheme {
           horizontal: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppDimens.radius),
           borderSide: BorderSide(
             color: AppColors.muted.withValues(alpha: 0.15),
           ),

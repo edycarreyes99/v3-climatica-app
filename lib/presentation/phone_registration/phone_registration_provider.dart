@@ -52,6 +52,8 @@ class PhoneRegistrationProvider extends ChangeNotifier {
 
   Future<void> loadInitialData() async {
     _status = PhoneRegistrationStatus.loadingCountry;
+    countries = [];
+    selectedCountry = null;
     notifyListeners();
 
     try {
