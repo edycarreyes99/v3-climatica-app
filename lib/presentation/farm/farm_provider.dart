@@ -22,7 +22,7 @@ enum FarmScreenStateEnum {
   loadingInitialData,
   loading,
   loaded,
-  success, // Nuevo estado para navegación
+  success,
   noInternet,
   validateError,
   error,

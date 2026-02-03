@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/formatters/decimal_text_input_formatter.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
@@ -286,7 +287,10 @@ class _FarmScreenState extends State<FarmScreen> {
                       decimal: true,
                     ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      DecimalTextInputFormatter(
+                        decimalRange: 2,
+                        maxValue: 999999.99,
+                      ),
                     ],
                   ),
                 ),
