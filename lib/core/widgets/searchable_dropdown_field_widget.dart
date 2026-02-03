@@ -18,7 +18,6 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
     ValueChanged<T?>? onSelected,
     required String label,
     String? hintText,
-    String? errorText,
     Icon? leadingIcon,
     TextStyle? labelTextStyle,
     Color fillColor = Colors.white,
@@ -32,7 +31,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                try {
                  final entry = entries.firstWhere((e) => e.value == value);
                  fieldValidator.controller.text = entry.label;
-               } catch (e) {
+               } catch (_) {
                  fieldValidator.controller.text = value.toString();
                }
              } else {
@@ -48,10 +47,22 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
              builder: (context, constraints) {
                final theme = Theme.of(context);
                final l10n = AppLocalizations.of(context)!;
-               final dropdownWidth = constraints.biggest.width;
 
+               final dropdownWidth = constraints.biggest.width;
                final effectiveController =
                    fieldValidator?.controller ?? controller;
+
+               if (effectiveController != null && state.value != null) {
+                 try {
+                   final entry = entries.firstWhere(
+                     (e) => e.value == state.value,
+                   );
+                   if (effectiveController.text != entry.label) {
+                     effectiveController.text = entry.label;
+                   }
+                 } catch (_) {}
+               }
+
                final displayErrorText =
                    fieldValidator?.error ?? state.errorText;
 
@@ -76,8 +87,13 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                      inputDecorationTheme: InputDecorationTheme(
                        filled: true,
                        fillColor: fillColor,
-                       constraints: BoxConstraints.tightFor(height: AppSpacing.textFieldsHeight),
-                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                       constraints: BoxConstraints.tightFor(
+                         height: AppSpacing.textFieldsHeight,
+                       ),
+                       contentPadding: const EdgeInsets.symmetric(
+                         horizontal: 12,
+                         vertical: 0,
+                       ),
                        enabledBorder: OutlineInputBorder(
                          borderRadius: BorderRadius.circular(AppDimens.radius),
                          borderSide: BorderSide(

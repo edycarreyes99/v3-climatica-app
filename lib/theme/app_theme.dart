@@ -8,6 +8,7 @@ class AppTheme {
     final base = ThemeData.light();
 
     return ThemeData(
+      canvasColor: Colors.white,
       fontFamily: 'Roboto',
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.background,

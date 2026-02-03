@@ -90,7 +90,7 @@
   "codeVerificationDialogResentMessage": "A new verification code has been sent to your phone number.",
   "codeVerificationResendError": "Could not resend the code. Please try again later.",
 
-  "onboardingContinue": "Continue >",
+  "onboardingContinue": "Continue",
   "onboardingStart": "Start",
   "onboardingOmit": "Omit",
 

@@ -219,7 +219,7 @@ class _InterestScreenState extends State<InterestScreen>
       builder: (_, __) {
         return AppPageWidget(
           scroll: false,
-          padding: AppDimens.paddingPage,
+          padding: EdgeInsets.zero,
           showBackButton: false,
           appBarTitle: l10n.interestScreenTitle,
           enableSearch: true,
@@ -238,7 +238,6 @@ class _InterestScreenState extends State<InterestScreen>
           footerPadding: AppDimens.footerPadding,
           footer: SizedBox(
             width: double.infinity,
-            height: 52,
             child: ElevatedButton(
               onPressed: _onContinuePressed,
               child: Text(l10n.btnContinue),
@@ -353,7 +352,7 @@ class _InterestScreenState extends State<InterestScreen>
         return Dialog(
           backgroundColor: colors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(32),
+            borderRadius: BorderRadius.circular(AppDimens.radius),
           ),
           insetPadding: const EdgeInsets.symmetric(horizontal: 20),
           child: Padding(

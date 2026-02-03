@@ -26,7 +26,7 @@ class MarketPriceProvider extends ChangeNotifier {
         return;
       }
       final List<String> dailyPriceList = await locator<MarketPriceService>().getDailyPriceList();
-      crops = await locator<CropService>().loadCropHomologation();
+      crops = await locator<CropService>().loadCropMarketPrice();
       crops = crops.where((crop) => dailyPriceList.contains(crop.homologation)).toList();
       _status = MarketPriceStatus.loaded;
     } catch (_) {

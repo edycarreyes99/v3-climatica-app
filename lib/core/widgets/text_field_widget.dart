@@ -61,6 +61,7 @@ class TextFieldWidget extends FormField<String> {
                  enabled: enabled,
                  style: AppTextStyles.bodyMedium(),
                  decoration: InputDecoration(
+                   hintStyle: AppTextStyles.bodyMedium(),
                    hintText: hintText,
                    errorText: state.errorText,
                    counterText: '',
@@ -73,7 +74,6 @@ class TextFieldWidget extends FormField<String> {
                    enabledBorder: OutlineInputBorder(
                      borderRadius: BorderRadius.circular(AppDimens.radius),
                      borderSide: BorderSide(
-                       // Usamos withValues para evitar deprecados
                        color: AppColors.primary.withValues(alpha: 0.5),
                        width: 1,
                      ),
@@ -87,11 +87,11 @@ class TextFieldWidget extends FormField<String> {
                    ),
                    errorBorder: OutlineInputBorder(
                      borderRadius: BorderRadius.circular(AppDimens.radius),
-                     borderSide: const BorderSide(color: Colors.red, width: 1),
+                     borderSide: const BorderSide(color: AppColors.error, width: 1),
                    ),
                    focusedErrorBorder: OutlineInputBorder(
                      borderRadius: BorderRadius.circular(AppDimens.radius),
-                     borderSide: const BorderSide(color: Colors.red, width: 2),
+                     borderSide: const BorderSide(color: AppColors.error, width: 2),
                    ),
                  ),
                  onChanged: (value) {

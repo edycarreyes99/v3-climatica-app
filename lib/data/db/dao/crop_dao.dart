@@ -34,8 +34,18 @@ abstract class CropDao {
   @Query('SELECT * FROM Crop WHERE homologation IS NOT NULL ORDER BY cropId ASC')
   Future<List<CropEntity>> getAllMarketPrice();
 
-  
-
   @Query('SELECT * FROM Crop WHERE cropId IN (:ids)')
   Future<List<CropEntity>> getAllByIds(List<int> ids);
+
+  @Query('''
+  SELECT DISTINCT c.*
+  FROM Crop c
+  INNER JOIN FarmCrop uc 
+    ON c.cropId = uc.cropId
+  INNER JOIN Farm f
+    ON f.farmId = uc.farmId
+  WHERE f.userId = :userId
+  ''')
+  Future<List<CropEntity>> getPlantedCropByUserId(int userId);
+
 }

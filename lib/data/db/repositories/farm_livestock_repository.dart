@@ -1,5 +1,3 @@
-
-
 import 'package:v3_climatica_app/data/db/dao/farm_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
 
@@ -16,4 +14,9 @@ class FarmLivestockRepository {
   Future<void> syncFarmLivestock(List<FarmLivestockEntity> farmLivestock) {
     return _dao.syncFarmLivestock(farmLivestock);
   }
+
+  Future<void> insertAll(List<FarmLivestockEntity> farmLivestock) {
+    return _dao.insertAll(farmLivestock);
+  }
+  
 }

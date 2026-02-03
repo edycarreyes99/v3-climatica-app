@@ -4,8 +4,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/constants/app_flags.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
-import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart'; // Nuevo widget
-import 'package:v3_climatica_app/core/widgets/text_field_widget.dart'; // Nuevo widget
+import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
+import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
@@ -113,91 +113,128 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
     }
 
     return AppPageWidget(
-      scroll: true,
+      scroll: false, // IMPORTANTE: desactiva el scroll del wrapper
       showBackButton: false,
-      child: Form(
-        key: provider.formKey,
-        child: Column(
-          children: [
-            const SizedBox(height: AppSpacing.sm),
-            SvgPicture.asset(
-              AppSvg.bannerApp,
-              width: MediaQuery.of(context).size.width * 0.6,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            SvgPicture.asset(AppSvg.phoneRegistration, height: 100),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.phoneRegistrationTitle,
-              style: AppTextStyles.displayMedium(),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xl),
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              // Si quieres que al abrir teclado no “reviente”, esto ayuda:
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Form(
+                    key: provider.formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Spacer(),
+                        Column(
+                          children: [
+                            SvgPicture.asset(
+                              AppSvg.bannerApp,
+                              width: MediaQuery.of(context).size.width * 0.6,
+                            ),
+                            SvgPicture.asset(
+                              AppSvg.phoneRegistration,
+                              height: 100,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              l10n.phoneRegistrationTitle,
+                              style: AppTextStyles.bodyMedium(),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
 
-            DropdownFieldWidget<CountryModel>(
-              labelText: l10n.phoneRegistrationCountryLabel,
-              hintText: l10n.phoneRegistrationCountryPlaceholder,
-              value: provider.selectedCountry,
-              items: provider.countries.map((country) {
-                final flagPath = AppFlags.getFlag(country.isoAlpha2Code);
-                return DropdownMenuItem(
-                  value: country,
-                  child: Row(
-                    children: [
-                      if (flagPath != null)
-                        SvgPicture.asset(flagPath, height: 20, width: 28),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${country.name} (${country.entryNumber})',
-                        style: AppTextStyles.bodyMedium(),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-              onChanged: (value) => provider.changeCountry(value),
-              validator: (value) => value == null
-                  ? l10n.phoneRegistrationCountryErrorEmpty
-                  : null,
-            ),
+                            DropdownFieldWidget<CountryModel>(
+                              labelText: l10n.phoneRegistrationCountryLabel,
+                              hintText:
+                                  l10n.phoneRegistrationCountryPlaceholder,
+                              value: provider.selectedCountry,
+                              items: provider.countries.map((country) {
+                                final flagPath = AppFlags.getFlag(
+                                  country.isoAlpha2Code,
+                                );
+                                return DropdownMenuItem(
+                                  value: country,
+                                  child: Row(
+                                    children: [
+                                      if (flagPath != null)
+                                        SvgPicture.asset(
+                                          flagPath,
+                                          height: 20,
+                                          width: 28,
+                                        ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        '${country.name} (${country.entryNumber})',
+                                        style: AppTextStyles.bodyMedium(),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (value) =>
+                                  provider.changeCountry(value),
+                              validator: (value) => value == null
+                                  ? l10n.phoneRegistrationCountryErrorEmpty
+                                  : null,
+                            ),
 
-            const SizedBox(height: AppSpacing.md),
+                            const SizedBox(height: AppSpacing.sm),
 
-            TextFieldWidget(
-              labelText: l10n.phoneRegistrationPhoneLabel,
-              hintText: l10n.phoneRegistrationPhonePlaceholder,
-              fieldValidator: provider.phoneValidator,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(
-                  provider.maxDigitsForCountry(provider.selectedCountry),
-                ),
-              ]
-            ),
+                            TextFieldWidget(
+                              labelText: l10n.phoneRegistrationPhoneLabel,
+                              hintText: l10n.phoneRegistrationPhonePlaceholder,
+                              fieldValidator: provider.phoneValidator,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(
+                                  provider.maxDigitsForCountry(
+                                    provider.selectedCountry,
+                                  ),
+                                ),
+                              ],
+                            ),
 
-            const SizedBox(height: AppSpacing.xl),
+                            const SizedBox(height: AppSpacing.sm),
 
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: provider.isLoading ? null : () => provider.submit(),
-                child: provider.isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: provider.isLoading
+                                    ? null
+                                    : () => provider.submit(),
+                                child: provider.isLoading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : Text(l10n.btnContinue),
+                              ),
+                            ),
+
+                            const SizedBox(height: AppSpacing.sm),
+                            const PrivacyPolicyWidget(),
+                          ],
                         ),
-                      )
-                    : Text(l10n.btnContinue),
-              ),
-            ),
 
-            const SizedBox(height: AppSpacing.xxl),
-            const PrivacyPolicyWidget(),
-          ],
+                        const Spacer(), 
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
