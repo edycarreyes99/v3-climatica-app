@@ -37,6 +37,9 @@
   "confirmNavigationMessage": "Are you sure you want to leave without saving changes?",
   "itemsNotFound": "No results found",
 
+  "workInProgressTitle": "We're working on this section",
+  "workInProgressMessage": "New features will be available soon.",
+
   "locationScreenTitle": "Location",
   "locationPermissionTitle": "Location required",
   "locationPermissionMessage": "We need access to your location to continue.",
@@ -467,5 +470,9 @@
   "marketPriceScreenEmptyTitle": "No data",
   "marketPriceScreenEmptyMessage": "No information available at the moment.",
   "marketPriceScreenErrorTitle": "Something went wrong",
-  "marketPriceScreenErrorMessage": "We couldn't load the data. Please try again."
+  "marketPriceScreenErrorMessage": "We couldn't load the data. Please try again.",
+
+  "sowingCalendarScreenTitle": "Sowing calendar",
+  "soilDescriptorScreenTitle": "Soil descriptor",
+  "riskScoreScreenTitle": "Risk score"
 }

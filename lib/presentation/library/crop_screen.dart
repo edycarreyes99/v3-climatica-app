@@ -126,39 +126,50 @@ class _CropScreenState extends State<CropScreen>
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
-                    flex: 2,
                     child: Transform.translate(
                       offset: const Offset(0, -AppSpacing.sm),
-                      child: TabGroupWidget<CropFavoriteSectionEnum>(
-                        initialSelectedValue:
-                            libraryProvider.selectedCropSection,
-                        children: CropFavoriteSectionEnum.values.map((cfs) {
-                          return TabGroupButtonWidget<CropFavoriteSectionEnum>(
-                            label: libraryProvider
-                                .buildCropFavoriteSectionLabel(cfs, l10n),
-                            value: cfs,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: constraints.maxWidth,
+                              ),
+                              child: TabGroupWidget<CropFavoriteSectionEnum>(
+                                initialSelectedValue:
+                                    libraryProvider.selectedCropSection,
+                                children: CropFavoriteSectionEnum.values.map((
+                                  cfs,
+                                ) {
+                                  final label = libraryProvider
+                                      .buildCropFavoriteSectionLabel(cfs, l10n);
+
+                                  return TabGroupButtonWidget<
+                                    CropFavoriteSectionEnum
+                                  >(value: cfs, label: label);
+                                }).toList(),
+                                onSelectionChange: (value) {
+                                  libraryProvider.selectedCropSection = value;
+                                  libraryProvider.resetFilters();
+                                },
+                              ),
+                            ),
                           );
-                        }).toList(),
-                        onSelectionChange: (value) {
-                          libraryProvider.selectedCropSection = value;
-                          libraryProvider.resetFilters();
                         },
                       ),
                     ),
                   ),
-                  Expanded(
-                    flex: 1,
-                    child: Transform.translate(
-                      offset: const Offset(
-                        AppSpacing.buttonGroupBetweenSpacing,
-                        -AppSpacing.sm,
-                      ),
-                      child: OrderingWidget(
-                        initialOrder: libraryProvider.currentOrder,
-                        onOrderChange: (value) {
-                          libraryProvider.setOrder(value);
-                        },
-                      ),
+
+                  const SizedBox(width: AppSpacing.buttonGroupBetweenSpacing),
+                  Transform.translate(
+                    offset: const Offset(0, -AppSpacing.sm),
+                    child: OrderingWidget(
+                      initialOrder: libraryProvider.currentOrder,
+                      onOrderChange: (value) {
+                        libraryProvider.setOrder(value);
+                      },
                     ),
                   ),
                 ],

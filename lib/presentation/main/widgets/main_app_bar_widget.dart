@@ -104,7 +104,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
       children: [
         Expanded(
           child: Text(
-            l10n.welcomeWidgetText(userName),
+            l10n.welcomeWidgetText(''),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.bodyMedium(),
