@@ -36,7 +36,6 @@ class LocationProvider extends ChangeNotifier {
   int? measurementUnit;
   int? farmTenure;
 
-  // ✅ reactivo (opcional pero recomendado)
   DepartmentModel? _selectedDepartment;
   DepartmentModel? get selectedDepartment => _selectedDepartment;
   set selectedDepartment(DepartmentModel? value) {
@@ -105,6 +104,8 @@ class LocationProvider extends ChangeNotifier {
     try {
       _allDepartments = await departmentService.loadDepartments();
       _filteredDepartments = List.from(_allDepartments);
+      _selectedDepartment = null;
+      selectedLocation = null;
       _status = LocationScreenStateEnum.loaded;
     } catch (error) {
       _status = LocationScreenStateEnum.error;

@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
+import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
@@ -44,9 +45,17 @@ class FarmProvider extends ChangeNotifier {
 
   LatLng? _currentLocation;
   LatLng? _selectedLocation;
+  DepartmentModel? _selectedDepartment;
   LatLng? get selectedLocation => _selectedLocation;
+  DepartmentModel? get selectedDepartment => _selectedDepartment;
+
   set selectedLocation(LatLng? value) {
     _selectedLocation = value;
+    notifyListeners();
+  }
+
+  set selectedDepartment(DepartmentModel? value) {
+    _selectedDepartment = value;
     notifyListeners();
   }
 
@@ -233,7 +242,7 @@ class FarmProvider extends ChangeNotifier {
         plantingArea: double.parse(farmAreaValidator.controller.text),
         measurementUnitId: measurementUnit!,
         landTenureId: farmTenure!,
-        departmentId: null,
+        departmentId: selectedDepartment?.departmentId,
         uuid: uuid,
         farmCrops: _crops.map((e) => e.cropId).toList(),
         farmLivestock: _livestock.map((e) => e.livestockId).toList(),
@@ -259,7 +268,7 @@ class FarmProvider extends ChangeNotifier {
         );
       }
 
-      _status = FarmScreenStateEnum.success; 
+      _status = FarmScreenStateEnum.success;
       notifyListeners();
     } catch (_) {
       _status = FarmScreenStateEnum.error;

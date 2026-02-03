@@ -1,4 +1,8 @@
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/drawer_navigation_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
@@ -11,7 +15,6 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/home/home_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
-import 'package:flutter/foundation.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -20,16 +23,29 @@ class MainScreen extends StatefulWidget {
 }
 
 class MainScreenState extends State<MainScreen> {
-  DrawerSelection  _selected = DrawerSelection.home;
+  DrawerSelection _selected = DrawerSelection.home;
 
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final GlobalKey<HomeScreenState> _homeScreenKey =
       GlobalKey<HomeScreenState>();
+
   final mainProvider = locator<MainProvider>();
+
+  static const MethodChannel _platform = MethodChannel('android_app_retain');
+
+  Future<void> minimizeApp() async {
+    try {
+      await _platform.invokeMethod('sendToBackground');
+    } catch (_) {
+    }
+  }
 
   void _safePop() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
+        Navigator.of(
+          context,
+        ).pop();
       }
     });
   }
@@ -41,33 +57,55 @@ class MainScreenState extends State<MainScreen> {
     mainProvider.loadInitialData();
   }
 
-  @override
-  void dispose() {
-    super.dispose();
+  Future<void> _handleBack() async {
+
+    final scaffoldState = _scaffoldKey.currentState;
+    if (scaffoldState?.isDrawerOpen == true) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    if (Platform.isAndroid) {
+      await minimizeApp();
+    } else {
+      return;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: mainProvider,
-      builder: (context, _) {
-        if (mainProvider.status == LoadingStatusEnum.loading) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        return Scaffold(
-          appBar: const MainAppBarWidget(),
-          drawer: _buildDrawer(),
-          body: HomeScreen(
-            key: _homeScreenKey,
-            onTabChanged: (index) {
-              setState(() {});
-            },
-          ),
-        );
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        await _handleBack();
       },
+      child: AnimatedBuilder(
+        animation: mainProvider,
+        builder: (context, _) {
+          if (mainProvider.status == LoadingStatusEnum.loading) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          return Scaffold(
+            key: _scaffoldKey,
+            appBar: const MainAppBarWidget(),
+            drawer: _buildDrawer(),
+            body: HomeScreen(
+              key: _homeScreenKey,
+              onTabChanged: (index) {
+                setState(() {});
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -81,24 +119,20 @@ class MainScreenState extends State<MainScreen> {
             decoration: BoxDecoration(color: AppColors.primary),
             child: Text(
               l10n.mainScreenMenuTitle,
-              style: TextStyle(color: Colors.white, fontSize: 24),
+              style: const TextStyle(color: Colors.white, fontSize: 24),
             ),
           ),
 
-          // HOME
           ListTile(
             leading: const Icon(Icons.home_outlined),
             title: Text(l10n.mainScreenMenuHome),
             selected: _selected == DrawerSelection.home,
             onTap: () {
-              setState(() {
-                _selected = DrawerSelection.home;
-              });
+              setState(() => _selected = DrawerSelection.home);
               _safePop();
             },
           ),
 
-          // SYNC
           ListTile(
             leading: const Icon(Icons.sync),
             title: Text(l10n.mainScreenMenuSync),
@@ -113,7 +147,6 @@ class MainScreenState extends State<MainScreen> {
             },
           ),
 
-          // DATABASE VIEWER
           if (kDebugMode)
             ListTile(
               leading: const Icon(Icons.data_object),
@@ -129,20 +162,19 @@ class MainScreenState extends State<MainScreen> {
 
           const Divider(),
 
-          // LOGOUT
           ListTile(
             leading: const Icon(Icons.logout),
             title: Text(l10n.mainScreenMenuLogout),
             onTap: () async {
               final notif = locator<NotificationService>();
               final localeProvider = locator<LocaleProvider>();
-              final l10n = notif.l10n;
+              final l10n2 = notif.l10n;
 
               final confirmed = await notif.showConfirmDialog(
-                title: l10n.titlelogout,
-                message: l10n.confirmLogout,
-                cancelText: l10n.btnCancel,
-                confirmText: l10n.accept,
+                title: l10n2.titlelogout,
+                message: l10n2.confirmLogout,
+                cancelText: l10n2.btnCancel,
+                confirmText: l10n2.accept,
                 onConfirm: () {},
               );
 

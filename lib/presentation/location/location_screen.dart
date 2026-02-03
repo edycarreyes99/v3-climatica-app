@@ -8,6 +8,7 @@ import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/location/location_provider.dart';
+import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class LocationScreen extends StatefulWidget {
@@ -96,7 +97,13 @@ class _LocationScreenState extends State<LocationScreen> {
       );
       return;
     }
-    Navigator.of(context).pop<LatLng>(_selectedPosition);
+
+    final result = LocationResultModel(
+      position: _selectedPosition!,
+      department: provider.selectedDepartment,
+    );
+
+    Navigator.of(context).pop<LocationResultModel>(result);
   }
 
   @override
@@ -270,7 +277,7 @@ class _LocationScreenState extends State<LocationScreen> {
 
               Positioned(
                 right: 16,
-                bottom: 12 + 54 + 16, // 12 margin + button height + spacing
+                bottom: 12 + 54 + 16,
                 child: FloatingActionButton(
                   heroTag: "btnLocation",
                   onPressed: provider.isLoading ? null : _getUserLocation,

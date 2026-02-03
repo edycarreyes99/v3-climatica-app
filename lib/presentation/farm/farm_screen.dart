@@ -15,6 +15,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_screen.dart';
 import 'package:v3_climatica_app/presentation/location/location_screen.dart';
+import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_chip_grid_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
@@ -346,15 +347,20 @@ class _FarmScreenState extends State<FarmScreen> {
                     const SizedBox(height: AppSpacing.textFieldLabelSpacing),
                     InkWell(
                       onTap: () async {
-                        final loc = await Navigator.push<LatLng>(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const LocationScreen(),
-                          ),
-                        );
-                        if (loc != null) {
-                          provider.selectedLocation = loc;
-                          state.didChange(loc);
+                        final result =
+                            await Navigator.push<LocationResultModel>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const LocationScreen(),
+                              ),
+                            );
+
+                        if (result != null) {
+                          provider.selectedLocation = result.position;
+                          provider.selectedDepartment = result.department;
+
+                          state.didChange(result.position);
+                          _syncLocationField(); // si quieres que actualice el textfield
                         }
                       },
                       child: Container(
