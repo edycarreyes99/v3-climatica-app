@@ -9,19 +9,14 @@ class AppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   final Color? backgroundColor;
   final Color? iconColor;
   final Color? titleColor;
-  
-  // 🛠️ Cambiamos el nombre a onBackAction para que coincida con AppPageWidget
   final VoidCallback? onBackAction;
-
   final bool showBackButton;
-
   final bool enableSearch;
   final String searchHintText;
   final ValueChanged<String>? onSearchChanged;
   final VoidCallback? onSearchClosed;
   final TextEditingController? searchController;
   final FocusNode? searchFocusNode;
-
   final List<Widget>? actions;
 
   const AppBarWidget({
