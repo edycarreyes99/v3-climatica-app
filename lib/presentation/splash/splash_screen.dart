@@ -7,11 +7,11 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
+import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/choose_farm_location_screen.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
@@ -133,7 +133,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => ChooseFarmLocationScreen(showSuccessModal: true),
+          builder: (_) => FarmScreen(lockScreen: true, showContinueWithoutSavingModal: true),
         ),
       );
       return;
@@ -183,7 +183,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final textColor = theme.textTheme.bodyLarge?.color;
+    final textColor = AppColors.text;
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
@@ -218,7 +218,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     Text(
                       message,
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.titleLarge(textColor!),
+                      style: AppTextStyles.titleLarge(color: textColor),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     LinearProgressIndicator(

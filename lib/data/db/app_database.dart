@@ -19,6 +19,8 @@ import 'package:v3_climatica_app/data/db/dao/disease_livestock_transmission_dao.
 import 'package:v3_climatica_app/data/db/dao/disease_livestock_treatment_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_highlight_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/farm_livestock_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/farm_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/gender_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/land_tenure_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_birth_weight_dao.dart';
@@ -74,6 +76,8 @@ import 'package:v3_climatica_app/data/db/entities/disease_livestock_transmission
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_treatment_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_highlight_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/gender_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_birth_weight_entity.dart';
@@ -139,6 +143,8 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     PurposeEntity,
     UserLivestockFavoriteEntity,
     FarmCropEntity,
+    FarmLivestockEntity,
+    FarmPastureEntity,
     PestEntity,
     PestCropEntity,
     DiseaseCropEntity,
@@ -198,6 +204,8 @@ abstract class AppDatabase extends FloorDatabase {
   PurposeDao get purposeDao;
   UserLivestockFavoriteDao get userLivestockFavoriteDao;
   FarmCropDao get farmCropDao;
+  FarmLivestockDao get farmLivestockDao;
+  FarmPastureDao get farmPastureDao;
   PestDao get pestDao;
   PestCropDao get pestCropDao;
   DiseaseCropDao get diseaseCropDao;

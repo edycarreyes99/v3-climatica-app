@@ -1,140 +1,107 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/theme/app_dimens.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/custom_bar_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_widget.dart';
 
 class AppPageWidget extends StatelessWidget {
-  const AppPageWidget({
-    super.key,
-    required this.child,
-    this.drawer,
-    this.endDrawer,
-    this.bottomNavigationBar,
-    this.floatingActionButton,
-    this.floatingActionButtonLocation,
-    this.backgroundColor,
-    this.padding = AppDimens.paddingPage,
-    this.safeArea = true,
-    this.scroll = false,
-    this.center = false,
-    this.resizeToAvoidBottomInset = true,
-    this.footer,
-    this.footerPadding,
-    this.footerHeight = AppDimens.footerHeight,
-    this.footerSafeAreaBottom = false,
-
-    this.showAppBar = false,
-    this.appBarTitle,
-    this.customAppBar,
-  });
-
   final Widget child;
 
-  final Widget? drawer;
-  final Widget? endDrawer;
-  final Widget? bottomNavigationBar;
-
-  final Widget? floatingActionButton;
-  final FloatingActionButtonLocation? floatingActionButtonLocation;
-
-  final Color? backgroundColor;
+  // Layout
   final EdgeInsets padding;
-
-  final bool safeArea;
   final bool scroll;
-  final bool center;
-  final bool resizeToAvoidBottomInset;
 
-  final Widget? footer;
-  final EdgeInsets? footerPadding;
-  final double footerHeight;
-  final bool footerSafeAreaBottom;
+  // AppBar
   final bool showAppBar;
   final String? appBarTitle;
   final PreferredSizeWidget? customAppBar;
+  final bool showBackButton;
+
+  // 🆕 Nueva Propiedad: Acción personalizada al volver atrás
+  final VoidCallback? onBackAction;
+
+  // Search
+  final bool enableSearch;
+  final String searchHintText;
+  final ValueChanged<String>? onSearchChanged;
+  final VoidCallback? onSearchClosed;
+  final TextEditingController? searchController;
+  final FocusNode? searchFocusNode;
+  final List<Widget>? appBarActions;
+
+  // Footer
+  final Widget? footer;
+  final EdgeInsets footerPadding;
+  final double? footerHeight;
+
+  const AppPageWidget({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.scroll = true,
+    this.showAppBar = true,
+    this.appBarTitle,
+    this.customAppBar,
+    this.showBackButton = true,
+    this.onBackAction, // Inicializado como opcional
+    this.enableSearch = false,
+    this.searchHintText = '',
+    this.onSearchChanged,
+    this.onSearchClosed,
+    this.searchController,
+    this.searchFocusNode,
+    this.appBarActions,
+    this.footer,
+    this.footerPadding = EdgeInsets.zero,
+    this.footerHeight,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final PreferredSizeWidget? resolvedAppBar =
-        customAppBar ??
-        (showAppBar && (appBarTitle?.isNotEmpty ?? false)
-            ? CustomAppBar(title: appBarTitle!)
-            : null);
+    final theme = Theme.of(context);
 
-    Widget content = Padding(
-      padding: padding,
-      child: center ? Center(child: child) : child,
-    );
-
-    if (scroll) {
-      content = SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: content,
-      );
+    // 1. Configuramos el AppBar
+    PreferredSizeWidget? resolvedAppBar;
+    if (showAppBar) {
+      resolvedAppBar = customAppBar ??
+          AppBarWidget(
+            title: appBarTitle ?? '',
+            backgroundColor: theme.scaffoldBackgroundColor,
+            onBackAction: onBackAction, 
+            showBackButton: showBackButton,
+            enableSearch: enableSearch,
+            searchHintText: searchHintText,
+            onSearchChanged: onSearchChanged,
+            onSearchClosed: onSearchClosed,
+            searchController: searchController,
+            searchFocusNode: searchFocusNode,
+            actions: appBarActions,
+          );
     }
 
-    if (safeArea) {
-      content = SafeArea(
-        top: resolvedAppBar == null,
-        bottom: footer == null,
-        child: content,
-      );
-    }
+    final body = scroll
+        ? SingleChildScrollView(padding: padding, child: child)
+        : Padding(padding: padding, child: child);
 
-    if (footer != null) {
-      final bottomInset = MediaQuery.of(context).padding.bottom;
-      final effectiveFooterPadding = footerPadding ?? padding;
-      final footerExtraBottom = footerSafeAreaBottom ? bottomInset : 0.0;
-      final reservedBottom = footerHeight + footerExtraBottom;
+    final showFooter = footer != null;
+    final bottomBar = showFooter
+        ? SafeArea(
+            top: false,
+            child: Padding(padding: footerPadding, child: footer!),
+          )
+        : null;
 
-      return Scaffold(
-        backgroundColor:
-            backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
-        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+    return PopScope(
+      canPop: onBackAction == null,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        
+        if (onBackAction != null) {
+          onBackAction!();
+        }
+      },
+      child: Scaffold(
         appBar: resolvedAppBar,
-        drawer: drawer,
-        endDrawer: endDrawer,
-        bottomNavigationBar: bottomNavigationBar,
-        floatingActionButton: floatingActionButton,
-        floatingActionButtonLocation: floatingActionButtonLocation,
-        body: Stack(
-          children: [
-            Padding(
-              padding: EdgeInsets.only(bottom: reservedBottom),
-              child: content,
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: effectiveFooterPadding.left,
-                  right: effectiveFooterPadding.right,
-                  top: effectiveFooterPadding.top,
-                  bottom: effectiveFooterPadding.bottom + footerExtraBottom,
-                ),
-                child: SizedBox(
-                  height: footerHeight,
-                  child: footer!,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Scaffold(
-      backgroundColor:
-          backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
-      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      appBar: resolvedAppBar,
-      drawer: drawer,
-      endDrawer: endDrawer,
-      bottomNavigationBar: bottomNavigationBar,
-      floatingActionButton: floatingActionButton,
-      floatingActionButtonLocation: floatingActionButtonLocation,
-      body: content,
+        body: body,
+        bottomNavigationBar: bottomBar,
+      ),
     );
   }
 }

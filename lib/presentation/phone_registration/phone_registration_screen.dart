@@ -4,6 +4,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/constants/app_flags.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
+import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart'; // Nuevo widget
+import 'package:v3_climatica_app/core/widgets/text_field_widget.dart'; // Nuevo widget
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
@@ -12,6 +14,7 @@ import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class PhoneRegistrationScreen extends StatefulWidget {
   const PhoneRegistrationScreen({super.key});
@@ -24,16 +27,13 @@ class PhoneRegistrationScreen extends StatefulWidget {
 class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
   late PhoneRegistrationProvider provider;
   bool _initialized = false;
-
   final notif = locator<NotificationService>();
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
     if (!_initialized) {
       final l10n = AppLocalizations.of(context)!;
-
       provider = locator<PhoneRegistrationProvider>()
         ..configureMessages(
           phoneEmptyMessage: l10n.phoneRegistrationPhoneErrorEmpty,
@@ -55,6 +55,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
   }
 
   void _providerListener() {
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
 
     switch (provider.status) {
@@ -65,7 +66,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
           message: l10n.phoneRegistrationOtpSentMessage,
           onConfirm: () {
             Navigator.push(
-              notif.navigatorKey.currentContext!,
+              context,
               MaterialPageRoute(
                 builder: (_) => CodeVerificationScreen(
                   entryNumber: provider.selectedCountry?.entryNumber ?? 0,
@@ -76,7 +77,6 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
           },
         );
         break;
-
       case PhoneRegistrationStatus.errorRequest:
         provider.reset();
         notif.showValidationError(
@@ -84,12 +84,10 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
           message: l10n.phoneRegistrationPhoneErrorVerification,
         );
         break;
-
       case PhoneRegistrationStatus.errorUnexpected:
         provider.reset();
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
         break;
-
       default:
         break;
     }
@@ -99,7 +97,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: provider,
-      builder: (_, __) => _buildContent(context),
+      builder: (context, _) => _buildContent(context),
     );
   }
 
@@ -109,20 +107,17 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
     if (provider.status == PhoneRegistrationStatus.loadingCountry &&
         provider.countries.isEmpty) {
       return const AppPageWidget(
-        center: true,
         scroll: false,
-        child: CircularProgressIndicator(),
+        child: Center(child: CircularProgressIndicator()),
       );
     }
 
     return AppPageWidget(
-      center: true,
       scroll: true,
+      showBackButton: false,
       child: Form(
         key: provider.formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const SizedBox(height: AppSpacing.sm),
             SvgPicture.asset(
@@ -130,34 +125,19 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
               width: MediaQuery.of(context).size.width * 0.6,
             ),
             const SizedBox(height: AppSpacing.lg),
-
             SvgPicture.asset(AppSvg.phoneRegistration, height: 100),
             const SizedBox(height: AppSpacing.sm),
-
-            Builder(
-              builder: (context) {
-                final theme = Theme.of(context);
-                return Text(
-                  l10n.phoneRegistrationTitle,
-                  style: theme.textTheme.titleLarge,
-                );
-              },
+            Text(
+              l10n.phoneRegistrationTitle,
+              style: AppTextStyles.displayMedium(),
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.xl),
 
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                l10n.phoneRegistrationCountryLabel,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-
-            DropdownButtonFormField<CountryModel>(
-              decoration: InputDecoration(
-                hintText: l10n.phoneRegistrationCountryPlaceholder,
-              ),
+            DropdownFieldWidget<CountryModel>(
+              labelText: l10n.phoneRegistrationCountryLabel,
+              hintText: l10n.phoneRegistrationCountryPlaceholder,
+              value: provider.selectedCountry,
               items: provider.countries.map((country) {
                 final flagPath = AppFlags.getFlag(country.isoAlpha2Code);
                 return DropdownMenuItem(
@@ -167,64 +147,47 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                       if (flagPath != null)
                         SvgPicture.asset(flagPath, height: 20, width: 28),
                       const SizedBox(width: 8),
-                      Text('${country.name} (${country.entryNumber})'),
+                      Text(
+                        '${country.name} (${country.entryNumber})',
+                        style: AppTextStyles.bodyMedium(),
+                      ),
                     ],
                   ),
                 );
               }).toList(),
-              onChanged: (value) {
-                provider.changeCountry(value);
-                provider.formKey.currentState?.validate();
-              },
+              onChanged: (value) => provider.changeCountry(value),
               validator: (value) => value == null
                   ? l10n.phoneRegistrationCountryErrorEmpty
                   : null,
             ),
 
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.md),
 
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                l10n.phoneRegistrationPhoneLabel,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-
-            TextFormField(
-              controller: provider.phoneValidator.controller,
+            TextFieldWidget(
+              labelText: l10n.phoneRegistrationPhoneLabel,
+              hintText: l10n.phoneRegistrationPhonePlaceholder,
+              fieldValidator: provider.phoneValidator,
               keyboardType: TextInputType.number,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(
                   provider.maxDigitsForCountry(provider.selectedCountry),
                 ),
-              ],
-              decoration: InputDecoration(
-                hintText: l10n.phoneRegistrationPhonePlaceholder,
-              ),
-              validator: (_) => provider.phoneValidator.error,
-              onChanged: (_) {
-                provider.phoneValidator.clearIfValid();
-                provider.formKey.currentState?.validate();
-              },
+              ]
             ),
 
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.xl),
 
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: provider.isLoading
-                    ? null
-                    : () async => await provider.submit(),
+                onPressed: provider.isLoading ? null : () => provider.submit(),
                 child: provider.isLoading
                     ? const SizedBox(
-                        width: 22,
-                        height: 22,
+                        width: 20,
+                        height: 20,
                         child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
+                          strokeWidth: 2,
                           color: Colors.white,
                         ),
                       )

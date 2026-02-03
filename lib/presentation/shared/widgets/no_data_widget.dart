@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class NoDataWidget extends StatelessWidget {
   final String title;
@@ -18,7 +19,6 @@ class NoDataWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
 
     return Center(
       child: Padding(
@@ -30,13 +30,13 @@ class NoDataWidget extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               title,
-              style: theme.textTheme.titleMedium,
+              style: AppTextStyles.bodyLargeBold(),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               message,
-              style: theme.textTheme.bodyMedium,
+              style: AppTextStyles.bodyMedium(),
               textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[

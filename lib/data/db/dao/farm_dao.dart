@@ -6,7 +6,7 @@ abstract class FarmDao {
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertAll(List<FarmEntity> list);
 
-  @Insert(onConflict: OnConflictStrategy.ignore)
+  @Insert(onConflict: OnConflictStrategy.replace)
   Future<int> insert(FarmEntity farm);
 
   @Query('UPDATE Farm SET farmId = :remoteFarmId WHERE id = :localFarmId')

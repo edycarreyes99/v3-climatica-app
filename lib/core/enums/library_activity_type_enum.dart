@@ -1,8 +1,8 @@
 enum LibraryActivityTypeEnum {
-  crop('crop'),
-  livestock('livestock');
+  crop(0),
+  livestock(1);
 
-  final String value;
+  final int value;
 
   const LibraryActivityTypeEnum(this.value);
 }

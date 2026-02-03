@@ -7,85 +7,73 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/main/main_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/manage_farm_screen.dart';
-import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
-import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/presentation/location/location_provider.dart';
+import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
-import 'choose_farm_location_provider.dart';
+class LocationScreen extends StatefulWidget {
+  /// Initial point to center the map and mark
+  final LatLng? initialPoint;
 
-class ChooseFarmLocationScreen extends StatefulWidget {
-  final bool showSuccessModal;
-
-  const ChooseFarmLocationScreen({super.key, required this.showSuccessModal});
+  const LocationScreen({super.key, this.initialPoint});
 
   @override
-  State<ChooseFarmLocationScreen> createState() =>
-      _ChooseFarmLocationScreenState();
+  State<LocationScreen> createState() => _LocationScreenState();
 }
 
-class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
-  bool _hasShownModal = false;
+class _LocationScreenState extends State<LocationScreen> {
   final MapController _mapController = MapController();
-  final TextEditingController _searchDepartmentController =
-  TextEditingController();
   LatLng? _selectedPosition;
 
-  bool showSearch = false;
-  final FocusNode _searchFocusNode = FocusNode();
+  final provider = locator<LocationProvider>();
+  final notif = locator<NotificationService>();
 
-  final provider = locator<ChooseFarmLocationProvider>();
+  late final TextEditingController _searchController;
+  late final FocusNode _searchFocus;
+  String query = '';
 
   @override
   void initState() {
     super.initState();
+
+    _searchFocus = FocusNode();
+    _searchController = TextEditingController();
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await provider.fetchInitialData();
+      if (!mounted) return;
 
-      if (mounted) {
-        await _getUserLocation();
+      if (widget.initialPoint != null) {
+        _selectedPosition = widget.initialPoint;
+        provider.selectedLocation = widget.initialPoint;
+        _mapController.move(widget.initialPoint!, 15.0);
+        setState(() {});
+        return;
       }
+
+      await _getUserLocation();
     });
   }
 
   @override
   void dispose() {
-    _searchDepartmentController.dispose();
-    _searchFocusNode.dispose();
+    _searchFocus.dispose();
+    _searchController.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_hasShownModal && widget.showSuccessModal) {
-      _hasShownModal = true;
-      final l10n = AppLocalizations.of(context)!;
-      final theme = Theme.of(context);
-      final textTheme = theme.textTheme;
-
-      Future.microtask(() {
-        if (!mounted) return;
-        _showSuccessModal(context, l10n, theme, textTheme);
-      });
-    }
   }
 
   Future<void> _getUserLocation() async {
     final l10n = AppLocalizations.of(context)!;
-    final notif = locator<NotificationService>();
 
     try {
       final LatLng? position = await provider.getUserLocation();
-
       if (!mounted) return;
 
       if (position != null) {
         _mapController.move(position, 15.0);
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
-
       notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
     }
   }
@@ -95,92 +83,27 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
       selectedDepartment.latitude,
       selectedDepartment.longitude,
     );
+
     _mapController.move(target, 10.0);
     FocusScope.of(context).unfocus();
-    setState(() {
-      provider.selectedDepartment = selectedDepartment;
-    });
+    provider.selectedDepartment = selectedDepartment;
   }
 
-  void _showSuccessModal(
-      BuildContext context,
-      AppLocalizations l10n,
-      ThemeData theme,
-      TextTheme textTheme,
-      ) {
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SvgPicture.asset(AppSvg.successIllustration),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 15),
-                child: Text(
-                  l10n.chooseFarmSuccessModalTitle,
-                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 25),
-                ),
-              ),
-              Text(
-                l10n.chooseFarmSuccessModalDescription,
-                textAlign: TextAlign.center,
-                style: textTheme.bodyMedium,
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(dialogContext).pop();
-                    },
-                    child: Text(l10n.chooseFarmSuccessModalAddFarmButtonText),
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () async {
-                  Navigator.of(dialogContext).pop();
+  void _onAcceptWithValidation() {
+    if (_selectedPosition == null) {
+      notif.showValidationError(
+        title: notif.l10n.notification,
+        message: notif.l10n.locationPleaseSelectALocationOnTheMap,
+      );
+      return;
+    }
 
-                  final notif = locator<NotificationService>();
-                  await notif.showLoading();
-
-                  final success =
-                  await provider.setToCompletedOnboardingState();
-
-                  await notif.hideLoading();
-
-                  if (success && mounted) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) async {
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (_) => const MainScreen()),
-                            (route) => false,
-                      );
-                    });
-                  } else if (mounted) {
-                    notif.showSystemError(
-                      l10n.unexpectedErrorOccurredTryAgainLater,
-                    );
-                  }
-                },
-                child: Text(
-                  l10n.chooseFarmSuccessModalContinueWithoutFarmButtonText,
-                  style: const TextStyle(
-                    color: AppColors.orange,
-                    decoration: TextDecoration.underline,
-                    decorationColor: AppColors.orange,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    final result = LocationResultModel(
+      position: _selectedPosition!,
+      department: provider.selectedDepartment,
     );
+
+    Navigator.of(context).pop<LocationResultModel>(result);
   }
 
   @override
@@ -190,48 +113,29 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
 
     return AnimatedBuilder(
       animation: provider,
-      builder: (context, child) {
-        return Scaffold(
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            iconTheme: IconThemeData(color: theme.primaryColor),
-            centerTitle: true,
-            title: showSearch
-                ? SearchBarFloatingWidget(
-              focusNode: _searchFocusNode,
-              hintText: l10n.searchDepartmentHintInputText,
-              onChanged: (value) {
-                provider.filterDepartments(value);
-              },
-              onClose: () {
-                setState(() {
-                  showSearch = false;
-                  _searchDepartmentController.clear();
-                  provider.filterDepartments('');
-                  FocusScope.of(context).unfocus();
-                });
-              },
-            )
-                : Text(l10n.farmInfo, style: theme.textTheme.titleLarge),
-            actions: !showSearch
-                ? [
-              IconButton(
-                onPressed: () {
-                  setState(() {
-                    showSearch = true;
-                  });
-
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _searchFocusNode.requestFocus();
-                  });
-                },
-                icon: const Icon(Icons.search),
-              ),
-            ]
-                : null,
-          ),
-          resizeToAvoidBottomInset: false,
-          body: Stack(
+      builder: (_, __) {
+        return AppPageWidget(
+          scroll: false,
+          showAppBar: true,
+          padding: EdgeInsets.zero,
+          appBarTitle: l10n.locationScreenTitle,
+          enableSearch: true,
+          searchHintText: l10n.searchDepartmentHintInputText,
+          searchController: _searchController,
+          searchFocusNode: _searchFocus,
+          onSearchChanged: (value) {
+            setState(() => query = value);
+            provider.filterDepartments(value);
+          },
+          onSearchClosed: () {
+            setState(() {
+              query = '';
+              _searchController.clear();
+            });
+            provider.filterDepartments('');
+            FocusScope.of(context).unfocus();
+          },
+          child: Stack(
             children: [
               FlutterMap(
                 mapController: _mapController,
@@ -245,26 +149,17 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   ),
                   onTap: (tapPosition, point) {
                     if (provider.isLoading) return;
+
                     setState(() {
                       _selectedPosition = point;
-                      provider.selectedLocation = point;
                     });
-
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ManageFarmScreen(
-                          farmGeoposition: _selectedPosition!,
-                          navigateToMainScreenOnSave: widget.showSuccessModal,
-                        ),
-                      ),
-                    );
+                    provider.selectedLocation = point;
                   },
                 ),
                 children: [
                   TileLayer(
                     urlTemplate:
-                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.climatica',
                   ),
                   MarkerLayer(
@@ -275,9 +170,9 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                           width: 30,
                           height: 30,
                           alignment: Alignment.center,
-                          child: const Icon(
+                          child: Icon(
                             Icons.my_location,
-                            color: Colors.blue,
+                            color: theme.primaryColor,
                             size: 30,
                           ),
                         ),
@@ -293,6 +188,7 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   ),
                 ],
               ),
+
               Positioned(
                 top: 0,
                 left: 0,
@@ -312,11 +208,11 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               itemCount: provider.filteredDepartments.length,
-                              separatorBuilder: (ctx, index) =>
-                              const SizedBox(width: 8),
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 8),
                               itemBuilder: (context, index) {
                                 final department =
-                                provider.filteredDepartments[index];
+                                    provider.filteredDepartments[index];
                                 return Material(
                                   color: Colors.white,
                                   elevation: 0,
@@ -331,8 +227,8 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                                       ),
                                       decoration: BoxDecoration(
                                         border: Border.all(
-                                          color: theme.primaryColor.withOpacity(
-                                            0.3,
+                                          color: theme.primaryColor.withAlpha(
+                                            30,
                                           ),
                                         ),
                                         borderRadius: BorderRadius.circular(20),
@@ -357,9 +253,31 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   ),
                 ),
               ),
+
               Positioned(
-                bottom: 16,
+                left: 16,
                 right: 16,
+                bottom: 12,
+                child: SafeArea(
+                  top: false,
+                  child: SizedBox(
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: _onAcceptWithValidation,
+                      style: ElevatedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(l10n.acceptText),
+                    ),
+                  ),
+                ),
+              ),
+
+              Positioned(
+                right: 16,
+                bottom: 12 + 54 + 16,
                 child: FloatingActionButton(
                   heroTag: "btnLocation",
                   onPressed: provider.isLoading ? null : _getUserLocation,
@@ -368,22 +286,17 @@ class _ChooseFarmLocationScreenState extends State<ChooseFarmLocationScreen> {
                   child: const Icon(Icons.my_location),
                 ),
               ),
+
               if (provider.isLoading)
                 Container(
                   width: double.infinity,
                   height: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.5),
-                  ),
+                  color: Colors.black.withAlpha(80),
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
+                        const CircularProgressIndicator(),
                         const SizedBox(height: 16),
                         Text(
                           l10n.gettingYourCurrentLocation,

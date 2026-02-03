@@ -15,6 +15,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/climatica_card_info
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ThreeMonthsScreen extends StatefulWidget {
   const ThreeMonthsScreen({super.key});
@@ -161,7 +162,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DefaultTextStyle(
-                    style: theme.textTheme.bodyMedium!,
+                    style: AppTextStyles.bodyMedium(),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -214,7 +215,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.8,
+                  childAspectRatio: 0.66,
                 ),
               ),
             ),
@@ -242,7 +243,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.8,
+                  childAspectRatio: 0.66,
                 ),
               ),
             ),
@@ -270,7 +271,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.8,
+                  childAspectRatio: 0.66,
                 ),
               ),
             ),
@@ -304,12 +305,11 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
     required String iconPath,
     required String title,
   }) {
-    final theme = Theme.of(context);
     return Row(
       children: [
         SvgPicture.asset(iconPath, width: 18, height: 18),
         const SizedBox(width: AppSpacing.sm),
-        Text(title, style: theme.textTheme.titleMedium),
+        Text(title, style: AppTextStyles.bodyMedium()),
       ],
     );
   }
@@ -324,11 +324,9 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
       children: [
         Text(
           '$label ',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTextStyles.bodyMediumBold(),
         ),
-        Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
+        Expanded(child: Text(value, style: AppTextStyles.bodyMedium())),
       ],
     );
   }
@@ -450,7 +448,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
       children: [
         // Precipitation (BAR)
         SizedBox(
-          height: 330,
+          height: 350,
           child: AppBarChart(
             title: l10n.forecastScreenCharPrecipitationTitle,
             unitLabel: l10n.forecastScreenCharPrecipitationUnit,
@@ -464,7 +462,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
 
         // Temperature (LINE)
         SizedBox(
-          height: 330,
+          height: 350,
           child: AppLineChart(
             title: l10n.forecastScreenCharTemperatureTitle,
             unitLabel: l10n.forecastScreenCharTemperatureUnit,
@@ -483,7 +481,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
 
         // Soil Temperature (LINE)
         SizedBox(
-          height: 330,
+          height: 350,
           child: AppLineChart(
             title: l10n.forecastScreenCharSoilTemperatureTitle,
             unitLabel: l10n.forecastScreenCharSoilTemperatureUnit,
@@ -502,7 +500,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
 
         // Soil Moisture (BAR)
         SizedBox(
-          height: 330,
+          height: 350,
           child: AppBarChart(
             title: l10n.forecastScreenCharSoilMoistureTitle,
             unitLabel: l10n.forecastScreenCharSoilMoistureUnit,

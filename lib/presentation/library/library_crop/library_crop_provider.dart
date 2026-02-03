@@ -9,7 +9,7 @@ import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
 
-enum LibraryCropStateEnum { idle, loadingInitialData, loading, loaded, processing, error }
+enum LibraryCropStateEnum { idle, loading, loaded, processing, error }
 
 class LibraryCropProvider extends ChangeNotifier {
   final _cropService = locator<CropService>();
@@ -39,7 +39,7 @@ class LibraryCropProvider extends ChangeNotifier {
   List<CropPracticeModel> get cropPractices => _cropPractices;
 
   Future<void> fetchInitialData() async {
-    _status = LibraryCropStateEnum.loadingInitialData;
+    _status = LibraryCropStateEnum.loading;
     notifyListeners();
 
     try {

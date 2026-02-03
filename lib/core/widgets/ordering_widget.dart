@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/order_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class OrderingWidget extends StatefulWidget {
   final Function(OrderEnum)? onOrderChange;
@@ -17,13 +18,10 @@ class _OrderingWidgetState extends State<OrderingWidget> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(l10n.orderBy, style: textTheme.titleSmall),
+        Text(l10n.orderBy, style: AppTextStyles.bodyMedium()),
         PopupMenuButton<OrderEnum>(
           color: Colors.white,
           icon: Icon(Icons.tune_rounded, color: theme.colorScheme.primary),
@@ -36,11 +34,11 @@ class _OrderingWidgetState extends State<OrderingWidget> {
           itemBuilder: (BuildContext context) => <PopupMenuEntry<OrderEnum>>[
             PopupMenuItem<OrderEnum>(
               value: OrderEnum.asc,
-              child: Text('A-Z', style: textTheme.titleMedium),
+              child: Text('A-Z', style: AppTextStyles.bodyMedium()),
             ),
             PopupMenuItem<OrderEnum>(
               value: OrderEnum.desc,
-              child: Text('Z-A', style: textTheme.titleMedium),
+              child: Text('Z-A', style: AppTextStyles.bodyMedium()),
             ),
           ],
         ),

@@ -16,6 +16,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/wind_gust_chart_wid
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class TenDaysScreen extends StatefulWidget {
   const TenDaysScreen({super.key});
@@ -36,7 +37,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     final String location = fp.departmentModel != null
         ? fp.departmentModel!.name
@@ -85,26 +85,23 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DefaultTextStyle(
-                    style: theme.textTheme.bodyMedium!,
+                    style: AppTextStyles.bodyMedium(),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _infoRow(
                           label: '${l10n.forecastScreenLocation}:',
-                          value: location,
-                          theme: theme,
+                          value: location
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenStartDate}:',
-                          value: startDate,
-                          theme: theme,
+                          value: startDate
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenEndDate}:',
-                          value: endDate,
-                          theme: theme,
+                          value: endDate
                         ),
                       ],
                     ),
@@ -138,7 +135,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.8,
+                  childAspectRatio: 0.66,
                 ),
               ),
             ),
@@ -166,7 +163,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.8,
+                  childAspectRatio: 0.66,
                 ),
               ),
             ),
@@ -194,7 +191,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.8,
+                  childAspectRatio: 0.66,
                 ),
               ),
             ),
@@ -218,13 +215,11 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
     required String iconPath,
     required String title,
   }) {
-    final theme = Theme.of(context);
-
     return Row(
       children: [
         SvgPicture.asset(iconPath, width: 18, height: 18),
         const SizedBox(width: AppSpacing.sm),
-        Text(title, style: theme.textTheme.titleMedium),
+        Text(title, style: AppTextStyles.bodyMediumBold()),
       ],
     );
   }
@@ -232,18 +227,15 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   Widget _infoRow({
     required String label,
     required String value,
-    required ThemeData theme,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           '$label ',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTextStyles.bodyMediumBold()
         ),
-        Text(value, style: theme.textTheme.bodyMedium),
+        Text(value, style: AppTextStyles.bodyMediumBold()),
       ],
     );
   }

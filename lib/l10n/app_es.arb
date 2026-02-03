@@ -4,7 +4,7 @@
   "authenticationErrorCodeInvalidUser": "Usuario inválido.",
   "authenticationErrorCodeUserSuspended": "El usuario ha sido desactivado, no puede iniciar sesión.",
   "authenticationErrorCodeUserPasswordIncorrect": "El nombre de usuario o la contraseña son incorrectos.",
-  "confirmLogout": "¿Estás segura de que quieres cerrar sesión?",
+  "confirmLogout": "¿Estás seguro de que quieres cerrar sesión?",
   "titlelogout": "Confirmar",
 
   "accept" : "Ok",
@@ -37,9 +37,11 @@
   "confirmNavigationMessage": "¿Está seguro que quiere salir sin guardar los cambios?",
   "itemsNotFound": "No se encontraron resultados",
 
+  "locationScreenTitle": "Ubicación",
   "locationPermissionTitle": "Ubicación requerida",
   "locationPermissionMessage": "Necesitamos acceder a tu ubicación para continuar.",
   "locationServiceDisabledMessage": "Los servicios de ubicación están desactivados. Actívalos para continuar.",
+  "locationPleaseSelectALocationOnTheMap": "Por favor selecciona una ubicación en el mapa",
 
   "splashScreenStartingApp": "Iniciando aplicación...",
   "splashScreenCheckingConnection": "Verificando conexión a internet...",
@@ -84,7 +86,7 @@
   "codeVerificationDialogErrorTitle": "Código inválido",
   "codeVerificationDialogErrorMessage": "El código de verificación ingresado es incorrecto o ha expirado. Intenta nuevamente.",
   "codeVerificationErrorEmpty": "Por favor ingresa el código de verificación",
-  "codeVerificationDialogResentTitle": "Code Resent",
+  "codeVerificationDialogResentTitle": "Código reenviado",
   "codeVerificationDialogResentMessage": "Se ha enviado un nuevo código de verificación a tu número de teléfono.",
   "codeVerificationResendError": "No se pudo reenviar el código. Inténtalo de nuevo más tarde.",
 
@@ -93,8 +95,8 @@
   "onboardingOmit": "Omitir",
 
   "chooseUserTypeKeepSafeCrops": "¡Mantén tus cultivos seguros y saludables con nuestra aplicación!",
-  "chooseUserTypeChooseIdentificationUserType": "Selecciona la opcion con la cual te identificas:",
-  "chooseUserTypeIfYouHaveAnyProblem": "Si tienes algún problema o necesitas ayuda, ponte en contacto con nosotros a través de la sección de ayuda dentro del perfil de la aplicación despues de registrarte.",
+  "chooseUserTypeChooseIdentificationUserType": "Selecciona la opción con la cual te identificas:",
+  "chooseUserTypeIfYouHaveAnyProblem": "Si tienes algún problema o necesitas ayuda, ponte en contacto con nosotros a través de la sección de ayuda dentro del perfil de la aplicación después de registrarte.",
   "chooseUserTypePrivacyPolicy": "Al ingresar o registrarte aceptas las políticas y condiciones de uso y legal.",
 
   "syncScreenDataSynchronization": "Sincronizando información...",
@@ -134,6 +136,10 @@
   "chooseFarmSuccessModalDescription": "Ahora podrás consultar información sobre el manejo de cultivos y ganado.",
   "chooseFarmSuccessModalAddFarmButtonText": "Agregar parcela",
   "chooseFarmSuccessModalContinueWithoutFarmButtonText": "Continuar sin registrar parcela",
+
+  "chooseFarmExitWarningTitle": "¿Seguro que no quieres agregar tu parcela?",
+  "chooseFarmExitWarningDescription": "Si continúas sin registrar una parcela, no podrás ver pronósticos climáticos ni recomendaciones específicas para tus cultivos.",
+
   "chooseFarmCorrectFarmQuestionTitle": "¿Estás ubicado en tu parcela?",
   "chooseFarmChooseNewFarmNameLabel": "Nombre de la parcela",
   "chooseFarmChooseNewFarmNameHint": "Ingrese el nombre de la parcela",
@@ -150,6 +156,34 @@
   "searchDepartmentHintInputText": "Buscar departamento...",
   "farmInfo": "Información de la parcela",
   "newFarmTitle": "Nueva parcela",
+  "editFarmTitle": "Editar parcela",
+  "farmScreenTenureLabel": "Tenencia de la tierra",
+  "farmScreenlocation": "Ubicación",
+  "farmScreenSelectlocation": "Seleccionar ubicación",
+
+  "farmProductionScreenTitle": "Producción de la finca",
+  "farmProductionScreenCrops": "Cultivos",
+  "farmProductionScreenCattleBreed": "Ganado",
+  "farmProductionScreenPasture": "Pasturas",
+
+  "farmProductionScreenSearchCrops": "Buscar cultivos",
+  "farmProductionScreenSearchBreeds": "Buscar ganado",
+  "farmProductionScreenSearchPastures": "Buscar pasturas",
+
+  "farmProductionScreenNoCropFound": "No se encontraron cultivos",
+  "farmProductionScreenNoLivestockFound": "No se encontró ganado",
+  "farmProductionScreenNoPastureFound": "No se encontraron pasturas",
+
+  "farmProductionScreenNoSelectionTitle": "Selecciona al menos una opción",
+  "farmProductionScreenNoSelectionDescription": "Por favor selecciona al menos un cultivo, ganado o pastura para continuar.",
+
+  "farmScreenSelectCropLivestockPastureTitle": "Seleccionar cultivo, raza o pastura",
+  "farmScreenSelectCropLivestockPastureDescription": "Agrega los cultivos, ganado o pasturas que se producen en esta parcela.",
+  "farmScreenAddAnotherElement": "Agregar otro elemento",
+
+  "farmScreenFarmProductionScreenCrops": "Cultivos",
+  "farmScreenFarmProductionScreenCattleBreed": "Ganado",
+  "farmScreenFarmProductionScreenPasture": "Pasto",
 
   "alertScreenTitle": "Alertas tempranas",
 
@@ -180,9 +214,9 @@
   "forecastScreenKilometersPerHour": "Kilómetros por hora",
   "forecastScreenMillimeters": "Milímetros",
 
-  "forecastScreenNoFarmTitle": "No plots added",
-  "forecastScreenNoFarmMessage": "Add a plot to view the weather forecast.",
-  "forecastScreenAddFarmButton": "Add plot",
+  "forecastScreenNoFarmTitle": "No hay parcelas añadidas",
+  "forecastScreenNoFarmMessage": "Agrega una parcela para ver el pronóstico del tiempo.",
+  "forecastScreenAddFarmButton": "Agregar parcela",
 
   "forecastScreenLocation": "Ubicación",
   "forecastScreenStartDate": "Fecha de inicio",
@@ -220,7 +254,7 @@
   "forecastScreenPrecipitationProbability": "Probabilidad de precipitación",
   "forecastScreenRelativeHumidity": "Humedad relativa",
   "forecastScreenSoilTemperature": "Temperatura de suelo",
-  
+
   "forecastScreenCharPrecipitationTitle": "Precipitación",
   "forecastScreenCharPrecipitationLegend": "Acumulada",
   "forecastScreenCharPrecipitationLabel": "Fechas de la decena",
@@ -257,7 +291,7 @@
 
   "forecastNoDataTitle": "Pronóstico no disponible",
   "forecastNoDataMessage": "No hay datos de pronóstico disponibles para esta ubicación.",
-  
+
   "windCardinalS": "Sur",
   "windCardinalSS": "Sur",
   "windCardinalSSE": "Sur sureste",
@@ -331,7 +365,7 @@
   "manageUserInfoBirthdateLabel": "Fecha de nacimiento",
   "manageUserInfoBirthdateHintText": "Seleccione su fecha de nacimiento",
   "manageUserInfoDepartmentLabel": "Departamento",
-  "manageUserInfoDepartmentHintText": "Seleecione su departamento",
+  "manageUserInfoDepartmentHintText": "Seleccione su departamento",
   "manageUserInfoUpdateBtnText": "Actualizar",
   "manageUserInfoMaleGender": "Masculino",
   "manageUserInfoFemaleGender": "Femenino",
@@ -351,7 +385,7 @@
 
   "libraryCropTabLabel": "Cultivos",
   "libraryLivestockTabLabel": "Ganado",
-  "libraryLivestockDescription": "Puedes buscar por razas, pastos, parasitos y enfermedades",
+  "libraryLivestockDescription": "Puedes buscar por razas, pastos, parásitos y enfermedades",
   "libraryLivestockBreedTabLabel": "Razas",
   "libraryLivestockPastureTabLabel": "Pastos & forrajes",
   "libraryLivestockParasiteTabLabel": "Parásitos",
@@ -370,7 +404,7 @@
   "libraryCropDiseaseTabLabel": "Enfermedades",
   "libraryAffectedCropsLabel": "Cultivos afectados:",
   "libraryLivestockDescriptionTabLabel": "Descripción",
-  "libraryLivestockCharacteristicsTabLabel": "Carácteristicas",
+  "libraryLivestockCharacteristicsTabLabel": "Características",
   "libraryLivestockManagementTabLabel": "Manejo",
   "libraryLivestockDescriptionPerformanceLabel": "Rendimiento",
   "libraryLivestockDescriptionBirthWeightLabel": "Peso al nacer",
@@ -394,7 +428,7 @@
   "libraryCropInfoElevationLabel": "Elevación",
   "libraryCropInfoDepthLabel": "Profundidad",
   "libraryCropInfoAboveLabel": "Superior a",
-  "libraryCropInfoGoodPracticesDescriptionText": "Selecciona la etapa para la cual deseas ver las recomendaciones de buenas práctivas agrícolas.",
+  "libraryCropInfoGoodPracticesDescriptionText": "Selecciona la etapa para la cual deseas ver las recomendaciones de buenas prácticas agrícolas.",
   "libraryDiseaseCropDescriptionSectionTabLabel" : "Descripción",
   "libraryDiseaseCropSymptomsSectionTabLabel" : "Síntomas",
   "libraryDiseaseCropControlMeasurementSectionTabLabel" : "Medidas de control",

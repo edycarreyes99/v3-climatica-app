@@ -39,6 +39,7 @@ class PhoneRegistrationProvider extends ChangeNotifier {
     required String phoneInvalidMessage,
   }) {
     phoneValidator = TextFieldValidator(
+      required: true,
       emptyMessage: phoneEmptyMessage,
       shortMessage: phoneMinLengthMessage,
       longMessage: phoneMaxLengthMessage,
@@ -51,6 +52,8 @@ class PhoneRegistrationProvider extends ChangeNotifier {
 
   Future<void> loadInitialData() async {
     _status = PhoneRegistrationStatus.loadingCountry;
+    countries = [];
+    selectedCountry = null;
     notifyListeners();
 
     try {
@@ -78,24 +81,24 @@ class PhoneRegistrationProvider extends ChangeNotifier {
   }
 
   bool validateForm() {
-    bool isValid = true;
-    formKey.currentState!.validate();
+    bool isFormValid = formKey.currentState?.validate() ?? false;
 
-    phoneValidator.validateField();
+     phoneValidator.validateField();
+
     if (!phoneValidator.isValid) {
-      isValid = false;
+      isFormValid = false;
     }
 
     if (selectedCountry == null) {
-      isValid = false;
+      isFormValid = false;
     }
 
-    if (!isValid) {
+    if (!isFormValid) {
       _status = PhoneRegistrationStatus.errorValidation;
       notifyListeners();
     }
 
-    return isValid;
+    return isFormValid;
   }
 
   Future<void> submit() async {
