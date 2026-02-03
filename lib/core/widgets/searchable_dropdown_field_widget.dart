@@ -75,11 +75,9 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                      textStyle: AppTextStyles.bodyMedium(),
                      inputDecorationTheme: InputDecorationTheme(
                        filled: true,
-                       fillColor: fillColor, 
-                       contentPadding: const EdgeInsets.symmetric(
-                         horizontal: 10,
-                         vertical: 10,
-                       ),
+                       fillColor: fillColor,
+                       constraints: BoxConstraints.tightFor(height: AppSpacing.textFieldsHeight),
+                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
                        enabledBorder: OutlineInputBorder(
                          borderRadius: BorderRadius.circular(AppDimens.radius),
                          borderSide: BorderSide(

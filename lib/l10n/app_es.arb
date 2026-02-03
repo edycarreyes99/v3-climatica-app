@@ -4,7 +4,7 @@
   "authenticationErrorCodeInvalidUser": "Usuario inválido.",
   "authenticationErrorCodeUserSuspended": "El usuario ha sido desactivado, no puede iniciar sesión.",
   "authenticationErrorCodeUserPasswordIncorrect": "El nombre de usuario o la contraseña son incorrectos.",
-  "confirmLogout": "¿Estás segura de que quieres cerrar sesión?",
+  "confirmLogout": "¿Estás seguro de que quieres cerrar sesión?",
   "titlelogout": "Confirmar",
 
   "accept" : "Ok",
@@ -86,7 +86,7 @@
   "codeVerificationDialogErrorTitle": "Código inválido",
   "codeVerificationDialogErrorMessage": "El código de verificación ingresado es incorrecto o ha expirado. Intenta nuevamente.",
   "codeVerificationErrorEmpty": "Por favor ingresa el código de verificación",
-  "codeVerificationDialogResentTitle": "Code Resent",
+  "codeVerificationDialogResentTitle": "Código reenviado",
   "codeVerificationDialogResentMessage": "Se ha enviado un nuevo código de verificación a tu número de teléfono.",
   "codeVerificationResendError": "No se pudo reenviar el código. Inténtalo de nuevo más tarde.",
 
@@ -95,8 +95,8 @@
   "onboardingOmit": "Omitir",
 
   "chooseUserTypeKeepSafeCrops": "¡Mantén tus cultivos seguros y saludables con nuestra aplicación!",
-  "chooseUserTypeChooseIdentificationUserType": "Selecciona la opcion con la cual te identificas:",
-  "chooseUserTypeIfYouHaveAnyProblem": "Si tienes algún problema o necesitas ayuda, ponte en contacto con nosotros a través de la sección de ayuda dentro del perfil de la aplicación despues de registrarte.",
+  "chooseUserTypeChooseIdentificationUserType": "Selecciona la opción con la cual te identificas:",
+  "chooseUserTypeIfYouHaveAnyProblem": "Si tienes algún problema o necesitas ayuda, ponte en contacto con nosotros a través de la sección de ayuda dentro del perfil de la aplicación después de registrarte.",
   "chooseUserTypePrivacyPolicy": "Al ingresar o registrarte aceptas las políticas y condiciones de uso y legal.",
 
   "syncScreenDataSynchronization": "Sincronizando información...",
@@ -254,7 +254,7 @@
   "forecastScreenPrecipitationProbability": "Probabilidad de precipitación",
   "forecastScreenRelativeHumidity": "Humedad relativa",
   "forecastScreenSoilTemperature": "Temperatura de suelo",
-  
+
   "forecastScreenCharPrecipitationTitle": "Precipitación",
   "forecastScreenCharPrecipitationLegend": "Acumulada",
   "forecastScreenCharPrecipitationLabel": "Fechas de la decena",
@@ -291,7 +291,7 @@
 
   "forecastNoDataTitle": "Pronóstico no disponible",
   "forecastNoDataMessage": "No hay datos de pronóstico disponibles para esta ubicación.",
-  
+
   "windCardinalS": "Sur",
   "windCardinalSS": "Sur",
   "windCardinalSSE": "Sur sureste",
@@ -365,7 +365,7 @@
   "manageUserInfoBirthdateLabel": "Fecha de nacimiento",
   "manageUserInfoBirthdateHintText": "Seleccione su fecha de nacimiento",
   "manageUserInfoDepartmentLabel": "Departamento",
-  "manageUserInfoDepartmentHintText": "Seleecione su departamento",
+  "manageUserInfoDepartmentHintText": "Seleccione su departamento",
   "manageUserInfoUpdateBtnText": "Actualizar",
   "manageUserInfoMaleGender": "Masculino",
   "manageUserInfoFemaleGender": "Femenino",
@@ -385,7 +385,7 @@
 
   "libraryCropTabLabel": "Cultivos",
   "libraryLivestockTabLabel": "Ganado",
-  "libraryLivestockDescription": "Puedes buscar por razas, pastos, parasitos y enfermedades",
+  "libraryLivestockDescription": "Puedes buscar por razas, pastos, parásitos y enfermedades",
   "libraryLivestockBreedTabLabel": "Razas",
   "libraryLivestockPastureTabLabel": "Pastos & forrajes",
   "libraryLivestockParasiteTabLabel": "Parásitos",
@@ -404,7 +404,7 @@
   "libraryCropDiseaseTabLabel": "Enfermedades",
   "libraryAffectedCropsLabel": "Cultivos afectados:",
   "libraryLivestockDescriptionTabLabel": "Descripción",
-  "libraryLivestockCharacteristicsTabLabel": "Carácteristicas",
+  "libraryLivestockCharacteristicsTabLabel": "Características",
   "libraryLivestockManagementTabLabel": "Manejo",
   "libraryLivestockDescriptionPerformanceLabel": "Rendimiento",
   "libraryLivestockDescriptionBirthWeightLabel": "Peso al nacer",
@@ -428,7 +428,7 @@
   "libraryCropInfoElevationLabel": "Elevación",
   "libraryCropInfoDepthLabel": "Profundidad",
   "libraryCropInfoAboveLabel": "Superior a",
-  "libraryCropInfoGoodPracticesDescriptionText": "Selecciona la etapa para la cual deseas ver las recomendaciones de buenas práctivas agrícolas.",
+  "libraryCropInfoGoodPracticesDescriptionText": "Selecciona la etapa para la cual deseas ver las recomendaciones de buenas prácticas agrícolas.",
   "libraryDiseaseCropDescriptionSectionTabLabel" : "Descripción",
   "libraryDiseaseCropSymptomsSectionTabLabel" : "Síntomas",
   "libraryDiseaseCropControlMeasurementSectionTabLabel" : "Medidas de control",

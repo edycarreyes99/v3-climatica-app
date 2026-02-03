@@ -35,7 +35,7 @@
   "selectAnOption" : "Select an option...",
   "requiredField": "This field is required",
   "confirmNavigationMessage": "Are you sure you want to leave without saving changes?",
-  "itemsNotFound": "No se encontraron resultados",
+  "itemsNotFound": "No results found",
 
   "locationScreenTitle": "Location",
   "locationPermissionTitle": "Location required",
@@ -81,7 +81,7 @@
   "codeVerificationResend": "Resend",
   "codeVerificationTermsPart1": "By logging in or registering, you accept the ",
   "codeVerificationTermsPart2": "policies and terms of use.",
- "codeVerificationDialogSuccessTitle": "Verification Successful",
+  "codeVerificationDialogSuccessTitle": "Verification Successful",
   "codeVerificationDialogSuccessMessage": "Your verification code has been successfully validated. Welcome to Climatica!",
   "codeVerificationDialogErrorTitle": "Invalid Code",
   "codeVerificationDialogErrorMessage": "The verification code you entered is incorrect or expired. Please try again.",
@@ -193,7 +193,6 @@
   "startScreenFarmWeatherTitle": "Check the weather forecast for your plots.",
   "startScreenFarmWeatherActionText": "See forecast",
 
-  
   "forecastScreenTabToday": "Today",
   "forecastScreenTabTenDays": "10 days",
   "forecastScreenTabThreeMonths": "3 months",
@@ -215,7 +214,7 @@
   "forecastScreenCelsius": "Celsius",
   "forecastScreenKilometersPerHour": "Kilometers per hour",
   "forecastScreenMillimeters": "Millimeters",
-  
+
   "forecastScreenNoFarmTitle": "No farms added",
   "forecastScreenNoFarmMessage": "Add a farm to view the weather forecast.",
   "forecastScreenAddFarmButton": "Add farm",

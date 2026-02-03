@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
@@ -63,12 +65,7 @@ class TextFieldDatePickerWidget extends FormField<String> {
                  mainAxisAlignment: MainAxisAlignment.center,
                  crossAxisAlignment: CrossAxisAlignment.start,
                  children: [
-                   Text(
-                     labelText,
-                     style:
-                         textLabelStyle ??
-                         AppTextStyles.bodyMedium().copyWith(color: theme.primaryColor),
-                   ),
+                   Text(labelText, style: textLabelStyle ?? AppTextStyles.bodyMediumBold()),
                    SizedBox(height: spacing),
                    TextField(
                      controller: effectiveController,
@@ -77,12 +74,29 @@ class TextFieldDatePickerWidget extends FormField<String> {
                      onTap: () => selectDate(context),
                      enabled: enabled,
                      decoration: InputDecoration(
+                       fillColor: AppColors.background,
+                       hintStyle: AppTextStyles.bodyMedium(),
                        hintText: hintText,
                        errorText: displayErrorText,
                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                        enabledBorder: OutlineInputBorder(
-                         borderRadius: BorderRadius.circular(15),
-                         borderSide: BorderSide(color: theme.primaryColor, width: 1),
+                         borderRadius: BorderRadius.circular(AppDimens.radius),
+                         borderSide: BorderSide(
+                           color: theme.primaryColor.withValues(alpha: 0.5),
+                           width: 1,
+                         ),
+                       ),
+                       focusedBorder: OutlineInputBorder(
+                         borderRadius: BorderRadius.circular(AppDimens.radius),
+                         borderSide: BorderSide(color: theme.primaryColor, width: 2),
+                       ),
+                       errorBorder: OutlineInputBorder(
+                         borderRadius: BorderRadius.circular(AppDimens.radius),
+                         borderSide: const BorderSide(color: Colors.red, width: 1),
+                       ),
+                       focusedErrorBorder: OutlineInputBorder(
+                         borderRadius: BorderRadius.circular(AppDimens.radius),
+                         borderSide: const BorderSide(color: Colors.red, width: 2),
                        ),
                        border: OutlineInputBorder(
                          borderRadius: BorderRadius.circular(15),

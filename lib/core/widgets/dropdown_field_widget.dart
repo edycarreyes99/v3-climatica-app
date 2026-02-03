@@ -44,15 +44,10 @@ class DropdownFieldWidget<T> extends StatelessWidget {
             hintText: hintText,
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 8,
-            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimens.radius),
-              borderSide: BorderSide(
-                color: AppColors.primary.withValues(alpha: 0.4), width: 1,
-              ),
+              borderSide: BorderSide(color: theme.primaryColor.withValues(alpha: 0.5), width: 1),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimens.radius),
@@ -60,11 +55,11 @@ class DropdownFieldWidget<T> extends StatelessWidget {
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimens.radius),
-              borderSide: const BorderSide(color: AppColors.error, width: 1),
+              borderSide: const BorderSide(color: Colors.red, width: 1),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimens.radius),
-              borderSide: const BorderSide(color: AppColors.error, width: 2),
+              borderSide: const BorderSide(color: Colors.red, width: 2),
             ),
             errorStyle: const TextStyle(color: AppColors.error, fontSize: 12),
           ),

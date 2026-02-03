@@ -236,7 +236,7 @@ class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
             Expanded(
               child: Form(
                 key: _updateUserFormKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
+                autovalidateMode: AutovalidateMode.disabled,
                 child: ListView(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   children: [
