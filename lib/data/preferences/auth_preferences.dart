@@ -104,11 +104,7 @@ class AuthPreferences {
   Future<void> setCountryId(int value) async {
     await _prefs.setInt(_keyCountryId, value);
   }
-
-  Future<void> setPhoneNumber(String value) async {
-    await _prefs.setString(_keyPhoneNumber, value);
-  }
-
+  
   /// get countryId value
   int? getCountryId() {
     return _prefs.getInt(_keyCountryId);
@@ -124,10 +120,6 @@ class AuthPreferences {
 
   String? getLocale() {
     return _prefs.getString(_keylocale);
-  }
-
-  String? getPhoneNumber() {
-    return _prefs.getString(_keyPhoneNumber);
   }
 
   Future<void> clearLocale() async {

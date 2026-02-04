@@ -74,7 +74,7 @@ class AuthService {
       userId: sessionModel.userId,
       firstName: sessionModel.firstName,
       lastName: sessionModel.lastName,
-      phoneNumber: sessionModel.phoneNumber,
+      phoneNumber: sessionModel.userName,
       userTypeId: sessionModel.userTypeId,
       userStateId: UserStatusEnum.verification.value,
       userOnboardingState: sessionModel.userOnboardingState,
@@ -97,7 +97,6 @@ class AuthService {
     await prefs.saveLocale(sessionModel.languageCode);
     await prefs.setUserId(sessionModel.userId);
     await prefs.setCountryId(sessionModel.countryId);
-    await prefs.setPhoneNumber(sessionModel.phoneNumber);
     bool isGlobal = sessionModel.isoAlpha2Code.toUpperCase() != CountryCodeEnum.GT.value;
     await prefs.setIsGlobalAPP(isGlobal);
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -88,7 +89,7 @@ class ForecastScreenState extends State<ForecastScreen>
     await Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (_) => const FarmScreen()));
-    await mainProvider.loadInitialData();
+    await locator<AppBootstrapper>().refreshMainData();
     final farmId = mainProvider.selectedFarm;
     if (farmId != null) {
       _tabController.index = 0;

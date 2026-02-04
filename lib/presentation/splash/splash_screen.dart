@@ -20,6 +20,9 @@ import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 
+// ✅ NUEVO: importa tu bootstrapper
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -30,6 +33,7 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   late final SplashProvider provider;
   bool showSponsor = false;
+  bool _hasNavigated = false;
 
   @override
   void initState() {
@@ -44,6 +48,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _providerListener() async {
     if (!mounted) return;
+    if (_hasNavigated) return;
 
     final notif = locator<NotificationService>();
     final l10n = notif.l10n;
@@ -78,6 +83,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
       case SyncStatusEnum.success:
         notif.hideLoading();
+        await _runBootstrapSafely();
         _handleNavigation();
         break;
 
@@ -86,10 +92,22 @@ class _SplashScreenState extends State<SplashScreen> {
     }
   }
 
+  Future<void> _runBootstrapSafely() async {
+    try {
+      if (!provider.isSessionValid) return;
+      if (!provider.initialSyncCompleted) return;
+      await locator<AppBootstrapper>().init();
+    } catch (_) {
+    }
+  }
+
   void _handleNavigation() {
+    if (_hasNavigated) return;
+
     final state = provider.userOnboardingState;
 
     if (!provider.isSessionValid) {
+      _hasNavigated = true;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => PhoneRegistrationScreen()),
@@ -98,6 +116,7 @@ class _SplashScreenState extends State<SplashScreen> {
     }
 
     if (!provider.initialSyncCompleted) {
+      _hasNavigated = true;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => SyncScreen(forceSync: true)),
@@ -106,6 +125,7 @@ class _SplashScreenState extends State<SplashScreen> {
     }
 
     if (state == UserOnboardingStateEnum.resgister.value) {
+      _hasNavigated = true;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => OnboardingScreen()),
@@ -114,6 +134,7 @@ class _SplashScreenState extends State<SplashScreen> {
     }
 
     if (state == UserOnboardingStateEnum.chooseUserType.value) {
+      _hasNavigated = true;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => ChooseUserTypeScreen()),
@@ -122,6 +143,7 @@ class _SplashScreenState extends State<SplashScreen> {
     }
 
     if (state == UserOnboardingStateEnum.interest.value) {
+      _hasNavigated = true;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => InterestScreen()),
@@ -130,15 +152,20 @@ class _SplashScreenState extends State<SplashScreen> {
     }
 
     if (state == UserOnboardingStateEnum.addFirstFarm.value) {
+      _hasNavigated = true;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => FarmScreen(lockScreen: true, showContinueWithoutSavingModal: true),
+          builder: (_) => FarmScreen(
+            lockScreen: true,
+            showContinueWithoutSavingModal: true,
+          ),
         ),
       );
       return;
     }
 
+    _hasNavigated = true;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => MainScreen()),
@@ -147,6 +174,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _loadSponsorVisibility() async {
     final prefs = await AuthPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       showSponsor = prefs.getIsGlobalAPP();
     });

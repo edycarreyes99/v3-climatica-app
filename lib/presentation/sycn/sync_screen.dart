@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -92,7 +93,8 @@ class _SyncScreenState extends State<SyncScreen> {
 
       final prefs = await AuthPreferences.getInstance();
       await prefs.setInitialSyncCompleted(true);
-
+      await locator<AppBootstrapper>().init();
+      
       if (!mounted) return;
 
       _handleNavigation();

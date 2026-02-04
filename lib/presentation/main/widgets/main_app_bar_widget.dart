@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
+import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -40,6 +41,8 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final mainProvider = locator<MainProvider>();
+    final userProvider = locator<UserProvider>();
+
 
     return AnimatedBuilder(
       animation: mainProvider,
@@ -67,7 +70,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
               ? _buildHomeTitle(
                   theme,
                   l10n,
-                  mainProvider.userName,
+                  userProvider.userName,
                   _formattedDate(context),
                 )
               : mainProvider.showSearchBar

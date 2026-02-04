@@ -2,19 +2,22 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/drawer_navigation_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
-import 'package:v3_climatica_app/locale_provider.dart';
+import 'package:v3_climatica_app/core/providers/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/main/widgets/drawer_user_card_widget.dart';
 import 'package:v3_climatica_app/presentation/main/widgets/main_app_bar_widget.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/home/home_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -36,16 +39,13 @@ class MainScreenState extends State<MainScreen> {
   Future<void> minimizeApp() async {
     try {
       await _platform.invokeMethod('sendToBackground');
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
   void _safePop() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && Navigator.of(context).canPop()) {
-        Navigator.of(
-          context,
-        ).pop();
+        Navigator.of(context).pop();
       }
     });
   }
@@ -53,12 +53,11 @@ class MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    locator<AppBootstrapper>().refreshMainData();
     mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.home);
-    mainProvider.loadInitialData();
   }
 
   Future<void> _handleBack() async {
-
     final scaffoldState = _scaffoldKey.currentState;
     if (scaffoldState?.isDrawerOpen == true) {
       Navigator.of(context).pop();
@@ -115,17 +114,18 @@ class MainScreenState extends State<MainScreen> {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          DrawerHeader(
-            decoration: BoxDecoration(color: AppColors.primary),
-            child: Text(
-              l10n.mainScreenMenuTitle,
-              style: const TextStyle(color: Colors.white, fontSize: 24),
-            ),
+          DrawerUserCardWidget(
+            onTap: () {
+              _safePop();
+            },
           ),
 
           ListTile(
-            leading: const Icon(Icons.home_outlined),
-            title: Text(l10n.mainScreenMenuHome),
+            leading: const Icon(Icons.home_outlined, color: AppColors.primary),
+            title: Text(
+              l10n.mainScreenMenuHome,
+              style: AppTextStyles.bodyMedium(),
+            ),
             selected: _selected == DrawerSelection.home,
             onTap: () {
               setState(() => _selected = DrawerSelection.home);
@@ -134,8 +134,11 @@ class MainScreenState extends State<MainScreen> {
           ),
 
           ListTile(
-            leading: const Icon(Icons.sync),
-            title: Text(l10n.mainScreenMenuSync),
+            leading: const Icon(Icons.sync, color: AppColors.primary),
+            title: Text(
+              l10n.mainScreenMenuSync,
+              style: AppTextStyles.bodyMedium(),
+            ),
             onTap: () {
               _safePop();
               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -149,8 +152,11 @@ class MainScreenState extends State<MainScreen> {
 
           if (kDebugMode)
             ListTile(
-              leading: const Icon(Icons.data_object),
-              title: Text(l10n.mainScreenMenuDatabaseViewer),
+              leading: const Icon(Icons.data_object, color: AppColors.primary),
+              title: Text(
+                l10n.mainScreenMenuDatabaseViewer,
+                style: AppTextStyles.bodyMedium(),
+              ),
               onTap: () {
                 _safePop();
                 WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -163,8 +169,11 @@ class MainScreenState extends State<MainScreen> {
           const Divider(),
 
           ListTile(
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.mainScreenMenuLogout),
+            leading: const Icon(Icons.logout, color: AppColors.primary),
+            title: Text(
+              l10n.mainScreenMenuLogout,
+              style: AppTextStyles.bodyMedium(),
+            ),
             onTap: () async {
               final notif = locator<NotificationService>();
               final localeProvider = locator<LocaleProvider>();
