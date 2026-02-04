@@ -14,4 +14,8 @@ class FarmCropRepository {
   Future<void> syncFarmCrop(List<FarmCropEntity> farmCrops) {
     return _dao.syncFarmCrop(farmCrops);
   }
+
+  Future<void> insertAll(List<FarmCropEntity> farmCrops) {
+    return _dao.insertAll(farmCrops);
+  }
 }

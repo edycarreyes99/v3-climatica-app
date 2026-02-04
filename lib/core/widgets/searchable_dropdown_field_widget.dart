@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -18,8 +19,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
     ValueChanged<T?>? onSelected,
     required String label,
     String? hintText,
-    String? errorText,
-    Icon? leadingIcon,
+    Widget? leadingIcon,
     TextStyle? labelTextStyle,
     Color fillColor = Colors.white,
     double spacing = AppSpacing.textFieldLabelSpacing,
@@ -32,7 +32,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                try {
                  final entry = entries.firstWhere((e) => e.value == value);
                  fieldValidator.controller.text = entry.label;
-               } catch (e) {
+               } catch (_) {
                  fieldValidator.controller.text = value.toString();
                }
              } else {
@@ -48,10 +48,21 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
              builder: (context, constraints) {
                final theme = Theme.of(context);
                final l10n = AppLocalizations.of(context)!;
-               final dropdownWidth = constraints.biggest.width;
 
+               final dropdownWidth = constraints.biggest.width;
                final effectiveController =
                    fieldValidator?.controller ?? controller;
+               if (effectiveController != null && state.value != null) {
+                 try {
+                   final entry = entries.firstWhere(
+                     (e) => e.value == state.value,
+                   );
+                   if (effectiveController.text != entry.label) {
+                     effectiveController.text = entry.label;
+                   }
+                 } catch (_) {}
+               }
+
                final displayErrorText =
                    fieldValidator?.error ?? state.errorText;
 
@@ -64,20 +75,26 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                      style: labelTextStyle ?? AppTextStyles.bodyMediumBold(),
                    ),
                    SizedBox(height: spacing),
+
                    DropdownMenu<T>(
                      width: dropdownWidth,
                      controller: effectiveController,
                      enableFilter: true,
                      requestFocusOnTap: true,
                      menuHeight: menuHeight,
-                     leadingIcon: leadingIcon,
+                     //leadingIcon: leadingIcon,
                      hintText: hintText ?? l10n.selectAnOption,
                      textStyle: AppTextStyles.bodyMedium(),
                      inputDecorationTheme: InputDecorationTheme(
                        filled: true,
                        fillColor: fillColor,
-                       constraints: BoxConstraints.tightFor(height: AppSpacing.textFieldsHeight),
-                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                       constraints: BoxConstraints.tightFor(
+                         height: AppSpacing.textFieldsHeight,
+                       ),
+                       contentPadding: const EdgeInsets.symmetric(
+                         horizontal: 12,
+                         vertical: 0,
+                       ),
                        enabledBorder: OutlineInputBorder(
                          borderRadius: BorderRadius.circular(AppDimens.radius),
                          borderSide: BorderSide(
@@ -95,19 +112,20 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                        errorBorder: OutlineInputBorder(
                          borderRadius: BorderRadius.circular(AppDimens.radius),
                          borderSide: const BorderSide(
-                           color: Colors.red,
+                           color: AppColors.error,
                            width: 1,
                          ),
                        ),
                        focusedErrorBorder: OutlineInputBorder(
                          borderRadius: BorderRadius.circular(AppDimens.radius),
                          borderSide: const BorderSide(
-                           color: Colors.red,
+                           color: AppColors.error,
                            width: 2,
                          ),
                        ),
                        errorStyle: const TextStyle(height: 0, fontSize: 0),
                      ),
+
                      menuStyle: MenuStyle(
                        backgroundColor: const WidgetStatePropertyAll<Color>(
                          Colors.white,
@@ -126,15 +144,24 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                        state.didChange(value);
                        onSelected?.call(value);
                        fieldValidator?.clearIfValid();
+                       if (effectiveController != null && value != null) {
+                         try {
+                           final entry = entries.firstWhere(
+                             (e) => e.value == value,
+                           );
+                           effectiveController.text = entry.label;
+                         } catch (_) {}
+                       }
                      },
                    ),
+
                    if (displayErrorText != null)
                      Padding(
                        padding: const EdgeInsets.only(top: 5, left: 10),
                        child: Text(
                          displayErrorText,
                          style: AppTextStyles.bodyMedium().copyWith(
-                           color: Colors.red,
+                           color: AppColors.error,
                            fontSize: 12,
                          ),
                        ),

@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/formatters/decimal_text_input_formatter.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
+import 'package:v3_climatica_app/core/widgets/location_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
@@ -331,87 +332,28 @@ class _FarmScreenState extends State<FarmScreen> {
                 onChanged: (val) => setState(() => provider.farmTenure = val),
               ),
             const SizedBox(height: AppSpacing.sm),
-
-            FormField<LatLng>(
-              initialValue: provider.selectedLocation,
-              validator: (value) =>
-                  provider.selectedLocation == null ? l10n.requiredField : null,
-              builder: (FormFieldState<LatLng> state) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.farmScreenlocation,
-                      style: AppTextStyles.bodyMediumBold(),
-                    ),
-                    const SizedBox(height: AppSpacing.textFieldLabelSpacing),
-                    InkWell(
-                      onTap: () async {
-                        final result =
-                            await Navigator.push<LocationResultModel>(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const LocationScreen(),
-                              ),
-                            );
-
-                        if (result != null) {
-                          provider.selectedLocation = result.position;
-                          provider.selectedDepartment = result.department;
-
-                          state.didChange(result.position);
-                          _syncLocationField(); // si quieres que actualice el textfield
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(AppDimens.radius),
-                          border: Border.all(
-                            color: state.hasError
-                                ? AppColors.error
-                                : AppColors.primary,
-                            width: state.hasError ? 1.5 : 1,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.location_on,
-                              color: state.hasError
-                                  ? AppColors.error
-                                  : AppColors.primary,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              provider.selectedLocation == null
-                                  ? l10n.farmScreenlocation
-                                  : "${provider.selectedLocation!.latitude.toStringAsFixed(4)}, ${provider.selectedLocation!.longitude.toStringAsFixed(4)}",
-                              style: AppTextStyles.bodyMedium().copyWith(
-                                color: provider.selectedLocation == null
-                                    ? Colors.grey
-                                    : Colors.black,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (state.hasError)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 5, left: 10),
-                        child: Text(
-                          state.errorText!,
-                          style: const TextStyle(
-                            color: AppColors.error,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                  ],
+            LocationFieldWidget(
+              labelText: l10n.farmScreenlocation,
+              hintText: l10n.farmScreenSelectlocation,
+              value: provider.selectedLocation,
+              validator: (v) => v == null ? l10n.requiredField : null,
+              onPickLocation: () async {
+                final result = await Navigator.push<LocationResultModel>(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LocationScreen()),
                 );
+                if (result != null) {
+                  provider.selectedDepartment = result.department;
+                  return result.position;
+                }
+                return null;
+              },
+              onChanged: (pos) {
+                provider.selectedLocation = pos;
+                setState(() {});
               },
             ),
+
             const SizedBox(height: AppSpacing.sm),
             _buildProductionSection(l10n, theme),
             const SizedBox(height: AppSpacing.sm),

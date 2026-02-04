@@ -171,7 +171,7 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
       builder: (_, __) {
         return AppPageWidget(
           scroll: false,
-          padding: AppDimens.paddingPage,
+          padding: EdgeInsets.zero,
           appBarTitle: l10n.farmProductionScreenTitle,
           enableSearch: true,
           searchHintText: _hintForCurrentTab(l10n),
@@ -187,7 +187,6 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
           footerPadding: AppDimens.footerPadding,
           footer: SizedBox(
             width: double.infinity,
-            height: 52,
             child: ElevatedButton(
               onPressed: _onAcceptPressed,
               child: Text(l10n.acceptText),

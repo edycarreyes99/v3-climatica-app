@@ -9,6 +9,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/work_in_progress_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -20,7 +21,8 @@ class LivestockScreen extends StatefulWidget {
   State<LivestockScreen> createState() => _LivestockScreenState();
 }
 
-class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAliveClientMixin {
+class _LivestockScreenState extends State<LivestockScreen>
+    with AutomaticKeepAliveClientMixin {
   late final LibraryProvider provider;
 
   @override
@@ -53,7 +55,10 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
     return SingleChildScrollView(
       child: Column(
         children: [
-          Text(l10n.libraryLivestockDescription, style: AppTextStyles.bodyMedium()),
+          Text(
+            l10n.libraryLivestockDescription,
+            style: AppTextStyles.bodyMedium(),
+          ),
           const SizedBox(height: AppSpacing.sm),
 
           Row(
@@ -110,9 +115,18 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
             index: provider.selectedLivestockSection.value,
             children: [
               _buildLivestockBreedSection(l10n, theme),
-              const Placeholder(),
-              const Placeholder(),
-              const Placeholder(),
+              WorkInProgressWidget(
+                title: l10n.workInProgressTitle,
+                description: l10n.workInProgressMessage,
+              ),
+              WorkInProgressWidget(
+                title: l10n.workInProgressTitle,
+                description: l10n.workInProgressMessage,
+              ),
+              WorkInProgressWidget(
+                title: l10n.workInProgressTitle,
+                description: l10n.workInProgressMessage,
+              ),
             ],
           ),
         ],
@@ -126,7 +140,10 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
       builder: (context, _) {
         if (provider.status == LibraryStateEnum.loadingInitialData ||
             provider.status == LibraryStateEnum.loading) {
-          return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
+          return const SizedBox(
+            height: 200,
+            child: Center(child: CircularProgressIndicator()),
+          );
         }
 
         final isProcessing = provider.status == LibraryStateEnum.processing;
@@ -183,7 +200,10 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                     children: cards.map((model) {
                       return LibraryCardWidget(
                         title: model.title,
-                        description: Text(model.description, style: AppTextStyles.bodyMedium(),),
+                        description: Text(
+                          model.description,
+                          style: AppTextStyles.bodyMedium(),
+                        ),
                         imageUrl: model.imageUrl,
                         isFavorite: model.isFavorite,
                         onFavoriteToggle: () => model.upsertFavorite(model.id),
@@ -191,7 +211,8 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => LibraryLivestockScreen(livestockId: model.id),
+                              builder: (_) =>
+                                  LibraryLivestockScreen(livestockId: model.id),
                             ),
                           );
 

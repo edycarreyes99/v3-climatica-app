@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart'
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_variety_repository.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/crop_file_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_practice_model.dart';
@@ -17,12 +18,14 @@ class CropService {
   final CropFileRepository cropFileRepository;
   final CropPracticeRepository cropPracticeRepository;
   final CropVarietyRepository cropVarietyRepository;
+  final AuthPreferences authPreferences;
 
   CropService({
     required this.cropRepository,
     required this.cropFileRepository,
     required this.cropPracticeRepository,
     required this.cropVarietyRepository,
+    required this.authPreferences,
   });
 
   /// Loads crops from the local database and converts to domain models.
@@ -78,7 +81,7 @@ class CropService {
     }).toList();
   }
 
-  Future<List<CropModel>> loadCropHomologation() async {
+  Future<List<CropModel>> loadCropMarketPrice() async {
     final entities = await cropRepository.getAllMarketPrice();
 
     return entities.map((e) {
@@ -198,4 +201,34 @@ class CropService {
       );
     }).toList();
   }
+
+  Future<List<CropModel>> loadPlantedCrops() async {
+
+    final userId = authPreferences.getUserId();
+    
+    final entities = await cropRepository.getAllPlantedCrop(userId);
+
+    return entities.map((e) {
+      return CropModel(
+        cropId: e.cropId,
+        name: e.name,
+        homologation: e.homologation,
+        iconUrl: e.iconUrl,
+        status: e.status,
+        scientificallyName: e.scientificallyName,
+        minTemp: e.minTemp,
+        maxTemp: e.maxTemp,
+        minRh: e.minRh,
+        maxRh: e.maxRh,
+        minPrecipitation: e.minPrecipitation,
+        maxPrecipitation: e.maxPrecipitation,
+        minElevation: e.minElevation,
+        maxElevation: e.maxElevation,
+        minSlope: e.minSlope,
+        maxSlope: e.maxSlope,
+        minSoilDepth: e.minSoilDepth,
+      );
+    }).toList();
+  }
+  
 }
