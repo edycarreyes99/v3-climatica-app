@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/library_livestock_parasite_section_enum.dart';
+import 'package:v3_climatica_app/domain/models/library_parasite_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_file_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_classification_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_control_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_control_type_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_damage_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_model.dart';
+import 'package:v3_climatica_app/domain/services/parasite_livestock_classification_service.dart';
+import 'package:v3_climatica_app/domain/services/parasite_livestock_control_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/library/library_provider.dart';
+import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
 
 enum LibraryParasiteLivestockStateEnum {
@@ -21,9 +24,10 @@ enum LibraryParasiteLivestockStateEnum {
 }
 
 class LibraryLivestockParasiteProvider extends ChangeNotifier {
-  final LibraryProvider _libraryProvider = locator<LibraryProvider>();
-
   final _parasiteLivestockService = locator<ParasiteLivestockService>();
+  final _parasiteLivestockClassificationService = locator<ParasiteLivestockClassificationService>();
+  final _parasiteLivestockControlTypeService = locator<ParasiteLivestockControlTypeService>();
+  final _favoriteProvider = locator<FavoriteProvider>();
 
   int parasiteLivestockId = 0;
 
@@ -62,22 +66,40 @@ class LibraryLivestockParasiteProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  LibraryLivestockParasiteProvider() {
+    _favoriteProvider.addListener(_onFavoritesChanged);
+  }
+
+  @override
+  void dispose() {
+    _favoriteProvider.removeListener(_onFavoritesChanged);
+    super.dispose();
+  }
+
+  void _onFavoritesChanged() {
+    notifyListeners();
+  }
+
   Future<void> fetchInitialData() async {
     _status = LibraryParasiteLivestockStateEnum.loadingInitialData;
     notifyListeners();
 
     try {
-      final parasiteLivestockModel = await _parasiteLivestockService.loadLibraryParasite(
-        parasiteLivestockId,
-      );
+      final results = await Future.wait([
+        _parasiteLivestockService.loadLibraryParasite(parasiteLivestockId),
+        _loadParasiteLivestockClassifications(),
+        _loadParasiteLivestockControlTypes(),
+      ]);
+
+      final parasiteLivestockModel = results[0] as LibraryParasiteLivestockModel;
 
       selectedParasiteLivestock = parasiteLivestockModel.parasiteLivestock!;
       parasiteLivestockName = selectedParasiteLivestock!.name;
       _parasiteFiles = parasiteLivestockModel.parasiteFiles;
       _parasiteLivestockDamages = parasiteLivestockModel.parasiteLivestockDamages;
       _parasiteLivestockControls = parasiteLivestockModel.parasiteLivestockControls;
-      _parasiteLivestockControlTypes = _libraryProvider.parasiteLivestockControlTypes;
-      _parasiteLivestockClassifications = _libraryProvider.parasiteLivestockClassifications;
+      _parasiteLivestockControlTypes = results[1] as List<ParasiteLivestockControlTypeModel>;
+      _parasiteLivestockClassifications = results[2] as List<ParasiteLivestockClassificationModel>;
 
       _status = LibraryParasiteLivestockStateEnum.loaded;
     } catch (error) {
@@ -104,6 +126,12 @@ class LibraryLivestockParasiteProvider extends ChangeNotifier {
   }
 
   bool getIsParasiteLivestockFavorite() {
-    return _libraryProvider.userParasiteLivestockFavorites.contains(parasiteLivestockId);
+    return _favoriteProvider.isParasiteLivestockFavorite(parasiteLivestockId);
   }
+
+  Future<void> _loadParasiteLivestockClassifications() async => _parasiteLivestockClassifications =
+      await _parasiteLivestockClassificationService.loadParasiteLivestockClassifications();
+
+  Future<void> _loadParasiteLivestockControlTypes() async => _parasiteLivestockControlTypes =
+      await _parasiteLivestockControlTypeService.loadParasiteLivestockControlTypes();
 }

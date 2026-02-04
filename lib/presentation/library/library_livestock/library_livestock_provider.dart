@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/library_livestock_info_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/order_enum.dart';
 import 'package:v3_climatica_app/core/enums/technology_level_enum.dart';
-import 'package:v3_climatica_app/data/api/dtos/user_disease_livestock_favorite/user_disease_livestock_favorite_upsert.dart';
-import 'package:v3_climatica_app/data/api/dtos/user_parasite_livestock_favorite/user_parasite_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/domain/models/disease_livestock_classification_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_livestock_file_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_livestock_model.dart';
@@ -33,13 +31,13 @@ import 'package:v3_climatica_app/domain/models/parasite_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/purpose_model.dart';
 import 'package:v3_climatica_app/domain/models/technology_level_model.dart';
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
-import 'package:v3_climatica_app/domain/services/favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/management_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
@@ -49,7 +47,7 @@ enum LibraryLivestockEnum { idle, loadingInitialData, loading, loaded, processin
 class LibraryLivestockProvider extends ChangeNotifier {
   final _mainProvider = locator<MainProvider>();
   final _libraryProvider = locator<LibraryProvider>();
-  final _favoriteService = locator<FavoriteService>();
+  final _favoriteProvider = locator<FavoriteProvider>();
   final _managementTypeService = locator<ManagementTypeService>();
   final _technologyLevelService = locator<TechnologyLevelService>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
@@ -89,9 +87,6 @@ class LibraryLivestockProvider extends ChangeNotifier {
   List<DiseaseLivestockSymptomModel> _diseaseLivestockSymptoms = [];
   List<DiseaseLivestockTransmissionModel> _diseaseLivestockTransmissions = [];
   List<DiseaseLivestockTreatmentModel> _diseaseLivestockTreatments = [];
-
-  Set<int> _favoriteParasiteIds = {};
-  Set<int> _favoriteDiseaseLivestockIds = {};
 
   // Filtered Data
   List<LivestockManagementModel> _filteredManagements = [];
@@ -165,6 +160,21 @@ class LibraryLivestockProvider extends ChangeNotifier {
 
   MainProvider get mainProvider => _mainProvider;
 
+  LibraryLivestockProvider() {
+    _favoriteProvider.addListener(_onFavoritesChanged);
+  }
+
+  @override
+  void dispose() {
+    _favoriteProvider.removeListener(_onFavoritesChanged);
+    super.dispose();
+  }
+
+  void _onFavoritesChanged() {
+    _applyFiltersSync();
+    notifyListeners();
+  }
+
   Future<void> fetchInitialData() async {
     _status = LibraryLivestockEnum.loadingInitialData;
     notifyListeners();
@@ -176,6 +186,7 @@ class LibraryLivestockProvider extends ChangeNotifier {
         _livestockService.loadLibraryLivestock(livestockId), // 2
         _parasiteLivestockService.loadLibraryParasites(), // 3
         _diseaseLivestockService.loadLibraryDiseases(), // 4
+        _favoriteProvider.loadAllFavorites(), // 5
       ]);
 
       _purposes = _libraryProvider.purposes;
@@ -221,12 +232,6 @@ class LibraryLivestockProvider extends ChangeNotifier {
       _diseaseLivestockSymptoms = libraryDiseaseLivestockModel.diseaseLivestockSymptoms;
       _diseaseLivestockTransmissions = libraryDiseaseLivestockModel.diseaseLivestockTransmissions;
       _diseaseLivestockTreatments = libraryDiseaseLivestockModel.diseaseLivestockTreatments;
-
-      // 5
-      _favoriteParasiteIds = _libraryProvider.userParasiteLivestockFavorites;
-
-      // 6
-      _favoriteDiseaseLivestockIds = _libraryProvider.userDiseaseLivestockFavorites;
 
       _applyFiltersSync();
 
@@ -385,60 +390,17 @@ class LibraryLivestockProvider extends ChangeNotifier {
         .name;
   }
 
-  // Favorite logic (consistent with library_provider.dart)
-  bool isParasiteFavorite(int parasiteId) => _favoriteParasiteIds.contains(parasiteId);
+  // Favorite logic (consistent with favorite_provider.dart)
+  bool isParasiteFavorite(int parasiteId) => _favoriteProvider.isParasiteLivestockFavorite(parasiteId);
 
   bool isDiseaseLivestockFavorite(int diseaseId) =>
-      _favoriteDiseaseLivestockIds.contains(diseaseId);
+      _favoriteProvider.isDiseaseLivestockFavorite(diseaseId);
 
   Future<void> toggleParasiteFavorite(int parasiteId) async {
-    final isFav = _favoriteParasiteIds.contains(parasiteId);
-    if (isFav) {
-      _favoriteParasiteIds.remove(parasiteId);
-    } else {
-      _favoriteParasiteIds.add(parasiteId);
-    }
-    notifyListeners();
-
-    try {
-      final success = await _favoriteService.upsertUserParasiteLivestockFavorite(
-        UserParasiteLivestockFavoriteUpsert(parasiteLivestockId: parasiteId),
-      );
-      if (!success) {
-        _revertFavorite(parasiteId, _favoriteParasiteIds, isFav);
-      }
-    } catch (_) {
-      _revertFavorite(parasiteId, _favoriteParasiteIds, isFav);
-    }
+    await _favoriteProvider.toggleUserParasiteLivestockFavorite(parasiteId);
   }
 
   Future<void> toggleDiseaseLivestockFavorite(int diseaseId) async {
-    final isFav = _favoriteDiseaseLivestockIds.contains(diseaseId);
-    if (isFav) {
-      _favoriteDiseaseLivestockIds.remove(diseaseId);
-    } else {
-      _favoriteDiseaseLivestockIds.add(diseaseId);
-    }
-    notifyListeners();
-
-    try {
-      final success = await _favoriteService.upsertUserDiseaseLivestockFavorite(
-        UserDiseaseLivestockFavoriteUpsert(diseaseLivestockId: diseaseId),
-      );
-      if (!success) {
-        _revertFavorite(diseaseId, _favoriteDiseaseLivestockIds, isFav);
-      }
-    } catch (_) {
-      _revertFavorite(diseaseId, _favoriteDiseaseLivestockIds, isFav);
-    }
-  }
-
-  void _revertFavorite(int id, Set<int> set, bool wasFav) {
-    if (wasFav) {
-      set.add(id);
-    } else {
-      set.remove(id);
-    }
-    notifyListeners();
+    await _favoriteProvider.toggleUserDiseaseLivestockFavorite(diseaseId);
   }
 }

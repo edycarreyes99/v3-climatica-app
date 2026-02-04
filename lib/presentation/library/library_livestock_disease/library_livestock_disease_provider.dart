@@ -9,6 +9,7 @@ import 'package:v3_climatica_app/domain/models/disease_livestock_transmission_mo
 import 'package:v3_climatica_app/domain/models/disease_livestock_treatment_model.dart';
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
 
@@ -23,6 +24,7 @@ enum LibraryLivestockDiseaseStateEnum {
 
 class LibraryLivestockDiseaseProvider extends ChangeNotifier {
   final LibraryProvider _libraryProvider = locator<LibraryProvider>();
+  final _favoriteProvider = locator<FavoriteProvider>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
 
   int diseaseLivestockId = 0;
@@ -57,6 +59,20 @@ class LibraryLivestockDiseaseProvider extends ChangeNotifier {
 
   set selectedSection(int value) {
     _selectedSection = value;
+    notifyListeners();
+  }
+
+  LibraryLivestockDiseaseProvider() {
+    _favoriteProvider.addListener(_onFavoritesChanged);
+  }
+
+  @override
+  void dispose() {
+    _favoriteProvider.removeListener(_onFavoritesChanged);
+    super.dispose();
+  }
+
+  void _onFavoritesChanged() {
     notifyListeners();
   }
 
@@ -120,6 +136,6 @@ class LibraryLivestockDiseaseProvider extends ChangeNotifier {
   }
 
   bool getIsDiseaseLivestockFavorite() {
-    return _libraryProvider.userDiseaseLivestockFavorites.contains(diseaseLivestockId);
+    return _favoriteProvider.isDiseaseLivestockFavorite(diseaseLivestockId);
   }
 }

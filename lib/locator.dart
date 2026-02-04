@@ -186,6 +186,7 @@ import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_provider.dart';
+import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_provider.dart';
 import 'package:v3_climatica_app/presentation/location/location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
@@ -800,6 +801,8 @@ Future<void> setupLocator() async {
   );
 
   locator.registerLazySingleton<ProfileProvider>(() => ProfileProvider());
+
+  locator.registerLazySingleton<FavoriteProvider>(() => FavoriteProvider());
 
   locator.registerLazySingleton<LibraryProvider>(() => LibraryProvider());
 

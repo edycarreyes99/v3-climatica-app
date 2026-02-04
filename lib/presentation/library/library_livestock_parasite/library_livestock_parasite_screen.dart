@@ -4,6 +4,7 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_control_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_parasite/library_livestock_parasite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
@@ -27,15 +28,18 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
     with SingleTickerProviderStateMixin {
   late final LibraryLivestockParasiteProvider provider;
   late final LibraryProvider libraryProvider;
+  late final FavoriteProvider favoriteProvider;
   late final TabController _tabController;
 
   @override
   void initState() {
     provider = locator<LibraryLivestockParasiteProvider>();
     libraryProvider = locator<LibraryProvider>();
+    favoriteProvider = locator<FavoriteProvider>();
 
     provider.addListener(_providerListener);
     libraryProvider.addListener(_providerListener);
+    favoriteProvider.addListener(_providerListener);
 
     provider.parasiteLivestockId = widget.parasiteLivestockId;
 
@@ -57,6 +61,7 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
   void dispose() {
     provider.removeListener(_providerListener);
     libraryProvider.removeListener(_providerListener);
+    favoriteProvider.removeListener(_providerListener);
     super.dispose();
   }
 
@@ -129,7 +134,7 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                         actionText: '',
                         isFavorite: provider.getIsParasiteLivestockFavorite(),
                         onFavoriteTap: (id) async {
-                          await libraryProvider.toggleUserParasiteLivestockFavorite(
+                          await favoriteProvider.toggleUserParasiteLivestockFavorite(
                             provider.parasiteLivestockId,
                           );
                         },
@@ -216,7 +221,7 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
       );
     } else if (_tabController.index == LibraryLivestockParasiteSectionEnum.controlMeasures.value) {
       return Column(
-        spacing: AppSpacing.sm,
+        spacing: AppSpacing.md,
         children: libraryProvider.parasiteLivestockControlTypes.map((pLC) {
           final List<ParasiteLivestockControlModel> parasiteLivestockControlByControlType = provider
               .parasiteLivestockControls

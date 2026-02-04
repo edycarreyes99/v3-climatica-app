@@ -3,6 +3,7 @@ import 'package:v3_climatica_app/core/enums/library_livestock_disease_section_en
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
@@ -26,15 +27,18 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
     with SingleTickerProviderStateMixin {
   late final LibraryLivestockDiseaseProvider provider;
   late final LibraryProvider libraryProvider;
+  late final FavoriteProvider favoriteProvider;
   late final TabController _tabController;
 
   @override
   void initState() {
     provider = locator<LibraryLivestockDiseaseProvider>();
     libraryProvider = locator<LibraryProvider>();
+    favoriteProvider = locator<FavoriteProvider>();
 
     provider.addListener(_providerListener);
     libraryProvider.addListener(_providerListener);
+    favoriteProvider.addListener(_providerListener);
 
     provider.diseaseLivestockId = widget.diseaseLivestockId;
 
@@ -56,6 +60,7 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
   void dispose() {
     provider.removeListener(_providerListener);
     libraryProvider.removeListener(_providerListener);
+    favoriteProvider.removeListener(_providerListener);
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
@@ -137,7 +142,7 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
                         actionText: '',
                         isFavorite: provider.getIsDiseaseLivestockFavorite(),
                         onFavoriteTap: (id) async {
-                          await libraryProvider.toggleUserDiseaseLivestockFavorite(
+                          await favoriteProvider.toggleUserDiseaseLivestockFavorite(
                             provider.diseaseLivestockId,
                           );
                         },
