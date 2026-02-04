@@ -70,7 +70,7 @@ class DrawerUserCardWidget extends StatelessWidget {
                       Row(
                         children: [
                           const Icon(Icons.person,
-                              size: 16, color: Colors.white70),
+                              size: 16, color: Colors.white),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -87,7 +87,7 @@ class DrawerUserCardWidget extends StatelessWidget {
                       Row(
                         children: [
                           const Icon(Icons.local_phone_rounded,
-                              size: 16, color: Colors.white70),
+                              size: 16, color: Colors.white),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
