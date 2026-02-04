@@ -11,7 +11,15 @@ import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum UpdateUserInfoState { idle, loading, loaded, success, successOffline, validateError, error }
+enum UpdateUserInfoState {
+  idle,
+  loading,
+  loaded,
+  success,
+  successOffline,
+  validateError,
+  error,
+}
 
 class UpdateUserInfoProvider extends ChangeNotifier {
   UpdateUserInfoState _status = UpdateUserInfoState.idle;
@@ -85,12 +93,13 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     );
 
     genreValidator = TextFieldValidator(emptyMessage: requiredFieldMessage);
-    departmentValidator = TextFieldValidator(emptyMessage: requiredFieldMessage);
+    departmentValidator = TextFieldValidator(
+      emptyMessage: requiredFieldMessage,
+    );
   }
 
   Future<void> loadInitialData(BuildContext context) async {
     final prefs = locator<AuthPreferences>();
-    phoneNumber = prefs.getPhoneNumber() ?? '';
     _status = UpdateUserInfoState.loading;
     notifyListeners();
     isGlobalUser = prefs.getIsGlobalAPP();
@@ -104,10 +113,13 @@ class UpdateUserInfoProvider extends ChangeNotifier {
         firstNameValidator.controller.text = currentUser!.firstName;
         lastNameValidator.controller.text = currentUser!.lastName;
 
-        if (currentUser!.birthDate != null && currentUser!.birthDate!.isNotEmpty) {
+        if (currentUser!.birthDate != null &&
+            currentUser!.birthDate!.isNotEmpty) {
           try {
             final date = DateTime.parse(currentUser!.birthDate!);
-            birthDayValidator.controller.text = DateFormat('dd/MM/yyyy').format(date);
+            birthDayValidator.controller.text = DateFormat(
+              'dd/MM/yyyy',
+            ).format(date);
           } catch (e) {
             birthDayValidator.controller.text = '';
           }
@@ -131,7 +143,9 @@ class UpdateUserInfoProvider extends ChangeNotifier {
         selectedDepartment = currentUser!.departmentId;
         if (selectedDepartment != null && selectedDepartment! > 0) {
           try {
-            final department = departments.firstWhere((d) => d.departmentId == selectedDepartment);
+            final department = departments.firstWhere(
+              (d) => d.departmentId == selectedDepartment,
+            );
             departmentValidator.controller.text = department.name;
           } catch (_) {
             selectedDepartment = null;
@@ -179,7 +193,8 @@ class UpdateUserInfoProvider extends ChangeNotifier {
   bool validateForm() {
     bool isValid = true;
 
-    if (firstNameValidator.validate(firstNameValidator.controller.text) != null) {
+    if (firstNameValidator.validate(firstNameValidator.controller.text) !=
+        null) {
       isValid = false;
     }
     if (lastNameValidator.validate(lastNameValidator.controller.text) != null) {
@@ -188,7 +203,8 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     if (emailValidator.validate(emailValidator.controller.text) != null) {
       isValid = false;
     }
-    if (!isGlobalUser && dpiValidator.validate(dpiValidator.controller.text) != null) {
+    if (!isGlobalUser &&
+        dpiValidator.validate(dpiValidator.controller.text) != null) {
       isValid = false;
     }
     if (birthDayValidator.validate(birthDayValidator.controller.text) != null) {
@@ -197,13 +213,15 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     if (genreValidator.validate(genreValidator.controller.text) != null) {
       isValid = false;
     }
-    if (departmentValidator.validate(departmentValidator.controller.text) != null) {
+    if (departmentValidator.validate(departmentValidator.controller.text) !=
+        null) {
       isValid = false;
     }
 
     if (!isValid) {
       _status = UpdateUserInfoState.validateError;
       notifyListeners();
+      
       return false;
     }
 
@@ -223,13 +241,16 @@ class UpdateUserInfoProvider extends ChangeNotifier {
       if (birthDayValidator.controller.text.isNotEmpty) {
         final dateFormat = DateFormat('dd/MM/yyyy');
         try {
-          final date = dateFormat.parseStrict(birthDayValidator.controller.text);
+          final date = dateFormat.parseStrict(
+            birthDayValidator.controller.text,
+          );
           birthDateString = date.toIso8601String().split('T')[0];
         } catch (_) {}
       }
 
       final userToUpdate = UserModel(
         userId: currentUser!.userId,
+        phoneNumber: currentUser!.phoneNumber,
         firstName: firstNameValidator.controller.text,
         lastName: lastNameValidator.controller.text,
         userTypeId: currentUser!.userTypeId,
@@ -237,12 +258,15 @@ class UpdateUserInfoProvider extends ChangeNotifier {
         gender: selectedGender?.value ?? GenderEnum.male.value,
         birthDate: birthDateString,
         departmentId: selectedDepartment,
-        email: emailValidator.controller.text,
+        email: emailValidator.controller.text.isNotEmpty ? emailValidator.controller.text : null,
         dpi: (!isGlobalUser) ? dpiValidator.controller.text : null,
         profileImageUrl: currentUser!.profileImageUrl,
       );
 
-      final result = await _userService.updateProfile(userToUpdate, image: profileImage);
+      final result = await _userService.updateProfile(
+        userToUpdate,
+        image: profileImage,
+      );
 
       if (result) {
         _status = UpdateUserInfoState.success;

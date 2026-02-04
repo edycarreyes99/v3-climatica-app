@@ -18,14 +18,14 @@ import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dar
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
-class ManageUserInfoScreen extends StatefulWidget {
-  const ManageUserInfoScreen({super.key});
+class UpdateUserInfoScreen extends StatefulWidget {
+  const UpdateUserInfoScreen({super.key});
 
   @override
-  State<ManageUserInfoScreen> createState() => _ManageUserInfoScreenState();
+  State<UpdateUserInfoScreen> createState() => _UpdateUserInfoScreenState();
 }
 
-class _ManageUserInfoScreenState extends State<ManageUserInfoScreen> {
+class _UpdateUserInfoScreenState extends State<UpdateUserInfoScreen> {
   final _updateUserFormKey = GlobalKey<FormState>();
   late final UpdateUserInfoProvider provider;
   bool _initialized = false;

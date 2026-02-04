@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
+import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
@@ -177,7 +179,7 @@ import 'package:v3_climatica_app/domain/services/user_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/domain/services/user_type_service.dart';
-import 'package:v3_climatica_app/locale_provider.dart';
+import 'package:v3_climatica_app/core/providers/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
@@ -813,6 +815,13 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<LibraryDiseaseCropProvider>(() => LibraryDiseaseCropProvider());
 
   locator.registerLazySingleton<LibraryPestProvider>(() => LibraryPestProvider());
+
+  locator.registerLazySingleton<UserProvider>(() => UserProvider());
+
+  locator.registerLazySingleton<AppBootstrapper>(() => AppBootstrapper(
+    userProvider: locator<UserProvider>(),
+    mainProvider: locator<MainProvider>(),
+  ));
 
   // Wait for all async singletons to be ready
   await locator.allReady();

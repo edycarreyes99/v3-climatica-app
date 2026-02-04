@@ -8,7 +8,6 @@ import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
-import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
@@ -16,15 +15,11 @@ import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
-import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 class MainProvider extends ChangeNotifier {
   LoadingStatusEnum status = LoadingStatusEnum.idle;
-  String userName = "";
-  List<dynamic> items = [];
 
-  final userService = locator<UserService>();
   final cropService = locator<CropService>();
   final livestockService = locator<LivestockService>();
   final pastureService = locator<PastureService>();
@@ -34,10 +29,9 @@ class MainProvider extends ChangeNotifier {
   final openWeatherService = locator<OpenweatherService>();
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
-
   int get currentIndex => bottomNavigationSelection.index;
-  FarmModel? selectedFarm; // Currently selected farm ID
 
+  FarmModel? selectedFarm;
   List<CropModel> userCrop = [];
   List<LivestockModel> userLivestock = [];
   List<PastureModel> userPasture = [];
@@ -49,34 +43,28 @@ class MainProvider extends ChangeNotifier {
   bool _showSearchBar = false;
 
   bool get showSearchButton => _showSearchButton;
-
   bool get showSearchBar => _showSearchBar;
 
   final TextEditingController searchBarController = TextEditingController();
   final FocusNode searchFocusNode = FocusNode();
   String searchBarHintText = '';
 
-  Future<void> loadInitialData() async {
+  Future<void> loadInitialData({required int userId}) async {
     status = LoadingStatusEnum.loading;
     notifyListeners();
 
     try {
-      UserModel userModel = await userService.getUser();
-      userName = '${userModel.firstName} ${userModel.lastName}';
-
-      userCrop = await cropService.loadUserCrop(userModel.userId);
-      userLivestock = await livestockService.loadUserLivestock(userModel.userId);
-      userPasture = await pastureService.loadUserPasture(userModel.userId);
+      userCrop = await cropService.loadUserCrop(userId);
+      userLivestock = await livestockService.loadUserLivestock(userId);
+      userPasture = await pastureService.loadUserPasture(userId);
       serviceList = await serviceService.loadCountryService();
-      farms = await farmService.loadFarm(userModel.userId);
+      farms = await farmService.loadFarm(userId);
 
-      if (farms.isNotEmpty) {
-        selectedFarm = farms.first;
-      } else {
-        selectedFarm = null;
+      selectedFarm = farms.isNotEmpty ? farms.first : null;
+
+      if (hasService(AppServiceKey.forecast)) {
+        await loadWeatherForFarms();
       }
-
-      if (hasService(AppServiceKey.forecast)) await loadWeatherForFarms();
 
       status = LoadingStatusEnum.loaded;
     } catch (_) {
@@ -86,14 +74,26 @@ class MainProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Update the bottom navigation selection
-  void updateBottomNavigationSelection(BottomNavigationEnum selection) {
-    bottomNavigationSelection = selection;
-
+  void reset() {
+    status = LoadingStatusEnum.idle;
+    userCrop = [];
+    userLivestock = [];
+    userPasture = [];
+    serviceList = [];
+    farms = [];
+    selectedFarm = null;
+    farmWeatherById.clear();
     _showSearchButton = false;
     _showSearchBar = false;
     searchBarController.clear();
+    notifyListeners();
+  }
 
+  void updateBottomNavigationSelection(BottomNavigationEnum selection) {
+    bottomNavigationSelection = selection;
+    _showSearchButton = false;
+    _showSearchBar = false;
+    searchBarController.clear();
     notifyListeners();
   }
 
@@ -123,7 +123,6 @@ class MainProvider extends ChangeNotifier {
     }
   }
 
-  // Load weather data for all farms
   Future<void> loadWeatherForFarms() async {
     if (farms.isEmpty) return;
 
@@ -153,30 +152,20 @@ class MainProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
-  // Check if a specific service is available
   bool hasService(AppServiceKey serviceKey) {
     return serviceList.any((service) => service.nameKey == serviceKey.value);
   }
 
-  // Set the selected farm ID
   void setSelectedFarmId(int? farmId) {
-    final farmModel = farms.firstWhere((farm) => farm.farmId == farmId);
+    if (farmId == null) return;
 
+    final farmModel = farms.firstWhere((farm) => farm.farmId == farmId);
     if (selectedFarm == farmModel) return;
 
     selectedFarm = farmModel;
     notifyListeners();
   }
 
-  int _forecastRefreshTick = 0;
-
-  int get forecastRefreshTick => _forecastRefreshTick;
-
-  void triggerForecastRefresh() {
-    _forecastRefreshTick++;
-    notifyListeners();
-  }
-
-  // Convenience getters for specific bottom navigation selections
-  bool get isForecastVisible => bottomNavigationSelection == BottomNavigationEnum.forecast;
+  bool get isForecastVisible =>
+      bottomNavigationSelection == BottomNavigationEnum.forecast;
 }

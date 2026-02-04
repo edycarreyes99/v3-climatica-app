@@ -48,6 +48,7 @@ class UserService {
       firstName: userEntity.firstName,
       lastName: userEntity.lastName,
       userOnboardingState: userEntity.userOnboardingState,
+      phoneNumber: userEntity.phoneNumber,
       userTypeId: userEntity.userTypeId,
       gender: GenderEnum.fromValue(userEntity.gender)?.value ?? GenderEnum.male.value,
       birthDate: userEntity.birthDate,
