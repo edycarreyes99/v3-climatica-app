@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/locale_provider.dart';
+import 'package:v3_climatica_app/core/providers/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/database_viewer/database_viewer_screen.dart';
 
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';

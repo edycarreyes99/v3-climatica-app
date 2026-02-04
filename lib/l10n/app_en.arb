@@ -356,8 +356,8 @@
 
   "profileEditUserInfoBtnText": "Edit user information",
   "profileShareAppBtnText": "Share the app",
-  "profileUserNameLabelPlaceholder": "User Name",
-  "profileUserPhoneLabelPlaceholder": "Phone Number",
+  "profileUserNameLabelPlaceholder": "User name",
+  "profileUserPhoneLabelPlaceholder": "Phone number",
 
   "manageUserInfoAppBarTitle": "Update User Info",
   "manageUserInfoNameLabel": "Name",

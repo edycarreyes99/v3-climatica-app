@@ -6,6 +6,7 @@ class UserModel {
   final String lastName;
   final int userTypeId;
   final int userOnboardingState;
+  final String phoneNumber;
 
   final String? gender;
   final String? birthDate;
@@ -20,6 +21,7 @@ class UserModel {
     required this.lastName,
     required this.userTypeId,
     required this.userOnboardingState,
+    required this.phoneNumber,
     this.gender,
     this.birthDate,
     this.departmentId,
@@ -35,6 +37,7 @@ class UserModel {
       lastName: json['lastName'] ?? '',
       userTypeId: json['userTypeId'] ?? 0,
       userOnboardingState: json['userOnboardingState'] ?? 0,
+      phoneNumber: json['phoneNumber'] ?? '',
       gender: GenderEnum.fromValue(json['gender'])?.value ?? GenderEnum.male.value,
       birthDate: json['birthDate'],
       departmentId: json['departmentId'],
@@ -51,6 +54,7 @@ class UserModel {
       'lastName': lastName,
       'userTypeId': userTypeId,
       'userOnboardingState': userOnboardingState,
+      'phoneNumber': phoneNumber,
       'gender': gender,
       'birthDate': birthDate,
       'departmentId': departmentId,
