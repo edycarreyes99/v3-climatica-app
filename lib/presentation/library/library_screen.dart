@@ -58,7 +58,6 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
   }
 
   void _onSearchChanged() {
-    // Un solo listener global para toda la Library
     provider.setSearchQuery(mainProvider.searchBarController.text);
   }
 
@@ -73,9 +72,6 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
   void _onProviderChanged() {
     if (!mounted) return;
-
-    // Cuando cambian sub-tabs (pests/diseases o livestock section),
-    // el provider notifica => aquí actualizamos el hint.
     final l10n = AppLocalizations.of(context)!;
     _syncMainSearchConfig(l10n, clearQuery: false);
   }
@@ -85,12 +81,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         ? LibraryActivityTypeEnum.crop
         : LibraryActivityTypeEnum.livestock;
 
-    // Esto dispara notifyListeners() si cambia
     provider.selectedLibraryActivityTypeEnum = selected;
   }
 
   void _syncMainSearchConfig(AppLocalizations l10n, {required bool clearQuery}) {
-    // 🔑 La Library siempre permite búsqueda (según tu requisito)
     mainProvider.setShowSearchButton(true);
 
     final hint = provider.selectedLibraryActivityTypeEnum == LibraryActivityTypeEnum.crop
@@ -102,18 +96,15 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
     }
 
     if (clearQuery) {
-      // evita que al cambiar de tab se quede el texto anterior
       mainProvider.searchBarController.clear();
       provider.setSearchQuery('');
     }
   }
 
   String _cropHint(AppLocalizations l10n) {
-    // ✅ depende del sub-tab interno de CropScreen
     if (provider.selectedCropSection.name == 'pests') {
       return l10n.libraryCropSearchPestCropHintText;
     }
-    // OJO: aquí usa el key correcto para enfermedades de cultivo
     return l10n.libraryCropSearchDiseaseCropHintText;
   }
 

@@ -205,12 +205,12 @@ class FarmProvider extends ChangeNotifier {
 
   Future<void> fetchInitialData() async {
     _status = FarmScreenStateEnum.loadingInitialData;
-    selectedLocation = null;
     notifyListeners();
     try {
       _measurementUnits = await measurementUnitService.loadMeasurementUnits();
       _landTenures = await landTenureService.loadLandTenures();
       _status = FarmScreenStateEnum.loaded;
+      _selectedLocation = null;
     } catch (_) {
       _status = FarmScreenStateEnum.error;
     } finally {

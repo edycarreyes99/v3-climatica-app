@@ -571,6 +571,7 @@ Future<void> setupLocator() async {
       cropFileRepository: locator(),
       cropPracticeRepository: locator(),
       cropVarietyRepository: locator(),
+      authPreferences: locator()
     ),
   );
   locator.registerLazySingleton(
@@ -607,6 +608,9 @@ Future<void> setupLocator() async {
       farmRepository: locator(),
       authPreferences: locator(),
       farmController: locator(),
+      farmCropRepository: locator(),
+      farmLivestockRepository: locator(),
+      farmPastureRepository: locator()
     ),
   );
   locator.registerLazySingleton(() => DepartmentService(repository: locator()));

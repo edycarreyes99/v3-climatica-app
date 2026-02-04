@@ -37,6 +37,9 @@
   "confirmNavigationMessage": "¿Está seguro que quiere salir sin guardar los cambios?",
   "itemsNotFound": "No se encontraron resultados",
 
+  "workInProgressTitle": "Estamos trabajando en esta sección",
+  "workInProgressMessage": "Pronto tendrás acceso a nuevas funcionalidades.",
+
   "locationScreenTitle": "Ubicación",
   "locationPermissionTitle": "Ubicación requerida",
   "locationPermissionMessage": "Necesitamos acceder a tu ubicación para continuar.",
@@ -90,7 +93,7 @@
   "codeVerificationDialogResentMessage": "Se ha enviado un nuevo código de verificación a tu número de teléfono.",
   "codeVerificationResendError": "No se pudo reenviar el código. Inténtalo de nuevo más tarde.",
 
-  "onboardingContinue": "Continuar >",
+  "onboardingContinue": "Continuar",
   "onboardingStart": "Comenzar",
   "onboardingOmit": "Omitir",
 
@@ -466,5 +469,9 @@
   "marketPriceScreenEmptyTitle": "Sin datos",
   "marketPriceScreenEmptyMessage": "No hay información disponible por el momento.",
   "marketPriceScreenErrorTitle": "Ocurrió un error",
-  "marketPriceScreenErrorMessage": "No pudimos cargar los datos. Intenta nuevamente."
+  "marketPriceScreenErrorMessage": "No pudimos cargar los datos. Intenta nuevamente.",
+
+  "sowingCalendarScreenTitle": "Calendario de siembra",
+  "soilDescriptorScreenTitle": "Descriptor de suelo",
+  "riskScoreScreenTitle": "Score de riesgo"
 }
