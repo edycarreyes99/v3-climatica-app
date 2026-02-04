@@ -906,6 +906,7 @@ class SyncService {
             measurementUnitId: e.measurementUnitId,
             landTenureId: e.landTenureId,
             departmentId: e.departmentId,
+            departmentName: e.departamentName,
             userId: e.userId,
           ),
         )

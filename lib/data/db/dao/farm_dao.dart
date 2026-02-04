@@ -21,6 +21,24 @@ abstract class FarmDao {
     await insertAll(farms);
   }
 
-  @Query('SELECT * FROM Farm WHERE userId = :userId')
+  @Query('''
+  SELECT 
+    f.id,
+    f.farmId,
+    f.latitude,
+    f.longitude,
+    f.name,
+    f.plantingArea,
+    f.measurementUnitId,
+    f.landTenureId,
+    f.departmentId,
+    f.userId,
+    f.uuid,
+    d.name AS departmentName
+  FROM Farm f
+  LEFT JOIN Department d
+    ON f.departmentId = d.departmentId
+  WHERE f.userId = :userId
+  ''')
   Future<List<FarmEntity>> getAllByUserId(int userId);
 }

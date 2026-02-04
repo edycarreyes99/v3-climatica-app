@@ -10,6 +10,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/location/location_provider.dart';
 import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 
 class LocationScreen extends StatefulWidget {
   /// Initial point to center the map and mark
@@ -261,12 +262,11 @@ class _LocationScreenState extends State<LocationScreen> {
                 child: SafeArea(
                   top: false,
                   child: SizedBox(
-                    height: 54,
                     child: ElevatedButton(
                       onPressed: _onAcceptWithValidation,
                       style: ElevatedButton.styleFrom(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppDimens.radius),
                         ),
                       ),
                       child: Text(l10n.acceptText),

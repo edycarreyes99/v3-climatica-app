@@ -17,6 +17,7 @@ class FarmEntity {
   final int measurementUnitId;
   final int landTenureId;
   final int? departmentId;
+  final String? departmentName; //from departament column
   final int userId;
   final String uuid;
 
@@ -32,5 +33,6 @@ class FarmEntity {
     required this.userId,
     required this.uuid,
     required this.departmentId,
+    required this.departmentName
   });
 }

@@ -64,7 +64,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
           toolbarHeight: 60,
           titleSpacing: 0,
           automaticallyImplyLeading: false,
-          leading: isHome ? _buildMenuButton(context) : null,
+          leading: null,
           centerTitle: !isHome,
           title: isHome
               ? _buildHomeTitle(
@@ -79,21 +79,6 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
           actions: _buildActions(context, mainProvider, isHome),
         );
       },
-    );
-  }
-
-  Widget _buildMenuButton(BuildContext context) {
-    return Builder(
-      builder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: IconButton(
-          icon: const Icon(Icons.menu),
-          tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-          onPressed: () => Scaffold.of(context).openDrawer(),
-        ),
-      ),
     );
   }
 

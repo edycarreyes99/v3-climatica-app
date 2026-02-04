@@ -6,6 +6,7 @@ class FarmInsert {
   final int measurementUnitId;
   final int landTenureId;
   final int? departmentId;
+  final String? departamentName;
   final String uuid;
   final List<int> farmCrops;
   final List<int> farmLivestock;
@@ -19,6 +20,7 @@ class FarmInsert {
     required this.measurementUnitId,
     required this.landTenureId,
     this.departmentId,
+    this.departamentName,
     required this.uuid,
     required this.farmCrops,
     required this.farmLivestock,
@@ -33,6 +35,7 @@ class FarmInsert {
     "measurementUnitId": measurementUnitId,
     "landTenureId": landTenureId,
     "departmentId": departmentId,
+    "departamentName": departamentName,
     "uuid": uuid,
     "farmCrops": farmCrops,
     "farmLivestock": farmLivestock,

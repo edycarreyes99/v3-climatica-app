@@ -43,6 +43,7 @@ class FarmService extends ChangeNotifier {
         measurementUnitId: farmToInsert.measurementUnitId,
         landTenureId: farmToInsert.landTenureId,
         departmentId: farmToInsert.departmentId,
+        departmentName: farmToInsert.departamentName, // column from departament entity
         userId: userId,
         uuid: farmToInsert.uuid,
       );
@@ -97,6 +98,7 @@ class FarmService extends ChangeNotifier {
             measurementUnitId: e.measurementUnitId,
             landTenureId: e.landTenureId,
             departmentId: e.departmentId,
+            departmentName: e.departmentName,
             userId: e.userId,
             uuid: e.uuid,
           ),
