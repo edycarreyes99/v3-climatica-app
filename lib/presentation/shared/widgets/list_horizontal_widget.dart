@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ListHorizontalWidget extends StatelessWidget {
@@ -36,7 +37,7 @@ class ListHorizontalWidget extends StatelessWidget {
                 Container(
                   width: itemSize,
                   height: itemSize,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey.shade200),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.cardColor),
                   clipBehavior: Clip.hardEdge,
                   child: CachedImageWidget(path: item.imageUrl, fit: BoxFit.cover, svgScale: 0.75),
                 ),

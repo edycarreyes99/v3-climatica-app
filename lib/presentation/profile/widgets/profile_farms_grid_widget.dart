@@ -88,7 +88,7 @@ class _FarmCard extends StatelessWidget {
         onTap: onEdit, 
         borderRadius: BorderRadius.circular(AppDimens.radius),
         child: Padding(
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.all(AppSpacing.xs),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,

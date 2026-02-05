@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class GroupedSelectorWidget<T> extends StatefulWidget {
@@ -214,7 +215,7 @@ class _GroupedSelectorWidgetState<T> extends State<GroupedSelectorWidget<T>> {
                                     width: widget.itemSize,
                                     height: widget.itemSize,
                                     decoration: BoxDecoration(
-                                      color: Colors.grey.shade200,
+                                      color: AppColors.cardColor,
                                       shape: BoxShape.circle,
                                       border: Border.all(
                                         color: selected
