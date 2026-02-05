@@ -82,10 +82,10 @@ class _FarmCard extends StatelessWidget {
     final locationText = hasDepartment ? department : fallbackLatLng;
 
     return Material(
-      color: AppColors.cardColor, // ✅ mismo color de tu card
+      color: AppColors.cardColor,
       borderRadius: BorderRadius.circular(AppDimens.radius),
       child: InkWell(
-        onTap: onEdit, // ✅ aquí tu acción al tocar
+        onTap: onEdit, 
         borderRadius: BorderRadius.circular(AppDimens.radius),
         child: Padding(
           padding: const EdgeInsets.all(6),

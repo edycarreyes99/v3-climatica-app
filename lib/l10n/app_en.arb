@@ -357,6 +357,17 @@
   "profileScreenSettingsViewer": "Database viewer",
   "profileScreenSettingsLogout": "Log out",
 
+  "profileScreenSectionFarms": "My farms",
+  "profileScreenSectionCrops": "My crops",
+  "profileScreenSectionLivestock": "My livestock",
+  "profileScreenSectionPastures": "My pastures",
+
+  "profileScreenActionAddNew": "Add new",
+
+  "profileScreenEmptyCrops": "You don't have any crops yet",
+  "profileScreenEmptyLivestock": "You don't have any livestock yet",
+  "profileScreenEmptyPastures": "You don't have any pastures yet",
+
   "manageUserInfoAppBarTitle": "Update profile",
   "manageUserInfoNameLabel": "Name",
   "manageUserInfoNameHintText": "Enter your name",
