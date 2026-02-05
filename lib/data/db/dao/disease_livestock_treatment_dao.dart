@@ -9,6 +9,9 @@ abstract class DiseaseLivestockTreatmentDao {
   @Query('SELECT * FROM DiseaseLivestockTreatment')
   Future<List<DiseaseLivestockTreatmentEntity>> getAll();
 
+  @Query('SELECT * FROM DiseaseLivestockTreatment WHERE diseaseLivestockId = :diseaseLivestockId')
+  Future<List<DiseaseLivestockTreatmentEntity>> getByDiseaseLivestockId(int diseaseLivestockId);
+
   @Query('DELETE FROM DiseaseLivestockTreatment')
   Future<void> clear();
 

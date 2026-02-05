@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/library_livestock_parasite_section_enum.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/domain/models/library_parasite_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_file_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_classification_model.dart';
@@ -11,7 +12,6 @@ import 'package:v3_climatica_app/domain/services/parasite_livestock_classificati
 import 'package:v3_climatica_app/domain/services/parasite_livestock_control_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
 
 enum LibraryParasiteLivestockStateEnum {
@@ -86,12 +86,12 @@ class LibraryLivestockParasiteProvider extends ChangeNotifier {
 
     try {
       final results = await Future.wait([
-        _parasiteLivestockService.loadLibraryParasite(parasiteLivestockId),
         _loadParasiteLivestockClassifications(),
         _loadParasiteLivestockControlTypes(),
+        _parasiteLivestockService.loadLibraryParasite(parasiteLivestockId),
       ]);
 
-      final parasiteLivestockModel = results[0] as LibraryParasiteLivestockModel;
+      final parasiteLivestockModel = results[2] as LibraryParasiteLivestockModel;
 
       selectedParasiteLivestock = parasiteLivestockModel.parasiteLivestock!;
       parasiteLivestockName = selectedParasiteLivestock!.name;
@@ -99,7 +99,7 @@ class LibraryLivestockParasiteProvider extends ChangeNotifier {
       _parasiteLivestockDamages = parasiteLivestockModel.parasiteLivestockDamages;
       _parasiteLivestockControls = parasiteLivestockModel.parasiteLivestockControls;
       _parasiteLivestockControlTypes = results[1] as List<ParasiteLivestockControlTypeModel>;
-      _parasiteLivestockClassifications = results[2] as List<ParasiteLivestockClassificationModel>;
+      _parasiteLivestockClassifications = results[0] as List<ParasiteLivestockClassificationModel>;
 
       _status = LibraryParasiteLivestockStateEnum.loaded;
     } catch (error) {
@@ -116,13 +116,22 @@ class LibraryLivestockParasiteProvider extends ChangeNotifier {
   }
 
   String getParasiteLivestockClassificationName() {
-    return _parasiteLivestockClassifications
-        .firstWhere(
-          (element) =>
-              element.parasiteLivestockClassificationId ==
-              selectedParasiteLivestock!.parasiteLivestockClassificationId,
-        )
-        .name;
+    if (selectedParasiteLivestock == null) return '';
+
+    if (_parasiteLivestockClassifications.isEmpty) return '';
+
+    final classification = _parasiteLivestockClassifications.firstWhere(
+      (element) =>
+          element.parasiteLivestockClassificationId ==
+          selectedParasiteLivestock!.parasiteLivestockClassificationId,
+      orElse: () => ParasiteLivestockClassificationModel(
+        parasiteLivestockClassificationId: -1,
+        name: '',
+        status: false,
+      ),
+    );
+
+    return classification.name;
   }
 
   bool getIsParasiteLivestockFavorite() {

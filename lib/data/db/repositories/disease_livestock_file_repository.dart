@@ -10,6 +10,10 @@ class DiseaseLivestockFileRepository {
     return await _dao.getAll();
   }
 
+  Future<List<DiseaseLivestockFileEntity>> getByDiseaseLivestockId(int diseaseLivestockId) async {
+    return await _dao.getByDiseaseLivestockId(diseaseLivestockId);
+  }
+
   Future<void> syncDiseaseLivestockFile(List<DiseaseLivestockFileEntity> list) async {
     await _dao.syncDiseaseLivestockFile(list);
   }

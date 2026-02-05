@@ -9,7 +9,7 @@ import 'package:v3_climatica_app/domain/models/disease_livestock_transmission_mo
 import 'package:v3_climatica_app/domain/models/disease_livestock_treatment_model.dart';
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
 
@@ -23,7 +23,6 @@ enum LibraryLivestockDiseaseStateEnum {
 }
 
 class LibraryLivestockDiseaseProvider extends ChangeNotifier {
-  final LibraryProvider _libraryProvider = locator<LibraryProvider>();
   final _favoriteProvider = locator<FavoriteProvider>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
 
@@ -81,28 +80,22 @@ class LibraryLivestockDiseaseProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final diseaseModel = await _diseaseLivestockService.loadLibraryDiseases();
+      final diseaseModel = await _diseaseLivestockService.loadLibraryDisease(diseaseLivestockId);
 
-      selectedDiseaseLivestock = _libraryProvider.diseaseLivestock.firstWhere(
-        (d) => d.diseaseLivestockId == diseaseLivestockId,
-      );
+      selectedDiseaseLivestock = diseaseModel.diseaseLivestockModel;
+
       diseaseLivestockName = selectedDiseaseLivestock!.name;
 
-      _diseaseFiles = diseaseModel.diseaseLivestockFiles
-          .where((f) => f.diseaseLivestockId == diseaseLivestockId)
-          .toList();
-      _diseaseSymptoms = diseaseModel.diseaseLivestockSymptoms
-          .where((s) => s.diseaseLivestockId == diseaseLivestockId)
-          .toList();
-      _diseaseTransmissions = diseaseModel.diseaseLivestockTransmissions
-          .where((t) => t.diseaseLivestockId == diseaseLivestockId)
-          .toList();
-      _diseasePreventions = diseaseModel.diseaseLivestockPreventions
-          .where((p) => p.diseaseLivestockId == diseaseLivestockId)
-          .toList();
-      _diseaseTreatments = diseaseModel.diseaseLivestockTreatments
-          .where((tr) => tr.diseaseLivestockId == diseaseLivestockId)
-          .toList();
+      _diseaseFiles = diseaseModel.diseaseLivestockFiles;
+
+      _diseaseSymptoms = diseaseModel.diseaseLivestockSymptoms;
+
+      _diseaseTransmissions = diseaseModel.diseaseLivestockTransmissions;
+
+      _diseasePreventions = diseaseModel.diseaseLivestockPreventions;
+
+      _diseaseTreatments = diseaseModel.diseaseLivestockTreatments;
+
       _diseaseClassifications = diseaseModel.diseaseLivestockClassifications;
 
       _status = LibraryLivestockDiseaseStateEnum.loaded;

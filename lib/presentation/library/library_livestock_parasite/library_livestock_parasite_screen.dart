@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/library_livestock_parasite_section_enum.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_control_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_parasite/library_livestock_parasite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
@@ -48,8 +48,6 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
-        libraryProvider.mainProvider.setShowSearchBar(false);
-        libraryProvider.mainProvider.setShowSearchButton(false);
         await provider.fetchInitialData();
         if (mounted) setState(() {});
       }
@@ -68,7 +66,7 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
   void _onTabChanged() {
     if (!_tabController.indexIsChanging) {
       final l10n = AppLocalizations.of(context)!;
-      _updateSearchConfiguration(l10n);
+      _updateConfiguration(l10n);
     }
   }
 
@@ -86,7 +84,7 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
     }
   }
 
-  void _updateSearchConfiguration(AppLocalizations l10n) {
+  void _updateConfiguration(AppLocalizations l10n) {
     if (_tabController.index == LibraryLivestockParasiteSectionEnum.damageType.value) {
       provider.selectedSection = LibraryLivestockParasiteSectionEnum.damageType.value;
     } else if (_tabController.index == LibraryLivestockParasiteSectionEnum.controlMeasures.value) {
@@ -108,8 +106,6 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
-      enableSearch: libraryProvider.mainProvider.showSearchButton,
-      searchHintText: libraryProvider.mainProvider.searchBarHintText,
       child: provider.status == LibraryParasiteLivestockStateEnum.loadingInitialData
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -202,7 +198,7 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                 .first;
             return ListTile(
               minLeadingWidth: 25,
-              titleAlignment: ListTileTitleAlignment.top,
+              titleAlignment: ListTileTitleAlignment.center,
               horizontalTitleGap: 10,
               contentPadding: EdgeInsets.zero,
               minTileHeight: 0,
@@ -211,7 +207,7 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                 child: Text(
                   '${livestockDamage.position}. ',
                   textAlign: TextAlign.end,
-                  style: AppTextStyles.bodyMedium(color: AppColors.orange).copyWith(height: 1.2),
+                  style: AppTextStyles.listMedium(color: AppColors.orange),
                 ),
               ),
               title: Text(livestockDamage.description, style: AppTextStyles.bodyMedium()),
@@ -244,7 +240,7 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                         .first;
                     return ListTile(
                       minLeadingWidth: 25,
-                      titleAlignment: ListTileTitleAlignment.top,
+                      titleAlignment: ListTileTitleAlignment.center,
                       horizontalTitleGap: 10,
                       contentPadding: EdgeInsets.zero,
                       minTileHeight: 0,
@@ -253,14 +249,12 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                         child: Text(
                           '${parasiteLivestockControl.position}. ',
                           textAlign: TextAlign.end,
-                          style: AppTextStyles.bodyMedium(
-                            color: AppColors.orange,
-                          ).copyWith(height: 1.2),
+                          style: AppTextStyles.listMedium(color: AppColors.orange),
                         ),
                       ),
                       title: Text(
                         parasiteLivestockControl.description,
-                        style: AppTextStyles.bodyMedium().copyWith(height: 1.2),
+                        style: AppTextStyles.listMedium(),
                       ),
                     );
                   },

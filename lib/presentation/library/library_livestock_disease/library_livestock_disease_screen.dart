@@ -3,7 +3,7 @@ import 'package:v3_climatica_app/core/enums/library_livestock_disease_section_en
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/library/favorite_provider.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
@@ -47,8 +47,6 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
-        libraryProvider.mainProvider.setShowSearchBar(false);
-        libraryProvider.mainProvider.setShowSearchButton(false);
         await provider.fetchInitialData();
         if (mounted) setState(() {});
       }
@@ -69,7 +67,7 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
   void _onTabChanged() {
     if (!_tabController.indexIsChanging) {
       final l10n = AppLocalizations.of(context)!;
-      _updateSearchConfiguration(l10n);
+      _updateConfiguration(l10n);
     }
   }
 
@@ -87,7 +85,7 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
     }
   }
 
-  void _updateSearchConfiguration(AppLocalizations l10n) {
+  void _updateConfiguration(AppLocalizations l10n) {
     if (_tabController.index == LibraryLivestockDiseaseSectionEnum.symptoms.value) {
       provider.selectedSection = LibraryLivestockDiseaseSectionEnum.symptoms.value;
     } else if (_tabController.index == LibraryLivestockDiseaseSectionEnum.transmission.value) {
@@ -113,8 +111,6 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
-      enableSearch: libraryProvider.mainProvider.showSearchButton,
-      searchHintText: libraryProvider.mainProvider.searchBarHintText,
       child: provider.status == LibraryLivestockDiseaseStateEnum.loadingInitialData
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -224,7 +220,7 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
               child: Text(
                 '${index + 1}. ',
                 textAlign: TextAlign.end,
-                style: AppTextStyles.bodyMedium(color: AppColors.orange).copyWith(height: 1.2),
+                style: AppTextStyles.listMedium(color: AppColors.orange),
               ),
             ),
             title: Text(item.description, style: AppTextStyles.bodyMedium()),
