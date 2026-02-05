@@ -31,6 +31,7 @@
   "unexpectedErrorOccurredTryAgainLater": "Ocurrió un error inesperado. Intenta más tarde.",
   "loadingMessage": "Cargando, espere por favor...",
   "privacyPolicyTitle": "Políticas y términos de uso",
+  "termAndConditionTitle": "Términos y condiciones",
   "gettingYourCurrentLocation": "Obteniendo tu ubicación actual...",
   "selectAnOption" : "Seleccione una opción...",
   "requiredField": "Este campo es requerido",
@@ -482,5 +483,7 @@
 
   "sowingCalendarScreenTitle": "Calendario de siembra",
   "soilDescriptorScreenTitle": "Descriptor de suelo",
-  "riskScoreScreenTitle": "Score de riesgo"
+  "riskScoreScreenTitle": "Score de riesgo",
+
+  "notificationSettingsTitle": "Configuración de notificaciones"
 }

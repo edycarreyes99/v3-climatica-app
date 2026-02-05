@@ -8,12 +8,15 @@ import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/notification_settings/notification_settings_screen.dart';
+import 'package:v3_climatica_app/presentation/privacy_policy/privacy_policy_screen.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_farms_grid_widget.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_header_card_widgets.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_section_header_widget.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_settings_list_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
+import 'package:v3_climatica_app/presentation/term_and_condition/term_and_condition_screen.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -154,9 +157,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     horizontal: AppDimens.paddingBody,
                   ),
                   child: ProfileSettingsList(
-                    onNotifications: () {},
-                    onPrivacy: () {},
-                    onTerms: () {},
+                    onNotifications: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const NotificationSettingsScreen(),
+                        ),
+                      );
+                    },
+                    onPrivacy: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const PrivacyPolicyScreen(),
+                        ),
+                      );
+                    },
+                    onTerms: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const TermAndConditionScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
