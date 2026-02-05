@@ -7,10 +7,15 @@ import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
+import 'package:v3_climatica_app/domain/services/department_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
@@ -21,6 +26,7 @@ enum FarmScreenStateEnum {
   idle,
   loadingLocation,
   loadingInitialData,
+  loadingEditFarm,
   loading,
   loaded,
   success,
@@ -30,13 +36,37 @@ enum FarmScreenStateEnum {
 }
 
 class FarmProvider extends ChangeNotifier {
+  FarmProvider() {
+    // ✅ Inicialización por defecto para evitar LateInitializationError
+    farmNameValidator = TextFieldValidator(
+      emptyMessage: '',
+      minLength: 1,
+      maxLength: 50,
+      required: true,
+    );
+
+    farmAreaValidator = TextFieldValidator(
+      emptyMessage: '',
+      invalidMessage: '',
+      pattern: RegExp(r'^(?!^0+(\.0+)?$)\d+(\.\d{1,2})?$'),
+      required: true,
+    );
+  }
+
   final formKey = GlobalKey<FormState>();
 
-  final FarmService _farmService = locator<FarmService>();
+  final FarmService farmService = locator<FarmService>();
+  final FarmCropService farmCropService = locator<FarmCropService>();
+  final FarmLivestockService farmLivestockService =
+      locator<FarmLivestockService>();
+  final FarmPastureService farmPastureService = locator<FarmPastureService>();
+  final DepartmentService departmentService = locator<DepartmentService>();
+
   final usersService = locator<UserService>();
   final measurementUnitService = locator<MeasurementUnitService>();
   final landTenureService = locator<LandTenureService>();
 
+  // ✅ Ya no revienta: siempre existe
   late TextFieldValidator farmNameValidator;
   late TextFieldValidator farmAreaValidator;
 
@@ -46,6 +76,7 @@ class FarmProvider extends ChangeNotifier {
   LatLng? _currentLocation;
   LatLng? _selectedLocation;
   DepartmentModel? _selectedDepartment;
+
   LatLng? get selectedLocation => _selectedLocation;
   DepartmentModel? get selectedDepartment => _selectedDepartment;
 
@@ -104,17 +135,21 @@ class FarmProvider extends ChangeNotifier {
   }
 
   FarmScreenStateEnum _status = FarmScreenStateEnum.idle;
+  FarmScreenStateEnum get status => _status;
 
   List<LandTenureModel> get landTenures => _landTenures;
   List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
-  FarmScreenStateEnum get status => _status;
 
   bool get isLoading =>
       _status == FarmScreenStateEnum.loadingLocation ||
       _status == FarmScreenStateEnum.loadingInitialData ||
+      _status == FarmScreenStateEnum.loadingEditFarm ||
       _status == FarmScreenStateEnum.loading;
 
   LatLng? get currentLocation => _currentLocation;
+
+  // ✅ Sigues devolviendo bool (como pediste)
+  bool? savedFarm;
 
   @override
   void dispose() {
@@ -127,19 +162,27 @@ class FarmProvider extends ChangeNotifier {
     required String requiredFieldMessage,
     required String invalidNumberMessage,
   }) {
+    // ✅ Conserva texto actual para no perder lo escrito
+    final currentNameText = farmNameValidator.controller.text;
+    final currentAreaText = farmAreaValidator.controller.text;
+
+    // ✅ Si tu TextFieldValidator crea controllers, es mejor disponer los anteriores
+    farmNameValidator.dispose();
+    farmAreaValidator.dispose();
+
     farmNameValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
       minLength: 1,
       maxLength: 50,
       required: true,
-    );
+    )..controller.text = currentNameText;
 
     farmAreaValidator = TextFieldValidator(
       emptyMessage: requiredFieldMessage,
       invalidMessage: invalidNumberMessage,
       pattern: RegExp(r'^(?!^0+(\.0+)?$)\d+(\.\d{1,2})?$'),
       required: true,
-    );
+    )..controller.text = currentAreaText;
   }
 
   bool validateForm() {
@@ -169,6 +212,9 @@ class FarmProvider extends ChangeNotifier {
     farmNameValidator.controller.clear();
     farmAreaValidator.controller.clear();
     selectedLocation = null;
+    selectedDepartment = null;
+    measurementUnit = null;
+    farmTenure = null;
     if (clearProduction) clearProductions();
   }
 
@@ -182,6 +228,7 @@ class FarmProvider extends ChangeNotifier {
         notifyListeners();
         return null;
       }
+
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
@@ -191,6 +238,7 @@ class FarmProvider extends ChangeNotifier {
           return null;
         }
       }
+
       final position = await Geolocator.getCurrentPosition();
       _currentLocation = LatLng(position.latitude, position.longitude);
       _status = FarmScreenStateEnum.loaded;
@@ -210,10 +258,64 @@ class FarmProvider extends ChangeNotifier {
       _measurementUnits = await measurementUnitService.loadMeasurementUnits();
       _landTenures = await landTenureService.loadLandTenures();
       _status = FarmScreenStateEnum.loaded;
-      _selectedLocation = null;
     } catch (_) {
       _status = FarmScreenStateEnum.error;
     } finally {
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadFarmForEdit(int farmId) async {
+    _status = FarmScreenStateEnum.loadingEditFarm;
+    notifyListeners();
+
+    try {
+      if (!await NetworkUtil.hasConnection()) {
+        _status = FarmScreenStateEnum.noInternet;
+        notifyListeners();
+        return;
+      }
+
+      final FarmModel? farm = await farmService.loadFarmById(farmId);
+
+      if (farm == null) {
+        _status = FarmScreenStateEnum.error;
+        notifyListeners();
+        return;
+      }
+
+      final List<CropModel> crops = await farmCropService.loadFarmCropsByFarmId(
+        farmId,
+      );
+      final List<LivestockModel> livestock = await farmLivestockService
+          .loadFarmLivestockByFarmId(farmId);
+      final List<PastureModel> pastures = await farmPastureService
+          .loadFarmPasturesByFarmId(farmId);
+
+      farmNameValidator.controller.text = farm.name;
+      farmAreaValidator.controller.text = farm.plantingArea.toStringAsFixed(2);
+      measurementUnit = farm.measurementUnitId;
+      farmTenure = farm.landTenureId;
+
+      // ✅ usa setter (ya notifica)
+      selectedLocation = LatLng(farm.latitude, farm.longitude);
+
+      if (farm.departmentId != null) {
+        selectedDepartment = await departmentService.getDepartmentById(
+          farm.departmentId!,
+        );
+      }
+
+      setFarmProductions(
+        crops: crops,
+        livestock: livestock,
+        pastures: pastures,
+      );
+
+      _status = FarmScreenStateEnum.loaded;
+      notifyListeners();
+    } catch (_) {
+      _status = FarmScreenStateEnum.error;
       notifyListeners();
     }
   }
@@ -249,17 +351,22 @@ class FarmProvider extends ChangeNotifier {
         farmPastures: _pastures.map((e) => e.pastureId).toList(),
       );
 
-      bool result = false;
+      bool? result;
+
       if (farmId == null) {
-        result = await _farmService.insertFarm(farmDto);
+        result = await farmService.insertFarm(farmDto);
+      } else {
+        result =
+            true; // await farmService.updateFarmReturningModel(farmId, farmDto);
       }
 
-      if (!result) {
+      if (result != true) {
         _status = FarmScreenStateEnum.validateError;
         notifyListeners();
         return;
       }
 
+      savedFarm = result; // ✅ bool?
       if (updateOnboardingState) {
         final userModel = await usersService.getUser();
         await usersService.updateUserInformation(

@@ -72,7 +72,7 @@ class ProfileFarmsGrid extends StatelessWidget {
       context,
     ).push(MaterialPageRoute(builder: (_) => FarmScreen(farmId: farmId)));
 
-    if (updated == true) {
+    if (updated != null) {
       await locator<AppBootstrapper>().refreshMainData();
     }
   }

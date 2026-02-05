@@ -35,23 +35,6 @@ class FarmService extends ChangeNotifier {
       final userId = authPreferences.getUserId();
       if (userId == null) return false;
 
-      final farmEntity = FarmEntity(
-        latitude: farmToInsert.latitude,
-        longitude: farmToInsert.longitude,
-        name: farmToInsert.name,
-        plantingArea: farmToInsert.plantingArea,
-        measurementUnitId: farmToInsert.measurementUnitId,
-        landTenureId: farmToInsert.landTenureId,
-        departmentId: farmToInsert.departmentId,
-        departmentName: farmToInsert.departamentName, // column from departament entity
-        userId: userId,
-        uuid: farmToInsert.uuid,
-      );
-
-      final localFarmId = await farmRepository.insert(farmEntity);
-
-      if (localFarmId == 0) return false;
-
       if (await NetworkUtil.hasConnection()) {
         final remoteSaveResponse = await farmController.insert(farmToInsert);
         if (!remoteSaveResponse.success) return false;
@@ -59,22 +42,40 @@ class FarmService extends ChangeNotifier {
         if (remoteSaveResponse.errorCode != null) return false;
 
         final remoteFarmId = remoteSaveResponse.data!;
-        await farmRepository.updateFarmId(remoteFarmId, localFarmId);
 
         List<FarmCropEntity> farmCropsEntities = farmToInsert.farmCrops
             .map((fm) => FarmCropEntity(farmId: remoteFarmId, cropId: fm))
             .toList();
-        List<FarmLivestockEntity> farmCLivestockEntities = farmToInsert.farmLivestock
-            .map((fl) => FarmLivestockEntity(farmId: remoteFarmId, livestockId: fl))
+        List<FarmLivestockEntity> farmCLivestockEntities = farmToInsert
+            .farmLivestock
+            .map(
+              (fl) =>
+                  FarmLivestockEntity(farmId: remoteFarmId, livestockId: fl),
+            )
             .toList();
         List<FarmPastureEntity> farmPastureEntities = farmToInsert.farmPastures
             .map((fp) => FarmPastureEntity(farmId: remoteFarmId, pastureId: fp))
             .toList();
 
+        final farmEntity = FarmEntity(
+          farmId: remoteFarmId,
+          latitude: farmToInsert.latitude,
+          longitude: farmToInsert.longitude,
+          name: farmToInsert.name,
+          plantingArea: farmToInsert.plantingArea,
+          measurementUnitId: farmToInsert.measurementUnitId,
+          landTenureId: farmToInsert.landTenureId,
+          departmentId: farmToInsert.departmentId,
+          departmentName: farmToInsert.departamentName,
+          userId: userId,
+          uuid: farmToInsert.uuid,
+        );
+
+        await farmRepository.insert(farmEntity);
         await farmCropRepository.insertAll(farmCropsEntities);
         await farmLivestockRepository.insertAll(farmCLivestockEntities);
         await farmPastureRepository.insertAll(farmPastureEntities);
-        
+
       } else {
         return false;
       }
@@ -105,4 +106,84 @@ class FarmService extends ChangeNotifier {
         )
         .toList();
   }
+
+  Future<FarmModel?> loadFarmById(int userId) async {
+    final farm = await farmRepository.getById(userId);
+
+    if (farm == null) {
+      return null;
+    }
+
+    return FarmModel(
+      farmId: farm.farmId!,
+      latitude: farm.latitude,
+      longitude: farm.longitude,
+      name: farm.name,
+      plantingArea: farm.plantingArea,
+      measurementUnitId: farm.measurementUnitId,
+      landTenureId: farm.landTenureId,
+      departmentId: farm.departmentId,
+      departmentName: farm.departmentName,
+      userId: farm.userId,
+      uuid: farm.uuid,
+    );
+  }
+
+  Future<bool> updateFarm(FarmInsert farmToInsert) async {
+    try {
+      final userId = authPreferences.getUserId();
+      if (userId == null) return false;
+
+      if (await NetworkUtil.hasConnection()) {
+        final remoteSaveResponse = await farmController.insert(farmToInsert);
+        if (!remoteSaveResponse.success) return false;
+        if (remoteSaveResponse.data == null) return false;
+        if (remoteSaveResponse.errorCode != null) return false;
+
+        final remoteFarmId = remoteSaveResponse.data!;
+
+        List<FarmCropEntity> farmCropsEntities = farmToInsert.farmCrops
+            .map((fm) => FarmCropEntity(farmId: remoteFarmId, cropId: fm))
+            .toList();
+        List<FarmLivestockEntity> farmCLivestockEntities = farmToInsert
+            .farmLivestock
+            .map(
+              (fl) =>
+                  FarmLivestockEntity(farmId: remoteFarmId, livestockId: fl),
+            )
+            .toList();
+        List<FarmPastureEntity> farmPastureEntities = farmToInsert.farmPastures
+            .map((fp) => FarmPastureEntity(farmId: remoteFarmId, pastureId: fp))
+            .toList();
+
+        final farmEntity = FarmEntity(
+          farmId: remoteFarmId,
+          latitude: farmToInsert.latitude,
+          longitude: farmToInsert.longitude,
+          name: farmToInsert.name,
+          plantingArea: farmToInsert.plantingArea,
+          measurementUnitId: farmToInsert.measurementUnitId,
+          landTenureId: farmToInsert.landTenureId,
+          departmentId: farmToInsert.departmentId,
+          departmentName: farmToInsert.departamentName,
+          userId: userId,
+          uuid: farmToInsert.uuid,
+        );
+
+        await farmRepository.insert(farmEntity);
+        await farmCropRepository.insertAll(farmCropsEntities);
+        await farmLivestockRepository.insertAll(farmCLivestockEntities);
+        await farmPastureRepository.insertAll(farmPastureEntities);
+
+        
+      } else {
+        return false;
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+
 }

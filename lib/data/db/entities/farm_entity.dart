@@ -7,9 +7,9 @@ import 'package:floor/floor.dart';
   ],
 )
 class FarmEntity {
-  @PrimaryKey(autoGenerate: true)
-  final int? id; // Local database ID
-  final int? farmId; // Remote server ID
+
+  @primaryKey
+  final int farmId; // Remote server ID
   final double latitude;
   final double longitude;
   final String name;
@@ -22,8 +22,7 @@ class FarmEntity {
   final String uuid;
 
   FarmEntity({
-    this.id,
-    this.farmId,
+    required this.farmId,
     required this.latitude,
     required this.longitude,
     required this.name,

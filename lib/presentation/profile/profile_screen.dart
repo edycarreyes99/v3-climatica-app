@@ -258,7 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context,
     ).push(MaterialPageRoute(builder: (_) => FarmScreen()));
 
-    if (updated == true) {
+    if (updated != null) {
       await locator<AppBootstrapper>().refreshMainData();
     }
   }
