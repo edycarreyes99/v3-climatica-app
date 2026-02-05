@@ -43,7 +43,6 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     final mainProvider = locator<MainProvider>();
     final userProvider = locator<UserProvider>();
 
-
     return AnimatedBuilder(
       animation: mainProvider,
       builder: (_, __) {
@@ -88,24 +87,27 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     String userName,
     String formattedDate,
   ) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            l10n.welcomeWidgetText(''),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.welcomeWidgetText(''),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.bodyMedium(),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            formattedDate,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.bodyMedium(),
           ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          formattedDate,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.bodyMedium(),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
