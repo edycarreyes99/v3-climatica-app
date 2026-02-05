@@ -26,7 +26,6 @@ import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
-import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/gender_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_characteristic_type_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
@@ -104,7 +103,6 @@ class LibraryProvider extends ChangeNotifier {
   final _diseaseCropService = locator<DiseaseCropService>();
   final _diseaseCropFileService = locator<DiseaseCropFileService>();
   final _cropDiseaseCropService = locator<CropDiseaseCropService>();
-  final _farmCropService = locator<FarmCropService>();
   final mainProvider = locator<MainProvider>();
   final favoriteProvider = locator<FavoriteProvider>();
   final _measurementUnitsService = locator<MeasurementUnitService>();

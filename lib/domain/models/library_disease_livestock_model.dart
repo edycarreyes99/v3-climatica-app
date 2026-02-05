@@ -7,7 +7,7 @@ import 'package:v3_climatica_app/domain/models/disease_livestock_transmission_mo
 import 'package:v3_climatica_app/domain/models/disease_livestock_treatment_model.dart';
 
 class LibraryDiseaseLivestockModel {
-  final DiseaseLivestockModel diseaseLivestockModel;
+  final DiseaseLivestockModel? diseaseLivestockModel;
   final List<DiseaseLivestockClassificationModel> diseaseLivestockClassifications;
   final List<DiseaseLivestockFileModel> diseaseLivestockFiles;
   final List<DiseaseLivestockPreventionModel> diseaseLivestockPreventions;
@@ -16,7 +16,7 @@ class LibraryDiseaseLivestockModel {
   final List<DiseaseLivestockTreatmentModel> diseaseLivestockTreatments;
 
   LibraryDiseaseLivestockModel({
-    required this.diseaseLivestockModel,
+    this.diseaseLivestockModel,
     required this.diseaseLivestockClassifications,
     required this.diseaseLivestockFiles,
     required this.diseaseLivestockPreventions,

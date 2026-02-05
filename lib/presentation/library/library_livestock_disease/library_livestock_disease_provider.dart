@@ -10,7 +10,6 @@ import 'package:v3_climatica_app/domain/models/disease_livestock_treatment_model
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
-import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
 
 enum LibraryLivestockDiseaseStateEnum {

@@ -215,13 +215,6 @@ class DiseaseLivestockService {
           .toList();
 
       return LibraryDiseaseLivestockModel(
-        diseaseLivestockModel: DiseaseLivestockModel(
-          diseaseLivestockId: 0,
-          name: '',
-          status: false,
-          causalAgent: '',
-          diseaseLivestockClassificationId: 0,
-        ),
         diseaseLivestockClassifications: diseaseLivestockClassifications,
         diseaseLivestockFiles: diseaseLivestockFiles,
         diseaseLivestockPreventions: diseaseLivestockPreventions,
