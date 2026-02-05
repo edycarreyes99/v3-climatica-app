@@ -254,10 +254,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _goToFarmScreen(BuildContext context) async {
-    await Navigator.of(
+    final updated = await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (_) => const FarmScreen()));
-    await locator<AppBootstrapper>().refreshMainData();
+    ).push(MaterialPageRoute(builder: (_) => FarmScreen()));
+
+    if (updated == true) {
+      await locator<AppBootstrapper>().refreshMainData();
+    }
   }
 
   Future<void> _goToInterestScreen({

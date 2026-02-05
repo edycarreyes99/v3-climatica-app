@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -51,7 +54,9 @@ class ProfileFarmsGrid extends StatelessWidget {
                     title: name,
                     department: department.isEmpty ? '' : department,
                     fallbackLatLng: latlng,
-                    onEdit: () {},
+                    onEdit: () {
+                      _goToFarmScreen(context, f.farmId);
+                    },
                   ),
                 );
               }).toList(),
@@ -60,6 +65,16 @@ class ProfileFarmsGrid extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _goToFarmScreen(BuildContext context, int? farmId) async {
+    final updated = await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => FarmScreen(farmId: farmId)));
+
+    if (updated == true) {
+      await locator<AppBootstrapper>().refreshMainData();
+    }
   }
 }
 
@@ -85,7 +100,7 @@ class _FarmCard extends StatelessWidget {
       color: AppColors.cardColor,
       borderRadius: BorderRadius.circular(AppDimens.radius),
       child: InkWell(
-        onTap: onEdit, 
+        onTap: onEdit,
         borderRadius: BorderRadius.circular(AppDimens.radius),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xs),
