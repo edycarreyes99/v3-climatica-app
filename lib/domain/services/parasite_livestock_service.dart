@@ -25,57 +25,6 @@ class ParasiteLivestockService {
     required this.parasiteLivestockDamageRepository,
   });
 
-  Future<LibraryParasiteLivestockModel> loadLibraryParasites() async {
-    final results = await Future.wait([
-      parasiteFileRepository.getAll(),
-      parasiteLivestockControlRepository.getAll(),
-      parasiteLivestockDamageRepository.getAll(),
-    ]);
-
-    try {
-      final parasiteFiles = (results[0] as List<ParasiteFileEntity>)
-          .map(
-            (pFE) => ParasiteFileModel(
-              fileId: pFE.fileId,
-              parasiteId: pFE.parasiteId,
-              imageUrl: pFE.imageUrl,
-            ),
-          )
-          .toList();
-
-      final parasiteLivestockControls = (results[1] as List<ParasiteLivestockControlEntity>)
-          .map(
-            (pLCE) => ParasiteLivestockControlModel(
-              parasiteLivestockControl: pLCE.parasiteLivestockControl,
-              parasiteLivestockId: pLCE.parasiteLivestockId,
-              parasiteLivestockControlTypeId: pLCE.parasiteLivestockControlTypeId,
-              description: pLCE.description,
-              position: pLCE.position,
-            ),
-          )
-          .toList();
-
-      final parasiteLivestockDamages = (results[2] as List<ParasiteLivestockDamageEntity>)
-          .map(
-            (pLDE) => ParasiteLivestockDamageModel(
-              parasiteLivestockDamageId: pLDE.parasiteLivestockDamageId,
-              parasiteLivestockId: pLDE.parasiteLivestockId,
-              description: pLDE.description,
-              position: pLDE.position,
-            ),
-          )
-          .toList();
-
-      return LibraryParasiteLivestockModel(
-        parasiteFiles: parasiteFiles,
-        parasiteLivestockControls: parasiteLivestockControls,
-        parasiteLivestockDamages: parasiteLivestockDamages,
-      );
-    } catch (_) {
-      rethrow;
-    }
-  }
-
   Future<LibraryParasiteLivestockModel> loadLibraryParasite(int parasiteLivestockId) async {
     final results = await Future.wait([
       parasiteFileRepository.getAllByParasiteLivestockId(parasiteLivestockId),

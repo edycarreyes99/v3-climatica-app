@@ -195,7 +195,9 @@ class LibraryLivestockProvider extends ChangeNotifier {
         _managementTypeService.loadManagementTypes(), // 0
         _technologyLevelService.loadTechnologyLevels(), // 1
         _livestockService.loadLibraryLivestock(livestockId), // 2
-        _parasiteLivestockService.loadLibraryParasites(), // 3
+        _livestockService.loadLibraryLivestock(livestockId), // 2
+
+        
         _diseaseLivestockService.loadLibraryDiseases(), // 4
         _favoriteProvider.loadAllFavorites(), // 5
         _purposeService.loadPurposes(), // 6
@@ -234,11 +236,8 @@ class LibraryLivestockProvider extends ChangeNotifier {
 
       // 3
       _parasiteLivestock = results[13] as List<ParasiteLivestockModel>;
-      _parasiteFiles = libraryParasiteLivestockModel.parasiteFiles;
+      
       _parasiteLivestockClassifications = results[10] as List<ParasiteLivestockClassificationModel>;
-      _parasiteLivestockControls = libraryParasiteLivestockModel.parasiteLivestockControls;
-      _parasiteLivestockControlTypes = results[11] as List<ParasiteLivestockControlTypeModel>;
-      _parasiteLivestockDamages = libraryParasiteLivestockModel.parasiteLivestockDamages;
 
       LibraryDiseaseLivestockModel libraryDiseaseLivestockModel =
           results[4] as LibraryDiseaseLivestockModel;
@@ -246,17 +245,12 @@ class LibraryLivestockProvider extends ChangeNotifier {
       _diseaseLivestock = results[12] as List<DiseaseLivestockModel>;
       _diseaseLivestockClassifications =
           libraryDiseaseLivestockModel.diseaseLivestockClassifications;
-      _diseaseLivestockFiles = libraryDiseaseLivestockModel.diseaseLivestockFiles;
-      _diseaseLivestockPreventions = libraryDiseaseLivestockModel.diseaseLivestockPreventions;
-      _diseaseLivestockSymptoms = libraryDiseaseLivestockModel.diseaseLivestockSymptoms;
-      _diseaseLivestockTransmissions = libraryDiseaseLivestockModel.diseaseLivestockTransmissions;
-      _diseaseLivestockTreatments = libraryDiseaseLivestockModel.diseaseLivestockTreatments;
+
 
       _applyFiltersSync();
 
       _status = LibraryLivestockEnum.loaded;
     } catch (error) {
-      print('error $error');
       _status = LibraryLivestockEnum.error;
     } finally {
       notifyListeners();
