@@ -85,7 +85,7 @@ class InterestProvider extends ChangeNotifier {
           .toList();
 
       _status = InterestStatus.loaded;
-    } catch (e) {
+    } catch (_) {
       _status = InterestStatus.error;
     }
 
@@ -99,7 +99,6 @@ class InterestProvider extends ChangeNotifier {
       final result = await userPastureService.updateUserPasture(ids);
       selectedPastures = selected;
       notifyListeners();
-
       return result;
     } catch (_) {
       return false;
@@ -113,7 +112,6 @@ class InterestProvider extends ChangeNotifier {
       final result = await userCropService.updateUserCrop(ids);
       selectedCrops = selected;
       notifyListeners();
-
       return result;
     } catch (_) {
       return false;
@@ -127,7 +125,6 @@ class InterestProvider extends ChangeNotifier {
       final result = await userLivestockService.updateUserLivestock(ids);
       selectedBreeds = selected;
       notifyListeners();
-
       return result;
     } catch (_) {
       return false;
@@ -161,13 +158,37 @@ class InterestProvider extends ChangeNotifier {
       }
 
       final resultInterest = await userService.updateUserInterest();
-
       _status = resultInterest
           ? InterestStatus.loaded
           : InterestStatus.validateError;
       notifyListeners();
 
       return result;
+    } catch (_) {
+      _status = InterestStatus.error;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> syncInterestOnly() async {
+    try {
+      _status = InterestStatus.loading;
+      notifyListeners();
+
+      if (!await NetworkUtil.hasConnection()) {
+        _status = InterestStatus.noInternet;
+        notifyListeners();
+        return false;
+      }
+
+      final resultInterest = await userService.updateUserInterest();
+      _status = resultInterest
+          ? InterestStatus.loaded
+          : InterestStatus.validateError;
+      notifyListeners();
+
+      return resultInterest;
     } catch (_) {
       _status = InterestStatus.error;
       notifyListeners();

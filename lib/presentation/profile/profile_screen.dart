@@ -5,6 +5,7 @@ import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
@@ -79,7 +80,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: l10n.profileScreenSectionCrops,
                   count: crops.length,
                   actionText: l10n.profileScreenActionAddNew,
-                  onAction: () {},
+                  onAction: () {
+                    _goToInterestScreen(
+                      context: context,
+                      tab: InterestTab.crops,
+                    );
+                  },
                 ),
               ),
               SliverToBoxAdapter(
@@ -102,7 +108,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: l10n.profileScreenSectionLivestock,
                   count: livestock.length,
                   actionText: l10n.profileScreenActionAddNew,
-                  onAction: () {},
+                  onAction: () {
+                    _goToInterestScreen(
+                      context: context,
+                      tab: InterestTab.livestock,
+                    );
+                  },
                 ),
               ),
               SliverToBoxAdapter(
@@ -125,7 +136,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: l10n.profileScreenSectionPastures,
                   count: pastures.length,
                   actionText: l10n.profileScreenActionAddNew,
-                  onAction: () {},
+                  onAction: () {
+                    _goToInterestScreen(
+                      context: context,
+                      tab: InterestTab.pastures,
+                    );
+                  },
                 ),
               ),
               SliverToBoxAdapter(
@@ -242,5 +258,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context,
     ).push(MaterialPageRoute(builder: (_) => const FarmScreen()));
     await locator<AppBootstrapper>().refreshMainData();
+  }
+
+  Future<void> _goToInterestScreen({
+    required BuildContext context,
+    required InterestTab tab,
+  }) async {
+    final updated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) =>
+            InterestScreen(flow: InterestFlow.editProfile, initialTab: tab),
+      ),
+    );
+
+    if (updated == true) {
+      await locator<AppBootstrapper>().refreshMainData();
+    }
   }
 }
