@@ -9,6 +9,7 @@ import 'package:v3_climatica_app/core/enums/order_enum.dart';
 import 'package:v3_climatica_app/domain/models/crop_disease_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_crop_model.dart';
+import 'package:v3_climatica_app/domain/models/disease_livestock_classification_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/gender_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_characteristic_type_model.dart';
@@ -25,6 +26,7 @@ import 'package:v3_climatica_app/domain/services/crop_disease_crop_service.dart'
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/disease_livestock_classification_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/gender_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_characteristic_type_service.dart';
@@ -109,6 +111,7 @@ class LibraryProvider extends ChangeNotifier {
   final _genderService = locator<GenderService>();
   final _parasiteLivestockService = locator<ParasiteLivestockService>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
+  final _diseaseLivestockClassificationService = locator<DiseaseLivestockClassificationService>();
   final _livestockCharacteristicTypeService =
       locator<LivestockCharacteristicTypeService>();
   final _stageService = locator<StageService>();
@@ -157,6 +160,7 @@ class LibraryProvider extends ChangeNotifier {
   List<DiseaseCropModel> _allDiseaseCrops = [];
   List<DiseaseCropModel> _filteredDiseases = [];
   List<DiseaseLivestockModel> _diseaseLivestock = [];
+  List<DiseaseLivestockClassificationModel> _diseaseLivestockClassifications = [];
 
   // Crop
   List<CropDiseaseCropModel> _cropsDiseaseCrops = [];
@@ -242,6 +246,7 @@ class LibraryProvider extends ChangeNotifier {
         _loadParasiteLivestockClassifications(),
         _loadParasiteLivestockControlTypes(),
         favoriteProvider.loadAllFavorites(),
+        _loadDiseaseLivestockClassifications(),
       ]);
 
       await Future.microtask(() => _applyFiltersSync());
@@ -305,6 +310,10 @@ class LibraryProvider extends ChangeNotifier {
 
   Future<void> _loadParasiteLivestockControlTypes() async => _parasiteLivestockControltypes =
       await _parasiteLivestockControlTypeService.loadParasiteLivestockControlTypes();
+
+  Future<void> _loadDiseaseLivestockClassifications() async =>
+      _diseaseLivestockClassifications =
+      await _diseaseLivestockClassificationService.loadDiseaseLivestockClassifications();
 
   // Search & Filter Actions
   void setSearchQuery(String query) {
@@ -657,5 +666,21 @@ class LibraryProvider extends ChangeNotifier {
       case LivestockSectionEnum.diseases:
         return AppIcons.disease;
     }
+  }
+
+  String getParasiteClassificationName(int parasiteLivestockClassificationId) {
+    return _parasiteLivestockClassifications
+        .firstWhere(
+          (plc) => plc.parasiteLivestockClassificationId == parasiteLivestockClassificationId,
+    )
+        .name;
+  }
+
+  String getDiseaseClassificationName(int diseaseLivestockClassificationId) {
+    return _diseaseLivestockClassifications
+        .firstWhere(
+          (dlc) => dlc.diseaseLivestockClassificationId == diseaseLivestockClassificationId,
+    )
+        .name;
   }
 }
