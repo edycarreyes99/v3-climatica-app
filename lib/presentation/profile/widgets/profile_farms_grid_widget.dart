@@ -103,7 +103,7 @@ class _FarmCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodyLargeBold(),
+                  style: AppTextStyles.bodyMediumBold(),
                   textAlign: TextAlign.center,
                 ),
               ),
