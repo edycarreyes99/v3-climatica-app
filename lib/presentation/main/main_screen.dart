@@ -63,7 +63,7 @@ class MainScreenState extends State<MainScreen> {
           }
 
           return Scaffold(
-            appBar: const MainAppBarWidget(), // 👈 ahora sin hamburguesa
+            appBar: const MainAppBarWidget(),
             body: HomeScreen(
               key: _homeScreenKey,
               onTabChanged: (index) {

@@ -92,8 +92,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       )
                     : ListHorizontalWidget(
                         items: crops,
-                        itemSize: 72,
-                        padding: 16,
                         onTap: (item) => _onHorizontalItemTap(context, item),
                       ),
               ),
@@ -117,8 +115,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       )
                     : ListHorizontalWidget(
                         items: livestock,
-                        itemSize: 72,
-                        padding: 16,
                         onTap: (item) => _onHorizontalItemTap(context, item),
                       ),
               ),
@@ -142,8 +138,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       )
                     : ListHorizontalWidget(
                         items: pastures,
-                        itemSize: 72,
-                        padding: 16,
                         onTap: (item) => _onHorizontalItemTap(context, item),
                       ),
               ),
