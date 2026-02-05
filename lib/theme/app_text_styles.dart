@@ -30,7 +30,7 @@ class AppTextStyles {
     fontWeight: FontWeight.w700,
   ).copyWith(color: color ?? AppColors.text);
 
-  static TextStyle bodyMedium({Color? color }) => const TextStyle(
+  static TextStyle bodyMedium({Color? color}) => const TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
   ).copyWith(color: color ?? AppColors.text);
@@ -48,5 +48,18 @@ class AppTextStyles {
   static TextStyle bodySmallBold({Color? color}) => const TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w700,
+  ).copyWith(color: color ?? AppColors.text);
+
+  // Lists
+  static TextStyle listMedium({Color? color}) => const TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.2
+  ).copyWith(color: color ?? AppColors.text);
+
+  static TextStyle listMediumBold({Color? color}) => const TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+    height: 1.2
   ).copyWith(color: color ?? AppColors.text);
 }

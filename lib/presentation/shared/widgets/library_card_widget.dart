@@ -24,36 +24,34 @@ class LibraryCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Card.filled(
       color: AppColors.cardColor,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Stack(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: imageUrl != null && imageUrl!.isNotEmpty
-                      ? CachedImageWidget(path: imageUrl!, fit: BoxFit.cover)
-                      : Container(
-                          color: Colors.grey.shade200,
-                          child: const Icon(Icons.image_not_supported, color: Colors.grey),
-                        ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
+            Expanded(
+              flex: 3,
+              child: imageUrl != null && imageUrl!.isNotEmpty
+                  ? CachedImageWidget(path: imageUrl!, fit: BoxFit.cover)
+                  : Container(
+                color: Colors.grey.shade200,
+                child: const Icon(Icons.image_not_supported, color: Colors.grey),
+              ),
+            ),
+            Expanded(
+              flex: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: 24.0),
+                        Expanded(
                           child: Text(
                             title,
                             style: AppTextStyles.bodyMediumBold(),
@@ -61,33 +59,34 @@ class LibraryCardWidget extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        DefaultTextStyle(
-                          style: AppTextStyles.bodyMedium(),
-                          child: description,
+
+                        const SizedBox(width: AppSpacing.xs),
+
+                        SizedBox(
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(50),
+                              onTap: onFavoriteToggle,
+                              child: Icon(
+                                isFavorite ? Icons.favorite : Icons.favorite_border,
+                                color: AppColors.primary,
+                                size: 24,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ],
-            ),
-            Positioned(
-              bottom: 52,
-              right: 4,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(50),
-                  onTap: onFavoriteToggle,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Icon(
-                      isFavorite ? Icons.favorite : Icons.favorite_border,
-                      color: AppColors.primary,
-                      size: 24,
+                    Flexible(
+                      child: DefaultTextStyle(
+                        style: AppTextStyles.bodyMedium(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        child: description,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),

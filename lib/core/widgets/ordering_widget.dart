@@ -6,8 +6,14 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 class OrderingWidget extends StatefulWidget {
   final Function(OrderEnum)? onOrderChange;
   final OrderEnum initialOrder;
+  final MainAxisAlignment mainAxisAlignment;
 
-  const OrderingWidget({super.key, required this.initialOrder, this.onOrderChange});
+  const OrderingWidget({
+    super.key,
+    required this.initialOrder,
+    this.onOrderChange,
+    this.mainAxisAlignment = MainAxisAlignment.end,
+  });
 
   @override
   State<OrderingWidget> createState() => _OrderingWidgetState();
@@ -20,6 +26,7 @@ class _OrderingWidgetState extends State<OrderingWidget> {
     final theme = Theme.of(context);
 
     return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
       children: [
         Text(l10n.orderBy, style: AppTextStyles.bodyMedium()),
         PopupMenuButton<OrderEnum>(
