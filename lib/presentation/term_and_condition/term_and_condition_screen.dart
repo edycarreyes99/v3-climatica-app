@@ -10,20 +10,18 @@ class TermAndConditionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
-    final url = dotenv.env["TERM_AND_CONDITION_URL"] ?? "";
-    final apiKey = dotenv.env["TERM_AND_CONDITION_API_KEY"] ?? "";
-
+    
     return AppPageWidget(
       showAppBar: true,
       appBarTitle: l10n.termAndConditionTitle,
       scroll: false,
       child: AppWebViewWidget(
-        url: url,
-        headers: {"XApiKey": apiKey},
-        noDataTitle: l10n.noInternet,
+        url: dotenv.env["PRIVACY_POLICY_URL"],
+        headers: {"XApiKey": dotenv.env["PRIVACY_POLICY_API_KEY"] ?? ""},
+        noDataTitle: l10n.connectionError,
         noDataMessage: l10n.noInternetMessage,
         noDataRetryText: l10n.retry,
+        errorMessageText: l10n.unexpectedErrorOccurredTryAgainLater,
       ),
     );
   }

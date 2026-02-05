@@ -11,19 +11,17 @@ class PrivacyPolicyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    final url = dotenv.env["PRIVACY_POLICY_URL"] ?? "";
-    final apiKey = dotenv.env["PRIVACY_POLICY_API_KEY"] ?? "";
-
     return AppPageWidget(
       showAppBar: true,
       appBarTitle: l10n.privacyPolicyTitle,
       scroll: false,
       child: AppWebViewWidget(
-        url: url,
-        headers: {"XApiKey": apiKey},
-        noDataTitle: l10n.noInternet, // si no existe, usa l10n.workInProgressTitle o texto fijo
+        url: dotenv.env["PRIVACY_POLICY_URL"],
+        headers: {"XApiKey": dotenv.env["PRIVACY_POLICY_API_KEY"] ?? ""},
+        noDataTitle: l10n.connectionError,
         noDataMessage: l10n.noInternetMessage,
-        noDataRetryText: l10n.retry, // si no existe, pon "Reintentar"
+        noDataRetryText: l10n.retry,
+        errorMessageText: l10n.unexpectedErrorOccurredTryAgainLater,
       ),
     );
   }

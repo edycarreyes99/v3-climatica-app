@@ -88,7 +88,7 @@ class NotificationService {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           title,
-          style: AppTextStyles.titleLarge().copyWith(color: _colors.onSurface),
+          style: AppTextStyles.bodyMedium().copyWith(color: _colors.onSurface),
         ),
         content: Text(
           message,
