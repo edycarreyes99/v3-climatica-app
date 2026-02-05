@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -16,6 +17,8 @@ class ProfileHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     final user = userProvider.currentUser;
 
     final fullName = '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim();
@@ -43,11 +46,13 @@ class ProfileHeaderCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
 
           Text(
-            fullName.isEmpty ? '—' : fullName,
+            fullName.isEmpty
+                ? l10n.profileScreenHeaderNamePlaceholder
+                : fullName,
             style: AppTextStyles.titleLarge(),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xxs),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -82,9 +87,12 @@ class ProfileHeaderCard extends StatelessWidget {
                   }
                 },
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('Editar usuario'),
+                label: Text(l10n.profileScreenHeaderEditUserButton),
                 style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 12,
+                  ),
                 ),
               ),
 
@@ -99,9 +107,12 @@ class ProfileHeaderCard extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.share_outlined),
-                label: const Text('Compartir app'),
+                label: Text(l10n.profileScreenHeaderShareAppButton),
                 style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 12,
+                  ),
                 ),
               ),
             ],

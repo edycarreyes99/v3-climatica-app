@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
@@ -30,6 +31,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return AnimatedBuilder(
       animation: Listenable.merge([userProvider, mainProvider]),
       builder: (_, __) {
@@ -50,15 +53,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
 
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
-              // PARCELAS
+
+              // farm
               SliverToBoxAdapter(
                 child: ProfileSectionHeader(
-                  title: 'Mis parcelas',
+                  title: l10n.profileScreenSectionFarms,
                   count: mainProvider.farms.length,
-                  actionText: 'Agregar nuevo',
-                  onAction: () {
-                    _goToFarmScreen(context);
-                  },
+                  actionText: l10n.profileScreenActionAddNew,
+                  onAction: () => _goToFarmScreen(context),
                 ),
               ),
               SliverPadding(
@@ -68,22 +70,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 sliver: ProfileFarmsGrid(farms: mainProvider.farms),
               ),
 
-              // CULTIVOS
+              // crops
               SliverToBoxAdapter(
                 child: ProfileSectionHeader(
-                  title: 'Mis cultivos',
+                  title: l10n.profileScreenSectionCrops,
                   count: crops.length,
-                  actionText: 'Agregar nuevo',
-                  onAction: () {
-                    // TODO: navegar a crear cultivo
-                  },
+                  actionText: l10n.profileScreenActionAddNew,
+                  onAction: () {},
                 ),
               ),
               SliverToBoxAdapter(
                 child: crops.isEmpty
                     ? Center(
                         child: Text(
-                          'Aún no tienes cultivos',
+                          l10n.profileScreenEmptyCrops,
                           style: AppTextStyles.bodyMedium(),
                         ),
                       )
@@ -95,12 +95,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
               ),
 
-              // GANADO
+              // Livestock
               SliverToBoxAdapter(
                 child: ProfileSectionHeader(
-                  title: 'Mi ganado',
+                  title: l10n.profileScreenSectionLivestock,
                   count: livestock.length,
-                  actionText: 'Agregar nuevo',
+                  actionText: l10n.profileScreenActionAddNew,
                   onAction: () {},
                 ),
               ),
@@ -108,7 +108,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: livestock.isEmpty
                     ? Center(
                         child: Text(
-                          'Aún no tienes ganado',
+                          l10n.profileScreenEmptyLivestock,
                           style: AppTextStyles.bodyMedium(),
                         ),
                       )
@@ -120,12 +120,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
               ),
 
-              // PASTOS
+              // Pasture
               SliverToBoxAdapter(
                 child: ProfileSectionHeader(
-                  title: 'Mis pastos y forrajes',
+                  title: l10n.profileScreenSectionPastures,
                   count: pastures.length,
-                  actionText: 'Agregar nuevo',
+                  actionText: l10n.profileScreenActionAddNew,
                   onAction: () {},
                 ),
               ),
@@ -133,7 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: pastures.isEmpty
                     ? Center(
                         child: Text(
-                          'Aún no tienes pastos',
+                          l10n.profileScreenEmptyPastures,
                           style: AppTextStyles.bodyMedium(),
                         ),
                       )
@@ -144,8 +144,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onTap: (item) => _onHorizontalItemTap(context, item),
                       ),
               ),
+
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
-              // OPCIONES
+
+              // Settings
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -158,6 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
+
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
             ],
           ),
@@ -215,11 +218,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           builder: (_) => LibraryLivestockScreen(livestockId: item.id!),
         ),
       );
-      return;
-    }
-
-    if (item.typeId == ItemHorizontalTypeEnum.pasture.value) {
-      //send screen pasture
       return;
     }
   }

@@ -28,27 +28,36 @@ class ProfileFarmsGrid extends StatelessWidget {
         ),
       );
     }
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsetsGeometry.zero,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            const spacing = 12.0;
+            final itemWidth = (constraints.maxWidth - (spacing * 2)) / 2;
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              alignment: WrapAlignment.center,
+              children: farms.map((f) {
+                final name = f.name.trim();
+                final department = (f.departmentName ?? '').trim();
+                final latlng =
+                    '${f.latitude.toStringAsFixed(4)}, ${f.longitude.toStringAsFixed(4)}';
 
-    return SliverGrid(
-      delegate: SliverChildBuilderDelegate((context, index) {
-        final f = farms[index];
-
-        final name = (f.name).trim();
-        final department = (f.departmentName ?? '').trim();
-
-        return _FarmCard(
-          title: name,
-          department: department.isEmpty ? '' : department,
-          onEdit: () {
-            // Go to edit farm
+                return SizedBox(
+                  width: itemWidth,
+                  child: _FarmCard(
+                    title: name,
+                    department: department.isEmpty ? '' : department,
+                    fallbackLatLng: latlng,
+                    onEdit: () {},
+                  ),
+                );
+              }).toList(),
+            );
           },
-        );
-      }, childCount: farms.length),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.86, 
+        ),
       ),
     );
   }
@@ -57,62 +66,83 @@ class ProfileFarmsGrid extends StatelessWidget {
 class _FarmCard extends StatelessWidget {
   final String title;
   final String department;
+  final String fallbackLatLng;
   final VoidCallback onEdit;
 
   const _FarmCard({
     required this.title,
     required this.department,
+    required this.fallbackLatLng,
     required this.onEdit,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.cardColor,
+    final hasDepartment = department.trim().isNotEmpty;
+    final locationText = hasDepartment ? department : fallbackLatLng;
+
+    return Material(
+      color: AppColors.cardColor, // ✅ mismo color de tu card
+      borderRadius: BorderRadius.circular(AppDimens.radius),
+      child: InkWell(
+        onTap: onEdit, // ✅ aquí tu acción al tocar
         borderRadius: BorderRadius.circular(AppDimens.radius),
-      ),
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SvgPicture.asset(AppSvg.farm, width: 60, height: 60),
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: AppSpacing.xxs),
+              SvgPicture.asset(AppSvg.farm, width: 62, height: 62),
+              const SizedBox(height: AppSpacing.xxs),
 
-          const SizedBox(height: AppSpacing.sm),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodyLargeBold(),
+                  textAlign: TextAlign.center,
+                ),
+              ),
 
-          Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.bodyLargeBold(),
-            textAlign: TextAlign.center,
+              const SizedBox(height: AppSpacing.xxs),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      hasDepartment
+                          ? Icons.location_on_outlined
+                          : Icons.my_location,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 4),
+
+                    Flexible(
+                      child: Text(
+                        locationText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodyMedium().copyWith(
+                          color: AppColors.muted,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: AppSpacing.xxs),
+            ],
           ),
-
-          const SizedBox(height: 6),
-
-          if (department.isNotEmpty)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.location_on_outlined,
-                  size: 16,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  department,
-                  style: AppTextStyles.bodyMedium().copyWith(
-                    color: AppColors.muted,
-                  ),
-                ),
-              ],
-            ),
-
-          const SizedBox(
-            height: AppSpacing.sm,
-          )
-        ],
+        ),
       ),
     );
   }

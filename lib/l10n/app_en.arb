@@ -123,12 +123,6 @@
 
   "welcomeWidgetText": "Hi! {name}",
 
-  "mainScreenMenuTitle": "Menu",
-  "mainScreenMenuHome": "Home",
-  "mainScreenMenuSync": "Sync",
-  "mainScreenMenuDatabaseViewer": "Database Viewer",
-  "mainScreenMenuLogout": "Logout",
-
   "mainScreenHomeTab": "Home",
   "mainScreenForecastTab": "Forecast",
   "mainScreenLibraryTab": "Library",
@@ -354,12 +348,16 @@
 
   "meteoblueScreenTitle": "Climate map",
 
-  "profileEditUserInfoBtnText": "Edit user information",
-  "profileShareAppBtnText": "Share the app",
-  "profileUserNameLabelPlaceholder": "User name",
-  "profileUserPhoneLabelPlaceholder": "Phone number",
+  "profileScreenHeaderNamePlaceholder": "—",
+  "profileScreenHeaderEditUserButton": "Edit user",
+  "profileScreenHeaderShareAppButton": "Share app",
+  "profileScreenSettingsNotifications": "Notification settings",
+  "profileScreenSettingsPrivacy": "Privacy policy",
+  "profileScreenSettingsTerms": "Terms and conditions",
+  "profileScreenSettingsViewer": "Database viewer",
+  "profileScreenSettingsLogout": "Log out",
 
-  "manageUserInfoAppBarTitle": "Update User Info",
+  "manageUserInfoAppBarTitle": "Update profile",
   "manageUserInfoNameLabel": "Name",
   "manageUserInfoNameHintText": "Enter your name",
   "manageUserInfoLastNameLabel": "Last Name",

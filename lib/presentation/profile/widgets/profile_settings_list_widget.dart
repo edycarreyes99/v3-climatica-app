@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/providers/locale_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -48,15 +49,11 @@ class ProfileSettingsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return FutureBuilder<AuthPreferences>(
       future: AuthPreferences.getInstance(),
       builder: (context, snap) {
-        final prefs = snap.data;
-
-        // ✅ Ajusta esto a tu regla real:
-        // demoMode = prefs?.getIsGlobalAPP() == true;  (o al revés, según tu lógica)
-        final demoMode = (prefs?.getIsGlobalAPP() == true);
-
         return Container(
           decoration: BoxDecoration(
             color: AppColors.cardColor,
@@ -66,40 +63,37 @@ class ProfileSettingsList extends StatelessWidget {
             children: [
               _item(
                 icon: Icons.settings_outlined,
-                title: 'Configurar notificaciones',
+                title: l10n.profileScreenSettingsNotifications,
                 onTap: onNotifications,
               ),
               const Divider(height: 1),
 
               _item(
                 icon: Icons.privacy_tip_outlined,
-                title: 'Política y privacidad',
+                title: l10n.profileScreenSettingsPrivacy,
                 onTap: onPrivacy,
               ),
               const Divider(height: 1),
 
               _item(
                 icon: Icons.description_outlined,
-                title: 'Términos y condiciones',
+                title: l10n.profileScreenSettingsTerms,
                 onTap: onTerms,
               ),
 
-              // ✅ Visualizador (solo demo o debug)
-              if (kDebugMode || demoMode) ...[
+              if (kDebugMode) ...[
                 const Divider(height: 1),
                 _item(
                   icon: Icons.data_object,
-                  title: 'Visualizador',
+                  title: l10n.profileScreenSettingsViewer,
                   onTap: () =>
                       Navigator.of(context).pushNamed('/databaseviewer'),
                 ),
               ],
-
-              // ✅ Logout SIEMPRE AL FINAL
               const Divider(height: 1),
               _item(
                 icon: Icons.logout,
-                title: 'Cerrar sesión',
+                title: l10n.profileScreenSettingsLogout,
                 danger: true,
                 onTap: () => _logout(context),
               ),

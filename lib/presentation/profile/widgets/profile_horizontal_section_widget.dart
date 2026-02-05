@@ -5,7 +5,6 @@ class ProfileHorizontalSection extends StatelessWidget {
   final List<ItemHorizontalModel> items;
   final void Function(ItemHorizontalModel) onTap;
 
-  // Ajustes visuales para que se vea “moderno”
   final double itemSize;
   final double padding;
 
