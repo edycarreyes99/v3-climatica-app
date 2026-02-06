@@ -1,4 +1,4 @@
-class FarmInsert {
+class FarmInsertDto {
   final double latitude;
   final double longitude;
   final String name;
@@ -6,13 +6,12 @@ class FarmInsert {
   final int measurementUnitId;
   final int landTenureId;
   final int? departmentId;
-  final String? departamentName;
   final String uuid;
   final List<int> farmCrops;
   final List<int> farmLivestock;
   final List<int> farmPastures;
 
-  FarmInsert({
+  FarmInsertDto({
     required this.latitude,
     required this.longitude,
     required this.name,
@@ -20,7 +19,6 @@ class FarmInsert {
     required this.measurementUnitId,
     required this.landTenureId,
     this.departmentId,
-    this.departamentName,
     required this.uuid,
     required this.farmCrops,
     required this.farmLivestock,
@@ -35,7 +33,6 @@ class FarmInsert {
     "measurementUnitId": measurementUnitId,
     "landTenureId": landTenureId,
     "departmentId": departmentId,
-    "departamentName": departamentName,
     "uuid": uuid,
     "farmCrops": farmCrops,
     "farmLivestock": farmLivestock,

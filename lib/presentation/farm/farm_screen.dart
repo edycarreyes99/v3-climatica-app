@@ -70,10 +70,9 @@ class _FarmScreenState extends State<FarmScreen> {
   void initState() {
     super.initState();
 
-    provider = locator<FarmProvider>(); // ✅ factory instance
+    provider = locator<FarmProvider>();
     farmUUID = uuid.v4();
 
-    // ✅ MUY IMPORTANTE: si es NUEVA, limpia ANTES del primer build
     if (!isEditMode) {
       provider.clearControllers(clearProduction: true);
       provider.selectedLocation = null;
@@ -91,7 +90,6 @@ class _FarmScreenState extends State<FarmScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
 
-      // ✅ configura validators ANTES de cargar datos de edición
       if (!_initialized) {
         final l10n = AppLocalizations.of(context)!;
         provider.configureValidators(
@@ -104,7 +102,6 @@ class _FarmScreenState extends State<FarmScreen> {
       await provider.fetchInitialData();
 
       if (isEditMode) {
-        // ✅ carga datos reales
         await provider.loadFarmForEdit(widget.farmId!);
 
         _crops = List.from(provider.crops);
@@ -132,7 +129,6 @@ class _FarmScreenState extends State<FarmScreen> {
 
     provider.removeListener(_providerListener);
 
-    // ✅ con registerFactory debes disponer el provider
     provider.dispose();
 
     super.dispose();
@@ -158,7 +154,6 @@ class _FarmScreenState extends State<FarmScreen> {
       case FarmScreenStateEnum.success:
         notif.hideLoading();
 
-        // ✅ corta listener antes de navegar (evita defunct)
         provider.removeListener(_providerListener);
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -206,12 +201,12 @@ class _FarmScreenState extends State<FarmScreen> {
     if (provider.farmAreaValidator.controller.text != _initialArea) return true;
     if (provider.measurementUnit != _initialMeasurementUnit) return true;
     if (provider.farmTenure != _initialFarmTenure) return true;
-
-    if (provider.selectedLocation?.latitude != _initialLocation?.latitude)
+    if (provider.selectedLocation?.latitude != _initialLocation?.latitude) {
       return true;
-    if (provider.selectedLocation?.longitude != _initialLocation?.longitude)
+    }
+    if (provider.selectedLocation?.longitude != _initialLocation?.longitude) {
       return true;
-
+    }
     if (_crops.length != provider.crops.length) return true;
     if (_livestock.length != provider.livestock.length) return true;
     if (_pastures.length != provider.pastures.length) return true;
@@ -381,7 +376,6 @@ class _FarmScreenState extends State<FarmScreen> {
 
               const SizedBox(height: AppSpacing.sm),
 
-              // ✅ KEY para forzar rebuild si el widget mantiene estado interno
               LocationFieldWidget(
                 key: ValueKey(
                   '${widget.farmId ?? 'new'}-${provider.selectedLocation?.latitude ?? 'x'}-${provider.selectedLocation?.longitude ?? 'y'}',
@@ -398,7 +392,7 @@ class _FarmScreenState extends State<FarmScreen> {
                     MaterialPageRoute(
                       builder: (_) => LocationScreen(
                         initialPoint: provider
-                            .selectedLocation, // ✅ muestra punto actual al editar
+                            .selectedLocation,
                       ),
                     ),
                   );

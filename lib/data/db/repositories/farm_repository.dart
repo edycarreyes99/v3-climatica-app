@@ -1,15 +1,13 @@
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
 
 class FarmRepository {
   final FarmDao _dao;
 
   FarmRepository(this._dao);
-
-  Future<int> insert(FarmEntity farm) async {
-    return await _dao.insert(farm);
-  }
-
 
   Future<void> syncFarm(List<FarmEntity> farms) {
     return _dao.syncFarm(farms);
@@ -21,5 +19,18 @@ class FarmRepository {
 
   Future<FarmEntity?> getById(int userId) {
     return _dao.getById(userId);
+  }
+
+  Future<void> upsertFarm({
+    required FarmEntity farm,
+    required List<FarmCropEntity> farmcrops,
+    required List<FarmLivestockEntity> farmLivestock,
+    required List<FarmPastureEntity> farmPastures,
+  }) async {
+    _dao.upsertFarmTransation(farm, farmcrops, farmLivestock, farmPastures);
+  }
+
+  Future<void> deleteFarm({required int farmId}) async {
+    _dao.deleteFarm(farmId);
   }
 }

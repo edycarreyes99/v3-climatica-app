@@ -4,7 +4,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
-import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
@@ -66,7 +65,6 @@ class FarmProvider extends ChangeNotifier {
   final measurementUnitService = locator<MeasurementUnitService>();
   final landTenureService = locator<LandTenureService>();
 
-  // ✅ Ya no revienta: siempre existe
   late TextFieldValidator farmNameValidator;
   late TextFieldValidator farmAreaValidator;
 
@@ -337,7 +335,9 @@ class FarmProvider extends ChangeNotifier {
         return;
       }
 
-      final farmDto = FarmInsert(
+      final farmDto = FarmModel(
+        farmId: farmId ?? 0, // 0 is insert
+        userId: 0, //No use is insert or update
         latitude: selectedLocation!.latitude,
         longitude: selectedLocation!.longitude,
         name: farmNameValidator.controller.text,
@@ -346,18 +346,29 @@ class FarmProvider extends ChangeNotifier {
         landTenureId: farmTenure!,
         departmentId: selectedDepartment?.departmentId,
         uuid: uuid,
-        farmCrops: _crops.map((e) => e.cropId).toList(),
-        farmLivestock: _livestock.map((e) => e.livestockId).toList(),
-        farmPastures: _pastures.map((e) => e.pastureId).toList(),
+        departmentName: selectedDepartment?.name,
       );
+
+      List<int> farmCrops = _crops.map((e) => e.cropId).toList();
+      List<int> farmLivestock = _livestock.map((e) => e.livestockId).toList();
+      List<int> farmPastures = _pastures.map((e) => e.pastureId).toList();
 
       bool? result;
 
       if (farmId == null) {
-        result = await farmService.insertFarm(farmDto);
+        result = await farmService.insertFarm(
+          farmDto,
+          farmCrops,
+          farmLivestock,
+          farmPastures,
+        );
       } else {
-        result =
-            true; // await farmService.updateFarmReturningModel(farmId, farmDto);
+        result = await farmService.updateFarm(
+          farmDto,
+          farmCrops,
+          farmLivestock,
+          farmPastures,
+        );
       }
 
       if (result != true) {
@@ -366,7 +377,7 @@ class FarmProvider extends ChangeNotifier {
         return;
       }
 
-      savedFarm = result; // ✅ bool?
+      savedFarm = result;
       if (updateOnboardingState) {
         final userModel = await usersService.getUser();
         await usersService.updateUserInformation(
