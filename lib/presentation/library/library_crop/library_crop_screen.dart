@@ -144,8 +144,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
-
-      // ✅ AppBarWidget interno del AppPageWidget con buscador
       enableSearch: _enableSearch,
       searchHintText: _searchHint,
       onSearchChanged: (value) => libraryProvider.setSearchQuery(value),

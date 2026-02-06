@@ -16,8 +16,8 @@ class TermAndConditionScreen extends StatelessWidget {
       appBarTitle: l10n.termAndConditionTitle,
       scroll: false,
       child: AppWebViewWidget(
-        url: dotenv.env["PRIVACY_POLICY_URL"],
-        headers: {"XApiKey": dotenv.env["PRIVACY_POLICY_API_KEY"] ?? ""},
+        url: dotenv.env["TERM_AND_CONDITION_URL"],
+        headers: {"XApiKey": dotenv.env["TERM_AND_CONDITION_API_KEY"] ?? ""},
         noDataTitle: l10n.connectionError,
         noDataMessage: l10n.noInternetMessage,
         noDataRetryText: l10n.retry,

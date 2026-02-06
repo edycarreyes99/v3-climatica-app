@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
@@ -36,7 +37,6 @@ enum FarmScreenStateEnum {
 
 class FarmProvider extends ChangeNotifier {
   FarmProvider() {
-    // ✅ Inicialización por defecto para evitar LateInitializationError
     farmNameValidator = TextFieldValidator(
       emptyMessage: '',
       minLength: 1,
@@ -91,9 +91,9 @@ class FarmProvider extends ChangeNotifier {
   int? measurementUnit;
   int? farmTenure;
 
-  static const int typeCrop = 1;
-  static const int typeLivestock = 2;
-  static const int typePasture = 3;
+  static int typeCrop = ItemHorizontalTypeEnum.crop.value;
+  static int typeLivestock = ItemHorizontalTypeEnum.livestock.value;
+  static int typePasture = ItemHorizontalTypeEnum.pasture.value;
 
   List<CropModel> _crops = [];
   List<LivestockModel> _livestock = [];
@@ -146,7 +146,6 @@ class FarmProvider extends ChangeNotifier {
 
   LatLng? get currentLocation => _currentLocation;
 
-  // ✅ Sigues devolviendo bool (como pediste)
   bool? savedFarm;
 
   @override
@@ -160,11 +159,9 @@ class FarmProvider extends ChangeNotifier {
     required String requiredFieldMessage,
     required String invalidNumberMessage,
   }) {
-    // ✅ Conserva texto actual para no perder lo escrito
     final currentNameText = farmNameValidator.controller.text;
     final currentAreaText = farmAreaValidator.controller.text;
 
-    // ✅ Si tu TextFieldValidator crea controllers, es mejor disponer los anteriores
     farmNameValidator.dispose();
     farmAreaValidator.dispose();
 
@@ -295,7 +292,6 @@ class FarmProvider extends ChangeNotifier {
       measurementUnit = farm.measurementUnitId;
       farmTenure = farm.landTenureId;
 
-      // ✅ usa setter (ya notifica)
       selectedLocation = LatLng(farm.latitude, farm.longitude);
 
       if (farm.departmentId != null) {

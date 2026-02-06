@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/formatters/decimal_text_input_formatter.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
@@ -306,7 +307,7 @@ class _FarmScreenState extends State<FarmScreen> {
       ),
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onTap: () => FocusScope.of(context).unfocus(),
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: Form(
           key: provider.formKey,
           child: Column(
@@ -392,7 +393,7 @@ class _FarmScreenState extends State<FarmScreen> {
                 value: provider.selectedLocation,
                 validator: (v) => v == null ? l10n.requiredField : null,
                 onPickLocation: () async {
-                  FocusScope.of(context).unfocus();
+                  FocusManager.instance.primaryFocus?.unfocus();
 
                   final result = await Navigator.push<LocationResultModel>(
                     context,
@@ -447,33 +448,41 @@ class _FarmScreenState extends State<FarmScreen> {
           label: Text(l10n.farmScreenAddAnotherElement),
         ),
         if (_crops.isNotEmpty)
-          _buildGroup(l10n.farmScreenFarmProductionScreenCrops, _crops, 1),
+          _buildGroup(
+            l10n.farmScreenFarmProductionScreenCrops,
+            _crops,
+            ItemHorizontalTypeEnum.crop.value,
+          ),
         if (_livestock.isNotEmpty)
           _buildGroup(
             l10n.farmScreenFarmProductionScreenCattleBreed,
             _livestock,
-            2,
+            ItemHorizontalTypeEnum.livestock.value,
           ),
         if (_pastures.isNotEmpty)
-          _buildGroup(l10n.farmScreenFarmProductionScreenPasture, _pastures, 3),
+          _buildGroup(
+            l10n.farmScreenFarmProductionScreenPasture,
+            _pastures,
+            ItemHorizontalTypeEnum.pasture.value,
+          ),
       ],
     );
   }
 
   Widget _buildGroup(String title, List items, int typeId) {
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: AppDimens.paddingBody),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
           ListChipGridWidget(
             items: items.map((e) {
               final id =
-                  (typeId == 1
+                  (typeId == ItemHorizontalTypeEnum.crop.value
                           ? e.cropId
-                          : typeId == 2
+                          : typeId == ItemHorizontalTypeEnum.livestock.value
                           ? e.livestockId
                           : e.pastureId)
                       .toString();
@@ -487,9 +496,9 @@ class _FarmScreenState extends State<FarmScreen> {
             showClose: true,
             onRemove: (item) {
               setState(() {
-                if (typeId == 1) {
+                if (typeId == ItemHorizontalTypeEnum.crop.value) {
                   _crops.removeWhere((e) => e.cropId.toString() == item.id);
-                } else if (typeId == 2) {
+                } else if (typeId == ItemHorizontalTypeEnum.livestock.value) {
                   _livestock.removeWhere(
                     (e) => e.livestockId.toString() == item.id,
                   );
@@ -520,7 +529,9 @@ class _FarmScreenState extends State<FarmScreen> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimens.radius),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

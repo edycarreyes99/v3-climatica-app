@@ -11,12 +11,11 @@ class ListHorizontalWidget extends StatelessWidget {
 
   final double itemSize;
 
-  /// ✅ filas visibles (si pones 2, verás 2 filas y scroll horizontal)
   final int rows;
 
   final double padding;
-  final double spacing; // espacio ENTRE ITEMS (horizontal)
-  final double runSpacing; // espacio ENTRE FILAS (vertical)
+  final double spacing; 
+  final double runSpacing;
 
   final Function(ItemHorizontalModel)? onTap;
 

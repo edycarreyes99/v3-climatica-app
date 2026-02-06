@@ -174,7 +174,6 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
       final fileName = '${base64Url.encode(utf8.encode(url))}.img';
       final file = File('${imagesDir.path}/$fileName');
 
-      // ✅ Si ya existe, devolvemos sin volver a “descargar”
       if (file.existsSync() && file.lengthSync() > 20) {
         return file;
       }
