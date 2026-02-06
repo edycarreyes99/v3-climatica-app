@@ -48,7 +48,6 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
   late final FarmProductionProvider provider;
   late final TabController _tabController;
 
-  // 🔎 Controladores para el buscador integrado en AppPageWidget
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   String query = '';
@@ -68,7 +67,6 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
 
     _tabController = TabController(length: 3, vsync: this);
 
-    // Escuchar cambios de tab para resetear buscador
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         setState(() {

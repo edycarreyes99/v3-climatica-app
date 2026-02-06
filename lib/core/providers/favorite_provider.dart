@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_disease_crop_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_disease_livestock_favorite/user_disease_livestock_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_livestock_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_parasite_livestock_favorite/user_parasite_livestock_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
+import 'package:v3_climatica_app/domain/services/favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_disease_livestock_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_parasite_livestock_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
+import 'package:v3_climatica_app/locator.dart';
+
+class FavoriteProvider extends ChangeNotifier {
+  // Services
+  final _favoriteService = locator<FavoriteService>();
+  final _userPestFavoriteService = locator<UserPestFavoriteService>();
+  final _userDiseaseCropFavoriteService = locator<UserDiseaseCropFavoriteService>();
+  final _userParasiteLivestockFavoriteService = locator<UserParasiteLivestockFavoriteService>();
+  final _userDiseaseLivestockFavoriteService = locator<UserDiseaseLivestockFavoriteService>();
+
+  // Favorites
+  Set<int> _favoriteLivestockIds = {};
+  Set<int> _favoritePestIds = {};
+  Set<int> _favoriteDiseaseCropIds = {};
+  Set<int> _favoriteParasiteLivestockIds = {};
+  Set<int> _favoriteDiseaseLivestockIds = {};
+
+  // Getters
+  Set<int> get favoriteLivestockIds => _favoriteLivestockIds;
+  Set<int> get favoritePestIds => _favoritePestIds;
+  Set<int> get favoriteDiseaseCropIds => _favoriteDiseaseCropIds;
+  Set<int> get favoriteParasiteLivestockIds => _favoriteParasiteLivestockIds;
+  Set<int> get favoriteDiseaseLivestockIds => _favoriteDiseaseLivestockIds;
+
+  // Loaders
+  Future<void> loadAllFavorites() async {
+    await Future.wait([
+      _loadUserLivestockFavorites(),
+      _loadUserPestFavorites(),
+      _loadUserDiseaseCropFavorites(),
+      _loadUserParasiteFavorites(),
+      _loadDiseaseLivestockFavorites(),
+    ]);
+    notifyListeners();
+  }
+
+  Future<void> _loadUserLivestockFavorites() async {
+    final favs = await _favoriteService.loadUserLivestockFavorites();
+    _favoriteLivestockIds = favs.map((e) => e.livestockId).toSet();
+  }
+
+  Future<void> _loadUserPestFavorites() async {
+    final favs = await _userPestFavoriteService.loadUserPestFavorites();
+    _favoritePestIds = favs.map((e) => e.pestId).toSet();
+  }
+
+  Future<void> _loadUserDiseaseCropFavorites() async {
+    final favs = await _userDiseaseCropFavoriteService.loadUserDiseaseCropFavorites();
+    _favoriteDiseaseCropIds = favs.map((e) => e.diseaseCropId).toSet();
+  }
+
+  Future<void> _loadUserParasiteFavorites() async {
+    final favs = await _userParasiteLivestockFavoriteService.loadUserParasiteLivestockFavorites();
+    _favoriteParasiteLivestockIds = favs.map((e) => e.parasiteLivestockId).toSet();
+  }
+
+  Future<void> _loadDiseaseLivestockFavorites() async {
+    final favs = await _userDiseaseLivestockFavoriteService.loadUserDiseaseLivestockFavorites();
+    _favoriteDiseaseLivestockIds = favs.map((e) => e.diseaseLivestockId).toSet();
+  }
+
+  // Favorite Management
+  Future<bool> _toggleFavorite({
+    required int id,
+    required Set<int> favoriteSet,
+    required Future<bool> Function() apiCall,
+  }) async {
+    final isFav = favoriteSet.contains(id);
+
+    if (isFav) {
+      favoriteSet.remove(id);
+    } else {
+      favoriteSet.add(id);
+    }
+
+    notifyListeners();
+
+    try {
+      final success = await apiCall();
+
+      if (!success) {
+        _revertFavoriteChange(id, favoriteSet, isFav);
+        notifyListeners();
+        return false;
+      }
+
+      return true;
+    } catch (_) {
+      _revertFavoriteChange(id, favoriteSet, isFav);
+      notifyListeners();
+      return false;
+    }
+  }
+
+  void _revertFavoriteChange(int id, Set<int> set, bool wasFav) {
+    if (wasFav) {
+      set.add(id);
+    } else {
+      set.remove(id);
+    }
+  }
+
+  Future<bool> toggleUserLivestockFavorite(int livestockId) async {
+    return _toggleFavorite(
+      id: livestockId,
+      favoriteSet: _favoriteLivestockIds,
+      apiCall: () => _favoriteService.upsertUserLivestockFavorite(
+        UserLivestockFavoriteUpsert(livestockId: livestockId),
+      ),
+    );
+  }
+
+  Future<bool> toggleUserPestFavorite(int pestId) async {
+    return _toggleFavorite(
+      id: pestId,
+      favoriteSet: _favoritePestIds,
+      apiCall: () => _favoriteService.upsertUserPestFavorite(
+        UserPestFavoriteUpsert(pestId: pestId),
+      ),
+    );
+  }
+
+  Future<bool> toggleUserDiseaseCropFavorite(int diseaseCropId) async {
+    return _toggleFavorite(
+      id: diseaseCropId,
+      favoriteSet: _favoriteDiseaseCropIds,
+      apiCall: () => _favoriteService.upsertUserDiseaseCropFavorite(
+        UserDiseaseCropFavoriteUpsert(diseaseCropId: diseaseCropId),
+      ),
+    );
+  }
+
+  Future<bool> toggleUserParasiteLivestockFavorite(int parasiteLivestockId) async {
+    return _toggleFavorite(
+      id: parasiteLivestockId,
+      favoriteSet: _favoriteParasiteLivestockIds,
+      apiCall: () => _favoriteService.upsertUserParasiteLivestockFavorite(
+        UserParasiteLivestockFavoriteUpsert(parasiteLivestockId: parasiteLivestockId),
+      ),
+    );
+  }
+
+  Future<bool> toggleUserDiseaseLivestockFavorite(int diseaseLivestockId) async {
+    return _toggleFavorite(
+      id: diseaseLivestockId,
+      favoriteSet: _favoriteDiseaseLivestockIds,
+      apiCall: () => _favoriteService.upsertUserDiseaseLivestockFavorite(
+        UserDiseaseLivestockFavoriteUpsert(diseaseLivestockId: diseaseLivestockId),
+      ),
+    );
+  }
+
+  // Helpers
+  bool isLivestockFavorite(int livestockId) => _favoriteLivestockIds.contains(livestockId);
+  bool isPestFavorite(int pestId) => _favoritePestIds.contains(pestId);
+  bool isDiseaseFavorite(int diseaseId) => _favoriteDiseaseCropIds.contains(diseaseId);
+  bool isParasiteLivestockFavorite(int parasiteId) => _favoriteParasiteLivestockIds.contains(parasiteId);
+  bool isDiseaseLivestockFavorite(int diseaseId) => _favoriteDiseaseLivestockIds.contains(diseaseId);
+}

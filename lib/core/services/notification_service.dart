@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class NotificationService {
@@ -88,7 +89,7 @@ class NotificationService {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           title,
-          style: AppTextStyles.titleLarge().copyWith(color: _colors.onSurface),
+          style: AppTextStyles.bodyMedium().copyWith(color: _colors.onSurface),
         ),
         content: Text(
           message,
@@ -176,14 +177,14 @@ class NotificationService {
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         backgroundColor: _colors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radius)),
         title: Text(
           title,
-          style: AppTextStyles.bodyMedium().copyWith(color: _colors.onSurface),
+          style: AppTextStyles.titleLarge(),
         ),
         content: Text(
           message,
-          style: AppTextStyles.bodyMedium().copyWith(color: _colors.onSurface),
+          style: AppTextStyles.bodyMedium(),
         ),
         actions: [
           if(showCancelButton)
@@ -194,7 +195,7 @@ class NotificationService {
               },
               child: Text(
                 cancelText ?? l10n.btnCancel,
-                style: TextStyle(color: _colors.primary),
+                style: AppTextStyles.bodyMedium(),
               ),
             ),
           TextButton(
@@ -202,7 +203,7 @@ class NotificationService {
               Navigator.pop(_context, true);
               onConfirm?.call();
             },
-            child: Text(confirmText ?? l10n.accept),
+            child: Text(confirmText ?? l10n.accept, style: AppTextStyles.bodyMedium()),
           ),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:v3_climatica_app/data/db/repositories/farm_pasture_repository.dart';
 import 'package:v3_climatica_app/domain/models/farm_pasture_model.dart';
+import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 
 class FarmPastureService {
   final FarmPastureRepository farmPastureRepository;
@@ -11,11 +12,22 @@ class FarmPastureService {
 
     return farmPastureEntities
         .map(
-          (fc) => FarmPastureModel(
-            farmId: fc.farmId,
-            pastureId: fc.pastureId,
-          ),
+          (fc) => FarmPastureModel(farmId: fc.farmId, pastureId: fc.pastureId),
         )
         .toList();
+  }
+
+  Future<List<PastureModel>> loadFarmPasturesByFarmId(int farmId) async {
+    final entities = await farmPastureRepository.getFarmPastureByFarmId(farmId);
+
+    return entities.map((e) {
+      return PastureModel(
+        pastureId: e.pastureId,
+        name: e.name,
+        iconUrl: e.iconUrl,
+        thumbnail: e.thumbnail,
+        status: e.status,
+      );
+    }).toList();
   }
 }

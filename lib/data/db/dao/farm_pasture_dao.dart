@@ -1,5 +1,6 @@
 import 'package:floor/floor.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 
 @dao
 abstract class FarmPastureDao {
@@ -17,4 +18,12 @@ abstract class FarmPastureDao {
     await clear();
     await insertAll(farmPastures);
   }
+
+  @Query('''
+  SELECT DISTINCT p.*
+  FROM Pasture p
+  INNER JOIN FarmPasture fp ON p.pastureId = fp.pastureId
+  WHERE fp.farmId = :farmId
+  ''')
+  Future<List<PastureEntity>> getFarmPastureByFarmId(int farmId);
 }

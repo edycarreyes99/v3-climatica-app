@@ -31,6 +31,7 @@
   "unexpectedErrorOccurredTryAgainLater": "Ocurrió un error inesperado. Intenta más tarde.",
   "loadingMessage": "Cargando, espere por favor...",
   "privacyPolicyTitle": "Políticas y términos de uso",
+  "termAndConditionTitle": "Términos y condiciones",
   "gettingYourCurrentLocation": "Obteniendo tu ubicación actual...",
   "selectAnOption" : "Seleccione una opción...",
   "requiredField": "Este campo es requerido",
@@ -123,12 +124,6 @@
 
   "welcomeWidgetText": "Hola! {name}",
 
-  "mainScreenMenuTitle": "Menú",
-  "mainScreenMenuHome": "Inicio",
-  "mainScreenMenuSync": "Sincronizar",
-  "mainScreenMenuDatabaseViewer": "Visor de Base de Datos",
-  "mainScreenMenuLogout": "Cerrar sesión",
-
   "mainScreenHomeTab": "Inicio",
   "mainScreenForecastTab": "Pronóstico",
   "mainScreenLibraryTab": "Biblioteca",
@@ -187,6 +182,7 @@
   "farmScreenFarmProductionScreenCrops": "Cultivos",
   "farmScreenFarmProductionScreenCattleBreed": "Ganado",
   "farmScreenFarmProductionScreenPasture": "Pasto",
+  "farmScreenConfirmDeleteFarmMessage": "¿Estás seguro de que deseas eliminar esta finca? Esta acción no se puede deshacer.",
 
   "alertScreenTitle": "Alertas tempranas",
 
@@ -353,12 +349,27 @@
 
   "meteoblueScreenTitle": "Mapa de clima",
 
-  "profileEditUserInfoBtnText": "Editar información de usuario",
-  "profileShareAppBtnText": "Compartir la aplicación",
-  "profileUserNameLabelPlaceholder": "Nombre de usuario",
-  "profileUserPhoneLabelPlaceholder": "Número de teléfono",
+  "profileScreenHeaderNamePlaceholder": "—",
+  "profileScreenHeaderEditUserButton": "Editar perfil",
+  "profileScreenHeaderShareAppButton": "Compartir app",
+  "profileScreenSettingsNotifications": "Configurar notificaciones",
+  "profileScreenSettingsPrivacy": "Política y privacidad",
+  "profileScreenSettingsTerms": "Términos y condiciones",
+  "profileScreenSettingsViewer": "Visualizador database",
+  "profileScreenSettingsLogout": "Cerrar sesión",
 
-  "manageUserInfoAppBarTitle": "Actualizar Información de Usuario",
+  "profileScreenSectionFarms": "Mis parcelas",
+  "profileScreenSectionCrops": "Mis cultivos",
+  "profileScreenSectionLivestock": "Mi ganado",
+  "profileScreenSectionPastures": "Mis pastos y forrajes",
+
+  "profileScreenActionAddNew": "Agregar nuevo",
+
+  "profileScreenEmptyCrops": "Aún no tienes cultivos",
+  "profileScreenEmptyLivestock": "Aún no tienes ganado",
+  "profileScreenEmptyPastures": "Aún no tienes pastos",
+
+  "manageUserInfoAppBarTitle": "Editar perfil",
   "manageUserInfoNameLabel": "Nombre",
   "manageUserInfoNameHintText": "Ingresa tu nombre",
   "manageUserInfoLastNameLabel": "Apellido",
@@ -440,6 +451,16 @@
   "libraryPestDescriptionSectionTabLabel" : "Descripción",
   "libraryPestDamageTypeLabel": "Tipo de daño",
   "libraryPestControlMeasurementSectionTabLabel": "Medidas de control",
+  "libraryParasiteLivestockDamageTypeSectionTabLabel": "Tipo de daño",
+  "libraryParasiteLivestockControlMeasureSectionTabLabel": "Medida de control",
+  "libraryParasiteLivestockClassificationLabel": "Clasificación:",
+  "libraryParasiteLivestockScientificallyNameLabel": "Nombre científico:",
+  "libraryDiseaseLivestockTransmissionTabLabel": "Transmisión",
+  "libraryDiseaseLivestockSymptomsTabLabel": "Síntomas",
+  "libraryDiseaseLivestockPreventionTabLabel": "Prevención",
+  "libraryDiseaseLivestockTreatmentTabLabel": "Tratamiento",
+  "libraryDiseaseLivestockCausalAgentLabel": "Agente causal",
+  "libraryDiseaseLivestockClassificationLabel": "Clasificación",
 
   "marketPriceScreenTitle": "Precios de mercado",
   "marketPriceScreenSearchCrops": "Buscar cultivo...",
@@ -473,5 +494,7 @@
 
   "sowingCalendarScreenTitle": "Calendario de siembra",
   "soilDescriptorScreenTitle": "Descriptor de suelo",
-  "riskScoreScreenTitle": "Score de riesgo"
+  "riskScoreScreenTitle": "Score de riesgo",
+
+  "notificationSettingsTitle": "Configuración de notificaciones"
 }

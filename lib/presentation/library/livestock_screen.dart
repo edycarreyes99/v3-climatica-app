@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/livestock_section_enum.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/ordering_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
@@ -7,6 +8,8 @@ import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_livestock_parasite/library_livestock_parasite_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/work_in_progress_widget.dart';
@@ -21,9 +24,9 @@ class LivestockScreen extends StatefulWidget {
   State<LivestockScreen> createState() => _LivestockScreenState();
 }
 
-class _LivestockScreenState extends State<LivestockScreen>
-    with AutomaticKeepAliveClientMixin {
+class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAliveClientMixin {
   late final LibraryProvider provider;
+  late final FavoriteProvider favoriteProvider;
 
   @override
   bool get wantKeepAlive => true;
@@ -32,12 +35,15 @@ class _LivestockScreenState extends State<LivestockScreen>
   void initState() {
     super.initState();
     provider = locator<LibraryProvider>();
+    favoriteProvider = locator<FavoriteProvider>();
     provider.addListener(_providerListener);
+    favoriteProvider.addListener(_providerListener);
   }
 
   @override
   void dispose() {
     provider.removeListener(_providerListener);
+    favoriteProvider.removeListener(_providerListener);
     super.dispose();
   }
 
@@ -48,193 +54,258 @@ class _LivestockScreenState extends State<LivestockScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          Text(
-            l10n.libraryLivestockDescription,
-            style: AppTextStyles.bodyMedium(),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: LivestockSectionEnum.values.map((section) {
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    provider.selectedLivestockSection = section;
-                    provider.resetFilters();
-                    setState(() {});
-                  },
-                  child: Column(
-                    children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          border: provider.selectedLivestockSection == section
-                              ? Border.all(color: AppColors.primary, width: 3)
-                              : null,
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(3.0),
-                          child: CircleAvatar(
-                            radius: 35,
-                            backgroundColor: AppColors.cardColor,
-                            child: CachedImageWidget(
-                              path: provider.buildLivestockSectionIcon(section),
-                              fit: BoxFit.cover,
-                              svgScale: 0.85,
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            children: [
+              Text(l10n.libraryLivestockDescription, style: AppTextStyles.bodyMedium()),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: LivestockSectionEnum.values.map((section) {
+                  return Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        provider.selectedLivestockSection = section;
+                        provider.resetFilters();
+                        setState(() {});
+                      },
+                      child: Column(
+                        children: [
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: provider.selectedLivestockSection == section
+                                  ? Border.all(color: AppColors.primary, width: 3)
+                                  : null,
+                              borderRadius: BorderRadius.circular(50),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(3.0),
+                              child: CircleAvatar(
+                                radius: 35,
+                                backgroundColor: AppColors.cardColor,
+                                child: CachedImageWidget(
+                                  path: provider.buildLivestockSectionIcon(section),
+                                  fit: BoxFit.cover,
+                                  svgScale: 0.85,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          SizedBox(
+                            width: AppSpacing.xxl * 2,
+                            child: Text(
+                              provider.buildLivestockSectionLabel(section, l10n),
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.bodyMedium(),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      SizedBox(
-                        width: AppSpacing.xxl * 2,
-                        child: Text(
-                          provider.buildLivestockSectionLabel(section, l10n),
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.bodyMedium(),
-                        ),
-                      ),
-                    ],
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ),
+        ),
+        _buildSliverContent(l10n),
+      ],
+    );
+  }
+
+  Widget _buildSliverContent(AppLocalizations l10n) {
+    switch (provider.selectedLivestockSection) {
+      case LivestockSectionEnum.breed:
+        return _buildSliverLivestockBreed(l10n);
+      case LivestockSectionEnum.parasites:
+        return _buildSliverParasites(l10n);
+      case LivestockSectionEnum.diseases:
+        return _buildSliverDiseases(l10n);
+      default:
+        return SliverFillRemaining(
+          hasScrollBody: false,
+          child: WorkInProgressWidget(
+            title: l10n.workInProgressTitle,
+            description: l10n.workInProgressMessage,
+          ),
+        );
+    }
+  }
+
+  Widget _buildSliverLivestockBreed(AppLocalizations l10n) {
+    if (provider.status == LibraryStateEnum.loadingInitialData ||
+        provider.status == LibraryStateEnum.loading) {
+      return const SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final isProcessing = provider.status == LibraryStateEnum.processing;
+    final isEmpty = provider.filteredLivestock.isEmpty;
+    final cards = provider.buildLivestockCards(context);
+
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            children: [
+              TabGroupWidget<int>(
+                label: l10n.filterBy,
+                scrollable: true,
+                initialSelectedValue: provider.selectedPurposeId,
+                onSelectionChange: (value) => provider.setPurposeFilter(value),
+                children: provider.purposes.map((purpose) {
+                  return TabGroupButtonWidget<int>(
+                    label: purpose.name,
+                    value: purpose.purposeId,
+                    horizontalPadding: AppSpacing.md,
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              OrderingWidget(
+                mainAxisAlignment: MainAxisAlignment.end,
+                initialOrder: provider.livestockOrder,
+                onOrderChange: (value) {
+                  provider.livestockOrder = value;
+                  provider.setOrder(value);
+                  setState(() {});
+                },
+              ),
+              if (isEmpty && !isProcessing)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Center(
+                    child: Text(
+                      l10n.itemsNotFound,
+                      style: AppTextStyles.bodyMedium(),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsetsGeometry.zero,
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
+              mainAxisSpacing: AppSpacing.xxs,
+              crossAxisSpacing: AppSpacing.xxs,
+            ),
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final model = cards[index];
+              return LibraryCardWidget(
+                title: model.title,
+                description: Text(model.description, style: AppTextStyles.bodyMedium()),
+                imageUrl: model.imageUrl,
+                isFavorite: model.isFavorite,
+                onFavoriteToggle: () => model.upsertFavorite(model.id),
+                onTap: () async {
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => LibraryLivestockScreen(livestockId: model.id),
+                    ),
+                  );
+                  if (result == true) {
+                    provider.fetchInitialData();
+                  }
+                },
+              );
+            }, childCount: cards.length),
+          ),
+        ),
+        if (isProcessing)
+          const SliverToBoxAdapter(
+            child: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSliverParasites(AppLocalizations l10n) {
+    return SliverPadding(
+      padding: EdgeInsetsGeometry.zero,
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 0.75,
+          mainAxisSpacing: AppSpacing.xxs,
+          crossAxisSpacing: AppSpacing.xxs,
+        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final parasite = provider.parasiteLivestock[index];
+          return LibraryCardWidget(
+            title: parasite.name,
+            description: Text(
+              '${l10n.libraryLivestockParasiteParasiteClassificationLabel}: ${provider.getParasiteClassificationName(parasite.parasiteLivestockClassificationId)}',
+              style: AppTextStyles.bodyMedium(),
+            ),
+            imageUrl: parasite.thumbnail ?? '',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => LibraryLivestockParasiteScreen(
+                    parasiteLivestockId: parasite.parasiteLivestockId,
                   ),
                 ),
               );
-            }).toList(),
-          ),
-
-          const SizedBox(height: AppSpacing.sm),
-
-          IndexedStack(
-            index: provider.selectedLivestockSection.value,
-            children: [
-              _buildLivestockBreedSection(l10n, theme),
-              WorkInProgressWidget(
-                title: l10n.workInProgressTitle,
-                description: l10n.workInProgressMessage,
-              ),
-              WorkInProgressWidget(
-                title: l10n.workInProgressTitle,
-                description: l10n.workInProgressMessage,
-              ),
-              WorkInProgressWidget(
-                title: l10n.workInProgressTitle,
-                description: l10n.workInProgressMessage,
-              ),
-            ],
-          ),
-        ],
+            },
+            isFavorite: favoriteProvider.isParasiteLivestockFavorite(parasite.parasiteLivestockId),
+            onFavoriteToggle: () =>
+                favoriteProvider.toggleUserParasiteLivestockFavorite(parasite.parasiteLivestockId),
+          );
+        }, childCount: provider.parasiteLivestock.length),
       ),
     );
   }
 
-  Widget _buildLivestockBreedSection(AppLocalizations l10n, ThemeData theme) {
-    return AnimatedBuilder(
-      animation: provider,
-      builder: (context, _) {
-        if (provider.status == LibraryStateEnum.loadingInitialData ||
-            provider.status == LibraryStateEnum.loading) {
-          return const SizedBox(
-            height: 200,
-            child: Center(child: CircularProgressIndicator()),
+  Widget _buildSliverDiseases(AppLocalizations l10n) {
+    return SliverPadding(
+      padding: EdgeInsetsGeometry.zero,
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 0.75,
+          mainAxisSpacing: AppSpacing.xxs,
+          crossAxisSpacing: AppSpacing.xxs,
+        ),
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final disease = provider.diseaseLivestock[index];
+          return LibraryCardWidget(
+            title: disease.name,
+            description: Text(
+              '${l10n.libraryLivestockParasiteDiseaseClassificationLabel}: ${provider.getDiseaseClassificationName(disease.diseaseLivestockClassificationId)}',
+              style: AppTextStyles.bodyMedium(),
+            ),
+            imageUrl: disease.thumbnail,
+            isFavorite: favoriteProvider.isDiseaseLivestockFavorite(disease.diseaseLivestockId),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      LibraryLivestockDiseaseScreen(diseaseLivestockId: disease.diseaseLivestockId),
+                ),
+              );
+            },
+            onFavoriteToggle: () =>
+                favoriteProvider.toggleUserDiseaseLivestockFavorite(disease.diseaseLivestockId),
           );
-        }
-
-        final isProcessing = provider.status == LibraryStateEnum.processing;
-        final isEmpty = provider.filteredLivestock.isEmpty;
-        final cards = provider.buildLivestockCards(context);
-
-        return Column(
-          children: [
-            TabGroupWidget<int>(
-              label: l10n.filterBy,
-              scrollable: true,
-              initialSelectedValue: provider.selectedPurposeId,
-              onSelectionChange: (value) {
-                provider.setPurposeFilter(value);
-              },
-              children: provider.purposes.map((purpose) {
-                return TabGroupButtonWidget<int>(
-                  label: purpose.name,
-                  value: purpose.purposeId,
-                  horizontalPadding: AppSpacing.md,
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-
-            OrderingWidget(
-              initialOrder: provider.livestockOrder,
-              onOrderChange: (value) {
-                setState(() {
-                  provider.livestockOrder = value;
-                  provider.setOrder(value);
-                });
-              },
-            ),
-            Stack(
-              children: [
-                if (isEmpty && !isProcessing)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.md),
-                    child: Center(
-                      child: Text(
-                        l10n.itemsNotFound,
-                        style: AppTextStyles.bodyMedium(),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  )
-                else
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    childAspectRatio: 0.75,
-                    children: cards.map((model) {
-                      return LibraryCardWidget(
-                        title: model.title,
-                        description: Text(
-                          model.description,
-                          style: AppTextStyles.bodyMedium(),
-                        ),
-                        imageUrl: model.imageUrl,
-                        isFavorite: model.isFavorite,
-                        onFavoriteToggle: () => model.upsertFavorite(model.id),
-                        onTap: () async {
-                          final result = await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  LibraryLivestockScreen(livestockId: model.id),
-                            ),
-                          );
-
-                          if (result == true) {
-                            provider.fetchInitialData();
-                          }
-                        },
-                      );
-                    }).toList(),
-                  ),
-
-                if (isProcessing)
-                  Container(
-                    height: 200,
-                    color: Colors.white.withValues(alpha: 0.5),
-                    child: const Center(child: CircularProgressIndicator()),
-                  ),
-              ],
-            ),
-          ],
-        );
-      },
+        }, childCount: provider.diseaseLivestock.length),
+      ),
     );
   }
 }

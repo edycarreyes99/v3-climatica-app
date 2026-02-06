@@ -17,4 +17,7 @@ abstract class ParasiteFileDao {
     await clear();
     await insertAll(list);
   }
+
+  @Query('SELECT * FROM ParasiteFile WHERE parasiteId = :parasiteLivestockId')
+  Future<List<ParasiteFileEntity>> getAllByParasiteLivestockId(int parasiteLivestockId);
 }

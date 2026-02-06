@@ -31,6 +31,7 @@
   "unexpectedErrorOccurredTryAgainLater": "An unexpected error occurred. Please try again later.",
   "loadingMessage": "Loading... please wait",
   "privacyPolicyTitle": "Policies and terms of use",
+  "termAndConditionTitle": "terms and conditions",
   "gettingYourCurrentLocation": "Getting your current location...",
   "selectAnOption" : "Select an option...",
   "requiredField": "This field is required",
@@ -123,12 +124,6 @@
 
   "welcomeWidgetText": "Hi! {name}",
 
-  "mainScreenMenuTitle": "Menu",
-  "mainScreenMenuHome": "Home",
-  "mainScreenMenuSync": "Sync",
-  "mainScreenMenuDatabaseViewer": "Database Viewer",
-  "mainScreenMenuLogout": "Logout",
-
   "mainScreenHomeTab": "Home",
   "mainScreenForecastTab": "Forecast",
   "mainScreenLibraryTab": "Library",
@@ -188,6 +183,8 @@
   "farmScreenFarmProductionScreenCrops": "Crops",
   "farmScreenFarmProductionScreenCattleBreed": "Livestock",
   "farmScreenFarmProductionScreenPasture": "Pasture",
+  "farmScreenConfirmDeleteFarmMessage": "Are you sure you want to delete this farm? This action cannot be undone.",
+  
 
   "alertScreenTitle": "Early warnings",
 
@@ -354,12 +351,27 @@
 
   "meteoblueScreenTitle": "Climate map",
 
-  "profileEditUserInfoBtnText": "Edit user information",
-  "profileShareAppBtnText": "Share the app",
-  "profileUserNameLabelPlaceholder": "User name",
-  "profileUserPhoneLabelPlaceholder": "Phone number",
+  "profileScreenHeaderNamePlaceholder": "—",
+  "profileScreenHeaderEditUserButton": "Edit user",
+  "profileScreenHeaderShareAppButton": "Share app",
+  "profileScreenSettingsNotifications": "Notification settings",
+  "profileScreenSettingsPrivacy": "Privacy policy",
+  "profileScreenSettingsTerms": "Terms and conditions",
+  "profileScreenSettingsViewer": "Database viewer",
+  "profileScreenSettingsLogout": "Log out",
 
-  "manageUserInfoAppBarTitle": "Update User Info",
+  "profileScreenSectionFarms": "My farms",
+  "profileScreenSectionCrops": "My crops",
+  "profileScreenSectionLivestock": "My livestock",
+  "profileScreenSectionPastures": "My pastures",
+
+  "profileScreenActionAddNew": "Add new",
+
+  "profileScreenEmptyCrops": "You don't have any crops yet",
+  "profileScreenEmptyLivestock": "You don't have any livestock yet",
+  "profileScreenEmptyPastures": "You don't have any pastures yet",
+
+  "manageUserInfoAppBarTitle": "Update profile",
   "manageUserInfoNameLabel": "Name",
   "manageUserInfoNameHintText": "Enter your name",
   "manageUserInfoLastNameLabel": "Last Name",
@@ -441,6 +453,16 @@
   "libraryPestDescriptionSectionTabLabel" : "Description",
   "libraryPestDamageTypeLabel": "Damage type",
   "libraryPestControlMeasurementSectionTabLabel": "Control measurement",
+  "libraryParasiteLivestockDamageTypeSectionTabLabel": "Damage type",
+  "libraryParasiteLivestockControlMeasureSectionTabLabel": "Control measure",
+  "libraryParasiteLivestockClassificationLabel": "Classification:",
+  "libraryParasiteLivestockScientificallyNameLabel": "Scientifically name:",
+  "libraryDiseaseLivestockTransmissionTabLabel": "Transmission",
+  "libraryDiseaseLivestockSymptomsTabLabel": "Symptoms",
+  "libraryDiseaseLivestockPreventionTabLabel": "Prevention",
+  "libraryDiseaseLivestockTreatmentTabLabel": "Treatment",
+  "libraryDiseaseLivestockCausalAgentLabel": "Causal agent",
+  "libraryDiseaseLivestockClassificationLabel": "Classification",
 
   "marketPriceScreenTitle": "Market prices",
   "marketPriceScreenSearchCrops": "Search crops...",
@@ -474,5 +496,7 @@
 
   "sowingCalendarScreenTitle": "Sowing calendar",
   "soilDescriptorScreenTitle": "Soil descriptor",
-  "riskScoreScreenTitle": "Risk score"
+  "riskScoreScreenTitle": "Risk score",
+
+  "notificationSettingsTitle": "Notification settings"
 }

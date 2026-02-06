@@ -140,6 +140,7 @@ import 'package:v3_climatica_app/domain/services/crop_variety_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/disease_livestock_classification_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';
@@ -158,6 +159,8 @@ import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/onboarding_service.dart';
 import 'package:v3_climatica_app/domain/services/management_type_service.dart';
+import 'package:v3_climatica_app/domain/services/parasite_livestock_classification_service.dart';
+import 'package:v3_climatica_app/domain/services/parasite_livestock_control_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
@@ -184,10 +187,13 @@ import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_provider.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_provider.dart';
 import 'package:v3_climatica_app/presentation/location/location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_livestock_parasite/library_livestock_parasite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_provider.dart';
@@ -718,15 +724,12 @@ Future<void> setupLocator() async {
     () => TechnologyLevelService(technologyLevelRepository: locator()),
   );
 
-  locator.registerLazySingleton<ParasiteLivestockService>(
-    () => ParasiteLivestockService(
-      parasiteFileRepository: locator(),
-      parasiteLivestockRepository: locator(),
-      parasiteLivestockClassificationRepository: locator(),
-      parasiteLivestockControlRepository: locator(),
-      parasiteLivestockControlTypeRepository: locator(),
-      parasiteLivestockDamageRepository: locator(),
-    ),
+  locator.registerLazySingleton<ParasiteLivestockService>(() =>
+      ParasiteLivestockService(parasiteFileRepository: locator(),
+          parasiteLivestockRepository: locator(),
+          parasiteLivestockControlRepository: locator(),
+          parasiteLivestockDamageRepository: locator()
+      )
   );
 
   locator.registerLazySingleton<DiseaseLivestockService>(
@@ -761,6 +764,12 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton(() => StageService(repository: locator()));
 
+  locator.registerLazySingleton(() => ParasiteLivestockClassificationService(parasiteLivestockClassificationRepository: locator()));
+
+  locator.registerLazySingleton(() => ParasiteLivestockControlTypeService(parasiteLivestockControlTypeRepository: locator()));
+
+  locator.registerLazySingleton(() => DiseaseLivestockClassificationService(diseaseLivestockClassificationRepository: locator()));
+
   // ******************************************************************
   // ************************** PROVIDERS *****************************
   // ******************************************************************
@@ -781,9 +790,9 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MainProvider>(() => MainProvider());
   locator.registerLazySingleton<MeteoblueProvider>(() => MeteoblueProvider());
 
-  locator.registerLazySingleton<LocationProvider>(() => LocationProvider());
-  locator.registerLazySingleton<FarmProvider>(() => FarmProvider());
-  locator.registerLazySingleton<FarmProductionProvider>(
+  locator.registerFactory<LocationProvider>(() => LocationProvider());
+  locator.registerFactory<FarmProvider>(() => FarmProvider());
+  locator.registerFactory<FarmProductionProvider>(
     () => FarmProductionProvider(),
   );
 
@@ -795,6 +804,8 @@ Future<void> setupLocator() async {
   );
 
   locator.registerLazySingleton<ProfileProvider>(() => ProfileProvider());
+
+  locator.registerLazySingleton<FavoriteProvider>(() => FavoriteProvider());
 
   locator.registerLazySingleton<LibraryProvider>(() => LibraryProvider());
 
@@ -815,6 +826,10 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<LibraryDiseaseCropProvider>(() => LibraryDiseaseCropProvider());
 
   locator.registerLazySingleton<LibraryPestProvider>(() => LibraryPestProvider());
+
+  locator.registerLazySingleton<LibraryLivestockParasiteProvider>(() => LibraryLivestockParasiteProvider());
+
+  locator.registerLazySingleton<LibraryLivestockDiseaseProvider>(() => LibraryLivestockDiseaseProvider());
 
   locator.registerLazySingleton<UserProvider>(() => UserProvider());
 

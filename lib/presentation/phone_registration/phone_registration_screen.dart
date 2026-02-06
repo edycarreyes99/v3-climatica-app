@@ -126,13 +126,11 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
       );
     }
 
-    // ✅ usamos ISO como value para que NO falle la selección
     final selectedIso = provider.selectedCountry?.isoAlpha2Code;
     final selectedFlag = selectedIso == null
         ? null
         : AppFlags.getFlag(selectedIso);
 
-    // ✅ Entries con bandera en el menú
     final countryEntries = provider.countries.map((country) {
       final label = '${country.name} (${country.entryNumber})';
       final flagPath = AppFlags.getFlag(country.isoAlpha2Code);

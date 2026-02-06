@@ -43,7 +43,6 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     final mainProvider = locator<MainProvider>();
     final userProvider = locator<UserProvider>();
 
-
     return AnimatedBuilder(
       animation: mainProvider,
       builder: (_, __) {
@@ -64,7 +63,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
           toolbarHeight: 60,
           titleSpacing: 0,
           automaticallyImplyLeading: false,
-          leading: isHome ? _buildMenuButton(context) : null,
+          leading: null,
           centerTitle: !isHome,
           title: isHome
               ? _buildHomeTitle(
@@ -82,45 +81,33 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  Widget _buildMenuButton(BuildContext context) {
-    return Builder(
-      builder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: IconButton(
-          icon: const Icon(Icons.menu),
-          tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-          onPressed: () => Scaffold.of(context).openDrawer(),
-        ),
-      ),
-    );
-  }
-
   Widget _buildHomeTitle(
     ThemeData theme,
     AppLocalizations l10n,
     String userName,
     String formattedDate,
   ) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            l10n.welcomeWidgetText(''),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.welcomeWidgetText(''),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.bodyMedium(),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            formattedDate,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.bodyMedium(),
           ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          formattedDate,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.bodyMedium(),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

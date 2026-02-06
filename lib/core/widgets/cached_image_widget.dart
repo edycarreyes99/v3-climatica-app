@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:v3_climatica_app/core/utils/repair_svg_util.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 
 class CachedImageWidget extends StatefulWidget {
   final String path;
@@ -173,7 +174,6 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
       final fileName = '${base64Url.encode(utf8.encode(url))}.img';
       final file = File('${imagesDir.path}/$fileName');
 
-      // ✅ Si ya existe, devolvemos sin volver a “descargar”
       if (file.existsSync() && file.lengthSync() > 20) {
         return file;
       }
@@ -237,7 +237,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
     return Container(
       width: widget.width,
       height: widget.height,
-      color: Colors.grey.shade200,
+      color: AppColors.cardColor,
       alignment: Alignment.center,
       child: const Icon(Icons.broken_image, color: Colors.grey, size: 28),
     );

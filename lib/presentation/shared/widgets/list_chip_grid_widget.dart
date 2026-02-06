@@ -5,14 +5,8 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ListChipGridWidget extends StatelessWidget {
   final List<ItemChipGridModel> items;
-
-  /// Si es true muestra la X para remover (requiere onRemove)
   final bool showClose;
-
-  /// Tap en el chip completo (opcional)
   final Function(ItemChipGridModel)? onTap;
-
-  /// Tap en el close (opcional)
   final Function(ItemChipGridModel)? onRemove;
 
   final double imageSize;
