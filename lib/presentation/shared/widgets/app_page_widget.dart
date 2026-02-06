@@ -14,7 +14,6 @@ class AppPageWidget extends StatelessWidget {
   final PreferredSizeWidget? customAppBar;
   final bool showBackButton;
 
-  // 🆕 Nueva Propiedad: Acción personalizada al volver atrás
   final VoidCallback? onBackAction;
 
   // Search
@@ -40,7 +39,7 @@ class AppPageWidget extends StatelessWidget {
     this.appBarTitle,
     this.customAppBar,
     this.showBackButton = true,
-    this.onBackAction, // Inicializado como opcional
+    this.onBackAction, 
     this.enableSearch = false,
     this.searchHintText = '',
     this.onSearchChanged,
@@ -57,7 +56,6 @@ class AppPageWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // 1. Configuramos el AppBar
     PreferredSizeWidget? resolvedAppBar;
     if (showAppBar) {
       resolvedAppBar = customAppBar ??

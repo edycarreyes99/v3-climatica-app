@@ -6,6 +6,7 @@ class FarmSyncItemResponse {
   final int measurementUnitId;
   final int landTenureId;
   final int? departmentId;
+  final String? departamentName;
   final int farmId;
   final int userId;
   final String uuid;
@@ -18,6 +19,7 @@ class FarmSyncItemResponse {
     required this.measurementUnitId,
     required this.landTenureId,
     this.departmentId,
+    this.departamentName,
     required this.farmId,
     required this.userId,
     required this.uuid,
@@ -45,6 +47,7 @@ class FarmSyncItemResponse {
       measurementUnitId: json['measurementUnitId'] ?? 1,
       landTenureId: json['landTenureId'] ?? 1,
       departmentId: json['departmentId'],
+      departamentName: json['departamentName'],
       farmId: json['farmId'] ?? 0,
       userId: json['userId'] ?? 0,
       uuid: json['uuid'] ?? "",

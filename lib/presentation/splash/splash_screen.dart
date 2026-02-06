@@ -19,8 +19,6 @@ import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
-
-// ✅ NUEVO: importa tu bootstrapper
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -211,7 +209,6 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final textColor = AppColors.text;
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
@@ -246,12 +243,12 @@ class _SplashScreenState extends State<SplashScreen> {
                     Text(
                       message,
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.titleLarge(color: textColor),
+                      style: AppTextStyles.bodyMedium(),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     LinearProgressIndicator(
                       minHeight: 8,
-                      backgroundColor: AppColors.muted.withValues(alpha: 0.2),
+                      backgroundColor: AppColors.muted,
                       valueColor: AlwaysStoppedAnimation(primary),
                     ),
                     const SizedBox(height: AppSpacing.lg),

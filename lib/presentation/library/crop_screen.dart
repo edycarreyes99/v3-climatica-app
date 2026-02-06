@@ -91,7 +91,6 @@ class _CropScreenState extends State<CropScreen>
                 style: AppTextStyles.bodyMedium(),
               ),
               const SizedBox(height: AppSpacing.sm),
-
               if (plantedCropsItems.isNotEmpty)
                 ListHorizontalWidget(
                   padding: 0,
@@ -110,7 +109,7 @@ class _CropScreenState extends State<CropScreen>
                   textAlign: TextAlign.center,
                   style: AppTextStyles.bodyMedium(),
                 ),
-
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 l10n.libraryCropMyCropsDescription,
                 style: AppTextStyles.bodyMedium(),

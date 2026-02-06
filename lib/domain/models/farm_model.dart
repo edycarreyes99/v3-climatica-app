@@ -7,6 +7,7 @@ class FarmModel {
   final int measurementUnitId;
   final int landTenureId;
   final int? departmentId;
+  final String? departmentName;
   final int userId;
   final String uuid;
 
@@ -18,7 +19,8 @@ class FarmModel {
     required this.plantingArea,
     required this.measurementUnitId,
     required this.landTenureId,
-    this.departmentId,
+    required this.departmentId,
+    required this.departmentName,
     required this.userId,
     required this.uuid,
   });
@@ -31,7 +33,8 @@ class FarmModel {
     plantingArea: json["plantingArea"] ?? 0.0,
     measurementUnitId: json["measurementUnitId"] ?? 0,
     landTenureId: json["landTenureId"] ?? 0,
-    departmentId: json["departmentId"] ?? 1,
+    departmentId: json["departmentId"] ?? 0,
+    departmentName: json["departmentName"] ?? '',
     userId: json["userId"] ?? 1,
     uuid: json["uuid"] ?? "",
   );
@@ -45,6 +48,7 @@ class FarmModel {
     "measurementUnitId": measurementUnitId,
     "landTenureId": landTenureId,
     "departmentId": departmentId,
+    "departmentName": departmentName,
     "userId": userId,
     "uuid": uuid,
   };

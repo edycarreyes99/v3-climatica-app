@@ -1,8 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:v3_climatica_app/core/utils/webview_util.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/presentation/privacy_policy/privacy_policy_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
@@ -28,12 +27,7 @@ class PrivacyPolicyWidget extends StatelessWidget {
               ..onTap = () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => WebViewUtil(
-                      url: dotenv.env["PRIVACY_POLICY_URL"] ?? "",
-                      headers: {
-                        "XApiKey": dotenv.env["PRIVACY_POLICY_API_KEY"] ?? "",
-                      },
-                    ),
+                    builder: (_) => const PrivacyPolicyScreen(),
                   ),
                 );
               },

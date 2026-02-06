@@ -1,4 +1,4 @@
-class FarmInsert {
+class FarmInsertDto {
   final double latitude;
   final double longitude;
   final String name;
@@ -11,7 +11,7 @@ class FarmInsert {
   final List<int> farmLivestock;
   final List<int> farmPastures;
 
-  FarmInsert({
+  FarmInsertDto({
     required this.latitude,
     required this.longitude,
     required this.name,

@@ -790,9 +790,9 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MainProvider>(() => MainProvider());
   locator.registerLazySingleton<MeteoblueProvider>(() => MeteoblueProvider());
 
-  locator.registerLazySingleton<LocationProvider>(() => LocationProvider());
-  locator.registerLazySingleton<FarmProvider>(() => FarmProvider());
-  locator.registerLazySingleton<FarmProductionProvider>(
+  locator.registerFactory<LocationProvider>(() => LocationProvider());
+  locator.registerFactory<FarmProvider>(() => FarmProvider());
+  locator.registerFactory<FarmProductionProvider>(
     () => FarmProductionProvider(),
   );
 

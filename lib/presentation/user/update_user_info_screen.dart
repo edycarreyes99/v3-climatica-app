@@ -316,7 +316,7 @@ class _UpdateUserInfoScreenState extends State<UpdateUserInfoScreen> {
                       textAlign: TextAlign.center,
                       provider.currentUser?.firstName == '' &&
                               provider.currentUser?.lastName == ''
-                          ? l10n.profileUserNameLabelPlaceholder
+                          ? '-'
                           : '${provider.currentUser?.firstName ?? ''} ${provider.currentUser?.lastName ?? ''}',
                       style: AppTextStyles.titleLarge(color: AppColors.primary),
                     ),

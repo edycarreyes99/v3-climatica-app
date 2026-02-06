@@ -133,7 +133,7 @@ class StartScreenState extends State<StartScreen> {
                       }
                     },
                   ),
-
+                  const SizedBox(height: AppSpacing.sm),
                   if (mainProvider.hasService(AppServiceKey.forecast)) ...[
                     FarmForecastCardWidget(
                       farms: mainProvider.farms,

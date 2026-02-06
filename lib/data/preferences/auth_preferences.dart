@@ -15,7 +15,6 @@ class AuthPreferences {
   static const String _keyUserId = 'userId';
   static const String _keylocale = 'locale';
   static const String _keyCountryId = 'countryId';
-  static const String _keyPhoneNumber = 'phoneNumber';
 
   final SharedPreferences _prefs;
 
