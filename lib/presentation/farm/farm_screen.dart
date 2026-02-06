@@ -284,6 +284,13 @@ class _FarmScreenState extends State<FarmScreen> {
       showBackButton: true,
       onBackAction: _handleBackAction,
       scroll: true,
+      appBarActions: [
+        if (isEditMode && !widget.lockScreen)
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            onPressed: _deleteFarmAction,
+          ),
+      ],
       footerHeight: AppDimens.footerHeight,
       footerPadding: AppDimens.footerPadding,
       footer: SizedBox(
@@ -391,8 +398,7 @@ class _FarmScreenState extends State<FarmScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => LocationScreen(
-                        initialPoint: provider
-                            .selectedLocation,
+                        initialPoint: provider.selectedLocation,
                       ),
                     ),
                   );
@@ -563,5 +569,24 @@ class _FarmScreenState extends State<FarmScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _deleteFarmAction() async {
+    if (!isEditMode || widget.farmId == null) return;
+
+    final notif = locator<NotificationService>();
+    final l10n = AppLocalizations.of(context)!;
+
+    final confirmed = await notif.showConfirmDialog(
+      title: l10n.confirm,
+      message: l10n.farmScreenConfirmDeleteFarmMessage,
+      cancelText: l10n.btnCancel,
+      confirmText: l10n.accept,
+      onConfirm: () {},
+    );
+
+    if (confirmed == true) {
+      await provider.deleteFarm(widget.farmId!);
+    }
   }
 }

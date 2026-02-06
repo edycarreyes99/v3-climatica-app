@@ -182,6 +182,7 @@
   "farmScreenFarmProductionScreenCrops": "Cultivos",
   "farmScreenFarmProductionScreenCattleBreed": "Ganado",
   "farmScreenFarmProductionScreenPasture": "Pasto",
+  "farmScreenConfirmDeleteFarmMessage": "¿Estás seguro de que deseas eliminar esta finca? Esta acción no se puede deshacer.",
 
   "alertScreenTitle": "Alertas tempranas",
 

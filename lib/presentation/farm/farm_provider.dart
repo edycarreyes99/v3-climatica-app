@@ -394,6 +394,33 @@ class FarmProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> deleteFarm(int farmId) async {
+    try {
+      _status = FarmScreenStateEnum.loading;
+      notifyListeners();
+
+      if (!await NetworkUtil.hasConnection()) {
+        _status = FarmScreenStateEnum.noInternet;
+        notifyListeners();
+        return;
+      }
+
+      final result = await farmService.deleteFarm(farmId);
+      if (result != true) {
+        _status = FarmScreenStateEnum.error;
+        notifyListeners();
+        return;
+      }
+
+      savedFarm = true;
+      _status = FarmScreenStateEnum.success;
+      notifyListeners();
+    } catch (_) {
+      _status = FarmScreenStateEnum.error;
+      notifyListeners();
+    }
+  }
+
   Future<bool> setToCompletedOnboardingState() async {
     try {
       final userModel = await usersService.getUser();

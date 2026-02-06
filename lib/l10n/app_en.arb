@@ -183,6 +183,8 @@
   "farmScreenFarmProductionScreenCrops": "Crops",
   "farmScreenFarmProductionScreenCattleBreed": "Livestock",
   "farmScreenFarmProductionScreenPasture": "Pasture",
+  "farmScreenConfirmDeleteFarmMessage": "Are you sure you want to delete this farm? This action cannot be undone.",
+  
 
   "alertScreenTitle": "Early warnings",
 
@@ -486,5 +488,5 @@
   "soilDescriptorScreenTitle": "Soil descriptor",
   "riskScoreScreenTitle": "Risk score",
 
-   "notificationSettingsTitle": "Notification settings"
+  "notificationSettingsTitle": "Notification settings"
 }
