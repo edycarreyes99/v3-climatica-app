@@ -37,7 +37,14 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 
-enum LibraryLivestockEnum { idle, loadingInitialData, loading, loaded, processing, error }
+enum LibraryLivestockEnum {
+  idle,
+  loadingInitialData,
+  loading,
+  loaded,
+  processing,
+  error,
+}
 
 class LibraryLivestockProvider extends ChangeNotifier {
   final _mainProvider = locator<MainProvider>();
@@ -45,15 +52,19 @@ class LibraryLivestockProvider extends ChangeNotifier {
   final _managementTypeService = locator<ManagementTypeService>();
   final _technologyLevelService = locator<TechnologyLevelService>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
-  final _diseaseLivestockClassificationService = locator<DiseaseLivestockClassificationService>();
+  final _diseaseLivestockClassificationService =
+      locator<DiseaseLivestockClassificationService>();
   final _parasiteLivestockService = locator<ParasiteLivestockService>();
   final _livestockService = locator<LivestockService>();
   final _purposeService = locator<PurposeService>();
   final _measurementUnitService = locator<MeasurementUnitService>();
-  final _livestockCharacteristicTypeService = locator<LivestockCharacteristicTypeService>();
+  final _livestockCharacteristicTypeService =
+      locator<LivestockCharacteristicTypeService>();
   final _genderService = locator<GenderService>();
-  final _parasiteLivestockClassificationService = locator<ParasiteLivestockClassificationService>();
-  final _parasiteLivestockControlTypeService = locator<ParasiteLivestockControlTypeService>();
+  final _parasiteLivestockClassificationService =
+      locator<ParasiteLivestockClassificationService>();
+  final _parasiteLivestockControlTypeService =
+      locator<ParasiteLivestockControlTypeService>();
 
   int livestockId = 0;
   LivestockModel? selectedLivestock;
@@ -75,19 +86,15 @@ class LibraryLivestockProvider extends ChangeNotifier {
   List<MeasurementUnitModel> _measurementUnits = [];
 
   List<ParasiteLivestockModel> _parasiteLivestock = [];
-  List<ParasiteLivestockClassificationModel> _parasiteLivestockClassifications = [];
+  List<ParasiteLivestockClassificationModel> _parasiteLivestockClassifications =
+      [];
 
   List<DiseaseLivestockModel> _diseaseLivestock = [];
-  List<DiseaseLivestockClassificationModel> _diseaseLivestockClassifications = [];
-
-  // Filtered Data
-  List<LivestockManagementModel> _filteredManagements = [];
-  List<ParasiteLivestockModel> _filteredParasites = [];
-  List<DiseaseLivestockModel> _filteredDiseases = [];
+  List<DiseaseLivestockClassificationModel> _diseaseLivestockClassifications =
+      [];
 
   // State & Filters
   LibraryLivestockEnum get status => _status;
-  String _searchQuery = '';
   OrderEnum _currentOrder = OrderEnum.asc;
 
   LibraryLivestockInfoTypeEnum selectedLibraryLivestockInfoTypeEnum =
@@ -102,13 +109,15 @@ class LibraryLivestockProvider extends ChangeNotifier {
 
   List<LivestockBirthWeightModel> get birthWeights => _livestockBirthWeights;
 
-  List<LivestockCharacteristicModel> get characteristics => _livestockCharacteristics;
+  List<LivestockCharacteristicModel> get characteristics =>
+      _livestockCharacteristics;
 
-  List<LivestockCharacteristicTypeModel> get characteristicTypes => _livestockCharacteristicTypes;
+  List<LivestockCharacteristicTypeModel> get characteristicTypes =>
+      _livestockCharacteristicTypes;
 
   List<LivestockFileModel> get livestockFiles => _livestockFiles;
 
-  List<LivestockManagementModel> get managements => _filteredManagements;
+  List<LivestockManagementModel> get managements => _livestockManagements;
 
   List<LivestockProductivityModel> get productivity => _livestockProductivity;
 
@@ -118,15 +127,13 @@ class LibraryLivestockProvider extends ChangeNotifier {
 
   List<PurposeModel> get purposes => _purposes;
 
-  List<ParasiteLivestockModel> get parasiteLivestock => _filteredParasites;
+  List<ParasiteLivestockModel> get parasiteLivestock => _parasiteLivestock;
+  List<ParasiteLivestockClassificationModel>
+  get parasiteLivestockClassifications => _parasiteLivestockClassifications;
 
-  List<ParasiteLivestockClassificationModel> get parasiteLivestockClassifications =>
-      _parasiteLivestockClassifications;
-
-  List<DiseaseLivestockModel> get diseaseLivestock => _filteredDiseases;
-
-  List<DiseaseLivestockClassificationModel> get diseaseLivestockClassifications =>
-      _diseaseLivestockClassifications;
+  List<DiseaseLivestockModel> get diseaseLivestock => _diseaseLivestock;
+  List<DiseaseLivestockClassificationModel>
+  get diseaseLivestockClassifications => _diseaseLivestockClassifications;
 
   MainProvider get mainProvider => _mainProvider;
 
@@ -141,7 +148,6 @@ class LibraryLivestockProvider extends ChangeNotifier {
   }
 
   void _onFavoritesChanged() {
-    _applyFiltersSync();
     notifyListeners();
   }
 
@@ -158,18 +164,23 @@ class LibraryLivestockProvider extends ChangeNotifier {
         _purposeService.loadPurposes(), // 4
         _measurementUnitService.loadMeasurementUnits(), // 5
         _genderService.loadGenders(), // 6
-        _livestockCharacteristicTypeService.loadLivestockCharacteristicTypes(), // 7
-        _parasiteLivestockClassificationService.loadParasiteLivestockClassifications(), // 8
-        _parasiteLivestockControlTypeService.loadParasiteLivestockControlTypes(), // 9
+        _livestockCharacteristicTypeService
+            .loadLivestockCharacteristicTypes(), // 7
+        _parasiteLivestockClassificationService
+            .loadParasiteLivestockClassifications(), // 8
+        _parasiteLivestockControlTypeService
+            .loadParasiteLivestockControlTypes(), // 9
         _diseaseLivestockService.loadDiseaseLivestock(), // 10
         _parasiteLivestockService.loadParasiteLivestock(), // 11
-        _diseaseLivestockClassificationService.loadDiseaseLivestockClassifications(), // 12
+        _diseaseLivestockClassificationService
+            .loadDiseaseLivestockClassifications(), // 12
       ]);
 
       _purposes = results[4] as List<PurposeModel>;
       _measurementUnits = results[5] as List<MeasurementUnitModel>;
       _genders = results[6] as List<GenderModel>;
-      _livestockCharacteristicTypes = results[7] as List<LivestockCharacteristicTypeModel>;
+      _livestockCharacteristicTypes =
+          results[7] as List<LivestockCharacteristicTypeModel>;
 
       // 0
       _managementTypes = results[0] as List<ManagementTypeModel>;
@@ -178,10 +189,12 @@ class LibraryLivestockProvider extends ChangeNotifier {
       _technologyLevels = results[1] as List<TechnologyLevelModel>;
 
       // 2
-      LibraryLivestockModel libraryLivestockModel = results[2] as LibraryLivestockModel;
+      LibraryLivestockModel libraryLivestockModel =
+          results[2] as LibraryLivestockModel;
       selectedLivestock = libraryLivestockModel.livestockModel;
       _livestockBirthWeights = libraryLivestockModel.birthWeights;
-      _livestockCharacteristics = libraryLivestockModel.livestockCharacteristics;
+      _livestockCharacteristics =
+          libraryLivestockModel.livestockCharacteristics;
       _livestockFiles = libraryLivestockModel.livestockFiles;
       _livestockManagements = libraryLivestockModel.livestockManagements;
       _livestockProductivity = libraryLivestockModel.livestockProductivity;
@@ -189,13 +202,13 @@ class LibraryLivestockProvider extends ChangeNotifier {
       // 3
       _parasiteLivestock = results[11] as List<ParasiteLivestockModel>;
 
-      _parasiteLivestockClassifications = results[8] as List<ParasiteLivestockClassificationModel>;
+      _parasiteLivestockClassifications =
+          results[8] as List<ParasiteLivestockClassificationModel>;
 
       // 4
       _diseaseLivestock = results[10] as List<DiseaseLivestockModel>;
-      _diseaseLivestockClassifications = results[12] as List<DiseaseLivestockClassificationModel>;
-
-      _applyFiltersSync();
+      _diseaseLivestockClassifications =
+          results[12] as List<DiseaseLivestockClassificationModel>;
 
       _status = LibraryLivestockEnum.loaded;
     } catch (error) {
@@ -205,70 +218,9 @@ class LibraryLivestockProvider extends ChangeNotifier {
     }
   }
 
-  void setSearchQuery(String query) {
-    if (_searchQuery == query) return;
-    _searchQuery = query;
-    _triggerFilterUpdate();
-  }
-
   void setOrder(OrderEnum order) {
     if (_currentOrder == order) return;
     _currentOrder = order;
-    _triggerFilterUpdate();
-  }
-
-  Future<void> _triggerFilterUpdate() async {
-    _status = LibraryLivestockEnum.processing;
-    notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 50));
-    _applyFiltersSync();
-    _status = LibraryLivestockEnum.loaded;
-    notifyListeners();
-  }
-
-  void _applyFiltersSync() {
-    // Managements
-    List<LivestockManagementModel> tempManagements = List.from(_livestockManagements);
-    if (_searchQuery.isNotEmpty) {
-      final queryLower = _searchQuery.toLowerCase();
-      tempManagements = tempManagements.where((element) {
-        return element.description.toLowerCase().contains(queryLower);
-      }).toList();
-    }
-    tempManagements.sort((a, b) {
-      final descA = a.description.toLowerCase();
-      final descB = b.description.toLowerCase();
-      return _currentOrder == OrderEnum.asc ? descA.compareTo(descB) : descB.compareTo(descA);
-    });
-    _filteredManagements = tempManagements;
-
-    // Parasites
-    List<ParasiteLivestockModel> tempParasites = List.from(_parasiteLivestock);
-    if (_searchQuery.isNotEmpty) {
-      final queryLower = _searchQuery.toLowerCase();
-      tempParasites = tempParasites.where((element) {
-        return element.name.toLowerCase().contains(queryLower) ||
-            element.scientificallyName.toLowerCase().contains(queryLower);
-      }).toList();
-    }
-    _filteredParasites = tempParasites;
-
-    // Diseases
-    List<DiseaseLivestockModel> tempDiseases = List.from(_diseaseLivestock);
-    if (_searchQuery.isNotEmpty) {
-      final queryLower = _searchQuery.toLowerCase();
-      tempDiseases = tempDiseases.where((element) {
-        return element.name.toLowerCase().contains(queryLower) ||
-            element.causalAgent.toLowerCase().contains(queryLower);
-      }).toList();
-    }
-    _filteredDiseases = tempDiseases;
-  }
-
-  void setSearchBarHintText(String hintText) {
-    if (_mainProvider.searchBarHintText != hintText) {
-      _mainProvider.setSearchBarHintText(hintText);
-    }
   }
 
   // Helpers
@@ -324,7 +276,9 @@ class LibraryLivestockProvider extends ChangeNotifier {
   String getParasiteClassificationName(int parasiteLivestockClassificationId) {
     return _parasiteLivestockClassifications
         .firstWhere(
-          (plc) => plc.parasiteLivestockClassificationId == parasiteLivestockClassificationId,
+          (plc) =>
+              plc.parasiteLivestockClassificationId ==
+              parasiteLivestockClassificationId,
         )
         .name;
   }
@@ -332,7 +286,9 @@ class LibraryLivestockProvider extends ChangeNotifier {
   String getDiseaseClassificationName(int diseaseLivestockClassificationId) {
     return _diseaseLivestockClassifications
         .firstWhere(
-          (dlc) => dlc.diseaseLivestockClassificationId == diseaseLivestockClassificationId,
+          (dlc) =>
+              dlc.diseaseLivestockClassificationId ==
+              diseaseLivestockClassificationId,
         )
         .name;
   }

@@ -182,7 +182,7 @@
   "farmScreenFarmProductionScreenCrops": "Cultivos",
   "farmScreenFarmProductionScreenCattleBreed": "Ganado",
   "farmScreenFarmProductionScreenPasture": "Pasto",
-  "farmScreenConfirmDeleteFarmMessage": "¿Estás seguro de que deseas eliminar esta finca? Esta acción no se puede deshacer.",
+  "farmScreenConfirmDeleteFarmMessage": "¿Estás seguro de que deseas eliminar esta parecela? Esta acción no se puede deshacer.",
 
   "alertScreenTitle": "Alertas tempranas",
 
@@ -496,5 +496,13 @@
   "soilDescriptorScreenTitle": "Descriptor de suelo",
   "riskScoreScreenTitle": "Score de riesgo",
 
-  "notificationSettingsTitle": "Configuración de notificaciones"
+  "notificationSettingsTitle": "Configuración de notificaciones",
+
+  "librarySearchScreenSearchHint": "Buscar por nombre",
+  "librarySearchScreenErrorTitle": "Error",
+  "librarySearchScreenErrorMessage": "Ocurrió un error al cargar los datos.",
+  "librarySearchScreenRetry": "Reintentar",
+  "librarySearchScreenEmptyTitle": "Sin resultados",
+  "librarySearchScreenEmptyMessage": "No se encontraron coincidencias.",
+  "librarySearchScreenClearSearch": "Limpiar búsqueda"
 }
