@@ -11,6 +11,7 @@ class LibraryCardWidget extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback onFavoriteToggle;
   final VoidCallback? onTap;
+  final String? footer;
 
   const LibraryCardWidget({
     super.key,
@@ -20,6 +21,7 @@ class LibraryCardWidget extends StatelessWidget {
     required this.isFavorite,
     required this.onFavoriteToggle,
     this.onTap,
+    this.footer,
   });
 
   @override
@@ -27,19 +29,19 @@ class LibraryCardWidget extends StatelessWidget {
     return Card.filled(
       color: AppColors.cardColor,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              flex: 3,
+              flex: footer != null && footer!.isNotEmpty ? 4 : 3,
               child: imageUrl != null && imageUrl!.isNotEmpty
                   ? CachedImageWidget(path: imageUrl!, fit: BoxFit.cover)
                   : Container(
-                color: Colors.grey.shade200,
-                child: const Icon(Icons.image_not_supported, color: Colors.grey),
-              ),
+                      color: Colors.grey.shade200,
+                      child: const Icon(Icons.image_not_supported, color: Colors.grey),
+                    ),
             ),
             Expanded(
               flex: 2,
@@ -90,6 +92,16 @@ class LibraryCardWidget extends StatelessWidget {
                 ),
               ),
             ),
+
+            if (footer != null && footer!.isNotEmpty) ...[
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+                  child: Text(footer!, style: AppTextStyles.bodySmall()),
+                ),
+              ),
+              SizedBox(height: 8,)
+            ],
           ],
         ),
       ),

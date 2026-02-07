@@ -1,0 +1,35 @@
+class PastureManageModel {
+  final int pastureManageId;
+  final int pastureId;
+  final int pastureTypeManageId;
+  final String description;
+  final int position;
+
+  PastureManageModel({
+    required this.pastureManageId,
+    required this.pastureId,
+    required this.pastureTypeManageId,
+    required this.description,
+    required this.position,
+  });
+
+  factory PastureManageModel.fromJson(Map<String, dynamic> json) {
+    return PastureManageModel(
+      pastureManageId: json["pastureManageId"] ?? 0,
+      pastureId: json["pastureId"] ?? 0,
+      pastureTypeManageId: json["pastureTypeManageId"] ?? 0,
+      description: json["description"] ?? "",
+      position: json["position"] ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "pastureManageId": pastureManageId,
+      "pastureId": pastureId,
+      "pastureTypeManageId": pastureTypeManageId,
+      "description": description,
+      "position": position,
+    };
+  }
+}

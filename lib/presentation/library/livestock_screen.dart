@@ -10,9 +10,9 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_parasite/library_livestock_parasite_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/work_in_progress_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -124,18 +124,12 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
     switch (provider.selectedLivestockSection) {
       case LivestockSectionEnum.breed:
         return _buildSliverLivestockBreed(l10n);
+      case LivestockSectionEnum.pastures:
+        return _buildSliverPastures(l10n);
       case LivestockSectionEnum.parasites:
         return _buildSliverParasites(l10n);
       case LivestockSectionEnum.diseases:
         return _buildSliverDiseases(l10n);
-      default:
-        return SliverFillRemaining(
-          hasScrollBody: false,
-          child: WorkInProgressWidget(
-            title: l10n.workInProgressTitle,
-            description: l10n.workInProgressMessage,
-          ),
-        );
     }
   }
 
@@ -306,6 +300,102 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
           );
         }, childCount: provider.diseaseLivestock.length),
       ),
+    );
+  }
+
+  Widget _buildSliverPastures(AppLocalizations l10n) {
+    if (provider.status == LibraryStateEnum.loadingInitialData ||
+        provider.status == LibraryStateEnum.loading) {
+      return const SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final isProcessing = provider.status == LibraryStateEnum.processing;
+    final isEmpty = provider.filteredPastures.isEmpty;
+    final cards = provider.buildPastureCards(context);
+
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            children: [
+              TabGroupWidget<int>(
+                label: l10n.filterBy,
+                scrollable: true,
+                initialSelectedValue: provider.selectedPastureClassificationId,
+                onSelectionChange: (value) => provider.setPastureClassificationFilter(value),
+                children: provider.pastureClassifications.map((pastureClassification) {
+                  return TabGroupButtonWidget<int>(
+                    label: pastureClassification.name,
+                    value: pastureClassification.pastureClassificationId,
+                    horizontalPadding: AppSpacing.md,
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              OrderingWidget(
+                mainAxisAlignment: MainAxisAlignment.end,
+                initialOrder: provider.pastureOrder,
+                onOrderChange: (value) {
+                  provider.pastureOrder = value;
+                  provider.setOrder(value);
+                  setState(() {});
+                },
+              ),
+              if (isEmpty && !isProcessing)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Center(
+                    child: Text(
+                      l10n.itemsNotFound,
+                      style: AppTextStyles.bodyMedium(),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SliverPadding(
+          padding: EdgeInsetsGeometry.zero,
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.75,
+              mainAxisSpacing: AppSpacing.xxs,
+              crossAxisSpacing: AppSpacing.xxs,
+            ),
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final model = cards[index];
+              return LibraryCardWidget(
+                title: model.title,
+                description: Text(model.description, style: AppTextStyles.bodyMedium()),
+                footer: model.footer,
+                imageUrl: model.imageUrl,
+                isFavorite: model.isFavorite,
+                onFavoriteToggle: () => model.upsertFavorite(model.id),
+                onTap: () async {
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => LibraryPastureScreen(pastureId: model.id),
+                    ),
+                  );
+                  if (result == true) {
+                    provider.fetchInitialData();
+                  }
+                },
+              );
+            }, childCount: cards.length),
+          ),
+        ),
+        if (isProcessing)
+          const SliverToBoxAdapter(
+            child: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+          ),
+      ],
     );
   }
 }

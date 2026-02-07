@@ -45,7 +45,16 @@ import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_ent
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_damage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_classification_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_country_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_cycle_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_file_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_manage_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_manage_type_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_nutrition_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_pasture_use_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_use_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_file_entity.dart';
@@ -99,7 +108,17 @@ import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_damage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_classification_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_country_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_cycle_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/country_service_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_manage_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_manage_type_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_nutrition_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_pasture_use_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_use_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_crop_repository.dart';
@@ -128,6 +147,15 @@ class SyncService {
   final CropRepository cropRepository;
   final LivestockRepository livestockRepository;
   final PastureRepository pastureRepository;
+  final PastureClassificationRepository pastureClassificationRepository;
+  final PastureCountryRepository pastureCountryRepository;
+  final PastureCycleRepository pastureCycleRepository;
+  final PastureFileRepository pastureFileRepository;
+  final PastureManageRepository pastureManageRepository;
+  final PastureManageTypeRepository pastureManageTypeRepository;
+  final PastureNutritionRepository pastureNutritionRepository;
+  final PasturePastureUseRepository pasturePastureUseRepository;
+  final PastureUseRepository pastureUseRepository;
   final OnboardingRepository onboardingRepository;
   final UserTypeRepository userTypeRepository;
 
@@ -201,6 +229,15 @@ class SyncService {
     required this.cropRepository,
     required this.livestockRepository,
     required this.pastureRepository,
+    required this.pastureClassificationRepository,
+    required this.pastureCountryRepository,
+    required this.pastureCycleRepository,
+    required this.pastureFileRepository,
+    required this.pastureManageRepository,
+    required this.pastureManageTypeRepository,
+    required this.pastureNutritionRepository,
+    required this.pasturePastureUseRepository,
+    required this.pastureUseRepository,
     required this.onboardingRepository,
     required this.userTypeRepository,
     required this.userCropRepository,
@@ -327,10 +364,122 @@ class SyncService {
         name: dto.name,
         iconUrl: dto.iconUrl,
         status: dto.status,
-        thumbnail: dto.thumbnail
+        thumbnail: dto.thumbnail,
+        scientificallyName: dto.scientificallyName,
+        code: dto.code,
+        minHarvestDay: dto.minHarvestDay,
+        maxHarvestDay: dto.maxHarvestDay,
+        minCarryingCapacity: dto.minCarryingCapacity,
+        maxCarryingCapacity: dto.maxCarryingCapacity,
+        minYield: dto.minYield,
+        maxYield: dto.maxYield,
+        minTemp: dto.minTemp,
+        maxTemp: dto.maxTemp,
+        minRh: dto.minRh,
+        maxRh: dto.maxRh,
+        minPrecip: dto.minPrecip,
+        maxPrecip: dto.maxPrecip,
+        minElev: dto.minElev,
+        maxElev: dto.maxElev,
+        pastureClassificationId: dto.pastureClassificationId,
+        pastureCycleId: dto.pastureCycleId,
       );
     }).toList();
     await pastureRepository.syncPasture(pastureEntities);
+
+    // ---------------- PASTURE CLASSIFICATIONS ----------------
+    final pastureClassificationEntities = response.data.pastureClassifications.map((dto) {
+      return PastureClassificationEntity(
+        pastureClassificationId: dto.pastureClassificationId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await pastureClassificationRepository.syncPastureClassification(pastureClassificationEntities);
+
+    // ---------------- PASTURE COUNTRIES ----------------
+    final pastureCountryEntities = response.data.pastureCountries.map((dto) {
+      return PastureCountryEntity(
+        pastureId: dto.pastureId,
+        countryId: dto.countryId,
+        name: dto.name,
+      );
+    }).toList();
+    await pastureCountryRepository.syncPastureCountry(pastureCountryEntities);
+
+    // ---------------- PASTURE CYCLES ----------------
+    final pastureCycleEntities = response.data.pastureCycles.map((dto) {
+      return PastureCycleEntity(
+        pastureCycleId: dto.pastureCycleId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await pastureCycleRepository.syncPastureCycle(pastureCycleEntities);
+
+    // ---------------- PASTURE FILES ----------------
+    final pastureFileEntities = response.data.pastureFiles.map((dto) {
+      return PastureFileEntity(
+        pastureId: dto.pastureId,
+        fileId: dto.fileId,
+        imageUrl: dto.imageUrl,
+      );
+    }).toList();
+    await pastureFileRepository.syncPastureFile(pastureFileEntities);
+
+    // ---------------- PASTURE MANAGES ----------------
+    final pastureManageEntities = response.data.pastureManages.map((dto) {
+      return PastureManageEntity(
+        pastureManageId: dto.pastureManageId,
+        pastureId: dto.pastureId,
+        pastureTypeManageId: dto.pastureTypeManageId,
+        description: dto.description,
+        position: dto.position,
+      );
+    }).toList();
+    await pastureManageRepository.syncPastureManage(pastureManageEntities);
+
+    // ---------------- PASTURE MANAGE TYPES ----------------
+    final pastureManageTypeEntities = response.data.pastureManageTypes.map((dto) {
+      return PastureManageTypeEntity(
+        pastureTypeManageId: dto.pastureTypeManageId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await pastureManageTypeRepository.syncPastureManageType(pastureManageTypeEntities);
+
+    // ---------------- PASTURE NUTRITION ----------------
+    final pastureNutritionEntities = response.data.pastureNutritions.map((dto) {
+      return PastureNutritionEntity(
+        pastureNutritionId: dto.pastureNutritionId,
+        pastureId: dto.pastureId,
+        description: dto.description,
+        min: dto.min,
+        max: dto.max,
+        position: dto.position,
+      );
+    }).toList();
+    await pastureNutritionRepository.syncPastureNutrition(pastureNutritionEntities);
+
+    // ---------------- PASTURE PASTURE USES ----------------
+    final pasturePastureUseEntities = response.data.pasturePastureUses.map((dto) {
+      return PasturePastureUseEntity(
+        pastureId: dto.pastureId,
+        pastureUseId: dto.pastureUseId,
+      );
+    }).toList();
+    await pasturePastureUseRepository.syncPasturePastureUse(pasturePastureUseEntities);
+
+    // ---------------- PASTURE USES ----------------
+    final pastureUseEntities = response.data.pastureUses.map((dto) {
+      return PastureUseEntity(
+        pastureUseId: dto.pastureUseId,
+        name: dto.name,
+        status: dto.status,
+      );
+    }).toList();
+    await pastureUseRepository.syncPastureUse(pastureUseEntities);
 
     // ---------------- ONBOARDING ----------------
     final onboardingList = response.data.onboarding.onboardingList;

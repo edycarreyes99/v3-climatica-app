@@ -463,6 +463,13 @@
   "libraryDiseaseLivestockTreatmentTabLabel": "Treatment",
   "libraryDiseaseLivestockCausalAgentLabel": "Causal agent",
   "libraryDiseaseLivestockClassificationLabel": "Classification",
+  "libraryPastureUseLabel": "Use",
+  "libraryPastureDescriptionTabLabel": "Description",
+  "libraryPastureClimateTabLabel": "Climate",
+  "libraryPastureManagementTabLabel": "Management",
+  "libraryPastureClassificationLabel": "Classification",
+  "libraryPastureCycleLabel": "Cycle",
+  "libraryPastureHarvestAgeLabel": "Harvest age",
 
   "marketPriceScreenTitle": "Market prices",
   "marketPriceScreenSearchCrops": "Search crops...",
