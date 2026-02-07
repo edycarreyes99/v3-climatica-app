@@ -22,12 +22,62 @@ class LibrarySearchProvider extends ChangeNotifier {
   List<LibrarySearchItem> _results = [];
   List<LibrarySearchItem> get results => _results;
 
+  final Map<String, List<LibrarySearchItem>> _sections = {};
+  Map<String, List<LibrarySearchItem>> get sections => _sections;
+
+  List<String> _sectionKeys = [];
+  List<String> get sectionKeys => _sectionKeys;
+
   Timer? _debounce;
+
+  String _normalize(String input) {
+    var s = input.trim().toLowerCase();
+
+    const map = {
+      'á': 'a',
+      'à': 'a',
+      'ä': 'a',
+      'â': 'a',
+      'é': 'e',
+      'è': 'e',
+      'ë': 'e',
+      'ê': 'e',
+      'í': 'i',
+      'ì': 'i',
+      'ï': 'i',
+      'î': 'i',
+      'ó': 'o',
+      'ò': 'o',
+      'ö': 'o',
+      'ô': 'o',
+      'ú': 'u',
+      'ù': 'u',
+      'ü': 'u',
+      'û': 'u',
+      'ñ': 'n',
+    };
+
+    final buf = StringBuffer();
+    for (final ch in s.split('')) {
+      buf.write(map[ch] ?? ch);
+    }
+    return buf.toString();
+  }
+
+  String _alphaKey(String title) {
+    final t = title.trim();
+    if (t.isEmpty) return '#';
+
+    final first = _normalize(t).characters.first.toUpperCase();
+    return RegExp(r'^[A-Z]$').hasMatch(first) ? first : '#';
+  }
 
   Future<void> load() async {
     _status = LibrarySearchStatus.loading;
     _allItems = [];
     _results = [];
+    _sections.clear();
+    _sectionKeys = [];
     notifyListeners();
 
     try {
@@ -56,54 +106,47 @@ class LibrarySearchProvider extends ChangeNotifier {
     _applyFilter();
   }
 
-  int _typeOrder(LibraryItemType t) {
-    switch (t) {
-      case LibraryItemType.crop:
-        return 0;
-      case LibraryItemType.pest:
-        return 1;
-      case LibraryItemType.diseaseCrop:
-        return 2;
-
-      case LibraryItemType.livestock:
-        return 3;
-      case LibraryItemType.parasite:
-        return 4;
-      case LibraryItemType.diseaseLivestock:
-        return 5;
-
-      case LibraryItemType.pasture:
-        return 6;
-    }
-  }
-
   void _applyFilter() {
     if (_status != LibrarySearchStatus.loaded) return;
 
-    final q = _query.trim().toLowerCase();
+    final q = _normalize(_query);
 
-    // 1) Filtrar por chip (categoría)
     final byCategory = _selectedCategory == LibrarySearchCategory.all
         ? _allItems
         : _allItems.where((i) => i.category == _selectedCategory).toList();
 
-    // 2) Filtrar por texto
     final filtered = q.isEmpty
         ? byCategory
         : byCategory.where((i) {
-            final hay = '${i.title} ${i.subtitle ?? ''}'.toLowerCase();
+            final hay = _normalize('${i.title} ${i.subtitle ?? ''}');
             return hay.contains(q);
           }).toList();
 
-    // 3) Orden: por grupo (crops -> pest -> diseasecrops -> livestock -> parasite -> diseaselivestock -> pasture)
-    filtered.sort((a, b) {
-      final ao = _typeOrder(a.type);
-      final bo = _typeOrder(b.type);
-      if (ao != bo) return ao.compareTo(bo);
-      return a.title.compareTo(b.title); // alfabético dentro del grupo
-    });
+    // ✅ orden A-Z real (ignorando tildes)
+    filtered.sort((a, b) => _normalize(a.title).compareTo(_normalize(b.title)));
 
     _results = filtered;
+
+    // ✅ construir solo secciones existentes
+    _sections.clear();
+    for (final item in filtered) {
+      final k = _alphaKey(item.title);
+      (_sections[k] ??= []).add(item);
+    }
+
+    // ✅ keys SOLO de secciones con datos (no A-Z fijo)
+    _sectionKeys = _sections.keys.where((k) {
+      final list = _sections[k];
+      return list != null && list.isNotEmpty;
+    }).toList();
+
+    // ✅ ordenar y poner # al final
+    _sectionKeys.sort((a, b) {
+      if (a == '#') return 1;
+      if (b == '#') return -1;
+      return a.compareTo(b);
+    });
+
     notifyListeners();
   }
 

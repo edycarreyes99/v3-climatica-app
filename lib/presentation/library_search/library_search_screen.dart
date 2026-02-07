@@ -26,6 +26,7 @@ class LibrarySearchScreen extends StatefulWidget {
 
 class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
   late final LibrarySearchProvider provider;
+
   final FocusNode _searchFocus = FocusNode();
   final TextEditingController _searchController = TextEditingController();
 
@@ -183,42 +184,94 @@ class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
                     FocusScope.of(context).unfocus();
                   },
                 )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  itemBuilder: (_, i) {
-                    final item = provider.results[i];
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
+                  itemCount: provider.sectionKeys.length,
+                  itemBuilder: (_, sectionIndex) {
+                    final key = provider.sectionKeys[sectionIndex];
+                    final items = provider.sections[key] ?? const [];
 
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      leading: CircleAvatar(
-                        backgroundColor: AppColors.cardColor,
-                        child: CachedImageWidget(
-                          path: _iconFor(item.type),
-                          width: 20,
-                          height: 20,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      title: Text(item.title),
-                      subtitle: item.subtitle == null
-                          ? null
-                          : Text(item.subtitle!),
-                      onTap: () => _handleNavigation(item),
+                    if (items.isEmpty) return const SizedBox.shrink();
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _AlphaHeader(letter: key),
+                        ...items.map((item) {
+                          return Column(
+                            children: [
+                              ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 2,
+                                ),
+                                leading: CircleAvatar(
+                                  backgroundColor: AppColors.cardColor,
+                                  child: CachedImageWidget(
+                                    path: _iconFor(item.type),
+                                    width: 20,
+                                    height: 20,
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                                title: Text(item.title),
+                                subtitle: item.subtitle == null
+                                    ? null
+                                    : Text(item.subtitle!),
+                                onTap: () => _handleNavigation(item),
+                              ),
+                              Divider(
+                                height: 1,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withValues(alpha: 0.08),
+                              ),
+                            ],
+                          );
+                        }),
+                      ],
                     );
                   },
-                  separatorBuilder: (_, __) => Divider(
-                    height: 1,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.08),
-                  ),
-                  itemCount: provider.results.length,
                 ),
         ),
       ],
+    );
+  }
+}
+
+class _AlphaHeader extends StatelessWidget {
+  final String letter;
+
+  const _AlphaHeader({required this.letter});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ✅ Padding solo para la letra
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text(
+              letter,
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+
+          // ✅ Divider full width (sin padding)
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.08),
+          ),
+        ],
+      ),
     );
   }
 }

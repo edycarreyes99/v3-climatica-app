@@ -27,14 +27,14 @@ class LibraryFilterChipsWidget extends StatelessWidget {
     }
   }
 
-  String _iconPath(LibrarySearchCategory c) {
+  String? _iconPath(LibrarySearchCategory c) {
     switch (c) {
       case LibrarySearchCategory.all:
-        return "";
+        return null;
       case LibrarySearchCategory.crops:
-        return AppImages.crop; 
+        return AppImages.crop;
       case LibrarySearchCategory.livestock:
-        return AppIcons.breed; 
+        return AppIcons.breed;
       case LibrarySearchCategory.pasture:
         return AppIcons.pasture;
     }
@@ -59,16 +59,25 @@ class LibraryFilterChipsWidget extends StatelessWidget {
             label: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CachedImageWidget(
-                  path: _iconPath(c),
-                  width: 18,
-                  height: 18,
-                  fit: BoxFit.contain,
-                ),
+                if (c == LibrarySearchCategory.all)
+                  const Icon(
+                    Icons.grid_view_rounded,
+                    size: 18,
+                    color: Colors.black54,
+                  )
+                else
+                  CachedImageWidget(
+                    path: _iconPath(c)!,
+                    width: 18,
+                    height: 18,
+                    fit: BoxFit.contain,
+                  ),
+
                 const SizedBox(width: 6),
                 Text(_label(c)),
               ],
             ),
+
             onSelected: (_) => onChanged(c),
           );
         },
