@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/library_item_type_enum.dart';
+import 'package:v3_climatica_app/core/enums/library_route_type_enum.dart';
+import 'package:v3_climatica_app/core/services/library_navigation_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/library_search_models.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -15,6 +18,10 @@ import 'package:v3_climatica_app/presentation/library_search/widgets/library_sea
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/no_data_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
+
 import 'library_search_provider.dart';
 
 class LibrarySearchScreen extends StatefulWidget {
@@ -29,12 +36,29 @@ class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
 
   final FocusNode _searchFocus = FocusNode();
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+
+  final Map<String, GlobalKey> _headerKeys = {};
+  final GlobalKey _pinnedKey = GlobalKey();
+
+  String _currentLetter = '';
+  bool _hideTopListHeader = true;
+  bool _isSwitching = false;
+
+  static const double _pinnedHeaderHeight = 34;
+  static const double _hysteresis = 14;
+
+  bool _scheduled = false;
+  String? _pendingLetter;
+  bool? _pendingHide;
 
   @override
   void initState() {
     super.initState();
     provider = locator<LibrarySearchProvider>();
     provider.load();
+
+    _scrollController.addListener(_onScroll);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _searchFocus.requestFocus();
@@ -43,6 +67,8 @@ class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchFocus.dispose();
     _searchController.dispose();
     provider.dispose();
@@ -50,78 +76,188 @@ class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
   }
 
   void _handleNavigation(LibrarySearchItem item) {
-    switch (item.type) {
-      case LibraryItemType.crop:
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id)),
-        );
-        break;
+    final nav = locator<LibraryNavigationService>();
 
-      case LibraryItemType.pest:
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => LibraryPestScreen(pestId: item.id)),
-        );
-        break;
+    final (routeType, screen) = switch (item.type) {
+      LibraryItemTypeEnum.crop => (
+        LibraryRouteTypeEnum.crop,
+        LibraryCropScreen(cropId: item.id),
+      ),
+      LibraryItemTypeEnum.pest => (
+        LibraryRouteTypeEnum.pest,
+        LibraryPestScreen(pestId: item.id),
+      ),
+      LibraryItemTypeEnum.diseaseCrop => (
+        LibraryRouteTypeEnum.diseaseCrop,
+        LibraryDiseaseCropScreen(diseaseCropId: item.id),
+      ),
+      LibraryItemTypeEnum.livestock => (
+        LibraryRouteTypeEnum.livestock,
+        LibraryLivestockScreen(livestockId: item.id),
+      ),
+      LibraryItemTypeEnum.parasite => (
+        LibraryRouteTypeEnum.parasite,
+        LibraryLivestockParasiteScreen(parasiteLivestockId: item.id),
+      ),
+      LibraryItemTypeEnum.diseaseLivestock => (
+        LibraryRouteTypeEnum.diseaseLivestock,
+        LibraryLivestockDiseaseScreen(diseaseLivestockId: item.id),
+      ),
+      LibraryItemTypeEnum.pasture => (
+        LibraryRouteTypeEnum.pasture,
+        const Placeholder(),
+      ),
+    };
 
-      case LibraryItemType.diseaseCrop:
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => LibraryDiseaseCropScreen(diseaseCropId: item.id),
-          ),
-        );
-        break;
+    nav.openFromSearchReplaceSearch(context, type: routeType, screen: screen);
+  }
 
-      case LibraryItemType.livestock:
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => LibraryLivestockScreen(livestockId: item.id),
-          ),
-        );
-        break;
+  String _iconFor(LibraryItemTypeEnum t) {
+    switch (t) {
+      case LibraryItemTypeEnum.crop:
+        return AppImages.crop;
+      case LibraryItemTypeEnum.pest:
+        return AppImages.pest;
+      case LibraryItemTypeEnum.diseaseCrop:
+        return AppImages.diseaseCrop;
 
-      case LibraryItemType.parasite:
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) =>
-                LibraryLivestockParasiteScreen(parasiteLivestockId: item.id),
-          ),
-        );
-        break;
+      case LibraryItemTypeEnum.livestock:
+        return AppIcons.breed;
+      case LibraryItemTypeEnum.parasite:
+        return AppIcons.parasite;
+      case LibraryItemTypeEnum.diseaseLivestock:
+        return AppIcons.disease;
 
-      case LibraryItemType.diseaseLivestock:
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) =>
-                LibraryLivestockDiseaseScreen(diseaseLivestockId: item.id),
-          ),
-        );
-        break;
-
-      case LibraryItemType.pasture:
-        // TODO: call to pasture library screen
-        break;
+      case LibraryItemTypeEnum.pasture:
+        return AppIcons.pasture;
     }
   }
 
-  String _iconFor(LibraryItemType t) {
-    switch (t) {
-      case LibraryItemType.crop:
-        return AppImages.crop;
-      case LibraryItemType.pest:
-        return AppImages.pest;
-      case LibraryItemType.diseaseCrop:
-        return AppImages.diseaseCrop;
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.jumpTo(0);
+  }
 
-      case LibraryItemType.livestock:
-        return AppIcons.breed;
-      case LibraryItemType.parasite:
-        return AppIcons.parasite;
-      case LibraryItemType.diseaseLivestock:
-        return AppIcons.disease;
-
-      case LibraryItemType.pasture:
-        return AppIcons.pasture;
+  double _pinnedBottomY() {
+    final ctx = _pinnedKey.currentContext;
+    if (ctx == null) {
+      return MediaQuery.of(context).padding.top + _pinnedHeaderHeight;
     }
+    final ro = ctx.findRenderObject();
+    if (ro is! RenderBox) {
+      return MediaQuery.of(context).padding.top + _pinnedHeaderHeight;
+    }
+    final dy = ro.localToGlobal(Offset.zero).dy;
+    return dy + ro.size.height;
+  }
+
+  void _initLetter() {
+    if (!mounted) return;
+    final keys = provider.sectionKeys;
+    if (keys.isEmpty) return;
+
+    setState(() {
+      _currentLetter = keys.first;
+      _hideTopListHeader = true;
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
+  }
+
+  void _resetAfterDataChange() {
+    if (!mounted) return;
+
+    _isSwitching = true;
+    _pendingLetter = null;
+    _pendingHide = null;
+
+    setState(() {
+      _currentLetter = '';
+      _hideTopListHeader = true;
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      _scrollToTop();
+      _initLetter();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _isSwitching = false;
+        _onScroll();
+      });
+    });
+  }
+
+  void _onScroll() {
+    if (!mounted) return;
+    if (provider.sectionKeys.isEmpty) return;
+    if (_currentLetter.isEmpty) return;
+
+    final topLimit = _pinnedBottomY();
+
+    String? candidate;
+    double bestDy = double.negativeInfinity;
+    bool foundAny = false;
+
+    for (final k in provider.sectionKeys) {
+      final key = _headerKeys[k];
+      final ctx = key?.currentContext;
+      if (ctx == null) continue;
+
+      final ro = ctx.findRenderObject();
+      if (ro is! RenderBox) continue;
+
+      final dy = ro.localToGlobal(Offset.zero).dy;
+      foundAny = true;
+
+      if (dy <= topLimit + _hysteresis && dy > bestDy) {
+        bestDy = dy;
+        candidate = k;
+      }
+    }
+
+    candidate ??= _currentLetter;
+
+    bool hideTopHeader = false;
+    final currentKey = _headerKeys[candidate];
+    final currentCtx = currentKey?.currentContext;
+    if (currentCtx != null) {
+      final ro = currentCtx.findRenderObject();
+      if (ro is RenderBox) {
+        final dy = ro.localToGlobal(Offset.zero).dy;
+        hideTopHeader = dy <= topLimit + _hysteresis;
+      }
+    }
+
+    if (!foundAny) hideTopHeader = _hideTopListHeader;
+
+    final nextLetter = candidate;
+    final nextHide = hideTopHeader;
+
+    if (nextLetter == _currentLetter && nextHide == _hideTopListHeader) return;
+
+    _pendingLetter = nextLetter;
+    _pendingHide = nextHide;
+
+    if (_scheduled) return;
+    _scheduled = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      if (!mounted) return;
+
+      final pl = _pendingLetter;
+      final ph = _pendingHide;
+      if (pl == null || ph == null) return;
+      if (pl == _currentLetter && ph == _hideTopListHeader) return;
+
+      setState(() {
+        _currentLetter = pl;
+        _hideTopListHeader = ph;
+      });
+    });
   }
 
   @override
@@ -138,7 +274,10 @@ class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
             hintText: l10n.librarySearchScreenSearchHint,
             controller: _searchController,
             focusNode: _searchFocus,
-            onChanged: provider.setQuery,
+            onChanged: (q) {
+              provider.setQuery(q);
+              _resetAfterDataChange();
+            },
             onBackAction: () => Navigator.of(context).pop(),
           ),
           child: _buildBody(l10n),
@@ -157,81 +296,106 @@ class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
         title: l10n.librarySearchScreenErrorTitle,
         message: l10n.librarySearchScreenErrorMessage,
         messageRetry: l10n.librarySearchScreenRetry,
-        onRetry: provider.load,
+        onRetry: null,
+        showIcon: false,
       );
+    }
+
+    final keys = provider.sectionKeys;
+
+    _headerKeys.removeWhere((k, _) => !keys.contains(k));
+    for (final k in keys) {
+      _headerKeys.putIfAbsent(k, () => GlobalKey());
+    }
+
+    if (keys.isNotEmpty &&
+        _currentLetter.isNotEmpty &&
+        !keys.contains(_currentLetter)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _initLetter());
+    }
+
+    if (_currentLetter.isEmpty && keys.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _initLetter());
     }
 
     return Column(
       children: [
-        const SizedBox(height: 8),
-
+        const SizedBox(height: AppSpacing.xs),
         LibraryFilterChipsWidget(
           selected: provider.selectedCategory,
-          onChanged: provider.setCategory,
+          onChanged: (c) {
+            if (c == provider.selectedCategory) return;
+
+            provider.setCategory(c);
+            _resetAfterDataChange();
+          },
         ),
-
-        const SizedBox(height: 8),
-
         Expanded(
           child: provider.results.isEmpty
               ? NoDataWidget(
-                  title: l10n.librarySearchScreenEmptyTitle,
+                  title: '',
                   message: l10n.librarySearchScreenEmptyMessage,
                   messageRetry: l10n.librarySearchScreenClearSearch,
                   onRetry: () {
                     provider.clearQuery();
                     _searchController.clear();
                     FocusScope.of(context).unfocus();
+                    _resetAfterDataChange();
                   },
+                  showIcon: false,
                 )
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
-                  itemCount: provider.sectionKeys.length,
-                  itemBuilder: (_, sectionIndex) {
-                    final key = provider.sectionKeys[sectionIndex];
-                    final items = provider.sections[key] ?? const [];
-
-                    if (items.isEmpty) return const SizedBox.shrink();
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _AlphaHeader(letter: key),
-                        ...items.map((item) {
-                          return Column(
-                            children: [
-                              ListTile(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 2,
-                                ),
-                                leading: CircleAvatar(
-                                  backgroundColor: AppColors.cardColor,
-                                  child: CachedImageWidget(
-                                    path: _iconFor(item.type),
-                                    width: 20,
-                                    height: 20,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                                title: Text(item.title),
-                                subtitle: item.subtitle == null
-                                    ? null
-                                    : Text(item.subtitle!),
-                                onTap: () => _handleNavigation(item),
+              : CustomScrollView(
+                  controller: _scrollController,
+                  slivers: [
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _PinnedLetterHeader(
+                        keyForMeasure: _pinnedKey,
+                        letter: _currentLetter,
+                      ),
+                    ),
+                    SliverList(
+                      delegate: SliverChildListDelegate([
+                        for (final k in keys) ...[
+                          _AlphaHeader(
+                            key: _headerKeys[k],
+                            letter: k,
+                            hidden:
+                                (_isSwitching && k == keys.first) ||
+                                (_hideTopListHeader && k == _currentLetter),
+                          ),
+                          ...provider.sections[k]!.map((item) {
+                            return ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: AppDimens.paddingBody,
                               ),
-                              Divider(
-                                height: 1,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurface.withValues(alpha: 0.08),
+                              leading: CircleAvatar(
+                                backgroundColor: AppColors.cardColor,
+                                child: CachedImageWidget(
+                                  path: _iconFor(item.type),
+                                  width: 20,
+                                  height: 20,
+                                  fit: BoxFit.contain,
+                                ),
                               ),
-                            ],
-                          );
-                        }),
-                      ],
-                    );
-                  },
+                              title: Text(
+                                item.title,
+                                style: AppTextStyles.bodyMedium(),
+                              ),
+                              subtitle: item.subtitle == null
+                                  ? null
+                                  : Text(
+                                      item.subtitle!,
+                                      style: AppTextStyles.bodyMedium(),
+                                    ),
+                              onTap: () => _handleNavigation(item),
+                            );
+                          }),
+                        ],
+                        const SizedBox(height: AppSpacing.xs),
+                      ]),
+                    ),
+                  ],
                 ),
         ),
       ],
@@ -239,38 +403,57 @@ class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
   }
 }
 
+class _PinnedLetterHeader extends SliverPersistentHeaderDelegate {
+  final String letter;
+  final GlobalKey keyForMeasure;
+
+  _PinnedLetterHeader({required this.letter, required this.keyForMeasure});
+
+  @override
+  double get minExtent => _LibrarySearchScreenState._pinnedHeaderHeight;
+
+  @override
+  double get maxExtent => _LibrarySearchScreenState._pinnedHeaderHeight;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return Container(
+      key: keyForMeasure,
+      color: Theme.of(context).scaffoldBackgroundColor,
+      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+      alignment: Alignment.centerLeft,
+      child: Text(letter, style: AppTextStyles.bodyMediumBold()),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _PinnedLetterHeader oldDelegate) {
+    return oldDelegate.letter != letter;
+  }
+}
+
 class _AlphaHeader extends StatelessWidget {
   final String letter;
+  final bool hidden;
 
-  const _AlphaHeader({required this.letter});
+  const _AlphaHeader({super.key, required this.letter, required this.hidden});
 
   @override
   Widget build(BuildContext context) {
+    if (hidden) return const SizedBox.shrink();
+
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ✅ Padding solo para la letra
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
-              letter,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ),
-
-          // ✅ Divider full width (sin padding)
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurface.withValues(alpha: 0.08),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimens.paddingBody,
+          vertical: AppSpacing.xs,
+        ),
+        child: Text(letter, style: AppTextStyles.bodyMediumBold()),
       ),
     );
   }

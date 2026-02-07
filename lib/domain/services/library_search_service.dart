@@ -1,3 +1,5 @@
+import 'package:v3_climatica_app/core/enums/library_item_type_enum.dart';
+import 'package:v3_climatica_app/core/enums/library_search_category_enum.dart';
 import 'package:v3_climatica_app/domain/models/library_search_models.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
@@ -62,8 +64,8 @@ class LibrarySearchService {
             id: c.cropId,
             title: c.name,
             subtitle: c.scientificallyName,
-            type: LibraryItemType.crop,
-            category: LibrarySearchCategory.crops,
+            type: LibraryItemTypeEnum.crop,
+            category: LibrarySearchCategoryEnum.crops,
           ),
         )
         .toList();
@@ -80,8 +82,8 @@ class LibrarySearchService {
             id: p.pestId,
             title: p.name,
             subtitle: p.scientificallyName,
-            type: LibraryItemType.pest,
-            category: LibrarySearchCategory.crops,
+            type: LibraryItemTypeEnum.pest,
+            category: LibrarySearchCategoryEnum.crops,
           ),
         )
         .toList();
@@ -99,8 +101,8 @@ class LibrarySearchService {
             id: d.diseaseCropId,
             title: d.name,
             subtitle: d.scientificallyName,
-            type: LibraryItemType.diseaseCrop,
-            category: LibrarySearchCategory.crops,
+            type: LibraryItemTypeEnum.diseaseCrop,
+            category: LibrarySearchCategoryEnum.crops,
           ),
         )
         .toList();
@@ -117,8 +119,8 @@ class LibrarySearchService {
             id: l.livestockId,
             title: l.name,
             subtitle: null,
-            type: LibraryItemType.livestock,
-            category: LibrarySearchCategory.livestock,
+            type: LibraryItemTypeEnum.livestock,
+            category: LibrarySearchCategoryEnum.livestock,
           ),
         )
         .toList();
@@ -137,8 +139,8 @@ class LibrarySearchService {
             id: p.parasiteLivestockId,
             title: p.name,
             subtitle: p.scientificallyName,
-            type: LibraryItemType.parasite,
-            category: LibrarySearchCategory.livestock,
+            type: LibraryItemTypeEnum.parasite,
+            category: LibrarySearchCategoryEnum.livestock,
           ),
         )
         .toList();
@@ -157,8 +159,8 @@ class LibrarySearchService {
             id: d.diseaseLivestockId,
             title: d.name,
             subtitle: d.causalAgent,
-            type: LibraryItemType.diseaseLivestock,
-            category: LibrarySearchCategory.livestock,
+            type: LibraryItemTypeEnum.diseaseLivestock,
+            category: LibrarySearchCategoryEnum.livestock,
           ),
         )
         .toList();
@@ -175,8 +177,8 @@ class LibrarySearchService {
             id: p.pastureId,
             title: p.name,
             subtitle: null,
-            type: LibraryItemType.pasture,
-            category: LibrarySearchCategory.pasture,
+            type: LibraryItemTypeEnum.pasture,
+            category: LibrarySearchCategoryEnum.pasture,
           ),
         )
         .toList();

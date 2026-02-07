@@ -1,23 +1,12 @@
-enum LibrarySearchCategory { all, crops, livestock, pasture }
-
-enum LibraryItemType {
-  crop,
-  pest,
-  diseaseCrop,
-
-  livestock,
-  parasite,
-  diseaseLivestock,
-
-  pasture,
-}
+import 'package:v3_climatica_app/core/enums/library_item_type_enum.dart';
+import 'package:v3_climatica_app/core/enums/library_search_category_enum.dart';
 
 class LibrarySearchItem {
   final int id; 
   final String title;
   final String? subtitle;
-  final LibraryItemType type;
-  final LibrarySearchCategory category;
+  final LibraryItemTypeEnum type;
+  final LibrarySearchCategoryEnum category;
 
   const LibrarySearchItem({
     required this.id,

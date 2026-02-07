@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
+import 'package:v3_climatica_app/core/services/library_navigation_service.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
@@ -852,7 +853,11 @@ Future<void> setupLocator() async {
     ),
   );
 
-  locator.registerFactory(() => LibrarySearchProvider());
+  locator.registerFactory(() => LibrarySearchProvider(librarySearchService: locator()));
+
+  locator.registerLazySingleton<LibraryNavigationService>(
+  () => LibraryNavigationService(locator()),
+  );
 
   // Wait for all async singletons to be ready
   await locator.allReady();
