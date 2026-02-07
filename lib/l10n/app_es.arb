@@ -504,5 +504,9 @@
   "librarySearchScreenRetry": "Reintentar",
   "librarySearchScreenEmptyTitle": "Sin resultados",
   "librarySearchScreenEmptyMessage": "No se encontraron coincidencias.",
-  "librarySearchScreenClearSearch": "Limpiar búsqueda"
+  "librarySearchScreenClearSearch": "Limpiar búsqueda",
+  "librarySearchScreenFilterAll": "Todos",
+  "librarySearchScreenFilterCrops": "Cultivo",
+  "librarySearchScreenFilterLivestock": "Ganado",
+  "librarySearchScreenFilterPasture": "Pasto"
 }

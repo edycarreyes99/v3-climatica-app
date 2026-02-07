@@ -506,5 +506,10 @@
   "librarySearchScreenRetry": "Try again",
   "librarySearchScreenEmptyTitle": "No results",
   "librarySearchScreenEmptyMessage": "No matches were found.",
-  "librarySearchScreenClearSearch": "Clear search"
+  "librarySearchScreenClearSearch": "Clear search",
+  "librarySearchScreenFilterAll": "All",
+  "librarySearchScreenFilterCrops": "Crop",
+  "librarySearchScreenFilterLivestock": "Livestock",
+  "librarySearchScreenFilterPasture": "Pasture"
+  
 }

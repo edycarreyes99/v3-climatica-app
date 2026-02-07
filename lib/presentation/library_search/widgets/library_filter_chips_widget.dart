@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_search_category_enum.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -16,16 +17,16 @@ class LibraryFilterChipsWidget extends StatelessWidget {
     required this.onChanged,
   });
 
-  String _label(LibrarySearchCategoryEnum c) {
+  String _label(AppLocalizations l10n, LibrarySearchCategoryEnum c) {
     switch (c) {
       case LibrarySearchCategoryEnum.all:
-        return 'Todos';
+        return l10n.librarySearchScreenFilterAll;
       case LibrarySearchCategoryEnum.crops:
-        return 'Cultivos';
+        return l10n.librarySearchScreenFilterCrops;
       case LibrarySearchCategoryEnum.livestock:
-        return 'Ganado';
+        return l10n.librarySearchScreenFilterLivestock;
       case LibrarySearchCategoryEnum.pasture:
-        return 'Pastos';
+        return l10n.librarySearchScreenFilterPasture;
     }
   }
 
@@ -44,6 +45,7 @@ class LibraryFilterChipsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cats = LibrarySearchCategoryEnum.values;
 
     return SizedBox(
@@ -74,14 +76,12 @@ class LibraryFilterChipsWidget extends StatelessWidget {
                     height: AppDimens.iconSize,
                     fit: BoxFit.contain,
                   ),
-
                 const SizedBox(width: 6),
-                Text(_label(c)),
+                Text(_label(l10n, c)),
               ],
             ),
-
             onSelected: (_) {
-              if (c == selected) return;
+              if (c == selected) return; 
               onChanged(c);
             },
           );
