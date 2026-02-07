@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_item_type_enum.dart';
-import 'package:v3_climatica_app/core/enums/library_route_type_enum.dart';
-import 'package:v3_climatica_app/core/services/library_navigation_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/library_search_models.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -76,40 +74,27 @@ class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
   }
 
   void _handleNavigation(LibrarySearchItem item) {
-    final nav = locator<LibraryNavigationService>();
-
-    final (routeType, screen) = switch (item.type) {
-      LibraryItemTypeEnum.crop => (
-        LibraryRouteTypeEnum.crop,
-        LibraryCropScreen(cropId: item.id),
+    final Widget screen = switch (item.type) {
+      LibraryItemTypeEnum.crop => LibraryCropScreen(cropId: item.id),
+      LibraryItemTypeEnum.pest => LibraryPestScreen(pestId: item.id),
+      LibraryItemTypeEnum.diseaseCrop => LibraryDiseaseCropScreen(
+        diseaseCropId: item.id,
       ),
-      LibraryItemTypeEnum.pest => (
-        LibraryRouteTypeEnum.pest,
-        LibraryPestScreen(pestId: item.id),
+      LibraryItemTypeEnum.livestock => LibraryLivestockScreen(
+        livestockId: item.id,
       ),
-      LibraryItemTypeEnum.diseaseCrop => (
-        LibraryRouteTypeEnum.diseaseCrop,
-        LibraryDiseaseCropScreen(diseaseCropId: item.id),
+      LibraryItemTypeEnum.parasite => LibraryLivestockParasiteScreen(
+        parasiteLivestockId: item.id,
       ),
-      LibraryItemTypeEnum.livestock => (
-        LibraryRouteTypeEnum.livestock,
-        LibraryLivestockScreen(livestockId: item.id),
+      LibraryItemTypeEnum.diseaseLivestock => LibraryLivestockDiseaseScreen(
+        diseaseLivestockId: item.id,
       ),
-      LibraryItemTypeEnum.parasite => (
-        LibraryRouteTypeEnum.parasite,
-        LibraryLivestockParasiteScreen(parasiteLivestockId: item.id),
-      ),
-      LibraryItemTypeEnum.diseaseLivestock => (
-        LibraryRouteTypeEnum.diseaseLivestock,
-        LibraryLivestockDiseaseScreen(diseaseLivestockId: item.id),
-      ),
-      LibraryItemTypeEnum.pasture => (
-        LibraryRouteTypeEnum.pasture,
-        const Placeholder(),
-      ),
+      LibraryItemTypeEnum.pasture => const Placeholder(),
     };
 
-    nav.openFromSearchReplaceSearch(context, type: routeType, screen: screen);
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => screen));
   }
 
   String _iconFor(LibraryItemTypeEnum t) {
