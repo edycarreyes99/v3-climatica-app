@@ -46,7 +46,6 @@ import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_typ
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_damage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_classification_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/pasture_country_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_cycle_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_file_entity.dart';
