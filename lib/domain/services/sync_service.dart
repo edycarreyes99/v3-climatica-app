@@ -112,7 +112,6 @@ import 'package:v3_climatica_app/data/db/repositories/pasture_classification_rep
 import 'package:v3_climatica_app/data/db/repositories/pasture_country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_cycle_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/country_service_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_manage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_manage_type_repository.dart';

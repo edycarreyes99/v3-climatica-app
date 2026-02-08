@@ -1,8 +1,10 @@
 import 'package:floor/floor.dart';
 
-@Entity(tableName: 'PastureManage')
+@Entity(
+  tableName: 'PastureManage',
+  primaryKeys: ['pastureManageId', 'pastureId', 'pastureTypeManageId'],
+)
 class PastureManageEntity {
-  @primaryKey
   final int pastureManageId;
   final int pastureId;
   final int pastureTypeManageId;

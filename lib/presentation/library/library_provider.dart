@@ -360,7 +360,6 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   void setPastureClassificationFilter(int? pastureClassificationId) {
-    print(_selectedPastureClassificationId == pastureClassificationId);
     _selectedPastureClassificationId = (_selectedPastureClassificationId == pastureClassificationId)
         ? null
         : pastureClassificationId;

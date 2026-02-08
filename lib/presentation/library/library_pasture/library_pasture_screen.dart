@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/library_pasture_section_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/work_in_progress_widget.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -62,7 +69,9 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
     _updateSearchConfiguration(l10n);
   }
 
-  void _updateSearchConfiguration(AppLocalizations l10n) {}
+  void _updateSearchConfiguration(AppLocalizations l10n) {
+    provider.selectedPastureSection = _tabController.index;
+  }
 
   void _providerListener() async {
     if (!mounted) return;
@@ -122,7 +131,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       padding: EdgeInsets.zero,
                       children: [
                         LibraryImageWidget(items: provider.buildPastureImages(), actionText: ''),
-                        const SizedBox(height: AppSpacing.xxs),
+                        const SizedBox(height: AppDimens.paddingBody),
                         Padding(
                           padding: EdgeInsetsGeometry.only(
                             left: AppDimens.paddingBody,
@@ -130,7 +139,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                             bottom: AppDimens.paddingBody,
                           ),
                           child: Column(
-                            spacing: AppSpacing.xxs,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
@@ -142,11 +150,32 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                                 style: AppTextStyles.bodyMedium(),
                               ),
                               Text(
-                                '${l10n.libraryPastureUseLabel}: ${provider.getPastureUses()}.',
+                                '${l10n.libraryPastureUseLabel}: ${provider.getPastureUses()}',
+                                style: AppTextStyles.bodyMedium(),
+                              ),
+                              Text(
+                                '${l10n.libraryPastureCycleLabel}: ${provider.pastureCycle.name}',
+                                style: AppTextStyles.bodyMedium(),
+                              ),
+                              Text(
+                                '${l10n.libraryPastureHarvestAgeLabel}: ${provider.selectedPasture?.minHarvestDay.toInt() ?? 0}-${provider.selectedPasture?.maxHarvestDay.toInt() ?? 0} ${l10n.libraryPastureHarvestAgeDaysLabel}',
                                 style: AppTextStyles.bodyMedium(),
                               ),
                             ],
                           ),
+                        ),
+
+                        Divider(),
+
+                        SizedBox(height: AppDimens.paddingBody),
+
+                        Padding(
+                          padding: EdgeInsetsGeometry.only(
+                            left: AppDimens.paddingBody,
+                            right: AppDimens.paddingBody,
+                            bottom: AppDimens.paddingBody,
+                          ),
+                          child: _buildLibraryPastureSection(l10n),
                         ),
                       ],
                     ),
@@ -154,6 +183,329 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                 ),
               );
       },
+    );
+  }
+
+  Widget _buildLibraryPastureSection(AppLocalizations l10n) {
+    if (provider.selectedPastureSection == LibraryPastureSectionEnum.description.value) {
+      return _buildLibraryPastureDescriptionSection(l10n);
+    } else if (provider.selectedPastureSection == LibraryPastureSectionEnum.climate.value) {
+      return _buildLibraryPastureClimateSection(l10n);
+    } else if (provider.selectedPastureSection == LibraryPastureSectionEnum.manage.value) {
+      return _buildLibraryPastureManageSection(l10n);
+    } else {
+      return WorkInProgressWidget(
+        title: l10n.workInProgressTitle,
+        description: l10n.workInProgressMessage,
+      );
+    }
+  }
+
+  Widget _buildLibraryPastureDescriptionSection(AppLocalizations l10n) {
+    return Column(
+      spacing: AppSpacing.sm,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        IntrinsicHeight(
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              Expanded(
+                child: OutlinedCardWidget(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: AppSpacing.xxs,
+                    children: [
+                      Text(
+                        l10n.libraryPastureLoadCapacityLabel,
+                        style: AppTextStyles.bodyLargeBold(),
+                      ),
+                      Row(
+                        spacing: AppSpacing.xxs,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(flex: 1, child: SvgPicture.asset(AppSvg.female)),
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              '${l10n.libraryPastureLoadCapacityMeasurementUnitLabel}: ${provider.selectedPasture?.minYield.toInt() ?? 0}-${provider.selectedPasture?.maxYield.toInt() ?? 0}',
+                              style: AppTextStyles.bodyMediumBold(),
+                              maxLines: 2,
+                              overflow: TextOverflow.clip,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        l10n.libraryPastureLoadCapacityDescriptionText,
+                        style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                        maxLines: 2,
+                        overflow: TextOverflow.clip,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              Expanded(
+                child: OutlinedCardWidget(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      Text(
+                        l10n.libraryPasturePerformanceLabel,
+                        style: AppTextStyles.bodyLargeBold(),
+                      ),
+                      Row(
+                        spacing: AppSpacing.xxs,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            flex: 1,
+                            child: SvgPicture.asset(AppSvg.hay, height: AppSpacing.lg),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              '${l10n.libraryPasturePerformanceMeasurementUnitLabel}: ${provider.selectedPasture?.minYield.toInt() ?? 0}-${provider.selectedPasture?.maxYield.toInt() ?? 0}',
+                              style: AppTextStyles.bodyMediumBold(),
+                              maxLines: 2,
+                              overflow: TextOverflow.clip,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        l10n.libraryPasturePerformanceDescriptionText,
+                        style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                        maxLines: 2,
+                        overflow: TextOverflow.clip,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        OutlinedCardWidget(
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: AppSpacing.xs,
+                children: [
+                  SvgPicture.asset(AppSvg.climate, height: AppSpacing.lg, width: AppSpacing.md),
+                  Text(l10n.libraryPastureNutritionLabel, style: AppTextStyles.bodyLargeBold()),
+                ],
+              ),
+
+              SizedBox(height: AppSpacing.sm),
+
+              ListView.separated(
+                shrinkWrap: true,
+                padding: EdgeInsets.all(0),
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final nutrition = provider.pastureNutrition[index];
+                  return ListTile(
+                    minVerticalPadding: 0,
+                    minTileHeight: 0,
+                    title: Text(
+                      nutrition.description,
+                      style: AppTextStyles.listMedium(color: AppColors.muted),
+                    ),
+                    trailing: Text(
+                      '${nutrition.min.toInt()}-${nutrition.max.toInt()}',
+                      style: AppTextStyles.listMediumBold(color: AppColors.muted),
+                    ),
+                  );
+                },
+                separatorBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                    child: Divider(),
+                  );
+                },
+                itemCount: provider.pastureNutrition.length,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLibraryPastureClimateSection(AppLocalizations l10n) {
+    return Column(
+      spacing: AppSpacing.sm,
+      children: [
+        IntrinsicHeight(
+          child: Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    OutlinedCardWidget(
+                      padding: AppSpacing.sm,
+                      child: Row(
+                        children: [
+                          SvgPicture.asset(AppSvg.temperature),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.libraryCropInfoTemperatureLabel,
+                                  style: AppTextStyles.bodyMediumBold(),
+                                ),
+                                Text(
+                                  'min ${provider.selectedPasture?.minTemp ?? 0} °C max ${provider.selectedPasture?.maxTemp ?? 0}°C',
+                                  style: AppTextStyles.bodyMedium(
+                                    color: AppColors.muted,
+                                  ).copyWith(overflow: TextOverflow.clip),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    OutlinedCardWidget(
+                      padding: AppSpacing.md,
+                      child: Row(
+                        children: [
+                          SvgPicture.asset(AppSvg.rain),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.libraryCropInfoClimateLabel,
+                                  style: AppTextStyles.bodyMediumBold(),
+                                ),
+                                Text(
+                                  '${provider.selectedPasture?.minPrecip ?? 0} - ${provider.selectedPasture?.maxPrecip ?? 0}mm',
+                                  style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                flex: 2,
+                child: OutlinedCardWidget(
+                  child: Column(
+                    children: [
+                      Text(
+                        l10n.libraryCropInfoRelativeHumidityLabel,
+                        style: AppTextStyles.bodyMediumBold(),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SvgPicture.asset(AppSvg.humidity, height: 50),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        '${provider.selectedPasture?.minRh ?? 0} - ${provider.selectedPasture?.maxRh ?? 0} %',
+                        style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        OutlinedCardWidget(
+          padding: AppSpacing.md,
+          child: Row(
+            children: [
+              Transform.translate(
+                offset: const Offset(-10, 0),
+                child: SvgPicture.asset(AppSvg.elevation, width: 60),
+              ),
+              const SizedBox(width: AppSpacing.xxs),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.libraryCropInfoElevationLabel, style: AppTextStyles.bodyMediumBold()),
+                    Text(
+                      '${provider.selectedPasture?.minElev ?? 0} - ${provider.selectedPasture?.maxElev ?? 0} m.s.n.m.',
+                      style: AppTextStyles.bodyMedium(
+                        color: AppColors.muted,
+                      ).copyWith(overflow: TextOverflow.clip),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLibraryPastureManageSection(AppLocalizations l10n) {
+    return Column(
+      spacing: AppSpacing.sm,
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: provider.pastureManageTypes.map((pMT) {
+        final pastureManageFilteredList = provider.pastureManages
+            .where((pM) => pM.pastureId == provider.pastureId && pM.pastureTypeManageId == pMT.pastureTypeManageId)
+            .toList();
+        return FilledCardWidget(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(pMT.name, style: AppTextStyles.bodyLargeBold()),
+              const SizedBox(height: AppSpacing.xs),
+              ListView.builder(
+                padding: EdgeInsets.all(0),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: pastureManageFilteredList.length,
+                itemBuilder: (context, index) {
+                  final pastureManage = pastureManageFilteredList[index];
+                  return ListTile(
+                    minVerticalPadding: AppSpacing.xxs,
+                    minLeadingWidth: 20,
+                    titleAlignment: ListTileTitleAlignment.center,
+                    horizontalTitleGap: 10,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                    minTileHeight: AppSpacing.xxs,
+                    leading: Text(
+                      pastureManage.position.toString(),
+                      textAlign: TextAlign.end,
+                      style: AppTextStyles.bodyMedium(color: AppColors.orange),
+                    ),
+                    title: Text(pastureManage.description),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 }
