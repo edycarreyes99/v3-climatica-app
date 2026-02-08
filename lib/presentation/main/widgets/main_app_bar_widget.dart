@@ -4,10 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
-import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/alert/alert_screen.dart';
+import 'package:v3_climatica_app/presentation/library_search/library_search_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -72,8 +72,6 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
                   userProvider.userName,
                   _formattedDate(context),
                 )
-              : mainProvider.showSearchBar
-              ? _buildSearchTitle(context, mainProvider)
               : Text(resolvedTitle, style: AppTextStyles.titleLarge()),
           actions: _buildActions(context, mainProvider, isHome),
         );
@@ -111,36 +109,20 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  Widget _buildSearchTitle(BuildContext context, MainProvider mainProvider) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
-      child: SearchBarFloatingWidget(
-        focusNode: mainProvider.searchFocusNode,
-        hintText: mainProvider.searchBarHintText,
-        controller: mainProvider.searchBarController,
-        onChanged: (_) {},
-        onClose: () {
-          mainProvider.setShowSearchBar(false);
-          FocusScope.of(context).unfocus();
-        },
-      ),
-    );
-  }
-
   List<Widget> _buildActions(
     BuildContext context,
     MainProvider mainProvider,
     bool isHome,
   ) {
-    if (mainProvider.showSearchBar) return const [];
-
     return [
-      if (!isHome && mainProvider.showSearchButton)
-        IconButton(
-          onPressed: () => mainProvider.setShowSearchBar(true),
-          icon: const Icon(Icons.search),
+      IconButton(
+        padding: isHome ? const EdgeInsets.only(right: 8.0) : EdgeInsets.zero,
+        icon: Icon(Icons.search),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const LibrarySearchScreen()),
         ),
-
+      ),
       IconButton(
         padding: isHome ? const EdgeInsets.only(right: 8.0) : EdgeInsets.zero,
         icon: SvgPicture.asset(AppIcons.alert, height: 24, width: 24),

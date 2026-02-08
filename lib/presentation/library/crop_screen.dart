@@ -10,7 +10,6 @@ import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/models/library_card_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
@@ -28,7 +27,6 @@ class CropScreen extends StatefulWidget {
 
 class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMixin {
   late final LibraryProvider libraryProvider;
-  late final MainProvider mainProvider;
 
   @override
   bool get wantKeepAlive => true;
@@ -37,7 +35,6 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
   void initState() {
     super.initState();
     libraryProvider = locator<LibraryProvider>();
-    mainProvider = locator<MainProvider>();
     libraryProvider.addListener(_providerListener);
   }
 
@@ -144,7 +141,6 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
                                 }).toList(),
                                 onSelectionChange: (value) {
                                   libraryProvider.selectedCropSection = value;
-                                  libraryProvider.resetFilters();
                                 },
                               ),
                             ),

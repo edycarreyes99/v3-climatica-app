@@ -16,6 +16,9 @@ class AppIcons {
 class AppImages {
   static const splashBannerOnboarding = 'assets/images/splash_banner_onboarding.png';
   static const sponsorGT = 'assets/images/sponsor_gt.png';
+  static const crop = 'assets/images/crop.png';
+  static const diseaseCrop = 'assets/images/disease_crop.png';
+  static const pest = 'assets/images/pest.png';
 }
 
 

@@ -183,7 +183,7 @@
   "farmScreenFarmProductionScreenCrops": "Crops",
   "farmScreenFarmProductionScreenCattleBreed": "Livestock",
   "farmScreenFarmProductionScreenPasture": "Pasture",
-  "farmScreenConfirmDeleteFarmMessage": "Are you sure you want to delete this farm? This action cannot be undone.",
+  "farmScreenConfirmDeleteFarmMessage": "Are you sure you want to delete this plot? This action cannot be undone.",
   
 
   "alertScreenTitle": "Early warnings",
@@ -517,5 +517,18 @@
   "soilDescriptorScreenTitle": "Soil descriptor",
   "riskScoreScreenTitle": "Risk score",
 
-  "notificationSettingsTitle": "Notification settings"
+  "notificationSettingsTitle": "Notification settings",
+
+  "librarySearchScreenSearchHint": "Search by name",
+  "librarySearchScreenErrorTitle": "Error",
+  "librarySearchScreenErrorMessage": "An error occurred while loading the data.",
+  "librarySearchScreenRetry": "Try again",
+  "librarySearchScreenEmptyTitle": "No results",
+  "librarySearchScreenEmptyMessage": "No matches were found.",
+  "librarySearchScreenClearSearch": "Clear search",
+  "librarySearchScreenFilterAll": "All",
+  "librarySearchScreenFilterCrops": "Crop",
+  "librarySearchScreenFilterLivestock": "Livestock",
+  "librarySearchScreenFilterPasture": "Pasture"
+  
 }
