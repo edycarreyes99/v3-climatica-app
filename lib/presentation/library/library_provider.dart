@@ -54,16 +54,25 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/library_card_model.dart';
 
-enum LibraryStateEnum { idle, loadingInitialData, loading, loaded, processing, error }
+enum LibraryStateEnum {
+  idle,
+  loadingInitialData,
+  loading,
+  loaded,
+  processing,
+  error,
+}
 
 class LibraryProvider extends ChangeNotifier {
-  LibraryActivityTypeEnum _selectedLibraryActivityTypeEnum = LibraryActivityTypeEnum.crop;
+  LibraryActivityTypeEnum _selectedLibraryActivityTypeEnum =
+      LibraryActivityTypeEnum.crop;
   LivestockSectionEnum _selectedLivestockSection = LivestockSectionEnum.breed;
   CropFavoriteSectionEnum _selectedCropSection = CropFavoriteSectionEnum.pests;
   LibraryStateEnum _status = LibraryStateEnum.idle;
   Timer? _debounceTimer;
 
-  LibraryActivityTypeEnum get selectedLibraryActivityTypeEnum => _selectedLibraryActivityTypeEnum;
+  LibraryActivityTypeEnum get selectedLibraryActivityTypeEnum =>
+      _selectedLibraryActivityTypeEnum;
 
   set selectedLibraryActivityTypeEnum(LibraryActivityTypeEnum value) {
     if (_selectedLibraryActivityTypeEnum != value) {
@@ -72,7 +81,8 @@ class LibraryProvider extends ChangeNotifier {
     }
   }
 
-  LivestockSectionEnum get selectedLivestockSection => _selectedLivestockSection;
+  LivestockSectionEnum get selectedLivestockSection =>
+      _selectedLivestockSection;
 
   set selectedLivestockSection(LivestockSectionEnum value) {
     if (_selectedLivestockSection != value) {
@@ -106,11 +116,15 @@ class LibraryProvider extends ChangeNotifier {
   final _genderService = locator<GenderService>();
   final _parasiteLivestockService = locator<ParasiteLivestockService>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
-  final _diseaseLivestockClassificationService = locator<DiseaseLivestockClassificationService>();
-  final _livestockCharacteristicTypeService = locator<LivestockCharacteristicTypeService>();
+  final _diseaseLivestockClassificationService =
+      locator<DiseaseLivestockClassificationService>();
+  final _livestockCharacteristicTypeService =
+      locator<LivestockCharacteristicTypeService>();
   final _stageService = locator<StageService>();
-  final _parasiteLivestockClassificationService = locator<ParasiteLivestockClassificationService>();
-  final _parasiteLivestockControlTypeService = locator<ParasiteLivestockControlTypeService>();
+  final _parasiteLivestockClassificationService =
+      locator<ParasiteLivestockClassificationService>();
+  final _parasiteLivestockControlTypeService =
+      locator<ParasiteLivestockControlTypeService>();
   final _pastureService = locator<PastureService>();
   final _pastureUseService = locator<PastureUseService>();
   final _pastureClassificationService = locator<PastureClassificationService>();
@@ -203,7 +217,8 @@ class LibraryProvider extends ChangeNotifier {
 
   List<PastureModel> get pastures => _pastures;
 
-  List<PastureClassificationModel> get pastureClassifications => _pastureClassifications;
+  List<PastureClassificationModel> get pastureClassifications =>
+      _pastureClassifications;
 
   List<PastureUseModel> get pastureUses => _pastureUses;
 
@@ -272,22 +287,27 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   // Loaders
-  Future<void> _loadStages() async => _stages = await _stageService.loadStages();
+  Future<void> _loadStages() async =>
+      _stages = await _stageService.loadStages();
 
-  Future<void> _loadPurposes() async => _purposes = await _purposeService.loadPurposes();
+  Future<void> _loadPurposes() async =>
+      _purposes = await _purposeService.loadPurposes();
 
   Future<void> _loadMeasurementUnits() async =>
       _measurementUnits = await _measurementUnitsService.loadMeasurementUnits();
 
-  Future<void> _loadGenders() async => _genders = await _genderService.loadGenders();
+  Future<void> _loadGenders() async =>
+      _genders = await _genderService.loadGenders();
 
-  Future<void> _loadLivestock() async => _allLivestock = await _livestockService.loadLivestock();
+  Future<void> _loadLivestock() async =>
+      _allLivestock = await _livestockService.loadLivestock();
 
-  Future<void> _loadLivestockCharacteristicTypes() async => _livestockCharacteristicTypes =
-      await _livestockCharacteristicTypeService.loadLivestockCharacteristicTypes();
+  Future<void> _loadLivestockCharacteristicTypes() async =>
+      _livestockCharacteristicTypes = await _livestockCharacteristicTypeService
+          .loadLivestockCharacteristicTypes();
 
-  Future<void> _loadParasiteLivestock() async =>
-      _parasiteLivestock = await _parasiteLivestockService.loadParasiteLivestock();
+  Future<void> _loadParasiteLivestock() async => _parasiteLivestock =
+      await _parasiteLivestockService.loadParasiteLivestock();
 
   Future<void> _loadDiseaseLivestock() async =>
       _diseaseLivestock = await _diseaseLivestockService.loadDiseaseLivestock();
@@ -302,7 +322,8 @@ class LibraryProvider extends ChangeNotifier {
 
   Future<void> _loadPestFiles() async => await _pestFileService.loadPestFiles();
 
-  Future<void> _loadPestCrops() async => _pestCrops = await _pestCropService.loadPestCrops();
+  Future<void> _loadPestCrops() async =>
+      _pestCrops = await _pestCropService.loadPestCrops();
 
   Future<void> _loadDiseaseCrops() async =>
       _allDiseaseCrops = await _diseaseCropService.loadDiseaseCrops();
@@ -323,27 +344,50 @@ class LibraryProvider extends ChangeNotifier {
           await _parasiteLivestockControlTypeService
               .loadParasiteLivestockControlTypes();
 
-  Future<void> _loadDiseaseLivestockClassifications() async => _diseaseLivestockClassifications =
-      await _diseaseLivestockClassificationService.loadDiseaseLivestockClassifications();
-  Future<void> _loadPastures() async => _pastures = await _pastureService.loadPasture();
+  Future<void> _loadDiseaseLivestockClassifications() async =>
+      _diseaseLivestockClassifications =
+          await _diseaseLivestockClassificationService
+              .loadDiseaseLivestockClassifications();
+  Future<void> _loadPastures() async =>
+      _pastures = await _pastureService.loadPasture();
 
-  Future<void> _loadPastureClassifications() async =>
-      _pastureClassifications = await _pastureClassificationService.loadPastureClassifications();
+  Future<void> _loadPastureClassifications() async => _pastureClassifications =
+      await _pastureClassificationService.loadPastureClassifications();
 
   Future<void> _loadPastureUses() async =>
       _pastureUses = await _pastureUseService.loadPastureUses();
 
-  Future<void> _loadPasturePastureUses() async =>
-      _pasturePastureUses = await _pasturePastureUseService.loadPasturePastureUses();
+  Future<void> _loadPasturePastureUses() async => _pasturePastureUses =
+      await _pasturePastureUseService.loadPasturePastureUses();
 
- 
-  
+  List<LibraryCardModel> buildLivestockCards(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return _allLivestock.map((item) {
+      return LibraryCardModel(
+        id: item.livestockId,
+        title: item.name,
+        imageUrl: item.thumbnail ?? '',
+        isFavorite: favoriteProvider.isLivestockFavorite(item.livestockId),
+        upsertFavorite: (value) async {
+          try {
+            await favoriteProvider.toggleUserLivestockFavorite(value);
+          } catch (error) {
+            _showError();
+          }
+        },
+        description:
+            '${l10n.libraryLivestockPurposeLabel}: ${getPurposeNameById(item.purposeId)}',
+      );
+    }).toList();
+  }
+
   void setPurposeFilter(int? purposeId) {
     _triggerFilterUpdate();
   }
 
   void setPastureClassificationFilter(int? pastureClassificationId) {
-    _selectedPastureClassificationId = (_selectedPastureClassificationId == pastureClassificationId)
+    _selectedPastureClassificationId =
+        (_selectedPastureClassificationId == pastureClassificationId)
         ? null
         : pastureClassificationId;
     _triggerFilterUpdate();
@@ -361,19 +405,15 @@ class LibraryProvider extends ChangeNotifier {
     _triggerFilterUpdate();
   }
 
-
   Future<void> _triggerFilterUpdate() async {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
 
     _status = LibraryStateEnum.processing;
     _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
-      
       _status = LibraryStateEnum.loaded;
       notifyListeners();
     });
   }
-
-
 
   List<LibraryCardModel> buildPestCards(BuildContext context, {int? cropId}) {
     final l10n = AppLocalizations.of(context)!;
@@ -407,7 +447,10 @@ class LibraryProvider extends ChangeNotifier {
     }).toList();
   }
 
-  List<LibraryCardModel> buildDiseaseCards(BuildContext context, {int? cropId}) {
+  List<LibraryCardModel> buildDiseaseCards(
+    BuildContext context, {
+    int? cropId,
+  }) {
     final l10n = AppLocalizations.of(context)!;
 
     List<DiseaseCropModel> diseasesToRender;
@@ -447,7 +490,9 @@ class LibraryProvider extends ChangeNotifier {
       final pastureUses = pasturePastureUses
           .where((pPU) => pPU.pastureId == pasture.pastureId)
           .map(
-            (pPU) => this.pastureUses.firstWhere((pU) => pU.pastureUseId == pPU.pastureUseId).name,
+            (pPU) => this.pastureUses
+                .firstWhere((pU) => pU.pastureUseId == pPU.pastureUseId)
+                .name,
           )
           .join(', ');
 
@@ -458,7 +503,9 @@ class LibraryProvider extends ChangeNotifier {
         isFavorite: false,
         upsertFavorite: (value) {},
         description: pasture.scientificallyName,
-        footer: pastureUses.isNotEmpty ? '${l10n.libraryPastureUseLabel}: $pastureUses.' : null,
+        footer: pastureUses.isNotEmpty
+            ? '${l10n.libraryPastureUseLabel}: $pastureUses.'
+            : null,
       );
     }).toList();
   }
@@ -477,13 +524,20 @@ class LibraryProvider extends ChangeNotifier {
       .name;
 
   List<PestModel> getPestsForCrop(int cropId) {
-    final pestIds = _pestCrops.where((pc) => pc.cropId == cropId).map((pc) => pc.pestId).toSet();
-    List<PestModel> temp = _allPests.where((p) => pestIds.contains(p.pestId)).toList();
+    final pestIds = _pestCrops
+        .where((pc) => pc.cropId == cropId)
+        .map((pc) => pc.pestId)
+        .toSet();
+    List<PestModel> temp = _allPests
+        .where((p) => pestIds.contains(p.pestId))
+        .toList();
 
     temp.sort((a, b) {
       final nameA = a.name.toLowerCase();
       final nameB = b.name.toLowerCase();
-      return _currentOrder == OrderEnum.asc ? nameA.compareTo(nameB) : nameB.compareTo(nameA);
+      return _currentOrder == OrderEnum.asc
+          ? nameA.compareTo(nameB)
+          : nameB.compareTo(nameA);
     });
 
     return temp;
@@ -501,7 +555,9 @@ class LibraryProvider extends ChangeNotifier {
     temp.sort((a, b) {
       final nameA = a.name.toLowerCase();
       final nameB = b.name.toLowerCase();
-      return _currentOrder == OrderEnum.asc ? nameA.compareTo(nameB) : nameB.compareTo(nameA);
+      return _currentOrder == OrderEnum.asc
+          ? nameA.compareTo(nameB)
+          : nameB.compareTo(nameA);
     });
 
     return temp;
@@ -510,10 +566,14 @@ class LibraryProvider extends ChangeNotifier {
   List<PestCropModel> getPestCropsByPestId(int pestId) =>
       _pestCrops.where((c) => c.pestId == pestId).toList();
 
-  List<CropDiseaseCropModel> getCropDiseaseCropByDiseaseCropId(int diseaseCropId) =>
-      _cropsDiseaseCrops.where((c) => c.diseaseCropId == diseaseCropId).toList();
+  List<CropDiseaseCropModel> getCropDiseaseCropByDiseaseCropId(
+    int diseaseCropId,
+  ) => _cropsDiseaseCrops
+      .where((c) => c.diseaseCropId == diseaseCropId)
+      .toList();
 
-  CropModel getCropByCropId(int cropId) => _crops.firstWhere((c) => c.cropId == cropId);
+  CropModel getCropByCropId(int cropId) =>
+      _crops.firstWhere((c) => c.cropId == cropId);
 
   String buildCropFavoriteSectionLabel(
     CropFavoriteSectionEnum cfs,
@@ -527,7 +587,10 @@ class LibraryProvider extends ChangeNotifier {
     }
   }
 
-  String buildLibraryTypeLabel(LibraryActivityTypeEnum type, AppLocalizations l10n) {
+  String buildLibraryTypeLabel(
+    LibraryActivityTypeEnum type,
+    AppLocalizations l10n,
+  ) {
     switch (type) {
       case LibraryActivityTypeEnum.crop:
         return l10n.libraryCropTabLabel;
@@ -536,7 +599,10 @@ class LibraryProvider extends ChangeNotifier {
     }
   }
 
-  String buildLivestockSectionLabel(LivestockSectionEnum livestockSection, AppLocalizations l10n) {
+  String buildLivestockSectionLabel(
+    LivestockSectionEnum livestockSection,
+    AppLocalizations l10n,
+  ) {
     switch (livestockSection) {
       case LivestockSectionEnum.breed:
         return l10n.libraryLivestockBreedTabLabel;
@@ -565,7 +631,9 @@ class LibraryProvider extends ChangeNotifier {
   String getParasiteClassificationName(int parasiteLivestockClassificationId) {
     return _parasiteLivestockClassifications
         .firstWhere(
-          (plc) => plc.parasiteLivestockClassificationId == parasiteLivestockClassificationId,
+          (plc) =>
+              plc.parasiteLivestockClassificationId ==
+              parasiteLivestockClassificationId,
         )
         .name;
   }
@@ -573,7 +641,9 @@ class LibraryProvider extends ChangeNotifier {
   String getDiseaseClassificationName(int diseaseLivestockClassificationId) {
     return _diseaseLivestockClassifications
         .firstWhere(
-          (dlc) => dlc.diseaseLivestockClassificationId == diseaseLivestockClassificationId,
+          (dlc) =>
+              dlc.diseaseLivestockClassificationId ==
+              diseaseLivestockClassificationId,
         )
         .name;
   }

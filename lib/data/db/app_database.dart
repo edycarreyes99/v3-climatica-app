@@ -40,7 +40,6 @@ import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_type_dao
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_damage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_classification_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/pasture_country_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_cycle_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_file_dao.dart';
@@ -106,7 +105,6 @@ import 'package:v3_climatica_app/data/db/entities/parasite_livestock_control_typ
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_damage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/parasite_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_classification_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/pasture_country_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_cycle_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_file_entity.dart';
@@ -148,7 +146,6 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     LivestockEntity,
     PastureEntity,
     PastureClassificationEntity,
-    PastureCountryEntity,
     PastureCycleEntity,
     PastureFileEntity,
     PastureManageEntity,
@@ -218,7 +215,6 @@ abstract class AppDatabase extends FloorDatabase {
   LivestockDao get livestockDao;
   PastureDao get pastureDao;
   PastureClassificationDao get pastureClassificationDao;
-  PastureCountryDao get pastureCountryDao;
   PastureCycleDao get pastureCycleDao;
   PastureFileDao get pastureFileDao;
   PastureManageDao get pastureManageDao;

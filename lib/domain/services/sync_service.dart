@@ -109,7 +109,6 @@ import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_damage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_classification_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/pasture_country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_cycle_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_file_repository.dart';
@@ -147,7 +146,6 @@ class SyncService {
   final LivestockRepository livestockRepository;
   final PastureRepository pastureRepository;
   final PastureClassificationRepository pastureClassificationRepository;
-  final PastureCountryRepository pastureCountryRepository;
   final PastureCycleRepository pastureCycleRepository;
   final PastureFileRepository pastureFileRepository;
   final PastureManageRepository pastureManageRepository;
@@ -229,7 +227,6 @@ class SyncService {
     required this.livestockRepository,
     required this.pastureRepository,
     required this.pastureClassificationRepository,
-    required this.pastureCountryRepository,
     required this.pastureCycleRepository,
     required this.pastureFileRepository,
     required this.pastureManageRepository,
@@ -395,16 +392,6 @@ class SyncService {
       );
     }).toList();
     await pastureClassificationRepository.syncPastureClassification(pastureClassificationEntities);
-
-    // ---------------- PASTURE COUNTRIES ----------------
-    final pastureCountryEntities = response.data.pastureCountries.map((dto) {
-      return PastureCountryEntity(
-        pastureId: dto.pastureId,
-        countryId: dto.countryId,
-        name: dto.name,
-      );
-    }).toList();
-    await pastureCountryRepository.syncPastureCountry(pastureCountryEntities);
 
     // ---------------- PASTURE CYCLES ----------------
     final pastureCycleEntities = response.data.pastureCycles.map((dto) {

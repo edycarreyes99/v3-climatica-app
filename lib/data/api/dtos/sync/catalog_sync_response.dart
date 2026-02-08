@@ -32,7 +32,6 @@ import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_control_t
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_damage_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_classification_sync_item_response.dart';
-import 'package:v3_climatica_app/data/api/dtos/sync/pasture_country_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_cycle_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_manage_sync_item_response.dart';
@@ -109,7 +108,6 @@ class CatalogsSyncData {
   final List<CropVarietySyncItemResponse> cropVarieties;
   final List<StageSyncItemResponse> stages;
   final List<PastureClassificationSyncItemResponse> pastureClassifications;
-  final List<PastureCountrySyncItemResponse> pastureCountries;
   final List<PastureCycleSyncItemResponse> pastureCycles;
   final List<PastureFileSyncItemResponse> pastureFiles;
   final List<PastureManageSyncItemResponse> pastureManages;
@@ -161,7 +159,6 @@ class CatalogsSyncData {
     required this.cropVarieties,
     required this.stages,
     required this.pastureClassifications,
-    required this.pastureCountries,
     required this.pastureCycles,
     required this.pastureFiles,
     required this.pastureManages,
@@ -292,9 +289,6 @@ class CatalogsSyncData {
           .toList(),
       pastureClassifications: (json['pastureClassifications'] as List? ?? [])
           .map((e) => PastureClassificationSyncItemResponse.fromJson(e))
-          .toList(),
-      pastureCountries: (json['pastureCountries'] as List? ?? [])
-          .map((e) => PastureCountrySyncItemResponse.fromJson(e))
           .toList(),
       pastureCycles: (json['pastureCycles'] as List? ?? [])
           .map((e) => PastureCycleSyncItemResponse.fromJson(e))

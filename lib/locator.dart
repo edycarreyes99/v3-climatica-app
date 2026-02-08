@@ -56,7 +56,6 @@ import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_type_dao
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_damage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_classification_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/pasture_country_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_cycle_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_file_dao.dart';
@@ -121,7 +120,6 @@ import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_damage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_classification_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/pasture_country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_cycle_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_service_repository.dart';
@@ -182,7 +180,6 @@ import 'package:v3_climatica_app/domain/services/parasite_livestock_classificati
 import 'package:v3_climatica_app/domain/services/parasite_livestock_control_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_classification_service.dart';
-import 'package:v3_climatica_app/domain/services/pasture_country_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_cycle_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_file_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_manage_service.dart';
@@ -285,7 +282,6 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<LivestockDao>(() => database.livestockDao);
   locator.registerLazySingleton<PastureDao>(() => database.pastureDao);
   locator.registerLazySingleton<PastureClassificationDao>(() => database.pastureClassificationDao);
-  locator.registerLazySingleton<PastureCountryDao>(() => database.pastureCountryDao);
   locator.registerLazySingleton<PastureCycleDao>(() => database.pastureCycleDao);
   locator.registerLazySingleton<PastureFileDao>(() => database.pastureFileDao);
   locator.registerLazySingleton<PastureManageDao>(() => database.pastureManageDao);
@@ -420,7 +416,6 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => CropRepository(locator()));
   locator.registerLazySingleton(() => PastureRepository(locator()));
   locator.registerLazySingleton(() => PastureClassificationRepository(locator()));
-  locator.registerLazySingleton(() => PastureCountryRepository(locator()));
   locator.registerLazySingleton(() => PastureCycleRepository(locator()));
   locator.registerLazySingleton(() => PastureFileRepository(locator()));
   locator.registerLazySingleton(() => PastureManageRepository(locator()));
@@ -542,7 +537,6 @@ Future<void> setupLocator() async {
       livestockRepository: locator(),
       pastureRepository: locator(),
       pastureClassificationRepository: locator(),
-      pastureCountryRepository: locator(),
       pastureCycleRepository: locator(),
       pastureFileRepository: locator(),
       pastureManageRepository: locator(),
@@ -664,7 +658,6 @@ Future<void> setupLocator() async {
     ),
   );
   locator.registerLazySingleton(() => PastureClassificationService(pastureClassificationRepository: locator()));
-  locator.registerLazySingleton(() => PastureCountryService(repository: locator()));
   locator.registerLazySingleton(() => PastureCycleService(repository: locator()));
   locator.registerLazySingleton(() => PastureFileService(repository: locator()));
   locator.registerLazySingleton(() => PastureManageService(repository: locator()));

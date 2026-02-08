@@ -327,7 +327,7 @@ class _LivestockScreenState extends State<LivestockScreen>
     }
 
     final isProcessing = provider.status == LibraryStateEnum.processing;
-    final isEmpty = provider.filteredPastures.isEmpty;
+    final isEmpty = provider.pastures.isEmpty;
     final cards = provider.buildPastureCards(context);
 
     return SliverMainAxisGroup(
@@ -339,8 +339,11 @@ class _LivestockScreenState extends State<LivestockScreen>
                 label: l10n.filterBy,
                 scrollable: true,
                 initialSelectedValue: provider.selectedPastureClassificationId,
-                onSelectionChange: (value) => provider.setPastureClassificationFilter(value),
-                children: provider.pastureClassifications.map((pastureClassification) {
+                onSelectionChange: (value) =>
+                    provider.setPastureClassificationFilter(value),
+                children: provider.pastureClassifications.map((
+                  pastureClassification,
+                ) {
                   return TabGroupButtonWidget<int>(
                     label: pastureClassification.name,
                     value: pastureClassification.pastureClassificationId,
@@ -380,7 +383,10 @@ class _LivestockScreenState extends State<LivestockScreen>
               final model = cards[index];
               return LibraryCardWidget(
                 title: model.title,
-                description: Text(model.description, style: AppTextStyles.bodyMedium()),
+                description: Text(
+                  model.description,
+                  style: AppTextStyles.bodyMedium(),
+                ),
                 footer: model.footer,
                 imageUrl: model.imageUrl,
                 isFavorite: model.isFavorite,
@@ -388,7 +394,9 @@ class _LivestockScreenState extends State<LivestockScreen>
                 onTap: () async {
                   final result = await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => LibraryPastureScreen(pastureId: model.id)),
+                    MaterialPageRoute(
+                      builder: (_) => LibraryPastureScreen(pastureId: model.id),
+                    ),
                   );
                   if (result == true) {
                     provider.fetchInitialData();
@@ -401,7 +409,10 @@ class _LivestockScreenState extends State<LivestockScreen>
 
         if (isProcessing)
           const SliverToBoxAdapter(
-            child: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+            child: SizedBox(
+              height: 100,
+              child: Center(child: CircularProgressIndicator()),
+            ),
           ),
       ],
     );
