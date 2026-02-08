@@ -24,7 +24,8 @@ class LivestockScreen extends StatefulWidget {
   State<LivestockScreen> createState() => _LivestockScreenState();
 }
 
-class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAliveClientMixin {
+class _LivestockScreenState extends State<LivestockScreen>
+    with AutomaticKeepAliveClientMixin {
   late final LibraryProvider provider;
   late final FavoriteProvider favoriteProvider;
 
@@ -61,7 +62,10 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
         SliverToBoxAdapter(
           child: Column(
             children: [
-              Text(l10n.libraryLivestockDescription, style: AppTextStyles.bodyMedium()),
+              Text(
+                l10n.libraryLivestockDescription,
+                style: AppTextStyles.bodyMedium(),
+              ),
               const SizedBox(height: AppSpacing.sm),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,15 +75,18 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                     child: GestureDetector(
                       onTap: () {
                         provider.selectedLivestockSection = section;
-                        provider.resetFilters();
                         setState(() {});
                       },
                       child: Column(
                         children: [
                           DecoratedBox(
                             decoration: BoxDecoration(
-                              border: provider.selectedLivestockSection == section
-                                  ? Border.all(color: AppColors.primary, width: 3)
+                              border:
+                                  provider.selectedLivestockSection == section
+                                  ? Border.all(
+                                      color: AppColors.primary,
+                                      width: 3,
+                                    )
                                   : null,
                               borderRadius: BorderRadius.circular(50),
                             ),
@@ -89,7 +96,9 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                                 radius: 35,
                                 backgroundColor: AppColors.cardColor,
                                 child: CachedImageWidget(
-                                  path: provider.buildLivestockSectionIcon(section),
+                                  path: provider.buildLivestockSectionIcon(
+                                    section,
+                                  ),
                                   fit: BoxFit.cover,
                                   svgScale: 0.85,
                                 ),
@@ -100,7 +109,10 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                           SizedBox(
                             width: AppSpacing.xxl * 2,
                             child: Text(
-                              provider.buildLivestockSectionLabel(section, l10n),
+                              provider.buildLivestockSectionLabel(
+                                section,
+                                l10n,
+                              ),
                               textAlign: TextAlign.center,
                               style: AppTextStyles.bodyMedium(),
                             ),
@@ -149,7 +161,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
     }
 
     final isProcessing = provider.status == LibraryStateEnum.processing;
-    final isEmpty = provider.filteredLivestock.isEmpty;
+    final isEmpty = provider.livestock.isEmpty;
     final cards = provider.buildLivestockCards(context);
 
     return SliverMainAxisGroup(
@@ -207,7 +219,10 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
               final model = cards[index];
               return LibraryCardWidget(
                 title: model.title,
-                description: Text(model.description, style: AppTextStyles.bodyMedium()),
+                description: Text(
+                  model.description,
+                  style: AppTextStyles.bodyMedium(),
+                ),
                 imageUrl: model.imageUrl,
                 isFavorite: model.isFavorite,
                 onFavoriteToggle: () => model.upsertFavorite(model.id),
@@ -215,7 +230,8 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                   final result = await Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => LibraryLivestockScreen(livestockId: model.id),
+                      builder: (_) =>
+                          LibraryLivestockScreen(livestockId: model.id),
                     ),
                   );
                   if (result == true) {
@@ -228,7 +244,10 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
         ),
         if (isProcessing)
           const SliverToBoxAdapter(
-            child: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+            child: SizedBox(
+              height: 100,
+              child: Center(child: CircularProgressIndicator()),
+            ),
           ),
       ],
     );
@@ -263,9 +282,13 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                 ),
               );
             },
-            isFavorite: favoriteProvider.isParasiteLivestockFavorite(parasite.parasiteLivestockId),
+            isFavorite: favoriteProvider.isParasiteLivestockFavorite(
+              parasite.parasiteLivestockId,
+            ),
             onFavoriteToggle: () =>
-                favoriteProvider.toggleUserParasiteLivestockFavorite(parasite.parasiteLivestockId),
+                favoriteProvider.toggleUserParasiteLivestockFavorite(
+                  parasite.parasiteLivestockId,
+                ),
           );
         }, childCount: provider.parasiteLivestock.length),
       ),
@@ -291,18 +314,21 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
               style: AppTextStyles.bodyMedium(),
             ),
             imageUrl: disease.thumbnail,
-            isFavorite: favoriteProvider.isDiseaseLivestockFavorite(disease.diseaseLivestockId),
+            isFavorite: favoriteProvider.isDiseaseLivestockFavorite(
+              disease.diseaseLivestockId,
+            ),
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) =>
-                      LibraryLivestockDiseaseScreen(diseaseLivestockId: disease.diseaseLivestockId),
+                  builder: (_) => LibraryLivestockDiseaseScreen(
+                    diseaseLivestockId: disease.diseaseLivestockId,
+                  ),
                 ),
               );
             },
-            onFavoriteToggle: () =>
-                favoriteProvider.toggleUserDiseaseLivestockFavorite(disease.diseaseLivestockId),
+            onFavoriteToggle: () => favoriteProvider
+                .toggleUserDiseaseLivestockFavorite(disease.diseaseLivestockId),
           );
         }, childCount: provider.diseaseLivestock.length),
       ),

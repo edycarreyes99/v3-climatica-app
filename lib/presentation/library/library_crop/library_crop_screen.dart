@@ -38,9 +38,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
   late final LibraryProvider libraryProvider;
   late final TabController _tabController;
 
-  bool _enableSearch = false;
-  String _searchHint = '';
-
   @override
   void initState() {
     super.initState();
@@ -60,9 +57,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       provider.cropId = widget.cropId;
       await provider.fetchInitialData();
       if (!mounted) return;
-
-      final l10n = AppLocalizations.of(context)!;
-      _updateSearchConfiguration(l10n);
 
       setState(() {});
     });
@@ -94,11 +88,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
     if (_tabController.indexIsChanging) return;
     if (!mounted) return;
 
-    final l10n = AppLocalizations.of(context)!;
-
-    _updateSearchConfiguration(l10n);
-
-    libraryProvider.setSearchQuery('');
 
     if (_tabController.index ==
         LibraryCropInfoSectionEnum.goodPractices.value) {
@@ -108,27 +97,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
     setState(() {});
   }
 
-  void _updateSearchConfiguration(AppLocalizations l10n) {
-    final isPests =
-        _tabController.index == LibraryCropInfoSectionEnum.pests.value;
-    final isDiseases =
-        _tabController.index == LibraryCropInfoSectionEnum.diseases.value;
-
-    if (isPests) {
-      _enableSearch = true;
-      _searchHint = l10n.libraryCropSearchPestCropHintText;
-      return;
-    }
-
-    if (isDiseases) {
-      _enableSearch = true;
-      _searchHint = l10n.libraryCropSearchDiseaseCropHintText;
-      return;
-    }
-
-    _enableSearch = false;
-    _searchHint = '';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -144,10 +112,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
-      enableSearch: _enableSearch,
-      searchHintText: _searchHint,
-      onSearchChanged: (value) => libraryProvider.setSearchQuery(value),
-      onSearchClosed: () => libraryProvider.setSearchQuery(''),
 
       child: PopScope(
         child: AnimatedBuilder(

@@ -149,6 +149,7 @@ import 'package:v3_climatica_app/domain/services/farm_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/forecast_service.dart';
 import 'package:v3_climatica_app/domain/services/gender_service.dart';
+import 'package:v3_climatica_app/domain/services/library_search_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_characteristic_type_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_file_service.dart';
 import 'package:v3_climatica_app/domain/services/market_price_service.dart';
@@ -189,6 +190,7 @@ import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_provider.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_provider.dart';
+import 'package:v3_climatica_app/presentation/library_search/library_search_provider.dart';
 import 'package:v3_climatica_app/presentation/location/location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
@@ -837,6 +839,20 @@ Future<void> setupLocator() async {
     userProvider: locator<UserProvider>(),
     mainProvider: locator<MainProvider>(),
   ));
+
+  locator.registerLazySingleton<LibrarySearchService>(
+    () => LibrarySearchService(
+      cropService: locator(),
+      pestService: locator(),
+      diseaseCropService: locator(),
+      livestockService: locator(),
+      parasiteLivestockService: locator(),
+      diseaseLivestockService: locator(),
+      pastureService: locator(),
+    ),
+  );
+
+  locator.registerFactory(() => LibrarySearchProvider(librarySearchService: locator()));
 
   // Wait for all async singletons to be ready
   await locator.allReady();

@@ -69,7 +69,6 @@ class LibraryProvider extends ChangeNotifier {
   set selectedLibraryActivityTypeEnum(LibraryActivityTypeEnum value) {
     if (_selectedLibraryActivityTypeEnum != value) {
       _selectedLibraryActivityTypeEnum = value;
-      resetFilters();
       notifyListeners();
     }
   }
@@ -80,7 +79,6 @@ class LibraryProvider extends ChangeNotifier {
   set selectedLivestockSection(LivestockSectionEnum value) {
     if (_selectedLivestockSection != value) {
       _selectedLivestockSection = value;
-      resetFilters();
       notifyListeners();
     }
   }
@@ -90,7 +88,6 @@ class LibraryProvider extends ChangeNotifier {
   set selectedCropSection(CropFavoriteSectionEnum value) {
     if (_selectedCropSection != value) {
       _selectedCropSection = value;
-      resetFilters();
       notifyListeners();
     }
   }
@@ -111,12 +108,15 @@ class LibraryProvider extends ChangeNotifier {
   final _genderService = locator<GenderService>();
   final _parasiteLivestockService = locator<ParasiteLivestockService>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
-  final _diseaseLivestockClassificationService = locator<DiseaseLivestockClassificationService>();
+  final _diseaseLivestockClassificationService =
+      locator<DiseaseLivestockClassificationService>();
   final _livestockCharacteristicTypeService =
       locator<LivestockCharacteristicTypeService>();
   final _stageService = locator<StageService>();
-  final _parasiteLivestockClassificationService = locator<ParasiteLivestockClassificationService>();
-  final _parasiteLivestockControlTypeService = locator<ParasiteLivestockControlTypeService>();
+  final _parasiteLivestockClassificationService =
+      locator<ParasiteLivestockClassificationService>();
+  final _parasiteLivestockControlTypeService =
+      locator<ParasiteLivestockControlTypeService>();
 
   LibraryProvider() {
     favoriteProvider.addListener(_onFavoritesChanged);
@@ -129,7 +129,6 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   void _onFavoritesChanged() {
-    _applyFiltersSync();
     notifyListeners();
   }
 
@@ -145,7 +144,6 @@ class LibraryProvider extends ChangeNotifier {
 
   // Livestock
   List<LivestockModel> _allLivestock = [];
-  List<LivestockModel> _filteredLivestock = [];
   List<LivestockCharacteristicTypeModel> _livestockCharacteristicTypes = [];
 
   // Stage
@@ -153,14 +151,13 @@ class LibraryProvider extends ChangeNotifier {
 
   // Pest
   List<PestModel> _allPests = [];
-  List<PestModel> _filteredPests = [];
   List<PestCropModel> _pestCrops = [];
 
   // Disease
   List<DiseaseCropModel> _allDiseaseCrops = [];
-  List<DiseaseCropModel> _filteredDiseases = [];
   List<DiseaseLivestockModel> _diseaseLivestock = [];
-  List<DiseaseLivestockClassificationModel> _diseaseLivestockClassifications = [];
+  List<DiseaseLivestockClassificationModel> _diseaseLivestockClassifications =
+      [];
 
   // Crop
   List<CropDiseaseCropModel> _cropsDiseaseCrops = [];
@@ -170,11 +167,11 @@ class LibraryProvider extends ChangeNotifier {
   // Parasite
   List<ParasiteLivestockModel> _parasiteLivestock = [];
   List<ParasiteLivestockControlTypeModel> _parasiteLivestockControltypes = [];
-  List<ParasiteLivestockClassificationModel> _parasiteLivestockClassifications = [];
+  List<ParasiteLivestockClassificationModel> _parasiteLivestockClassifications =
+      [];
 
   // Filters & State
   int? _selectedPurposeId;
-  String _searchQuery = '';
   OrderEnum _currentOrder = OrderEnum.asc;
   OrderEnum livestockOrder = OrderEnum.asc;
 
@@ -198,11 +195,9 @@ class LibraryProvider extends ChangeNotifier {
 
   List<DiseaseLivestockModel> get diseaseLivestock => _diseaseLivestock;
 
-  List<LivestockModel> get filteredLivestock => _filteredLivestock;
+  List<PestModel> get pests => _allPests;
 
-  List<PestModel> get pests => _filteredPests;
-
-  List<DiseaseCropModel> get diseases => _filteredDiseases;
+  List<DiseaseCropModel> get diseases => _allDiseaseCrops;
 
   List<CropModel> get plantedCrops => _plantedCrops;
 
@@ -210,12 +205,10 @@ class LibraryProvider extends ChangeNotifier {
 
   int? get selectedPurposeId => _selectedPurposeId;
 
-  String get searchQuery => _searchQuery;
-
   OrderEnum get currentOrder => _currentOrder;
 
-  List<ParasiteLivestockClassificationModel> get parasiteLivestockClassifications =>
-      _parasiteLivestockClassifications;
+  List<ParasiteLivestockClassificationModel>
+  get parasiteLivestockClassifications => _parasiteLivestockClassifications;
 
   List<ParasiteLivestockControlTypeModel> get parasiteLivestockControlTypes =>
       _parasiteLivestockControltypes;
@@ -249,7 +242,6 @@ class LibraryProvider extends ChangeNotifier {
         _loadDiseaseLivestockClassifications(),
       ]);
 
-      await Future.microtask(() => _applyFiltersSync());
       _status = LibraryStateEnum.loaded;
     } catch (error) {
       _status = LibraryStateEnum.error;
@@ -298,29 +290,29 @@ class LibraryProvider extends ChangeNotifier {
   Future<void> _loadPestCrops() async =>
       _pestCrops = await _pestCropService.loadPestCrops();
 
-  Future<void> _loadDiseaseCrops() async => _allDiseaseCrops = await _diseaseCropService.loadDiseaseCrops();
+  Future<void> _loadDiseaseCrops() async =>
+      _allDiseaseCrops = await _diseaseCropService.loadDiseaseCrops();
 
-  Future<void> _loadDiseaseCropFiles() async => await _diseaseCropFileService.loadDiseaseCropFiles();
+  Future<void> _loadDiseaseCropFiles() async =>
+      await _diseaseCropFileService.loadDiseaseCropFiles();
 
   Future<void> _loadCropDiseaseCrops() async =>
       _cropsDiseaseCrops = await _cropDiseaseCropService.loadCropDiseaseCrops();
 
-  Future<void> _loadParasiteLivestockClassifications() async => _parasiteLivestockClassifications =
-      await _parasiteLivestockClassificationService.loadParasiteLivestockClassifications();
+  Future<void> _loadParasiteLivestockClassifications() async =>
+      _parasiteLivestockClassifications =
+          await _parasiteLivestockClassificationService
+              .loadParasiteLivestockClassifications();
 
-  Future<void> _loadParasiteLivestockControlTypes() async => _parasiteLivestockControltypes =
-      await _parasiteLivestockControlTypeService.loadParasiteLivestockControlTypes();
+  Future<void> _loadParasiteLivestockControlTypes() async =>
+      _parasiteLivestockControltypes =
+          await _parasiteLivestockControlTypeService
+              .loadParasiteLivestockControlTypes();
 
   Future<void> _loadDiseaseLivestockClassifications() async =>
       _diseaseLivestockClassifications =
-      await _diseaseLivestockClassificationService.loadDiseaseLivestockClassifications();
-
-  // Search & Filter Actions
-  void setSearchQuery(String query) {
-    if (_searchQuery == query) return;
-    _searchQuery = query;
-    _triggerFilterUpdate();
-  }
+          await _diseaseLivestockClassificationService
+              .loadDiseaseLivestockClassifications();
 
   void setPurposeFilter(int? purposeId) {
     _selectedPurposeId = (_selectedPurposeId == purposeId) ? null : purposeId;
@@ -333,14 +325,6 @@ class LibraryProvider extends ChangeNotifier {
     _triggerFilterUpdate();
   }
 
-  void resetFilters() {
-    _searchQuery = '';
-    _selectedPurposeId = null;
-    _currentOrder = OrderEnum.asc;
-    mainProvider.searchBarController.clear();
-    _applyFiltersSync();
-  }
-
   Future<void> _triggerFilterUpdate() async {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
 
@@ -348,97 +332,15 @@ class LibraryProvider extends ChangeNotifier {
     notifyListeners();
 
     _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
-      await Future.microtask(() => _applyFiltersSync());
-
+      
       _status = LibraryStateEnum.loaded;
       notifyListeners();
     });
   }
 
-  void _applyFiltersSync() {
-    _applyLivestockFilters();
-    _applyPestFilters();
-    _applyDiseaseCropFilters();
-  }
-
-  void _applyLivestockFilters() {
-    List<LivestockModel> temp = List.from(livestock);
-    if (_selectedPurposeId != null) {
-      temp = temp
-          .where((element) => element.purposeId == _selectedPurposeId)
-          .toList();
-    }
-    if (_searchQuery.isNotEmpty) {
-      final queryLower = _searchQuery.toLowerCase();
-      temp = temp.where((element) {
-        final name = element.name.toLowerCase();
-        final code = element.code?.toLowerCase() ?? '';
-        return name.contains(queryLower) || code.contains(queryLower);
-      }).toList();
-    }
-    temp.sort((a, b) {
-      final nameA = a.name.toLowerCase();
-      final nameB = b.name.toLowerCase();
-      return _currentOrder == OrderEnum.asc
-          ? nameA.compareTo(nameB)
-          : nameB.compareTo(nameA);
-    });
-    _filteredLivestock = temp;
-  }
-
-  void _applyPestFilters() {
-    List<PestModel> temp = List.from(_allPests);
-    if (_selectedLibraryActivityTypeEnum == LibraryActivityTypeEnum.crop) {
-      temp = temp
-          .where((element) => favoriteProvider.favoritePestIds.contains(element.pestId))
-          .toList();
-    }
-    if (_searchQuery.isNotEmpty) {
-      final queryLower = _searchQuery.toLowerCase();
-      temp = temp.where((element) {
-        final name = element.name.toLowerCase();
-        final scientificallyName = element.scientificallyName.toLowerCase();
-        return name.contains(queryLower) ||
-            scientificallyName.contains(queryLower);
-      }).toList();
-    }
-    temp.sort((a, b) {
-      final nameA = a.name.toLowerCase();
-      final nameB = b.name.toLowerCase();
-      return _currentOrder == OrderEnum.asc
-          ? nameA.compareTo(nameB)
-          : nameB.compareTo(nameA);
-    });
-    _filteredPests = temp;
-  }
-
-  void _applyDiseaseCropFilters() {
-    List<DiseaseCropModel> temp = List.from(_allDiseaseCrops);
-    if (_selectedLibraryActivityTypeEnum == LibraryActivityTypeEnum.crop) {
-      temp = temp.where((element) => favoriteProvider.favoriteDiseaseCropIds.contains(element.diseaseCropId)).toList();
-    }
-    if (_searchQuery.isNotEmpty) {
-      final queryLower = _searchQuery.toLowerCase();
-      temp = temp.where((element) {
-        final name = element.name.toLowerCase();
-        final scientificallyName = element.scientificallyName.toLowerCase();
-        return name.contains(queryLower) ||
-            scientificallyName.contains(queryLower);
-      }).toList();
-    }
-    temp.sort((a, b) {
-      final nameA = a.name.toLowerCase();
-      final nameB = b.name.toLowerCase();
-      return _currentOrder == OrderEnum.asc
-          ? nameA.compareTo(nameB)
-          : nameB.compareTo(nameA);
-    });
-    _filteredDiseases = temp;
-  }
-
   List<LibraryCardModel> buildLivestockCards(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return filteredLivestock.map((item) {
+    return _allLivestock.map((item) {
       return LibraryCardModel(
         id: item.livestockId,
         title: item.name,
@@ -546,16 +448,6 @@ class LibraryProvider extends ChangeNotifier {
         .where((p) => pestIds.contains(p.pestId))
         .toList();
 
-    if (_searchQuery.isNotEmpty) {
-      final queryLower = _searchQuery.toLowerCase();
-      temp = temp.where((element) {
-        final name = element.name.toLowerCase();
-        final scientificallyName = element.scientificallyName.toLowerCase();
-        return name.contains(queryLower) ||
-            scientificallyName.contains(queryLower);
-      }).toList();
-    }
-
     temp.sort((a, b) {
       final nameA = a.name.toLowerCase();
       final nameB = b.name.toLowerCase();
@@ -575,16 +467,6 @@ class LibraryProvider extends ChangeNotifier {
     List<DiseaseCropModel> temp = _allDiseaseCrops
         .where((d) => diseaseIds.contains(d.diseaseCropId))
         .toList();
-
-    if (_searchQuery.isNotEmpty) {
-      final queryLower = _searchQuery.toLowerCase();
-      temp = temp.where((element) {
-        final name = element.name.toLowerCase();
-        final scientificallyName = element.scientificallyName.toLowerCase();
-        return name.contains(queryLower) ||
-            scientificallyName.contains(queryLower);
-      }).toList();
-    }
 
     temp.sort((a, b) {
       final nameA = a.name.toLowerCase();
@@ -608,12 +490,6 @@ class LibraryProvider extends ChangeNotifier {
 
   CropModel getCropByCropId(int cropId) =>
       _crops.firstWhere((c) => c.cropId == cropId);
-
-  void setSearchBarHintText(String hintText) {
-    if (mainProvider.searchBarHintText != hintText) {
-      mainProvider.setSearchBarHintText(hintText);
-    }
-  }
 
   String buildCropFavoriteSectionLabel(
     CropFavoriteSectionEnum cfs,
@@ -671,16 +547,20 @@ class LibraryProvider extends ChangeNotifier {
   String getParasiteClassificationName(int parasiteLivestockClassificationId) {
     return _parasiteLivestockClassifications
         .firstWhere(
-          (plc) => plc.parasiteLivestockClassificationId == parasiteLivestockClassificationId,
-    )
+          (plc) =>
+              plc.parasiteLivestockClassificationId ==
+              parasiteLivestockClassificationId,
+        )
         .name;
   }
 
   String getDiseaseClassificationName(int diseaseLivestockClassificationId) {
     return _diseaseLivestockClassifications
         .firstWhere(
-          (dlc) => dlc.diseaseLivestockClassificationId == diseaseLivestockClassificationId,
-    )
+          (dlc) =>
+              dlc.diseaseLivestockClassificationId ==
+              diseaseLivestockClassificationId,
+        )
         .name;
   }
 }

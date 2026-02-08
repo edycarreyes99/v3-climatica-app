@@ -8,4 +8,5 @@ class AppDimens {
   static const logoWidth = 240.0;
   static const paddingBody = 16.0;
   static const iconCircleHeight = 62.0;
+  static const iconSize = 20.0;
 }
