@@ -13,4 +13,8 @@ class PastureUseRepository {
   Future<void> syncPastureUse(List<PastureUseEntity> list) async {
     return _dao.syncPastureUse(list);
   }
+
+  Future<List<PastureUseEntity>> getByIds(List<int> pastureUsesIds) async {
+    return _dao.getByIds(pastureUsesIds);
+  }
 }

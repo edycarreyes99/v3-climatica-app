@@ -3,7 +3,6 @@ import 'package:v3_climatica_app/domain/models/pasture_classification_model.dart
 import 'package:v3_climatica_app/domain/models/pasture_cycle_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_file_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
-import 'package:v3_climatica_app/domain/models/pasture_pasture_use_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_use_model.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -21,7 +20,6 @@ class LibraryPastureProvider extends ChangeNotifier {
   List<PastureFileModel> _pastureFiles = [];
   PastureClassificationModel? _pastureClassification;
   List<PastureUseModel> _pastureUses = [];
-  List<PasturePastureUseModel> _pasturePastureUses = [];
   PastureCycleModel? _pastureCycle;
 
   LibraryPastureStateEnum _status = LibraryPastureStateEnum.idle;
@@ -31,8 +29,6 @@ class LibraryPastureProvider extends ChangeNotifier {
   List<PastureUseModel> get pastureUses => _pastureUses;
 
   PastureClassificationModel get pastureClassification => _pastureClassification!;
-
-  List<PasturePastureUseModel> get pasturePastureUses => _pasturePastureUses;
 
   List<PastureFileModel> get pastureFiles => _pastureFiles;
 
@@ -45,11 +41,14 @@ class LibraryPastureProvider extends ChangeNotifier {
     try {
       final libraryPastureModel = await _pastureService.loadLibraryPasture(pastureId);
 
+      _pastureClassification = libraryPastureModel.pastureClassification;
+      _pastureUses = libraryPastureModel.pastureUses;
       _pastureCycle = libraryPastureModel.pastureCycle;
       _pastureFiles = libraryPastureModel.pastureFiles;
+
       selectedPasture = libraryPastureModel.pasture;
       pastureName = selectedPasture?.name ?? '';
-      _pastureClassification = libraryPastureModel.pastureClassification;
+
       _status = LibraryPastureStateEnum.loaded;
     } catch (error) {
       _status = LibraryPastureStateEnum.error;
@@ -70,5 +69,7 @@ class LibraryPastureProvider extends ChangeNotifier {
     }
   }
 
-  String get
+  String getPastureUses() {
+    return pastureUses.map((pU) => pU.name).join(', ');
+  }
 }

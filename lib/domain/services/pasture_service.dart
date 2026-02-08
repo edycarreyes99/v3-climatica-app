@@ -5,6 +5,7 @@ import 'package:v3_climatica_app/data/db/entities/pasture_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_manage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_nutrition_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_pasture_use_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/pasture_use_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_classification_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_cycle_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_file_repository.dart';
@@ -22,6 +23,7 @@ import 'package:v3_climatica_app/domain/models/pasture_manage_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_nutrition_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_pasture_use_model.dart';
+import 'package:v3_climatica_app/domain/models/pasture_use_model.dart';
 
 class PastureService {
   final PastureRepository pastureRepository;
@@ -155,6 +157,16 @@ class PastureService {
           .map((e) => PasturePastureUseModel(pastureId: e.pastureId, pastureUseId: e.pastureUseId))
           .toList();
 
+      final List<int> pastureUsesIds = pasturePastureUses.map((e) => e.pastureUseId).toList();
+
+      final List<PastureUseEntity> pastureUsesEntities = await pastureUseRepository.getByIds(
+        pastureUsesIds,
+      );
+
+      final pastureUses = pastureUsesEntities.map(
+        (pE) => PastureUseModel(pastureUseId: pE.pastureUseId, name: pE.name, status: pE.status),
+      ).toList();
+
       final PastureEntity pastureEntity =
           await pastureRepository.getById(pastureId) as PastureEntity;
 
@@ -207,8 +219,8 @@ class PastureService {
         pastureManages: pastureManages,
         pastureNutrition: pastureNutrition,
         pastureCycle: pastureCycleModel,
-        pasturePastureUses: pasturePastureUses,
-        pastureClassification: pastureClassificationModel
+        pastureClassification: pastureClassificationModel,
+        pastureUses: pastureUses
       );
     } catch (_) {
       rethrow;

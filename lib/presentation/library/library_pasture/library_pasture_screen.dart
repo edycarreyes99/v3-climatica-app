@@ -142,7 +142,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                                 style: AppTextStyles.bodyMedium(),
                               ),
                               Text(
-                                '${l10n.libraryPastureUseLabel}: ${provider.use}',
+                                '${l10n.libraryPastureUseLabel}: ${provider.getPastureUses()}.',
                                 style: AppTextStyles.bodyMedium(),
                               ),
                             ],

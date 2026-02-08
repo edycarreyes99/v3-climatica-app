@@ -13,6 +13,7 @@ import 'package:v3_climatica_app/presentation/library/library_livestock_parasite
 import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/library_grid_view_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -188,16 +189,12 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
             ],
           ),
         ),
+
         SliverPadding(
-          padding: EdgeInsetsGeometry.zero,
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.75,
-              mainAxisSpacing: AppSpacing.xxs,
-              crossAxisSpacing: AppSpacing.xxs,
-            ),
-            delegate: SliverChildBuilderDelegate((context, index) {
+          padding: EdgeInsets.zero,
+          sliver: LibraryGridViewWidget(
+            itemCount: cards.length,
+            itemBuilder: (context, index) {
               final model = cards[index];
               return LibraryCardWidget(
                 title: model.title,
@@ -217,9 +214,10 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                   }
                 },
               );
-            }, childCount: cards.length),
+            },
           ),
         ),
+
         if (isProcessing)
           const SliverToBoxAdapter(
             child: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
@@ -230,15 +228,10 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
 
   Widget _buildSliverParasites(AppLocalizations l10n) {
     return SliverPadding(
-      padding: EdgeInsetsGeometry.zero,
-      sliver: SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.75,
-          mainAxisSpacing: AppSpacing.xxs,
-          crossAxisSpacing: AppSpacing.xxs,
-        ),
-        delegate: SliverChildBuilderDelegate((context, index) {
+      padding: EdgeInsets.zero,
+      sliver: LibraryGridViewWidget(
+        itemCount: provider.parasiteLivestock.length,
+        itemBuilder: (context, index) {
           final parasite = provider.parasiteLivestock[index];
           return LibraryCardWidget(
             title: parasite.name,
@@ -261,22 +254,17 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
             onFavoriteToggle: () =>
                 favoriteProvider.toggleUserParasiteLivestockFavorite(parasite.parasiteLivestockId),
           );
-        }, childCount: provider.parasiteLivestock.length),
+        },
       ),
     );
   }
 
   Widget _buildSliverDiseases(AppLocalizations l10n) {
     return SliverPadding(
-      padding: EdgeInsetsGeometry.zero,
-      sliver: SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.75,
-          mainAxisSpacing: AppSpacing.xxs,
-          crossAxisSpacing: AppSpacing.xxs,
-        ),
-        delegate: SliverChildBuilderDelegate((context, index) {
+      padding: EdgeInsets.zero,
+      sliver: LibraryGridViewWidget(
+        itemCount: provider.diseaseLivestock.length,
+        itemBuilder: (context, index) {
           final disease = provider.diseaseLivestock[index];
           return LibraryCardWidget(
             title: disease.name,
@@ -298,7 +286,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
             onFavoriteToggle: () =>
                 favoriteProvider.toggleUserDiseaseLivestockFavorite(disease.diseaseLivestockId),
           );
-        }, childCount: provider.diseaseLivestock.length),
+        },
       ),
     );
   }
@@ -339,8 +327,7 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                 mainAxisAlignment: MainAxisAlignment.end,
                 initialOrder: provider.pastureOrder,
                 onOrderChange: (value) {
-                  provider.pastureOrder = value;
-                  provider.setOrder(value);
+                  provider.setPastureOrder(value);
                   setState(() {});
                 },
               ),
@@ -358,16 +345,12 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
             ],
           ),
         ),
+
         SliverPadding(
-          padding: EdgeInsetsGeometry.zero,
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.75,
-              mainAxisSpacing: AppSpacing.xxs,
-              crossAxisSpacing: AppSpacing.xxs,
-            ),
-            delegate: SliverChildBuilderDelegate((context, index) {
+          padding: EdgeInsets.zero,
+          sliver: LibraryGridViewWidget(
+            itemCount: cards.length,
+            itemBuilder: (context, index) {
               final model = cards[index];
               return LibraryCardWidget(
                 title: model.title,
@@ -379,18 +362,17 @@ class _LivestockScreenState extends State<LivestockScreen> with AutomaticKeepAli
                 onTap: () async {
                   final result = await Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => LibraryPastureScreen(pastureId: model.id),
-                    ),
+                    MaterialPageRoute(builder: (_) => LibraryPastureScreen(pastureId: model.id)),
                   );
                   if (result == true) {
                     provider.fetchInitialData();
                   }
                 },
               );
-            }, childCount: cards.length),
+            },
           ),
         ),
+
         if (isProcessing)
           const SliverToBoxAdapter(
             child: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
