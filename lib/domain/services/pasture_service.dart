@@ -4,7 +4,6 @@ import 'package:v3_climatica_app/data/db/entities/pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_manage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_nutrition_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/pasture_pasture_use_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pasture_use_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_classification_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_cycle_repository.dart';
@@ -12,7 +11,6 @@ import 'package:v3_climatica_app/data/db/repositories/pasture_file_repository.da
 import 'package:v3_climatica_app/data/db/repositories/pasture_manage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_manage_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_nutrition_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/pasture_pasture_use_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_use_repository.dart';
 import 'package:v3_climatica_app/domain/models/library_pasture_model.dart';
@@ -22,7 +20,6 @@ import 'package:v3_climatica_app/domain/models/pasture_file_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_manage_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_nutrition_model.dart';
-import 'package:v3_climatica_app/domain/models/pasture_pasture_use_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_use_model.dart';
 
 class PastureService {
@@ -33,7 +30,6 @@ class PastureService {
   final PastureManageRepository pastureManageRepository;
   final PastureManageTypeRepository pastureManageTypeRepository;
   final PastureNutritionRepository pastureNutritionRepository;
-  final PasturePastureUseRepository pasturePastureUseRepository;
   final PastureUseRepository pastureUseRepository;
 
   PastureService({
@@ -44,7 +40,6 @@ class PastureService {
     required this.pastureManageRepository,
     required this.pastureManageTypeRepository,
     required this.pastureNutritionRepository,
-    required this.pasturePastureUseRepository,
     required this.pastureUseRepository,
   });
 
@@ -119,12 +114,16 @@ class PastureService {
         pastureFileRepository.getByPastureId(pastureId),
         pastureManageRepository.getByPastureId(pastureId),
         pastureNutritionRepository.getByPastureId(pastureId),
-        pasturePastureUseRepository.getByPastureId(pastureId),
+        pastureUseRepository.getPastureUseByPastureId(pastureId),
       ]);
 
       final pastureFiles = (results[0] as List<PastureFileEntity>)
           .map(
-            (e) => PastureFileModel(pastureId: e.pastureId, fileId: e.fileId, imageUrl: e.imageUrl),
+            (e) => PastureFileModel(
+              pastureId: e.pastureId,
+              fileId: e.fileId,
+              imageUrl: e.imageUrl,
+            ),
           )
           .toList();
 
@@ -153,19 +152,15 @@ class PastureService {
           )
           .toList();
 
-      final pasturePastureUses = (results[3] as List<PasturePastureUseEntity>)
-          .map((e) => PasturePastureUseModel(pastureId: e.pastureId, pastureUseId: e.pastureUseId))
+      final pastureUses = (results[3] as List<PastureUseEntity>)
+          .map(
+            (pE) => PastureUseModel(
+              pastureUseId: pE.pastureUseId,
+              name: pE.name,
+              status: pE.status,
+            ),
+          )
           .toList();
-
-      final List<int> pastureUsesIds = pasturePastureUses.map((e) => e.pastureUseId).toList();
-
-      final List<PastureUseEntity> pastureUsesEntities = await pastureUseRepository.getByIds(
-        pastureUsesIds,
-      );
-
-      final pastureUses = pastureUsesEntities.map(
-        (pE) => PastureUseModel(pastureUseId: pE.pastureUseId, name: pE.name, status: pE.status),
-      ).toList();
 
       final PastureEntity pastureEntity =
           await pastureRepository.getById(pastureId) as PastureEntity;
@@ -195,7 +190,8 @@ class PastureService {
       );
 
       final PastureCycleEntity pastureCycleEntity =
-          await pastureCycleRepository.getById(pastureModel.pastureCycleId) as PastureCycleEntity;
+          await pastureCycleRepository.getById(pastureModel.pastureCycleId)
+              as PastureCycleEntity;
 
       final PastureCycleModel pastureCycleModel = PastureCycleModel(
         pastureCycleId: pastureCycleEntity.pastureCycleId,
@@ -204,14 +200,18 @@ class PastureService {
       );
 
       final PastureClassificationEntity pastureClassificationEntity =
-          await pastureClassificationRepository.getById(pastureModel.pastureClassificationId)
+          await pastureClassificationRepository.getById(
+                pastureModel.pastureClassificationId,
+              )
               as PastureClassificationEntity;
 
-      final PastureClassificationModel pastureClassificationModel = PastureClassificationModel(
-        pastureClassificationId: pastureClassificationEntity.pastureClassificationId,
-        name: pastureClassificationEntity.name,
-        status: pastureClassificationEntity.status,
-      );
+      final PastureClassificationModel pastureClassificationModel =
+          PastureClassificationModel(
+            pastureClassificationId:
+                pastureClassificationEntity.pastureClassificationId,
+            name: pastureClassificationEntity.name,
+            status: pastureClassificationEntity.status,
+          );
 
       return LibraryPastureModel(
         pasture: pastureModel,
@@ -220,7 +220,7 @@ class PastureService {
         pastureNutrition: pastureNutrition,
         pastureCycle: pastureCycleModel,
         pastureClassification: pastureClassificationModel,
-        pastureUses: pastureUses
+        pastureUses: pastureUses,
       );
     } catch (_) {
       rethrow;

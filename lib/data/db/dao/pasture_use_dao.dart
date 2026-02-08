@@ -18,6 +18,14 @@ abstract class PastureUseDao {
     await insertAll(list);
   }
 
-  @Query('SELECT * FROM PastureUse WHERE pastureUseId IN (:pastureUsesIds)')
-  Future<List<PastureUseEntity>> getByIds(List<int> pastureUsesIds);
+  @Query('''
+   SELECT p.*
+   FROM PastureUse p
+   INNER JOIN PasturePastureUse up 
+     ON p.PastureUseId = up.PastureUseId
+   INNER JOIN Pasture u
+     ON up.pastureId = u.pastureId
+   WHERE u.pastureId = :pastureId
+   ''')
+  Future<List<PastureUseEntity>> getPastureUseByPastureId(int pastureId);
 }

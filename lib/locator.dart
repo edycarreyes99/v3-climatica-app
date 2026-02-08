@@ -653,7 +653,6 @@ Future<void> setupLocator() async {
       pastureManageRepository: locator(),
       pastureManageTypeRepository: locator(),
       pastureNutritionRepository: locator(),
-      pasturePastureUseRepository: locator(),
       pastureUseRepository: locator(),
     ),
   );
