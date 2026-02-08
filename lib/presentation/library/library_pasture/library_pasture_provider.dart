@@ -41,11 +41,11 @@ class LibraryPastureProvider extends ChangeNotifier {
 
   List<PastureNutritionModel> get pastureNutrition => _pastureNutrition;
 
-  PastureClassificationModel get pastureClassification => _pastureClassification!;
+  PastureClassificationModel? get pastureClassification => _pastureClassification;
 
   List<PastureFileModel> get pastureFiles => _pastureFiles;
 
-  PastureCycleModel get pastureCycle => _pastureCycle!;
+  PastureCycleModel? get pastureCycle => _pastureCycle;
 
   List<PastureManageTypeModel> get pastureManageTypes => _pastureManageTypes;
 

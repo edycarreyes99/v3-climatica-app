@@ -207,7 +207,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                                           text: provider.getPurposeName(
                                             provider.selectedLivestock?.purposeId,
                                           ),
-                                          style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                                          style: AppTextStyles.bodyMedium(),
                                         ),
                                       ],
                                     ),
@@ -612,7 +612,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
         ...entry.value.map(
           (p) => Text(
             '${provider.getGenderName(p.genderId)}: ${p.min.toInt()} - ${p.max.toInt()} ${provider.getMeasurementUnitAbbr(p.measurementUnitId)}',
-            style: AppTextStyles.bodyMedium(color: AppColors.muted),
+            style: AppTextStyles.bodyMedium(),
           ),
         ),
       ],
@@ -645,7 +645,7 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                   ),
                   Text(
                     '${entry.min.toInt()} - ${entry.max.toInt()} kg',
-                    style: AppTextStyles.bodyMediumBold(color: AppColors.gray),
+                    style: AppTextStyles.bodyMedium(),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],

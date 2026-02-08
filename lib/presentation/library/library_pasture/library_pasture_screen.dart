@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_pasture_section_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_provider.dart';
@@ -131,7 +132,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       padding: EdgeInsets.zero,
                       children: [
                         LibraryImageWidget(items: provider.buildPastureImages(), actionText: ''),
-                        const SizedBox(height: AppDimens.paddingBody),
+                        const SizedBox(height: AppSpacing.xs),
                         Padding(
                           padding: EdgeInsetsGeometry.only(
                             left: AppDimens.paddingBody,
@@ -143,10 +144,10 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                             children: [
                               Text(
                                 provider.selectedPasture?.name ?? '',
-                                style: AppTextStyles.bodyLargeBold(),
+                                style: AppTextStyles.bodyMediumBold(),
                               ),
                               Text(
-                                '${l10n.libraryPastureClassificationLabel}: ${provider.pastureClassification.name}',
+                                '${l10n.libraryPastureClassificationLabel}: ${provider.pastureClassification?.name ?? ''}',
                                 style: AppTextStyles.bodyMedium(),
                               ),
                               Text(
@@ -154,7 +155,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                                 style: AppTextStyles.bodyMedium(),
                               ),
                               Text(
-                                '${l10n.libraryPastureCycleLabel}: ${provider.pastureCycle.name}',
+                                '${l10n.libraryPastureCycleLabel}: ${provider.pastureCycle?.name ?? ''}',
                                 style: AppTextStyles.bodyMedium(),
                               ),
                               Text(
@@ -167,7 +168,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
 
                         Divider(),
 
-                        SizedBox(height: AppDimens.paddingBody),
+                        SizedBox(height: AppSpacing.xs),
 
                         Padding(
                           padding: EdgeInsetsGeometry.only(
@@ -240,7 +241,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       ),
                       Text(
                         l10n.libraryPastureLoadCapacityDescriptionText,
-                        style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                        style: AppTextStyles.bodyMedium(),
                         maxLines: 2,
                         overflow: TextOverflow.clip,
                       ),
@@ -267,7 +268,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                         children: [
                           Expanded(
                             flex: 1,
-                            child: SvgPicture.asset(AppSvg.hay, height: AppSpacing.lg),
+                            child: CachedImageWidget(path: AppSvg.efficiency, height: AppDimens.iconSize),
                           ),
                           Expanded(
                             flex: 3,
@@ -282,7 +283,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       ),
                       Text(
                         l10n.libraryPasturePerformanceDescriptionText,
-                        style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                        style: AppTextStyles.bodyMedium(),
                         maxLines: 2,
                         overflow: TextOverflow.clip,
                       ),
@@ -320,11 +321,11 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                     minTileHeight: 0,
                     title: Text(
                       nutrition.description,
-                      style: AppTextStyles.listMedium(color: AppColors.muted),
+                      style: AppTextStyles.listMedium(),
                     ),
                     trailing: Text(
                       '${nutrition.min.toInt()}-${nutrition.max.toInt()}',
-                      style: AppTextStyles.listMediumBold(color: AppColors.muted),
+                      style: AppTextStyles.listMediumBold(),
                     ),
                   );
                 },
@@ -359,7 +360,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       padding: AppSpacing.sm,
                       child: Row(
                         children: [
-                          SvgPicture.asset(AppSvg.temperature),
+                          CachedImageWidget(path: AppIcons.pasture,height: AppDimens.iconSize),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Column(
@@ -372,7 +373,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                                 Text(
                                   'min ${provider.selectedPasture?.minTemp ?? 0} °C max ${provider.selectedPasture?.maxTemp ?? 0}°C',
                                   style: AppTextStyles.bodyMedium(
-                                    color: AppColors.muted,
                                   ).copyWith(overflow: TextOverflow.clip),
                                 ),
                               ],
@@ -398,7 +398,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                                 ),
                                 Text(
                                   '${provider.selectedPasture?.minPrecip ?? 0} - ${provider.selectedPasture?.maxPrecip ?? 0}mm',
-                                  style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                                  style: AppTextStyles.bodyMedium(),
                                 ),
                               ],
                             ),
@@ -425,7 +425,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         '${provider.selectedPasture?.minRh ?? 0} - ${provider.selectedPasture?.maxRh ?? 0} %',
-                        style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                        style: AppTextStyles.bodyMedium(),
                       ),
                     ],
                   ),
@@ -452,7 +452,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                     Text(
                       '${provider.selectedPasture?.minElev ?? 0} - ${provider.selectedPasture?.maxElev ?? 0} m.s.n.m.',
                       style: AppTextStyles.bodyMedium(
-                        color: AppColors.muted,
                       ).copyWith(overflow: TextOverflow.clip),
                     ),
                   ],
@@ -498,7 +497,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       textAlign: TextAlign.end,
                       style: AppTextStyles.bodyMedium(color: AppColors.orange),
                     ),
-                    title: Text(pastureManage.description),
+                    title: Text(pastureManage.description,style: AppTextStyles.bodyMedium(),),
                   );
                 },
               ),
