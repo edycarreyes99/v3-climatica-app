@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class SearchBarFloatingWidget extends StatefulWidget {
   final String hintText;
@@ -7,6 +8,7 @@ class SearchBarFloatingWidget extends StatefulWidget {
   final VoidCallback onClose;
   final FocusNode? focusNode;
   final TextEditingController? controller;
+  final bool showIconSearch;
 
   const SearchBarFloatingWidget({
     super.key,
@@ -15,6 +17,7 @@ class SearchBarFloatingWidget extends StatefulWidget {
     required this.onClose,
     this.focusNode,
     this.controller,
+    this.showIconSearch = true
   });
 
   @override
@@ -62,9 +65,9 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            if(widget.showIconSearch)
             const Icon(Icons.search, color: Colors.black54, size: 20),
-            const SizedBox(width: 8),
-
+            const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: TextField(
                 focusNode: widget.focusNode,

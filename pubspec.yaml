@@ -94,8 +94,6 @@ flutter:
   
   assets:
     - assets/images/
-    - assets/images/choose_user_type/advisor_or_promoter_user_type.png
-    - assets/images/choose_user_type/producer_user_type.png
     - assets/svg/
     - assets/fonts/
     - assets/flags/

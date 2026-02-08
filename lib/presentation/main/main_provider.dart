@@ -39,16 +39,6 @@ class MainProvider extends ChangeNotifier {
   List<FarmModel> farms = [];
   final Map<int, FarmWeatherModel> farmWeatherById = {};
 
-  bool _showSearchButton = false;
-  bool _showSearchBar = false;
-
-  bool get showSearchButton => _showSearchButton;
-  bool get showSearchBar => _showSearchBar;
-
-  final TextEditingController searchBarController = TextEditingController();
-  final FocusNode searchFocusNode = FocusNode();
-  String searchBarHintText = '';
-
   Future<void> loadInitialData({required int userId}) async {
     status = LoadingStatusEnum.loading;
     notifyListeners();
@@ -83,44 +73,12 @@ class MainProvider extends ChangeNotifier {
     farms = [];
     selectedFarm = null;
     farmWeatherById.clear();
-    _showSearchButton = false;
-    _showSearchBar = false;
-    searchBarController.clear();
     notifyListeners();
   }
 
   void updateBottomNavigationSelection(BottomNavigationEnum selection) {
     bottomNavigationSelection = selection;
-    _showSearchButton = false;
-    _showSearchBar = false;
-    searchBarController.clear();
     notifyListeners();
-  }
-
-  void setShowSearchButton(bool value) {
-    if (showSearchButton != value) {
-      _showSearchButton = value;
-      notifyListeners();
-    }
-  }
-
-  void setShowSearchBar(bool value) {
-    if (showSearchBar != value) {
-      _showSearchBar = value;
-      if (showSearchBar) {
-        searchFocusNode.requestFocus();
-      } else {
-        searchBarController.clear();
-      }
-      notifyListeners();
-    }
-  }
-
-  void setSearchBarHintText(String hintText) {
-    if (searchBarHintText != hintText) {
-      searchBarHintText = hintText;
-      notifyListeners();
-    }
   }
 
   Future<void> loadWeatherForFarms() async {

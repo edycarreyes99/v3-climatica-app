@@ -60,14 +60,9 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
       if (!mounted) return;
 
       libraryProvider.mainProvider.bottomNavigationSelection = BottomNavigationEnum.library;
-      provider.mainProvider.setShowSearchButton(false);
-
       provider.livestockId = widget.livestockId;
       await provider.fetchInitialData();
       if (!mounted) return;
-
-      final l10n = AppLocalizations.of(context)!;
-      _updateSearchConfiguration(l10n);
       setState(() {});
     });
   }
@@ -105,40 +100,12 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
     if (_tabController.indexIsChanging) return;
     if (!mounted) return;
 
-    final l10n = AppLocalizations.of(context)!;
-
-    _updateSearchConfiguration(l10n);
-
-    provider.setSearchQuery('');
-
     setState(() {
       provider.showInfoTypeTabs = _tabController.index == LibraryLivestockSectionEnum.breed.value;
     });
   }
 
-  void _updateSearchConfiguration(AppLocalizations l10n) {
-    final isParasites = _tabController.index == LibraryLivestockSectionEnum.parasites.value;
-    final isDiseases = _tabController.index == LibraryLivestockSectionEnum.diseases.value;
 
-    if (isParasites) {
-      provider.mainProvider.setShowSearchButton(true);
-      provider.mainProvider.setSearchBarHintText(
-        l10n.libraryLivestockSearchLivestockParasitesHintText,
-      );
-      return;
-    }
-
-    if (isDiseases) {
-      provider.mainProvider.setShowSearchButton(true);
-      provider.mainProvider.setSearchBarHintText(
-        l10n.libraryLivestockSearchLivestockDiseasesHintText,
-      );
-      return;
-    }
-
-    provider.mainProvider.setShowSearchButton(false);
-    provider.setSearchQuery('');
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -154,20 +121,8 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
-      enableSearch: provider.mainProvider.showSearchButton,
-      searchHintText: provider.mainProvider.searchBarHintText,
-      onSearchChanged: (value) {
-        provider.setSearchQuery(value);
-      },
-      onSearchClosed: () {
-        provider.setSearchQuery('');
-      },
-
       child: PopScope(
         canPop: true,
-        onPopInvokedWithResult: (_, _) {
-          libraryProvider.mainProvider.setShowSearchButton(true);
-        },
         child: AnimatedBuilder(
           animation: Listenable.merge([provider, libraryProvider]),
           builder: (context, _) {

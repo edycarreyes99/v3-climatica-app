@@ -8,6 +8,7 @@ class NoDataWidget extends StatelessWidget {
   final String message;
   final String messageRetry;
   final VoidCallback? onRetry;
+  final bool showIcon;
 
   const NoDataWidget({
     super.key,
@@ -15,19 +16,22 @@ class NoDataWidget extends StatelessWidget {
     required this.message,
     required this.messageRetry,
     this.onRetry,
+    this.showIcon = true,
   });
 
   @override
   Widget build(BuildContext context) {
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 56, color: AppColors.orange),
-            const SizedBox(height: AppSpacing.xs),
+            if (showIcon) ...[
+              Icon(Icons.cloud_off, size: 56, color: AppColors.orange),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+
             Text(
               title,
               style: AppTextStyles.bodyLargeBold(),
