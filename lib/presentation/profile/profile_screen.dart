@@ -8,6 +8,7 @@ import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/notification_settings/notification_settings_screen.dart';
 import 'package:v3_climatica_app/presentation/privacy_policy/privacy_policy_screen.dart';
@@ -247,6 +248,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => LibraryLivestockScreen(livestockId: item.id!),
+        ),
+      );
+      return;
+    }
+
+    if (item.typeId == ItemHorizontalTypeEnum.pasture.value) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => LibraryPastureScreen(pastureId: item.id!),
         ),
       );
       return;
