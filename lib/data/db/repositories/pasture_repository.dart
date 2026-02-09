@@ -17,4 +17,8 @@ class PastureRepository {
   Future<List<PastureEntity>> getPastureByUserId(int userId) {
     return _dao.getPastureByUserId(userId);
   }
+
+  Future <PastureEntity?> getById(int pastureId) {
+    return _dao.getById(pastureId);
+  }
 }

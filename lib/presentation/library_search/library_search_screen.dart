@@ -10,6 +10,7 @@ import 'package:v3_climatica_app/presentation/library/library_disease_crop/libra
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_parasite/library_livestock_parasite_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library_search/widgets/library_filter_chips_widget.dart';
 import 'package:v3_climatica_app/presentation/library_search/widgets/library_search_app_bar_widget.dart';
@@ -89,7 +90,9 @@ class _LibrarySearchScreenState extends State<LibrarySearchScreen> {
       LibraryItemTypeEnum.diseaseLivestock => LibraryLivestockDiseaseScreen(
         diseaseLivestockId: item.id,
       ),
-      LibraryItemTypeEnum.pasture => const Placeholder(),
+      LibraryItemTypeEnum.pasture => LibraryPastureScreen(
+        pastureId: item.id,
+      ),
     };
 
     Navigator.of(

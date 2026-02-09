@@ -7,12 +7,13 @@ import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
-import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_disease_crop/library_disease_crop_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/models/library_card_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/library_grid_view_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -24,8 +25,7 @@ class CropScreen extends StatefulWidget {
   State<CropScreen> createState() => _CropScreenState();
 }
 
-class _CropScreenState extends State<CropScreen>
-    with AutomaticKeepAliveClientMixin {
+class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMixin {
   late final LibraryProvider libraryProvider;
 
   @override
@@ -62,8 +62,7 @@ class _CropScreenState extends State<CropScreen>
         bool isListEmpty = false;
         bool isPests = false;
 
-        if (libraryProvider.selectedCropSection ==
-            CropFavoriteSectionEnum.pests) {
+        if (libraryProvider.selectedCropSection == CropFavoriteSectionEnum.pests) {
           gridItems = libraryProvider.buildPestCards(context);
           isListEmpty = libraryProvider.pests.isEmpty;
           isPests = true;
@@ -73,44 +72,38 @@ class _CropScreenState extends State<CropScreen>
           isPests = false;
         }
 
-        final isProcessing =
-            libraryProvider.status == LibraryStateEnum.processing;
+        final isProcessing = libraryProvider.status == LibraryStateEnum.processing;
         final isLoadingInitial =
             libraryProvider.status == LibraryStateEnum.loadingInitialData ||
             libraryProvider.status == LibraryStateEnum.loading;
 
-        return SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.libraryCropMyCropsTitle,
-                style: AppTextStyles.bodyMedium(),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              if (plantedCropsItems.isNotEmpty)
-                ListHorizontalWidget(
-                  padding: 0,
-                  items: plantedCropsItems,
-                  onTap: (item) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => LibraryCropScreen(cropId: item.id!),
-                      ),
-                    );
-                  },
-                ),
-              if (plantedCropsItems.isEmpty)
-                Text(
-                  l10n.itemsNotFound,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodyMedium(),
-                ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.libraryCropMyCropsDescription,
-                style: AppTextStyles.bodyMedium(),
-              ),
+        return CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.libraryCropMyCropsTitle, style: AppTextStyles.bodyMedium()),
+                  const SizedBox(height: AppSpacing.sm),
+
+                  if (plantedCropsItems.isNotEmpty)
+                    ListHorizontalWidget(
+                      padding: 0,
+                      items: plantedCropsItems,
+                      onTap: (item) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!)),
+                        );
+                      },
+                    ),
+                  if (plantedCropsItems.isEmpty)
+                    Text(
+                      l10n.itemsNotFound,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.bodyMedium(),
+                    ),
+
+                  Text(l10n.libraryCropMyCropsDescription, style: AppTextStyles.bodyMedium()),
 
               const SizedBox(height: AppSpacing.sm),
               Text(
@@ -157,78 +150,73 @@ class _CropScreenState extends State<CropScreen>
                     ),
                   ),
 
-                  const SizedBox(width: AppSpacing.buttonGroupBetweenSpacing),
-                  Transform.translate(
-                    offset: const Offset(0, -AppSpacing.sm),
-                    child: OrderingWidget(
-                      initialOrder: libraryProvider.currentOrder,
-                      onOrderChange: (value) {
-                        libraryProvider.setOrder(value);
-                      },
-                    ),
+                      const SizedBox(width: AppSpacing.buttonGroupBetweenSpacing),
+                      Transform.translate(
+                        offset: const Offset(0, -AppSpacing.sm),
+                        child: OrderingWidget(
+                          initialOrder: libraryProvider.currentOrder,
+                          onOrderChange: (value) {
+                            libraryProvider.setOrder(value);
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
+            ),
 
-              if (isLoadingInitial)
-                const SizedBox(
-                  height: 200,
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else
-                Stack(
-                  children: [
-                    if (isListEmpty && !isProcessing)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.md),
-                        child: Center(
-                          child: Text(
-                            l10n.itemsNotFound,
-                            style: AppTextStyles.bodyMedium(),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      )
-                    else if (!isProcessing)
-                      GridView.count(
-                        crossAxisCount: 2,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        childAspectRatio: 0.75,
-                        children: gridItems.map((model) {
-                          return LibraryCardWidget(
-                            title: model.title,
-                            description: Text(model.description),
-                            imageUrl: model.imageUrl,
-                            isFavorite: model.isFavorite,
-                            onFavoriteToggle: () =>
-                                model.upsertFavorite(model.id),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => isPests
-                                      ? LibraryPestScreen(pestId: model.id)
-                                      : LibraryDiseaseCropScreen(
-                                          diseaseCropId: model.id,
-                                        ),
-                                ),
-                              );
-                            },
-                          );
-                        }).toList(),
-                      ),
-
-                    if (isProcessing)
-                      Container(
-                        height: 200,
-                        color: Colors.white.withValues(alpha: 0.5),
-                        child: const Center(child: CircularProgressIndicator()),
-                      ),
-                  ],
+            if (isLoadingInitial)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (isListEmpty && !isProcessing)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: Center(
+                    child: Text(
+                      l10n.itemsNotFound,
+                      style: AppTextStyles.bodyMedium(),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
-            ],
-          ),
+              )
+            else if (!isProcessing)
+              SliverPadding(
+                padding: EdgeInsets.zero,
+                sliver: LibraryGridViewWidget(
+                  itemCount: gridItems.length,
+                  itemBuilder: (context, index) {
+                    final model = gridItems[index];
+                    return LibraryCardWidget(
+                      title: model.title,
+                      description: Text(model.description, style: AppTextStyles.bodyMedium()),
+                      imageUrl: model.imageUrl,
+                      isFavorite: model.isFavorite,
+                      onFavoriteToggle: () => model.upsertFavorite(model.id),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => isPests
+                                ? LibraryPestScreen(pestId: model.id)
+                                : LibraryDiseaseCropScreen(diseaseCropId: model.id),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+
+            if (isProcessing)
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
+              ),
+          ],
         );
       },
     );

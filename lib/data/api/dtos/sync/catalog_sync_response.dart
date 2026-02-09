@@ -31,7 +31,15 @@ import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_control_s
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_control_type_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_damage_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/parasite_livestock_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pasture_classification_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pasture_cycle_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pasture_file_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pasture_manage_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pasture_manage_type_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pasture_nutrition_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pasture_pasture_use_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pasture_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/pasture_use_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_sync_item_response.dart';
@@ -99,6 +107,14 @@ class CatalogsSyncData {
   final List<CropPracticeSyncItemResponse> cropPractices;
   final List<CropVarietySyncItemResponse> cropVarieties;
   final List<StageSyncItemResponse> stages;
+  final List<PastureClassificationSyncItemResponse> pastureClassifications;
+  final List<PastureCycleSyncItemResponse> pastureCycles;
+  final List<PastureFileSyncItemResponse> pastureFiles;
+  final List<PastureManageSyncItemResponse> pastureManages;
+  final List<PastureManageTypeSyncItemResponse> pastureManageTypes;
+  final List<PastureNutritionSyncItemResponse> pastureNutritions;
+  final List<PasturePastureUseSyncItemResponse> pasturePastureUses;
+  final List<PastureUseSyncItemResponse> pastureUses;
 
   CatalogsSyncData({
     required this.cropList,
@@ -142,6 +158,14 @@ class CatalogsSyncData {
     required this.cropPractices,
     required this.cropVarieties,
     required this.stages,
+    required this.pastureClassifications,
+    required this.pastureCycles,
+    required this.pastureFiles,
+    required this.pastureManages,
+    required this.pastureManageTypes,
+    required this.pastureNutritions,
+    required this.pasturePastureUses,
+    required this.pastureUses,
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -262,6 +286,30 @@ class CatalogsSyncData {
           .toList(),
       stages: (json['stages'] as List? ?? [])
           .map((e) => StageSyncItemResponse.fromJson(e))
+          .toList(),
+      pastureClassifications: (json['pastureClassifications'] as List? ?? [])
+          .map((e) => PastureClassificationSyncItemResponse.fromJson(e))
+          .toList(),
+      pastureCycles: (json['pastureCycles'] as List? ?? [])
+          .map((e) => PastureCycleSyncItemResponse.fromJson(e))
+          .toList(),
+      pastureFiles: (json['pastureFiles'] as List? ?? [])
+          .map((e) => PastureFileSyncItemResponse.fromJson(e))
+          .toList(),
+      pastureManages: (json['pastureManages'] as List? ?? [])
+          .map((e) => PastureManageSyncItemResponse.fromJson(e))
+          .toList(),
+      pastureManageTypes: (json['pastureManageTypes'] as List? ?? [])
+          .map((e) => PastureManageTypeSyncItemResponse.fromJson(e))
+          .toList(),
+      pastureNutritions: (json['pastureNutrition'] as List? ?? [])
+          .map((e) => PastureNutritionSyncItemResponse.fromJson(e))
+          .toList(),
+      pasturePastureUses: (json['pasturePastureUses'] as List? ?? [])
+          .map((e) => PasturePastureUseSyncItemResponse.fromJson(e))
+          .toList(),
+      pastureUses: (json['pastureUses'] as List? ?? [])
+          .map((e) => PastureUseSyncItemResponse.fromJson(e))
           .toList(),
     );
   }

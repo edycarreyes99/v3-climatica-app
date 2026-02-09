@@ -11,6 +11,7 @@ class LibraryCardWidget extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback onFavoriteToggle;
   final VoidCallback? onTap;
+  final String? footer;
 
   const LibraryCardWidget({
     super.key,
@@ -20,6 +21,7 @@ class LibraryCardWidget extends StatelessWidget {
     required this.isFavorite,
     required this.onFavoriteToggle,
     this.onTap,
+    this.footer,
   });
 
   @override
@@ -32,64 +34,56 @@ class LibraryCardWidget extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              flex: 3,
+            SizedBox(
+              height: 140,
               child: imageUrl != null && imageUrl!.isNotEmpty
                   ? CachedImageWidget(path: imageUrl!, fit: BoxFit.cover)
                   : Container(
-                color: Colors.grey.shade200,
-                child: const Icon(Icons.image_not_supported, color: Colors.grey),
-              ),
+                      color: Colors.grey.shade200,
+                      child: const Icon(Icons.image_not_supported, color: Colors.grey),
+                    ),
             ),
-            Expanded(
-              flex: 2,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: AppTextStyles.bodyMediumBold(),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
 
-                        const SizedBox(width: AppSpacing.xs),
-
-                        SizedBox(
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(50),
-                              onTap: onFavoriteToggle,
-                              child: Icon(
-                                isFavorite ? Icons.favorite : Icons.favorite_border,
-                                color: AppColors.primary,
-                                size: 24,
-                              ),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: Text(title, style: AppTextStyles.bodyMediumBold())),
+                      const SizedBox(width: AppSpacing.xs),
+                      SizedBox(
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(50),
+                            onTap: onFavoriteToggle,
+                            child: Icon(
+                              isFavorite ? Icons.favorite : Icons.favorite_border,
+                              color: AppColors.primary,
+                              size: 24,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                    Flexible(
-                      child: DefaultTextStyle(
-                        style: AppTextStyles.bodyMedium(),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        child: description,
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.xxs),
+                  DefaultTextStyle(style: AppTextStyles.bodyMedium(), child: description),
+                ],
               ),
             ),
+
+            const Spacer(),
+
+            if (footer != null && footer!.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                child: Text(footer!, style: AppTextStyles.bodySmall()),
+              ),
+            ],
           ],
         ),
       ),
