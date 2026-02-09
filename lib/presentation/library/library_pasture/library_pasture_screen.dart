@@ -360,7 +360,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       padding: AppSpacing.sm,
                       child: Row(
                         children: [
-                          CachedImageWidget(path: AppSvg.temperature,height: AppDimens.iconSize),
+                          SvgPicture.asset(AppSvg.temperature),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Column(
