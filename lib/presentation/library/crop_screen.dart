@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/crop_favorite_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/widgets/ordering_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
@@ -25,8 +26,10 @@ class CropScreen extends StatefulWidget {
   State<CropScreen> createState() => _CropScreenState();
 }
 
-class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMixin {
+class _CropScreenState extends State<CropScreen>
+    with AutomaticKeepAliveClientMixin {
   late final LibraryProvider libraryProvider;
+  late final FavoriteProvider favoriteProvider;
 
   @override
   bool get wantKeepAlive => true;
@@ -35,17 +38,7 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
   void initState() {
     super.initState();
     libraryProvider = locator<LibraryProvider>();
-    libraryProvider.addListener(_providerListener);
-  }
-
-  @override
-  void dispose() {
-    libraryProvider.removeListener(_providerListener);
-    super.dispose();
-  }
-
-  void _providerListener() {
-    if (mounted) setState(() {});
+    favoriteProvider = locator<FavoriteProvider>();
   }
 
   @override
@@ -54,25 +47,26 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
-      animation: libraryProvider,
+      animation: Listenable.merge([libraryProvider, favoriteProvider]),
       builder: (context, _) {
         final plantedCropsItems = _buildPlantedCropsList();
 
         List<LibraryCardModel> gridItems = [];
-        bool isListEmpty = false;
+
         bool isPests = false;
 
-        if (libraryProvider.selectedCropSection == CropFavoriteSectionEnum.pests) {
-          gridItems = libraryProvider.buildPestCards(context);
-          isListEmpty = libraryProvider.pests.isEmpty;
+        if (libraryProvider.selectedCropSection ==
+            CropFavoriteSectionEnum.pests) {
+          gridItems = libraryProvider.buildFavoritePestCards(context);
           isPests = true;
         } else {
-          gridItems = libraryProvider.buildDiseaseCards(context);
-          isListEmpty = libraryProvider.diseases.isEmpty;
+          gridItems = libraryProvider.buildFavoriteDiseaseCards(context);
           isPests = false;
         }
+        bool isListEmpty = gridItems.isEmpty;
 
-        final isProcessing = libraryProvider.status == LibraryStateEnum.processing;
+        final isProcessing =
+            libraryProvider.status == LibraryStateEnum.processing;
         final isLoadingInitial =
             libraryProvider.status == LibraryStateEnum.loadingInitialData ||
             libraryProvider.status == LibraryStateEnum.loading;
@@ -83,7 +77,10 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.libraryCropMyCropsTitle, style: AppTextStyles.bodyMedium()),
+                  Text(
+                    l10n.libraryCropMyCropsTitle,
+                    style: AppTextStyles.bodyMedium(),
+                  ),
                   const SizedBox(height: AppSpacing.sm),
 
                   if (plantedCropsItems.isNotEmpty)
@@ -92,10 +89,13 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
                       items: plantedCropsItems,
                       onTap: (item) {
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!)),
+                          MaterialPageRoute(
+                            builder: (_) => LibraryCropScreen(cropId: item.id!),
+                          ),
                         );
                       },
                     ),
+
                   if (plantedCropsItems.isEmpty)
                     Text(
                       l10n.itemsNotFound,
@@ -103,61 +103,70 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
                       style: AppTextStyles.bodyMedium(),
                     ),
 
-                  Text(l10n.libraryCropMyCropsDescription, style: AppTextStyles.bodyMedium()),
-
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.libraryCropFavoritesTitle,
-                style: AppTextStyles.bodyLargeBold(),
-              ),
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Transform.translate(
-                      offset: const Offset(0, -AppSpacing.sm),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          return SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            physics: const BouncingScrollPhysics(),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: constraints.maxWidth,
-                              ),
-                              child: TabGroupWidget<CropFavoriteSectionEnum>(
-                                initialSelectedValue:
-                                    libraryProvider.selectedCropSection,
-                                children: CropFavoriteSectionEnum.values.map((
-                                  cfs,
-                                ) {
-                                  final label = libraryProvider
-                                      .buildCropFavoriteSectionLabel(cfs, l10n);
-
-                                  return TabGroupButtonWidget<
-                                    CropFavoriteSectionEnum
-                                  >(value: cfs, label: label);
-                                }).toList(),
-                                onSelectionChange: (value) {
-                                  libraryProvider.selectedCropSection = value;
-                                },
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+                  Text(
+                    l10n.libraryCropMyCropsDescription,
+                    style: AppTextStyles.bodyMedium(),
                   ),
 
-                      const SizedBox(width: AppSpacing.buttonGroupBetweenSpacing),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.libraryCropFavoritesTitle,
+                    style: AppTextStyles.bodyLargeBold(),
+                  ),
+
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Transform.translate(
+                          offset: const Offset(0, -AppSpacing.sm),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              return SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: constraints.maxWidth,
+                                  ),
+                                  child: TabGroupWidget<CropFavoriteSectionEnum>(
+                                    initialSelectedValue:
+                                        libraryProvider.selectedCropSection,
+                                    children: CropFavoriteSectionEnum.values
+                                        .map((cfs) {
+                                          final label = libraryProvider
+                                              .buildCropFavoriteSectionLabel(
+                                                cfs,
+                                                l10n,
+                                              );
+
+                                          return TabGroupButtonWidget<
+                                            CropFavoriteSectionEnum
+                                          >(value: cfs, label: label);
+                                        })
+                                        .toList(),
+                                    onSelectionChange: (value) {
+                                      libraryProvider.selectedCropSection =
+                                          value;
+                                    },
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(
+                        width: AppSpacing.buttonGroupBetweenSpacing,
+                      ),
+
                       Transform.translate(
                         offset: const Offset(0, -AppSpacing.sm),
                         child: OrderingWidget(
-                          initialOrder: libraryProvider.currentOrder,
-                          onOrderChange: (value) {
-                            libraryProvider.setOrder(value);
-                          },
+                          initialOrder: libraryProvider.cropOrder,
+                          onOrderChange: (value) =>
+                              libraryProvider.setCropOrder(value),
                         ),
                       ),
                     ],
@@ -191,9 +200,13 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
                   itemCount: gridItems.length,
                   itemBuilder: (context, index) {
                     final model = gridItems[index];
+
                     return LibraryCardWidget(
                       title: model.title,
-                      description: Text(model.description, style: AppTextStyles.bodyMedium()),
+                      description: Text(
+                        model.description,
+                        style: AppTextStyles.bodyMedium(),
+                      ),
                       imageUrl: model.imageUrl,
                       isFavorite: model.isFavorite,
                       onFavoriteToggle: () => model.upsertFavorite(model.id),
@@ -203,7 +216,9 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
                           MaterialPageRoute(
                             builder: (_) => isPests
                                 ? LibraryPestScreen(pestId: model.id)
-                                : LibraryDiseaseCropScreen(diseaseCropId: model.id),
+                                : LibraryDiseaseCropScreen(
+                                    diseaseCropId: model.id,
+                                  ),
                           ),
                         );
                       },
@@ -214,7 +229,10 @@ class _CropScreenState extends State<CropScreen> with AutomaticKeepAliveClientMi
 
             if (isProcessing)
               const SliverToBoxAdapter(
-                child: SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
+                child: SizedBox(
+                  height: 200,
+                  child: Center(child: CircularProgressIndicator()),
+                ),
               ),
           ],
         );

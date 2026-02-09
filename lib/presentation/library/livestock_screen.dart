@@ -38,19 +38,6 @@ class _LivestockScreenState extends State<LivestockScreen>
     super.initState();
     provider = locator<LibraryProvider>();
     favoriteProvider = locator<FavoriteProvider>();
-    provider.addListener(_providerListener);
-    favoriteProvider.addListener(_providerListener);
-  }
-
-  @override
-  void dispose() {
-    provider.removeListener(_providerListener);
-    favoriteProvider.removeListener(_providerListener);
-    super.dispose();
-  }
-
-  void _providerListener() {
-    if (mounted) setState(() {});
   }
 
   @override
@@ -58,82 +45,87 @@ class _LivestockScreenState extends State<LivestockScreen>
     super.build(context);
     final l10n = AppLocalizations.of(context)!;
 
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Column(
-            children: [
-              Text(
-                l10n.libraryLivestockDescription,
-                style: AppTextStyles.bodyMedium(),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: LivestockSectionEnum.values.map((section) {
-                  return Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        provider.selectedLivestockSection = section;
-                        setState(() {});
-                      },
-                      child: Column(
-                        children: [
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              border:
-                                  provider.selectedLivestockSection == section
-                                  ? Border.all(
-                                      color: AppColors.primary,
-                                      width: 3,
-                                    )
-                                  : null,
-                              borderRadius: BorderRadius.circular(50),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(3.0),
-                              child: CircleAvatar(
-                                radius: 35,
-                                backgroundColor: AppColors.cardColor,
-                                child: CachedImageWidget(
-                                  path: provider.buildLivestockSectionIcon(
-                                    section,
+    return AnimatedBuilder(
+      animation: Listenable.merge([provider, favoriteProvider]),
+      builder: (_, __) {
+        return CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  Text(
+                    l10n.libraryLivestockDescription,
+                    style: AppTextStyles.bodyMedium(),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: LivestockSectionEnum.values.map((section) {
+                      return Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            provider.selectedLivestockSection = section;
+                          },
+                          child: Column(
+                            children: [
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  border:
+                                      provider.selectedLivestockSection ==
+                                          section
+                                      ? Border.all(
+                                          color: AppColors.primary,
+                                          width: 3,
+                                        )
+                                      : null,
+                                  borderRadius: BorderRadius.circular(50),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(3.0),
+                                  child: CircleAvatar(
+                                    radius: 35,
+                                    backgroundColor: AppColors.cardColor,
+                                    child: CachedImageWidget(
+                                      path: provider.buildLivestockSectionIcon(
+                                        section,
+                                      ),
+                                      fit: BoxFit.cover,
+                                      svgScale: 0.85,
+                                    ),
                                   ),
-                                  fit: BoxFit.cover,
-                                  svgScale: 0.85,
                                 ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xxs),
-                          SizedBox(
-                            width: AppSpacing.xxl * 2,
-                            child: Text(
-                              provider.buildLivestockSectionLabel(
-                                section,
-                                l10n,
+                              const SizedBox(height: AppSpacing.xxs),
+                              SizedBox(
+                                width: AppSpacing.xxl * 2,
+                                child: Text(
+                                  provider.buildLivestockSectionLabel(
+                                    section,
+                                    l10n,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.bodyMedium(),
+                                ),
                               ),
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.bodyMedium(),
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-          ),
-        ),
-        _buildSliverContent(l10n),
-      ],
+            ),
+            _buildSection(l10n),
+          ],
+        );
+      },
     );
   }
 
-  Widget _buildSliverContent(AppLocalizations l10n) {
+  Widget _buildSection(AppLocalizations l10n) {
     switch (provider.selectedLivestockSection) {
       case LivestockSectionEnum.breed:
         return _buildSliverLivestockBreed(l10n);
@@ -156,8 +148,8 @@ class _LivestockScreenState extends State<LivestockScreen>
     }
 
     final isProcessing = provider.status == LibraryStateEnum.processing;
-    final isEmpty = provider.livestock.isEmpty;
     final cards = provider.buildLivestockCards(context);
+    final isEmpty = cards.isEmpty;
 
     return SliverMainAxisGroup(
       slivers: [
@@ -178,15 +170,13 @@ class _LivestockScreenState extends State<LivestockScreen>
                 }).toList(),
               ),
               const SizedBox(height: AppSpacing.xxs),
+
               OrderingWidget(
                 mainAxisAlignment: MainAxisAlignment.end,
                 initialOrder: provider.livestockOrder,
-                onOrderChange: (value) {
-                  provider.livestockOrder = value;
-                  provider.setOrder(value);
-                  setState(() {});
-                },
+                onOrderChange: (value) => provider.setLivestockOrder(value),
               ),
+
               if (isEmpty && !isProcessing)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -201,7 +191,6 @@ class _LivestockScreenState extends State<LivestockScreen>
             ],
           ),
         ),
-
         SliverPadding(
           padding: EdgeInsets.zero,
           sliver: LibraryGridViewWidget(
@@ -233,7 +222,6 @@ class _LivestockScreenState extends State<LivestockScreen>
             },
           ),
         ),
-
         if (isProcessing)
           const SliverToBoxAdapter(
             child: SizedBox(
@@ -327,8 +315,8 @@ class _LivestockScreenState extends State<LivestockScreen>
     }
 
     final isProcessing = provider.status == LibraryStateEnum.processing;
-    final isEmpty = provider.pastures.isEmpty;
     final cards = provider.buildPastureCards(context);
+    final isEmpty = cards.isEmpty;
 
     return SliverMainAxisGroup(
       slivers: [
@@ -352,14 +340,13 @@ class _LivestockScreenState extends State<LivestockScreen>
                 }).toList(),
               ),
               const SizedBox(height: AppSpacing.xxs),
+
               OrderingWidget(
                 mainAxisAlignment: MainAxisAlignment.end,
                 initialOrder: provider.pastureOrder,
-                onOrderChange: (value) {
-                  provider.setPastureOrder(value);
-                  setState(() {});
-                },
+                onOrderChange: (value) => provider.setPastureOrder(value),
               ),
+
               if (isEmpty && !isProcessing)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -374,7 +361,6 @@ class _LivestockScreenState extends State<LivestockScreen>
             ],
           ),
         ),
-
         SliverPadding(
           padding: EdgeInsets.zero,
           sliver: LibraryGridViewWidget(
@@ -391,6 +377,7 @@ class _LivestockScreenState extends State<LivestockScreen>
                 imageUrl: model.imageUrl,
                 isFavorite: model.isFavorite,
                 onFavoriteToggle: () => model.upsertFavorite(model.id),
+
                 onTap: () async {
                   final result = await Navigator.push(
                     context,
@@ -406,7 +393,6 @@ class _LivestockScreenState extends State<LivestockScreen>
             },
           ),
         ),
-
         if (isProcessing)
           const SliverToBoxAdapter(
             child: SizedBox(
