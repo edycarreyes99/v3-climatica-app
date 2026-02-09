@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_crop_favorite/user_crop_favorite_upsert.dart';
 //import 'package:v3_climatica_app/data/api/dtos/user_crop_favorite/user_crop_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_disease_crop_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_disease_livestock_favorite/user_disease_livestock_favorite_upsert.dart';
@@ -8,7 +9,7 @@ import 'package:v3_climatica_app/data/api/dtos/user_pasture_favorite/user_pastur
 import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
 
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
-//import 'package:v3_climatica_app/domain/services/user_crop_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_crop_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_parasite_livestock_favorite_service.dart';
@@ -20,7 +21,7 @@ class FavoriteProvider extends ChangeNotifier {
   // Services
   final _favoriteService = locator<FavoriteService>();
 
-  //final _userCropFavoriteService = locator<UserCropFavoriteService>();
+  final _userCropFavoriteService = locator<UserCropFavoriteService>();
   final _userPestFavoriteService = locator<UserPestFavoriteService>();
   final _userDiseaseCropFavoriteService =
       locator<UserDiseaseCropFavoriteService>();
@@ -74,8 +75,8 @@ class FavoriteProvider extends ChangeNotifier {
   }
 
   Future<void> _loadUserCropFavorites() async {
-    //final favs = []; await _userCropFavoriteService.loadUserCropFavorites();
-    //_favoriteCropIds = // favs.map((e) => e.cropId).toSet();
+    final favs = await _userCropFavoriteService.loadUserCropFavorites();
+    _favoriteCropIds = favs.map((e) => e.cropId).toSet();
   }
 
   Future<void> _loadUserLivestockFavorites() async {
@@ -156,7 +157,13 @@ class FavoriteProvider extends ChangeNotifier {
 
   // --- CROP ---
   Future<bool> toggleUserCropFavorite(int cropId) async {
-    return true;
+    return _toggleFavorite(
+      id: cropId,
+      favoriteSet: _favoriteCropIds,
+      apiCall: () => _favoriteService.upsertUserCropFavorite(
+        UserCropFavoriteUpsert(cropId: cropId),
+      ),
+    );
   }
 
   // --- LIVESTOCK ---

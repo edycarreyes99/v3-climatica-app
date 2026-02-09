@@ -34,7 +34,8 @@ class LibraryCropScreen extends StatefulWidget {
   State<LibraryCropScreen> createState() => _LibraryCropScreenState();
 }
 
-class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTickerProviderStateMixin {
+class _LibraryCropScreenState extends State<LibraryCropScreen>
+    with SingleTickerProviderStateMixin {
   late final LibraryCropProvider provider;
   late final LibraryProvider libraryProvider;
   late final FavoriteProvider favoriteProvider;
@@ -91,15 +92,13 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
     if (_tabController.indexIsChanging) return;
     if (!mounted) return;
 
-
-    if (_tabController.index == LibraryCropInfoSectionEnum.goodPractices.value) {
+    if (_tabController.index ==
+        LibraryCropInfoSectionEnum.goodPractices.value) {
       provider.selectedGoodPracticeStage = StageEnum.preSowing.value;
     }
 
     setState(() {});
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +116,11 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
       appBarTitle: appBarTitle,
       child: PopScope(
         child: AnimatedBuilder(
-          animation: Listenable.merge([provider, libraryProvider, favoriteProvider]),
+          animation: Listenable.merge([
+            provider,
+            libraryProvider,
+            favoriteProvider,
+          ]),
           builder: (_, __) {
             if (provider.status == LibraryCropStateEnum.loading) {
               return const Center(child: CircularProgressIndicator());
@@ -148,34 +151,40 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                         child: Column(
                           children: [
                             LibraryImageWidget(
-                            items: provider.buildCropImages(),
-                            actionText: '',
-                            isFavorite: favoriteProvider.isDiseaseFavorite(
-                              provider.cropId,
+                              items: provider.buildCropImages(),
+                              actionText: '',
+                              isFavorite: favoriteProvider.isCropFavorite(
+                                provider.cropId,
+                              ),
+                              onFavoriteTap: (_) async {
+                                await favoriteProvider.toggleUserCropFavorite(
+                                  provider.cropId,
+                                );
+                              },
                             ),
-                            onFavoriteTap: (_) async {
-                              await favoriteProvider
-                                  .toggleUserDiseaseCropFavorite(
-                                    provider.cropId,
-                                  );
-                            },
-                          ),
                             Padding(
-                              padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: AppDimens.paddingBody,
+                              ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 10, right: 20),
+                                    padding: const EdgeInsets.only(
+                                      top: 10,
+                                      right: 20,
+                                    ),
                                     child: CachedImageWidget(
-                                      path: provider.selectedCrop?.iconUrl ?? '',
+                                      path:
+                                          provider.selectedCrop?.iconUrl ?? '',
                                       height: 60,
                                       width: 60,
                                     ),
                                   ),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         const SizedBox(height: AppSpacing.xs),
                                         Text(
@@ -183,20 +192,28 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                                           style: AppTextStyles.bodyLargeBold(),
                                         ),
                                         Text(
-                                          provider.selectedCrop?.scientificallyName ?? '',
+                                          provider
+                                                  .selectedCrop
+                                                  ?.scientificallyName ??
+                                              '',
                                           style: AppTextStyles.bodyMedium(),
                                         ),
                                         const SizedBox(height: AppSpacing.xs),
                                         RichText(
                                           text: TextSpan(
                                             style: AppTextStyles.bodyMedium(),
-                                            text: '${l10n.libraryCropInfoVarietiesLabel}: ',
+                                            text:
+                                                '${l10n.libraryCropInfoVarietiesLabel}: ',
                                             children: [
                                               TextSpan(
-                                                text: provider.getCropVarietiesNames(
-                                                  provider.selectedCrop?.cropId,
-                                                ),
-                                                style: AppTextStyles.bodyMedium(),
+                                                text: provider
+                                                    .getCropVarietiesNames(
+                                                      provider
+                                                          .selectedCrop
+                                                          ?.cropId,
+                                                    ),
+                                                style:
+                                                    AppTextStyles.bodyMedium(),
                                               ),
                                             ],
                                           ),
@@ -213,11 +230,10 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                           ],
                         ),
                       ),
-
-                      // Contenido de la Tab seleccionada (Ahora devuelve Slivers)
                       _buildCurrentTabSliver(l10n, theme),
-
-                      const SliverToBoxAdapter(child: SizedBox(height: AppDimens.paddingBody)),
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: AppDimens.paddingBody),
+                      ),
                     ],
                   ),
                 ),
@@ -234,11 +250,16 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
     if (_tabController.index == LibraryCropInfoSectionEnum.crop.value) {
       return SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.paddingBody,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.libraryCropInfoClimateLabel, style: AppTextStyles.bodyLargeBold()),
+              Text(
+                l10n.libraryCropInfoClimateLabel,
+                style: AppTextStyles.bodyLargeBold(),
+              ),
               const SizedBox(height: AppSpacing.xs),
               IntrinsicHeight(
                 child: Row(
@@ -256,7 +277,8 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         l10n.libraryCropInfoTemperatureLabel,
@@ -283,7 +305,8 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         l10n.libraryCropInfoClimateLabel,
@@ -291,7 +314,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                                       ),
                                       Text(
                                         '${provider.selectedCrop?.minPrecipitation ?? 0} - ${provider.selectedCrop?.maxPrecipitation ?? 0}mm',
-                                        style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                                        style: AppTextStyles.bodyMedium(
+                                          color: AppColors.muted,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -319,7 +344,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                             const SizedBox(height: AppSpacing.sm),
                             Text(
                               '${provider.selectedCrop?.minRh ?? 0} - ${provider.selectedCrop?.maxRh ?? 0} %',
-                              style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                              style: AppTextStyles.bodyMedium(
+                                color: AppColors.muted,
+                              ),
                             ),
                           ],
                         ),
@@ -329,7 +356,10 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(l10n.libraryCropInfoSoilLabel, style: AppTextStyles.bodyLargeBold()),
+              Text(
+                l10n.libraryCropInfoSoilLabel,
+                style: AppTextStyles.bodyLargeBold(),
+              ),
               const SizedBox(height: AppSpacing.xs),
               IntrinsicHeight(
                 child: Row(
@@ -347,7 +377,8 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         l10n.libraryCropInfoSlopeLabel,
@@ -372,12 +403,16 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                               children: [
                                 Transform.translate(
                                   offset: const Offset(-10, 0),
-                                  child: SvgPicture.asset(AppSvg.elevation, width: 60),
+                                  child: SvgPicture.asset(
+                                    AppSvg.elevation,
+                                    width: 60,
+                                  ),
                                 ),
                                 const SizedBox(width: AppSpacing.xxs),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         l10n.libraryCropInfoElevationLabel,
@@ -416,7 +451,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                             const SizedBox(height: AppSpacing.sm),
                             Text(
                               '${l10n.libraryCropInfoAboveLabel} ${provider.selectedCrop?.minSoilDepth} cm',
-                              style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                              style: AppTextStyles.bodyMedium(
+                                color: AppColors.muted,
+                              ),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -435,18 +472,23 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
     // -------------------- PESTS / DISEASES TAB --------------------
     if (_tabController.index == LibraryCropInfoSectionEnum.pests.value ||
         _tabController.index == LibraryCropInfoSectionEnum.diseases.value) {
-      final isPests = _tabController.index == LibraryCropInfoSectionEnum.pests.value;
+      final isPests =
+          _tabController.index == LibraryCropInfoSectionEnum.pests.value;
 
       final gridItems = isPests
           ? libraryProvider.buildPestCards(context, cropId: widget.cropId)
           : libraryProvider.buildDiseaseCards(context, cropId: widget.cropId);
 
-      final isProcessing = libraryProvider.status == LibraryStateEnum.processing;
+      final isProcessing =
+          libraryProvider.status == LibraryStateEnum.processing;
       final isEmpty = gridItems.isEmpty;
 
       if (isProcessing) {
         return const SliverToBoxAdapter(
-          child: SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
+          child: SizedBox(
+            height: 100,
+            child: Center(child: CircularProgressIndicator()),
+          ),
         );
       }
 
@@ -474,7 +516,10 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
             final model = gridItems[index];
             return LibraryCardWidget(
               title: model.title,
-              description: Text(model.description, style: AppTextStyles.bodyMedium()),
+              description: Text(
+                model.description,
+                style: AppTextStyles.bodyMedium(),
+              ),
               imageUrl: model.imageUrl,
               isFavorite: model.isFavorite,
               onFavoriteToggle: () => model.upsertFavorite(model.id),
@@ -483,8 +528,14 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                   context,
                   MaterialPageRoute(
                     builder: (_) => isPests
-                        ? LibraryPestScreen(pestId: model.id, cropId: widget.cropId)
-                        : LibraryDiseaseCropScreen(diseaseCropId: model.id, cropId: widget.cropId),
+                        ? LibraryPestScreen(
+                            pestId: model.id,
+                            cropId: widget.cropId,
+                          )
+                        : LibraryDiseaseCropScreen(
+                            diseaseCropId: model.id,
+                            cropId: widget.cropId,
+                          ),
                   ),
                 );
               },
@@ -495,10 +546,13 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
     }
 
     // -------------------- GOOD PRACTICES TAB --------------------
-    if (_tabController.index == LibraryCropInfoSectionEnum.goodPractices.value) {
+    if (_tabController.index ==
+        LibraryCropInfoSectionEnum.goodPractices.value) {
       return SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.paddingBody,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -519,7 +573,8 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                     active: stage.stageId == provider.selectedGoodPracticeStage,
                   );
                 }).toList(),
-                onSelectionChange: (value) => provider.selectedGoodPracticeStage = value,
+                onSelectionChange: (value) =>
+                    provider.selectedGoodPracticeStage = value,
               ),
               const SizedBox(height: AppSpacing.sm),
               _buildGoodPracticeSection(l10n, theme),
@@ -533,7 +588,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
   }
 
   Widget _buildGoodPracticeSection(AppLocalizations l10n, ThemeData theme) {
-    final practices = provider.getPracticesByStage(provider.selectedGoodPracticeStage);
+    final practices = provider.getPracticesByStage(
+      provider.selectedGoodPracticeStage,
+    );
 
     if (practices.isEmpty) {
       return Center(
@@ -561,7 +618,9 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
               child: Text(
                 '$displayIndex. ',
                 textAlign: TextAlign.end,
-                style: AppTextStyles.bodyMedium().copyWith(color: AppColors.orange),
+                style: AppTextStyles.bodyMedium().copyWith(
+                  color: AppColors.orange,
+                ),
               ),
             ),
             minLeadingWidth: 25,
@@ -569,7 +628,10 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
             horizontalTitleGap: 10,
             contentPadding: const EdgeInsets.symmetric(vertical: 4),
             minTileHeight: 0,
-            title: Text(practice.description, style: AppTextStyles.bodyMedium()),
+            title: Text(
+              practice.description,
+              style: AppTextStyles.bodyMedium(),
+            ),
           );
         },
       ),
