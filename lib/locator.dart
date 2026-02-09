@@ -79,6 +79,7 @@ import 'package:v3_climatica_app/data/db/dao/user_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_livestock_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_parasite_livestock_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_pasture_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_disease_crop_repository.dart';
@@ -141,6 +142,7 @@ import 'package:v3_climatica_app/data/db/repositories/user_disease_livestock_fav
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_parasite_livestock_favorite_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_pasture_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pest_favorite_repository.dart';
@@ -203,6 +205,7 @@ import 'package:v3_climatica_app/domain/services/user_disease_livestock_favorite
 import 'package:v3_climatica_app/domain/services/user_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/user_parasite_livestock_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_pasture_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
@@ -321,6 +324,9 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton<UserPestFavoriteDao>(
     () => database.userPestFavoriteDao,
+  );
+  locator.registerLazySingleton<UserPastureFavoriteDao>(
+    () => database.userPastureFavoriteDao,
   );
   locator.registerLazySingleton<UserDiseaseCropFavoriteDao>(
     () => database.userDiseaseCropFavoriteDao,
@@ -447,6 +453,9 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserPestFavoriteRepository(locator()));
   locator.registerLazySingleton(
     () => UserDiseaseCropFavoriteRepository(locator()),
+  );
+  locator.registerLazySingleton(
+    () => UserPastureFavoriteRepository(locator()),
   );
   locator.registerLazySingleton(() => PestFileRepository(locator()));
   locator.registerLazySingleton(() => DiseaseCropFileRepository(locator()));
@@ -594,6 +603,7 @@ Future<void> setupLocator() async {
       cropFileRepository: locator(),
       cropPracticeRepository: locator(),
       cropVarietyRepository: locator(),
+      userPastureFavoriteRepository: locator()
     ),
   );
   locator.registerLazySingleton(
@@ -728,12 +738,21 @@ Future<void> setupLocator() async {
           authPreferences: locator(),
           favoriteController: locator()
       ));
+
+  locator.registerLazySingleton(() =>
+      UserPastureFavoriteService(
+          userPastureFavoriteRepository: locator(),
+          authPreferences: locator(),
+          favoriteController: locator()
+  ));
+ 
   locator.registerLazySingleton(() =>
       FavoriteService(userLivestockFavoriteService: locator(),
           userPestFavoriteService: locator(),
           userDiseaseCropFavoriteService: locator(),
           userParasiteLivestockFavoriteService: locator(),
           userDiseaseLivestockFavoriteService: locator(),
+          userPastureFavoriteService: locator()
       ));
   locator.registerLazySingleton(() => FarmCropService(farmCropRepository: locator()));
   locator.registerLazySingleton(() => FarmLivestockService(farmLivestockRepository: locator()));
@@ -904,7 +923,8 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<AppBootstrapper>(() => AppBootstrapper(
     userProvider: locator<UserProvider>(),
-    mainProvider: locator<MainProvider>(),
+    mainProvider: locator<MainProvider>(), 
+    favoriteProvider: locator<FavoriteProvider>(),
   ));
 
   locator.registerLazySingleton<LibraryPastureProvider>(() => LibraryPastureProvider());

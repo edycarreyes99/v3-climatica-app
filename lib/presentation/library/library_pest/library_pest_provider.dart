@@ -73,7 +73,7 @@ class LibraryPestProvider extends ChangeNotifier {
   }
 
   List<LibraryImageModel> buildPestImages() {
-    return _pestFiles.map((e) => LibraryImageModel(imageUrl: e.imageUrl)).toList();
+    return _pestFiles.map((e) => LibraryImageModel(id: pestId, imageUrl: e.imageUrl)).toList();
   }
 
   List<ItemHorizontalModel> buildPestHostCrops() {

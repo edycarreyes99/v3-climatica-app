@@ -7,6 +7,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/user_disease_livestock_favor
 import 'package:v3_climatica_app/data/api/dtos/sync/user_livestock_favorite_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_parasite_livestock_favorite_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/user_pasture_favorite_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_pasture_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_pest_favorite_sync_item_response.dart';
 
@@ -39,6 +40,7 @@ class UserSyncData {
   final List<UserDiseaseCropFavoriteSyncItemResponse> userDiseaseCropFavorites;
   final List<UserParasiteLivestockFavoriteSyncItemResponse> userParasiteLivestockFavorites;
   final List<UserDiseaseLivestockFavoriteSyncItemResponse> userDiseaseLivestockFavorites;
+  final List<UserPastureFavoriteSyncItemResponse> userPastureFavorites;
 
   UserSyncData({
     required this.userCropList,
@@ -53,6 +55,7 @@ class UserSyncData {
     required this.userDiseaseCropFavorites,
     required this.userParasiteLivestockFavorites,
     required this.userDiseaseLivestockFavorites,
+    required this.userPastureFavorites,
   });
 
   factory UserSyncData.fromJson(Map<String, dynamic> json) {
@@ -93,6 +96,9 @@ class UserSyncData {
       userDiseaseLivestockFavorites: (json['userDiseaseLivestockFavorites'] as List? ?? [])
           .map((e) => UserDiseaseLivestockFavoriteSyncItemResponse.fromJson(e))
           .toList(),
+      userPastureFavorites: (json['userPastureFavorites'] as List? ?? [])
+          .map((e) => UserPastureFavoriteSyncItemResponse.fromJson(e))
+          .toList(),      
     );
   }
 }

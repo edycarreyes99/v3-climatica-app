@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:v3_climatica_app/core/enums/library_pest_section_enum.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -24,8 +25,10 @@ class LibraryPestScreen extends StatefulWidget {
   State<LibraryPestScreen> createState() => _LibraryPestScreenState();
 }
 
-class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTickerProviderStateMixin {
+class _LibraryPestScreenState extends State<LibraryPestScreen>
+    with SingleTickerProviderStateMixin {
   late final LibraryPestProvider provider;
+  late final FavoriteProvider favoriteProvider;
   late final TabController _tabController;
 
   @override
@@ -36,6 +39,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
     provider.addListener(_providerListener);
 
     provider.pestId = widget.pestId;
+    favoriteProvider = locator<FavoriteProvider>();
 
     _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(_onTabChanged);
@@ -89,76 +93,101 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final appBarTitle = provider.status == LibraryPestStateEnum.loadingInitialData
+    final appBarTitle =
+        provider.status == LibraryPestStateEnum.loadingInitialData
         ? ''
         : provider.pestName;
 
-    return AppPageWidget(
-      padding: EdgeInsets.zero,
-      scroll: false,
-      appBarTitle: appBarTitle,
-      child: provider.status == LibraryPestStateEnum.loadingInitialData
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                TabBar(
-                  controller: _tabController,
-                  labelColor: colorScheme.primary,
-                  unselectedLabelColor: colorScheme.onSurfaceVariant,
-                  labelStyle: AppTextStyles.bodyMedium(),
-                  unselectedLabelStyle: AppTextStyles.bodyMedium(),
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  tabs: [
-                    Tab(text: l10n.libraryPestDescriptionSectionTabLabel),
-                    Tab(text: l10n.libraryPestDamageTypeLabel),
-                    Tab(text: l10n.libraryPestControlMeasurementSectionTabLabel),
+    return AnimatedBuilder(
+      animation: Listenable.merge([provider, favoriteProvider]),
+      builder: (_, _) {
+        return AppPageWidget(
+          padding: EdgeInsets.zero,
+          scroll: false,
+          appBarTitle: appBarTitle,
+          child: provider.status == LibraryPestStateEnum.loadingInitialData
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  children: [
+                    TabBar(
+                      controller: _tabController,
+                      labelColor: colorScheme.primary,
+                      unselectedLabelColor: colorScheme.onSurfaceVariant,
+                      labelStyle: AppTextStyles.bodyMedium(),
+                      unselectedLabelStyle: AppTextStyles.bodyMedium(),
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      tabs: [
+                        Tab(text: l10n.libraryPestDescriptionSectionTabLabel),
+                        Tab(text: l10n.libraryPestDamageTypeLabel),
+                        Tab(
+                          text:
+                              l10n.libraryPestControlMeasurementSectionTabLabel,
+                        ),
+                      ],
+                    ),
+
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          LibraryImageWidget(
+                            items: provider.buildPestImages(),
+                            actionText: '',
+                            isFavorite: favoriteProvider.isPestFavorite(
+                              provider.pestId,
+                            ),
+                            onFavoriteTap: (_) async {
+                              await favoriteProvider.toggleUserPestFavorite(
+                                provider.pestId,
+                              );
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppDimens.paddingBody,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${provider.pestName} (${provider.selectedPest?.scientificallyName ?? ''})',
+                                  style: AppTextStyles.bodyLargeBold(),
+                                ),
+
+                                if (_tabController.index ==
+                                    LibraryPestSectionEnum
+                                        .description
+                                        .value) ...[
+                                  const SizedBox(height: AppSpacing.sm),
+                                  HtmlWidget(
+                                    provider.selectedPest?.description ?? '',
+                                    textStyle: AppTextStyles.bodyMedium()
+                                        .copyWith(height: 1),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: AppSpacing.sm),
+                          const Divider(),
+                          const SizedBox(height: AppSpacing.sm),
+
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppDimens.paddingBody,
+                            ),
+                            child: _buildSection(l10n),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-
-                Expanded(
-                  child: ListView(
-                    padding: EdgeInsets.zero,
-                    children: [
-                      LibraryImageWidget(items: provider.buildPestImages(), actionText: ''),
-
-                      const SizedBox(height: AppSpacing.sm),
-
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${provider.pestName} (${provider.selectedPest?.scientificallyName ?? ''})',
-                              style: AppTextStyles.bodyLargeBold(),
-                            ),
-
-                            if (_tabController.index ==
-                                LibraryPestSectionEnum.description.value) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              HtmlWidget(
-                                provider.selectedPest?.description ?? '',
-                                textStyle: AppTextStyles.bodyMedium().copyWith(height: 1),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: AppSpacing.sm),
-                      const Divider(),
-                      const SizedBox(height: AppSpacing.sm),
-
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
-                        child: _buildSection(l10n),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        );
+      },
     );
   }
 
@@ -169,7 +198,10 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.libraryDiseaseCropHostCropsLabel, style: AppTextStyles.bodyLargeBold()),
+          Text(
+            l10n.libraryDiseaseCropHostCropsLabel,
+            style: AppTextStyles.bodyLargeBold(),
+          ),
           const SizedBox(height: AppSpacing.sm),
           ListHorizontalWidget(
             padding: 0,
@@ -179,7 +211,9 @@ class _LibraryPestScreenState extends State<LibraryPestScreen> with SingleTicker
                 Navigator.of(context).pop();
               } else {
                 Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!)),
+                  MaterialPageRoute(
+                    builder: (_) => LibraryCropScreen(cropId: item.id!),
+                  ),
                 );
               }
             },

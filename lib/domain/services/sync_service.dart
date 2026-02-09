@@ -66,6 +66,7 @@ import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_ent
 import 'package:v3_climatica_app/data/db/entities/user_disease_livestock_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_parasite_livestock_favorite_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_pasture_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pest_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
@@ -128,6 +129,7 @@ import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite
 import 'package:v3_climatica_app/data/db/repositories/user_disease_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_parasite_livestock_favorite_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_pasture_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pest_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
@@ -187,7 +189,8 @@ class SyncService {
   final GenderRepository genderRepository;
   final LivestockBirthWeightRepository livestockBirthWeightRepository;
   final LivestockCharacteristicRepository livestockCharacteristicRepository;
-  final LivestockCharacteristicTypeRepository livestockCharacteristicTypeRepository;
+  final LivestockCharacteristicTypeRepository
+  livestockCharacteristicTypeRepository;
   final LivestockManagementRepository livestockManagementRepository;
   final LivestockProductivityRepository livestockProductivityRepository;
   final ManagementTypeRepository managementTypeRepository;
@@ -196,21 +199,29 @@ class SyncService {
 
   final ParasiteFileRepository parasiteFileRepository;
   final ParasiteLivestockRepository parasiteLivestockRepository;
-  final ParasiteLivestockClassificationRepository parasiteLivestockClassificationRepository;
+  final ParasiteLivestockClassificationRepository
+  parasiteLivestockClassificationRepository;
   final ParasiteLivestockControlRepository parasiteLivestockControlRepository;
-  final ParasiteLivestockControlTypeRepository parasiteLivestockControlTypeRepository;
+  final ParasiteLivestockControlTypeRepository
+  parasiteLivestockControlTypeRepository;
   final ParasiteLivestockDamageRepository parasiteLivestockDamageRepository;
 
   final DiseaseLivestockRepository diseaseLivestockRepository;
-  final DiseaseLivestockClassificationRepository diseaseLivestockClassificationRepository;
+  final DiseaseLivestockClassificationRepository
+  diseaseLivestockClassificationRepository;
   final DiseaseLivestockFileRepository diseaseLivestockFileRepository;
-  final DiseaseLivestockPreventionRepository diseaseLivestockPreventionRepository;
+  final DiseaseLivestockPreventionRepository
+  diseaseLivestockPreventionRepository;
   final DiseaseLivestockSymptomRepository diseaseLivestockSymptomRepository;
-  final DiseaseLivestockTransmissionRepository diseaseLivestockTransmissionRepository;
+  final DiseaseLivestockTransmissionRepository
+  diseaseLivestockTransmissionRepository;
   final DiseaseLivestockTreatmentRepository diseaseLivestockTreatmentRepository;
 
-  final UserParasiteLivestockFavoriteRepository userParasiteLivestockFavoriteRepository;
-  final UserDiseaseLivestockFavoriteRepository userDiseaseLivestockFavoriteRepository;
+  final UserParasiteLivestockFavoriteRepository
+  userParasiteLivestockFavoriteRepository;
+  final UserDiseaseLivestockFavoriteRepository
+  userDiseaseLivestockFavoriteRepository;
+  final UserPastureFavoriteRepository userPastureFavoriteRepository;
 
   final StageRepository stageRepository;
 
@@ -283,6 +294,7 @@ class SyncService {
     required this.cropFileRepository,
     required this.cropPracticeRepository,
     required this.cropVarietyRepository,
+    required this.userPastureFavoriteRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -332,7 +344,7 @@ class SyncService {
         minSlope: dto.minSlope,
         maxSlope: dto.maxSlope,
         minSoilDepth: dto.minSoilDepth,
-        thumbnail: dto.thumbnail
+        thumbnail: dto.thumbnail,
       );
     }).toList();
     await cropRepository.syncCrop(cropEntities);
@@ -347,7 +359,7 @@ class SyncService {
         purposeId: dto.purposeId,
         climateDescription: dto.climateDescription,
         code: dto.code,
-        thumbnail: dto.thumbnail
+        thumbnail: dto.thumbnail,
       );
     }).toList();
     await livestockRepository.syncLivestock(livestockEntities);
@@ -383,14 +395,18 @@ class SyncService {
     await pastureRepository.syncPasture(pastureEntities);
 
     // ---------------- PASTURE CLASSIFICATIONS ----------------
-    final pastureClassificationEntities = response.data.pastureClassifications.map((dto) {
-      return PastureClassificationEntity(
-        pastureClassificationId: dto.pastureClassificationId,
-        name: dto.name,
-        status: dto.status,
-      );
-    }).toList();
-    await pastureClassificationRepository.syncPastureClassification(pastureClassificationEntities);
+    final pastureClassificationEntities = response.data.pastureClassifications
+        .map((dto) {
+          return PastureClassificationEntity(
+            pastureClassificationId: dto.pastureClassificationId,
+            name: dto.name,
+            status: dto.status,
+          );
+        })
+        .toList();
+    await pastureClassificationRepository.syncPastureClassification(
+      pastureClassificationEntities,
+    );
 
     // ---------------- PASTURE CYCLES ----------------
     final pastureCycleEntities = response.data.pastureCycles.map((dto) {
@@ -425,14 +441,18 @@ class SyncService {
     await pastureManageRepository.syncPastureManage(pastureManageEntities);
 
     // ---------------- PASTURE MANAGE TYPES ----------------
-    final pastureManageTypeEntities = response.data.pastureManageTypes.map((dto) {
+    final pastureManageTypeEntities = response.data.pastureManageTypes.map((
+      dto,
+    ) {
       return PastureManageTypeEntity(
         pastureTypeManageId: dto.pastureTypeManageId,
         name: dto.name,
         status: dto.status,
       );
     }).toList();
-    await pastureManageTypeRepository.syncPastureManageType(pastureManageTypeEntities);
+    await pastureManageTypeRepository.syncPastureManageType(
+      pastureManageTypeEntities,
+    );
 
     // ---------------- PASTURE NUTRITION ----------------
     final pastureNutritionEntities = response.data.pastureNutritions.map((dto) {
@@ -445,16 +465,22 @@ class SyncService {
         position: dto.position,
       );
     }).toList();
-    await pastureNutritionRepository.syncPastureNutrition(pastureNutritionEntities);
+    await pastureNutritionRepository.syncPastureNutrition(
+      pastureNutritionEntities,
+    );
 
     // ---------------- PASTURE PASTURE USES ----------------
-    final pasturePastureUseEntities = response.data.pasturePastureUses.map((dto) {
+    final pasturePastureUseEntities = response.data.pasturePastureUses.map((
+      dto,
+    ) {
       return PasturePastureUseEntity(
         pastureId: dto.pastureId,
         pastureUseId: dto.pastureUseId,
       );
     }).toList();
-    await pasturePastureUseRepository.syncPasturePastureUse(pasturePastureUseEntities);
+    await pasturePastureUseRepository.syncPasturePastureUse(
+      pasturePastureUseEntities,
+    );
 
     // ---------------- PASTURE USES ----------------
     final pastureUseEntities = response.data.pastureUses.map((dto) {
@@ -643,17 +669,14 @@ class SyncService {
         damageCause: dto.damageCause,
         controlMeasures: dto.controlMeasures,
         status: dto.status,
-        thumbnail: dto.thumbnail
+        thumbnail: dto.thumbnail,
       );
     }).toList();
     await pestRepository.syncPest(pestEntities);
 
     // ---------------- PEST CROP ----------------
     final pestCropEntities = response.data.pestCrops.map((dto) {
-      return PestCropEntity(
-        pestId: dto.pestId,
-        cropId: dto.cropId,
-      );
+      return PestCropEntity(pestId: dto.pestId, cropId: dto.cropId);
     }).toList();
     await pestCropRepository.syncPestCrop(pestCropEntities);
 
@@ -667,7 +690,7 @@ class SyncService {
         symptom: dto.symptom,
         controlMeasure: dto.controlMeasure,
         status: dto.status,
-        thumbnail: dto.thumbnail
+        thumbnail: dto.thumbnail,
       );
     }).toList();
     await diseaseCropRepository.syncDiseaseCrop(diseaseCropEntities);
@@ -679,7 +702,9 @@ class SyncService {
         diseaseCropId: dto.diseaseCropId,
       );
     }).toList();
-    await cropDiseaseCropRepository.syncCropDiseaseCrop(cropDiseaseCropEntities);
+    await cropDiseaseCropRepository.syncCropDiseaseCrop(
+      cropDiseaseCropEntities,
+    );
 
     // ---------------- PEST FILES ----------------
     final pestFileEntities = response.data.pestFiles.map((dto) {
@@ -699,7 +724,9 @@ class SyncService {
         imageUrl: dto.imageUrl,
       );
     }).toList();
-    await diseaseCropFileRepository.syncDiseaseCropFile(diseaseCropFileEntities);
+    await diseaseCropFileRepository.syncDiseaseCropFile(
+      diseaseCropFileEntities,
+    );
 
     // ---------------- GENDERS ----------------
     final genderEntities = response.data.genders.map((dto) {
@@ -712,40 +739,58 @@ class SyncService {
     await genderRepository.syncGender(genderEntities);
 
     // ---------------- LIVESTOCK BIRTH WEIGHTS ----------------
-    final livestockBirthWeightEntities = response.data.livestockBirthWeights.map((dto) {
-      return LivestockBirthWeightEntity(
-        livestockId: dto.livestockId,
-        genderId: dto.genderId,
-        min: dto.min,
-        max: dto.max,
-      );
-    }).toList();
-    await livestockBirthWeightRepository.syncLivestockBirthWeight(livestockBirthWeightEntities);
+    final livestockBirthWeightEntities = response.data.livestockBirthWeights
+        .map((dto) {
+          return LivestockBirthWeightEntity(
+            livestockId: dto.livestockId,
+            genderId: dto.genderId,
+            min: dto.min,
+            max: dto.max,
+          );
+        })
+        .toList();
+    await livestockBirthWeightRepository.syncLivestockBirthWeight(
+      livestockBirthWeightEntities,
+    );
 
     // ---------------- LIVESTOCK CHARACTERISTICS ----------------
-    final livestockCharacteristicEntities = response.data.livestockCharacteristics.map((dto) {
-      return LivestockCharacteristicEntity(
-        livestockCharacteristicId: dto.livestockCharacteristicId,
-        livestockId: dto.livestockId,
-        livestockCharacteristicTypeId: dto.livestockCharacteristicTypeId,
-        description: dto.description,
-        status: dto.status,
-      );
-    }).toList();
-    await livestockCharacteristicRepository.syncLivestockCharacteristic(livestockCharacteristicEntities);
+    final livestockCharacteristicEntities = response
+        .data
+        .livestockCharacteristics
+        .map((dto) {
+          return LivestockCharacteristicEntity(
+            livestockCharacteristicId: dto.livestockCharacteristicId,
+            livestockId: dto.livestockId,
+            livestockCharacteristicTypeId: dto.livestockCharacteristicTypeId,
+            description: dto.description,
+            status: dto.status,
+          );
+        })
+        .toList();
+    await livestockCharacteristicRepository.syncLivestockCharacteristic(
+      livestockCharacteristicEntities,
+    );
 
     // ---------------- LIVESTOCK CHARACTERISTIC TYPES ----------------
-    final livestockCharacteristicTypeEntities = response.data.livestockCharacteristicTypes.map((dto) {
-      return LivestockCharacteristicTypeEntity(
-        livestockCharacteristicTypeId: dto.livestockCharacteristicTypeId,
-        name: dto.name,
-        status: dto.status,
-      );
-    }).toList();
-    await livestockCharacteristicTypeRepository.syncLivestockCharacteristicType(livestockCharacteristicTypeEntities);
+    final livestockCharacteristicTypeEntities = response
+        .data
+        .livestockCharacteristicTypes
+        .map((dto) {
+          return LivestockCharacteristicTypeEntity(
+            livestockCharacteristicTypeId: dto.livestockCharacteristicTypeId,
+            name: dto.name,
+            status: dto.status,
+          );
+        })
+        .toList();
+    await livestockCharacteristicTypeRepository.syncLivestockCharacteristicType(
+      livestockCharacteristicTypeEntities,
+    );
 
     // ---------------- LIVESTOCK MANAGEMENTS ----------------
-    final livestockManagementEntities = response.data.livestockManagements.map((dto) {
+    final livestockManagementEntities = response.data.livestockManagements.map((
+      dto,
+    ) {
       return LivestockManagementEntity(
         livestockManagementId: dto.livestockManagementId,
         livestockId: dto.livestockId,
@@ -755,20 +800,26 @@ class SyncService {
         description: dto.description,
       );
     }).toList();
-    await livestockManagementRepository.syncLivestockManagement(livestockManagementEntities);
+    await livestockManagementRepository.syncLivestockManagement(
+      livestockManagementEntities,
+    );
 
     // ---------------- LIVESTOCK PRODUCTIVITY ----------------
-    final livestockProductivityEntities = response.data.livestockProductivity.map((dto) {
-      return LivestockProductivityEntity(
-        livestockId: dto.livestockId,
-        purposeId: dto.purposeId,
-        measurementUnitId: dto.measurementUnitId,
-        genderId: dto.genderId,
-        min: dto.min,
-        max: dto.max,
-      );
-    }).toList();
-    await livestockProductivityRepository.syncLivestockProductivity(livestockProductivityEntities);
+    final livestockProductivityEntities = response.data.livestockProductivity
+        .map((dto) {
+          return LivestockProductivityEntity(
+            livestockId: dto.livestockId,
+            purposeId: dto.purposeId,
+            measurementUnitId: dto.measurementUnitId,
+            genderId: dto.genderId,
+            min: dto.min,
+            max: dto.max,
+          );
+        })
+        .toList();
+    await livestockProductivityRepository.syncLivestockProductivity(
+      livestockProductivityEntities,
+    );
 
     // ---------------- MANAGEMENT TYPES ----------------
     final managementTypeEntities = response.data.managementTypes.map((dto) {
@@ -788,7 +839,9 @@ class SyncService {
         status: dto.status,
       );
     }).toList();
-    await technologyLevelRepository.syncTechnologyLevel(technologyLevelEntities);
+    await technologyLevelRepository.syncTechnologyLevel(
+      technologyLevelEntities,
+    );
 
     // ---------------- LIVESTOCK FILES ----------------
     final livestockFileEntities = response.data.livestockFiles.map((dto) {
@@ -811,60 +864,90 @@ class SyncService {
     await parasiteFileRepository.syncParasiteFile(parasiteFileEntities);
 
     // ---------------- PARASITE LIVESTOCK ----------------
-    final parasiteLivestockEntities = response.data.parasiteLivestock.map((dto) {
+    final parasiteLivestockEntities = response.data.parasiteLivestock.map((
+      dto,
+    ) {
       return ParasiteLivestockEntity(
         parasiteLivestockId: dto.parasiteLivestockId,
         name: dto.name,
-        parasiteLivestockClassificationId: dto.parasiteLivestockClassificationId,
+        parasiteLivestockClassificationId:
+            dto.parasiteLivestockClassificationId,
         scientificallyName: dto.scientificallyName,
         status: dto.status,
-        thumbnail: dto.thumbnail
+        thumbnail: dto.thumbnail,
       );
     }).toList();
-    await parasiteLivestockRepository.syncParasiteLivestock(parasiteLivestockEntities);
+    await parasiteLivestockRepository.syncParasiteLivestock(
+      parasiteLivestockEntities,
+    );
 
     // ---------------- PARASITE LIVESTOCK CLASSIFICATIONS ----------------
-    final parasiteLivestockClassificationEntities = response.data.parasiteLivestockClassifications.map((dto) {
-      return ParasiteLivestockClassificationEntity(
-        parasiteLivestockClassificationId: dto.parasiteLivestockClassificationId,
-        name: dto.name,
-        status: dto.status,
-      );
-    }).toList();
-    await parasiteLivestockClassificationRepository.syncParasiteLivestockClassification(parasiteLivestockClassificationEntities);
+    final parasiteLivestockClassificationEntities = response
+        .data
+        .parasiteLivestockClassifications
+        .map((dto) {
+          return ParasiteLivestockClassificationEntity(
+            parasiteLivestockClassificationId:
+                dto.parasiteLivestockClassificationId,
+            name: dto.name,
+            status: dto.status,
+          );
+        })
+        .toList();
+    await parasiteLivestockClassificationRepository
+        .syncParasiteLivestockClassification(
+          parasiteLivestockClassificationEntities,
+        );
 
     // ---------------- PARASITE LIVESTOCK CONTROLS ----------------
-    final parasiteLivestockControlEntities = response.data.parasiteLivestockControls.map((dto) {
-      return ParasiteLivestockControlEntity(
-        parasiteLivestockControl: dto.parasiteLivestockControl,
-        parasiteLivestockId: dto.parasiteLivestockId,
-        parasiteLivestockControlTypeId: dto.parasiteLivestockControlTypeId,
-        description: dto.description,
-        position: dto.position,
-      );
-    }).toList();
-    await parasiteLivestockControlRepository.syncParasiteLivestockControl(parasiteLivestockControlEntities);
+    final parasiteLivestockControlEntities = response
+        .data
+        .parasiteLivestockControls
+        .map((dto) {
+          return ParasiteLivestockControlEntity(
+            parasiteLivestockControl: dto.parasiteLivestockControl,
+            parasiteLivestockId: dto.parasiteLivestockId,
+            parasiteLivestockControlTypeId: dto.parasiteLivestockControlTypeId,
+            description: dto.description,
+            position: dto.position,
+          );
+        })
+        .toList();
+    await parasiteLivestockControlRepository.syncParasiteLivestockControl(
+      parasiteLivestockControlEntities,
+    );
 
     // ---------------- PARASITE LIVESTOCK CONTROL TYPES ----------------
-    final parasiteLivestockControlTypeEntities = response.data.parasiteLivestockControlTypes.map((dto) {
-      return ParasiteLivestockControlTypeEntity(
-        parasiteLivestockControlTypeId: dto.parasiteLivestockControlTypeId,
-        name: dto.name,
-        status: dto.status,
-      );
-    }).toList();
-    await parasiteLivestockControlTypeRepository.syncParasiteLivestockControlType(parasiteLivestockControlTypeEntities);
+    final parasiteLivestockControlTypeEntities = response
+        .data
+        .parasiteLivestockControlTypes
+        .map((dto) {
+          return ParasiteLivestockControlTypeEntity(
+            parasiteLivestockControlTypeId: dto.parasiteLivestockControlTypeId,
+            name: dto.name,
+            status: dto.status,
+          );
+        })
+        .toList();
+    await parasiteLivestockControlTypeRepository
+        .syncParasiteLivestockControlType(parasiteLivestockControlTypeEntities);
 
     // ---------------- PARASITE LIVESTOCK DAMAGES ----------------
-    final parasiteLivestockDamageEntities = response.data.parasiteLivestockDamages.map((dto) {
-      return ParasiteLivestockDamageEntity(
-        parasiteLivestockDamageId: dto.parasiteLivestockDamageId,
-        parasiteLivestockId: dto.parasiteLivestockId,
-        description: dto.description,
-        position: dto.position,
-      );
-    }).toList();
-    await parasiteLivestockDamageRepository.syncParasiteLivestockDamage(parasiteLivestockDamageEntities);
+    final parasiteLivestockDamageEntities = response
+        .data
+        .parasiteLivestockDamages
+        .map((dto) {
+          return ParasiteLivestockDamageEntity(
+            parasiteLivestockDamageId: dto.parasiteLivestockDamageId,
+            parasiteLivestockId: dto.parasiteLivestockId,
+            description: dto.description,
+            position: dto.position,
+          );
+        })
+        .toList();
+    await parasiteLivestockDamageRepository.syncParasiteLivestockDamage(
+      parasiteLivestockDamageEntities,
+    );
 
     // ---------------- DISEASE LIVESTOCK ----------------
     final diseaseLivestockEntities = response.data.diseaseLivestock.map((dto) {
@@ -874,92 +957,119 @@ class SyncService {
         name: dto.name,
         causalAgent: dto.causalAgent,
         status: dto.status,
-        thumbnail: dto.thumbnail
+        thumbnail: dto.thumbnail,
       );
     }).toList();
-    await diseaseLivestockRepository.syncDiseaseLivestock(diseaseLivestockEntities);
+    await diseaseLivestockRepository.syncDiseaseLivestock(
+      diseaseLivestockEntities,
+    );
 
     // ---------------- DISEASE LIVESTOCK CLASSIFICATIONS ----------------
-    final diseaseLivestockClassificationEntities = response.data.diseaseLivestockClassifications
+    final diseaseLivestockClassificationEntities = response
+        .data
+        .diseaseLivestockClassifications
         .map((dto) {
           return DiseaseLivestockClassificationEntity(
-            diseaseLivestockClassificationId: dto.diseaseLivestockClassificationId,
+            diseaseLivestockClassificationId:
+                dto.diseaseLivestockClassificationId,
             name: dto.name,
             status: dto.status,
           );
         })
         .toList();
-    await diseaseLivestockClassificationRepository.syncDiseaseLivestockClassification(
-      diseaseLivestockClassificationEntities,
-    );
+    await diseaseLivestockClassificationRepository
+        .syncDiseaseLivestockClassification(
+          diseaseLivestockClassificationEntities,
+        );
 
     // ---------------- DISEASE LIVESTOCK FILES ----------------
-    final diseaseLivestockFileEntities = response.data.diseaseLivestockFiles.map((dto) {
-      return DiseaseLivestockFileEntity(
-        diseaseLivestockId: dto.diseaseLivestockId,
-        fileId: dto.fileId,
-        imageUrl: dto.imageUrl,
-      );
-    }).toList();
-    await diseaseLivestockFileRepository.syncDiseaseLivestockFile(diseaseLivestockFileEntities);
+    final diseaseLivestockFileEntities = response.data.diseaseLivestockFiles
+        .map((dto) {
+          return DiseaseLivestockFileEntity(
+            diseaseLivestockId: dto.diseaseLivestockId,
+            fileId: dto.fileId,
+            imageUrl: dto.imageUrl,
+          );
+        })
+        .toList();
+    await diseaseLivestockFileRepository.syncDiseaseLivestockFile(
+      diseaseLivestockFileEntities,
+    );
 
     // ---------------- DISEASE LIVESTOCK PREVENTIONS ----------------
-    final diseaseLivestockPreventionEntities = response.data.diseaseLivestockPreventions.map((dto) {
-      return DiseaseLivestockPreventionEntity(
-        diseaseLivestockPreventionId: dto.diseaseLivestockPreventionId,
-        diseaseLivestockId: dto.diseaseLivestockId,
-        description: dto.description,
-        position: dto.position,
-      );
-    }).toList();
+    final diseaseLivestockPreventionEntities = response
+        .data
+        .diseaseLivestockPreventions
+        .map((dto) {
+          return DiseaseLivestockPreventionEntity(
+            diseaseLivestockPreventionId: dto.diseaseLivestockPreventionId,
+            diseaseLivestockId: dto.diseaseLivestockId,
+            description: dto.description,
+            position: dto.position,
+          );
+        })
+        .toList();
     await diseaseLivestockPreventionRepository.syncDiseaseLivestockPrevention(
       diseaseLivestockPreventionEntities,
     );
 
     // ---------------- DISEASE LIVESTOCK SYMPTOMS ----------------
-    final diseaseLivestockSymptomEntities = response.data.diseaseLivestockSymptoms.map((dto) {
-      return DiseaseLivestockSymptomEntity(
-        diseaseLivestockSymptomId: dto.diseaseLivestockSymptomId,
-        diseaseLivestockId: dto.diseaseLivestockId,
-        description: dto.description,
-        position: dto.position,
-      );
-    }).toList();
+    final diseaseLivestockSymptomEntities = response
+        .data
+        .diseaseLivestockSymptoms
+        .map((dto) {
+          return DiseaseLivestockSymptomEntity(
+            diseaseLivestockSymptomId: dto.diseaseLivestockSymptomId,
+            diseaseLivestockId: dto.diseaseLivestockId,
+            description: dto.description,
+            position: dto.position,
+          );
+        })
+        .toList();
     await diseaseLivestockSymptomRepository.syncDiseaseLivestockSymptom(
       diseaseLivestockSymptomEntities,
     );
 
     // ---------------- DISEASE LIVESTOCK TRANSMISSIONS ----------------
-    final diseaseLivestockTransmissionEntities = response.data.diseaseLivestockTransmissions.map((
-      dto,
-    ) {
-      return DiseaseLivestockTransmissionEntity(
-        diseaseLivestockTransmissionId: dto.diseaseLivestockTransmissionId,
-        diseaseLivestockId: dto.diseaseLivestockId,
-        description: dto.description,
-        position: dto.position,
-      );
-    }).toList();
-    await diseaseLivestockTransmissionRepository.syncDiseaseLivestockTransmission(
-      diseaseLivestockTransmissionEntities,
-    );
+    final diseaseLivestockTransmissionEntities = response
+        .data
+        .diseaseLivestockTransmissions
+        .map((dto) {
+          return DiseaseLivestockTransmissionEntity(
+            diseaseLivestockTransmissionId: dto.diseaseLivestockTransmissionId,
+            diseaseLivestockId: dto.diseaseLivestockId,
+            description: dto.description,
+            position: dto.position,
+          );
+        })
+        .toList();
+    await diseaseLivestockTransmissionRepository
+        .syncDiseaseLivestockTransmission(diseaseLivestockTransmissionEntities);
 
     // ---------------- DISEASE LIVESTOCK TREATMENTS ----------------
-    final diseaseLivestockTreatmentEntities = response.data.diseaseLivestockTreatments.map((dto) {
-      return DiseaseLivestockTreatmentEntity(
-        diseaseLivestockTreatmentId: dto.diseaseLivestockTreatmentId,
-        diseaseLivestockId: dto.diseaseLivestockId,
-        description: dto.description,
-        position: dto.position,
-      );
-    }).toList();
+    final diseaseLivestockTreatmentEntities = response
+        .data
+        .diseaseLivestockTreatments
+        .map((dto) {
+          return DiseaseLivestockTreatmentEntity(
+            diseaseLivestockTreatmentId: dto.diseaseLivestockTreatmentId,
+            diseaseLivestockId: dto.diseaseLivestockId,
+            description: dto.description,
+            position: dto.position,
+          );
+        })
+        .toList();
     await diseaseLivestockTreatmentRepository.syncDiseaseLivestockTreatment(
       diseaseLivestockTreatmentEntities,
     );
 
     // ---------------- CROP FILES ----------------
     final cropFileEntities = response.data.cropFiles.map((dto) {
-      return CropFileEntity(cropId: dto.cropId, fileId: dto.fileId, imageUrl: dto.imageUrl);
+      return CropFileEntity(
+        cropId: dto.cropId,
+        fileId: dto.fileId,
+        imageUrl: dto.imageUrl,
+      );
     }).toList();
     await cropFileRepository.syncCropFile(cropFileEntities);
 
@@ -988,7 +1098,11 @@ class SyncService {
 
     // ---------------- STAGES ----------------
     final stageEntities = response.data.stages.map((dto) {
-      return StageEntity(stageId: dto.stageId, name: dto.name, status: dto.status);
+      return StageEntity(
+        stageId: dto.stageId,
+        name: dto.name,
+        status: dto.status,
+      );
     }).toList();
     await stageRepository.syncStage(stageEntities);
   }
@@ -1051,41 +1165,42 @@ class SyncService {
 
     // -------------------- User Livestock Favorites --------------------
     final userLivestockFavorites = response.data.userLivestockFavorites
-        .map((e) => UserLivestockFavoriteEntity(userId: e.userId, livestockId: e.livestockId))
+        .map(
+          (e) => UserLivestockFavoriteEntity(
+            userId: e.userId,
+            livestockId: e.livestockId,
+          ),
+        )
         .toList();
 
     // Persist
-    await userLivestockFavoriteRepository.syncUserLivestockFavorite(userLivestockFavorites);
+    await userLivestockFavoriteRepository.syncUserLivestockFavorite(
+      userLivestockFavorites,
+    );
 
     // -------------------- Farm Crops --------------------
     final farmCrops = response.data.farmCrops
-        .map((e) =>
-        FarmCropEntity(
-          farmId: e.farmId,
-          cropId: e.cropId
-        )).toList();
+        .map((e) => FarmCropEntity(farmId: e.farmId, cropId: e.cropId))
+        .toList();
 
     // Persist
     await farmCropRepository.syncFarmCrop(farmCrops);
 
     // -------------------- Farm Livestock --------------------
     final farmlivestock = response.data.farmLivestock
-        .map((e) =>
-        FarmLivestockEntity(
-          farmId: e.farmId,
-          livestockId: e.livestockId
-        )).toList();
+        .map(
+          (e) =>
+              FarmLivestockEntity(farmId: e.farmId, livestockId: e.livestockId),
+        )
+        .toList();
 
     // Persist
     await farmLivestockRepository.syncFarmLivestock(farmlivestock);
 
     // -------------------- Farm Livestock --------------------
     final farmPastures = response.data.farmPastures
-        .map((e) =>
-        FarmPastureEntity(
-          farmId: e.farmId,
-          pastureId: e.pastureId
-        )).toList();
+        .map((e) => FarmPastureEntity(farmId: e.farmId, pastureId: e.pastureId))
+        .toList();
 
     // Persist
     await farmPastureRepository.syncFarmPasture(farmPastures);
@@ -1100,14 +1215,23 @@ class SyncService {
 
     // -------------------- User Disease Crop Favorites --------------------
     final userDiseaseCropFavorites = response.data.userDiseaseCropFavorites
-        .map((e) => UserDiseaseCropFavoriteEntity(userId: e.userId, diseaseCropId: e.diseaseCropId))
+        .map(
+          (e) => UserDiseaseCropFavoriteEntity(
+            userId: e.userId,
+            diseaseCropId: e.diseaseCropId,
+          ),
+        )
         .toList();
 
     // Persist
-    await userDiseaseCropFavoriteRepository.syncUserDiseaseCropFavorite(userDiseaseCropFavorites);
+    await userDiseaseCropFavoriteRepository.syncUserDiseaseCropFavorite(
+      userDiseaseCropFavorites,
+    );
 
     // -------------------- User Parasite Livestock Favorites --------------------
-    final userParasiteLivestockFavorites = response.data.userParasiteLivestockFavorites
+    final userParasiteLivestockFavorites = response
+        .data
+        .userParasiteLivestockFavorites
         .map(
           (e) => UserParasiteLivestockFavoriteEntity(
             userId: e.userId,
@@ -1117,12 +1241,13 @@ class SyncService {
         .toList();
 
     // Persist
-    await userParasiteLivestockFavoriteRepository.syncUserParasiteLivestockFavorite(
-      userParasiteLivestockFavorites,
-    );
+    await userParasiteLivestockFavoriteRepository
+        .syncUserParasiteLivestockFavorite(userParasiteLivestockFavorites);
 
     // -------------------- User Disease Livestock Favorites --------------------
-    final userDiseaseLivestockFavorites = response.data.userDiseaseLivestockFavorites
+    final userDiseaseLivestockFavorites = response
+        .data
+        .userDiseaseLivestockFavorites
         .map(
           (e) => UserDiseaseLivestockFavoriteEntity(
             userId: e.userId,
@@ -1132,8 +1257,22 @@ class SyncService {
         .toList();
 
     // Persist
-    await userDiseaseLivestockFavoriteRepository.syncUserDiseaseLivestockFavorite(
-      userDiseaseLivestockFavorites,
+    await userDiseaseLivestockFavoriteRepository
+        .syncUserDiseaseLivestockFavorite(userDiseaseLivestockFavorites);
+
+    // -------------------- User Disease Livestock Favorites --------------------
+    final userPastureFavorites = response.data.userPastureFavorites
+        .map(
+          (e) => UserPastureFavoriteEntity(
+            userId: e.userId,
+            pastureId: e.pastureId,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await userPastureFavoriteRepository.syncUserPastureFavorite(
+      userPastureFavorites,
     );
   }
 }
