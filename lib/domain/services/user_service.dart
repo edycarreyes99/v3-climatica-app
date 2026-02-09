@@ -218,7 +218,7 @@ class UserService {
   }
 
   /// Sends all user interest selections (crops, livestock, pasture) to the API.
-  Future<bool> updateUserInterest() async {
+  Future<bool> updateUserInterest(bool updateFavorite) async {
     if (!await NetworkUtil.hasConnection()) {
       return false;
     }
@@ -237,6 +237,7 @@ class UserService {
     );
 
     final response = await userController.updateUserInterest(
+      updateFavorite: updateFavorite,
       cropIds: cropIds,
       livestockIds: livestockIds,
       pastureIds: pastureIds,
