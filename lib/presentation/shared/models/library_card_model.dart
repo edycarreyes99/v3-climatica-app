@@ -7,6 +7,7 @@ class LibraryCardModel {
   final String imageUrl;
   final bool isFavorite;
   final ValueChanged<int> upsertFavorite;
+  final String? footer;
 
   LibraryCardModel({
     required this.id,
@@ -14,6 +15,7 @@ class LibraryCardModel {
     required this.description,
     required this.imageUrl,
     required this.isFavorite,
-    required this.upsertFavorite
+    required this.upsertFavorite,
+    this.footer
   });
 }

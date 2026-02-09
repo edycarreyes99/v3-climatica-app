@@ -27,4 +27,7 @@ abstract class PastureDao {
   WHERE up.userId = :userId
   ''')
   Future<List<PastureEntity>> getPastureByUserId(int userId);
+
+  @Query('SELECT * FROM Pasture WHERE pastureId = :pastureId')
+  Future<PastureEntity?> getById(int pastureId);
 }

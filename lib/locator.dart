@@ -55,7 +55,15 @@ import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_dao.dart
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_control_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_damage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/parasite_livestock_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pasture_classification_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pasture_cycle_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pasture_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pasture_file_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pasture_manage_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pasture_manage_type_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pasture_nutrition_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pasture_pasture_use_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/pasture_use_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_file_dao.dart';
@@ -111,8 +119,16 @@ import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_control_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_damage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_classification_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_cycle_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_service_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_file_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_manage_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_manage_type_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_nutrition_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_pasture_use_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/pasture_use_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
@@ -163,7 +179,15 @@ import 'package:v3_climatica_app/domain/services/management_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_classification_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_control_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_classification_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_cycle_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_file_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_manage_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_manage_type_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_nutrition_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_pasture_use_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_use_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_file_service.dart';
@@ -190,6 +214,7 @@ import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_provider.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_provider.dart';
+import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_provider.dart';
 import 'package:v3_climatica_app/presentation/library_search/library_search_provider.dart';
 import 'package:v3_climatica_app/presentation/location/location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
@@ -256,6 +281,14 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<CropDao>(() => database.cropDao);
   locator.registerLazySingleton<LivestockDao>(() => database.livestockDao);
   locator.registerLazySingleton<PastureDao>(() => database.pastureDao);
+  locator.registerLazySingleton<PastureClassificationDao>(() => database.pastureClassificationDao);
+  locator.registerLazySingleton<PastureCycleDao>(() => database.pastureCycleDao);
+  locator.registerLazySingleton<PastureFileDao>(() => database.pastureFileDao);
+  locator.registerLazySingleton<PastureManageDao>(() => database.pastureManageDao);
+  locator.registerLazySingleton<PastureManageTypeDao>(() => database.pastureManageTypeDao);
+  locator.registerLazySingleton<PastureNutritionDao>(() => database.pastureNutritionDao);
+  locator.registerLazySingleton<PasturePastureUseDao>(() => database.pasturePastureUseDao);
+  locator.registerLazySingleton<PastureUseDao>(() => database.pastureUseDao);
   locator.registerLazySingleton<UserCropDao>(() => database.userCropDao);
   locator.registerLazySingleton<UserLivestockDao>(
     () => database.userLivestockDao,
@@ -382,6 +415,14 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserTypeRepository(locator()));
   locator.registerLazySingleton(() => CropRepository(locator()));
   locator.registerLazySingleton(() => PastureRepository(locator()));
+  locator.registerLazySingleton(() => PastureClassificationRepository(locator()));
+  locator.registerLazySingleton(() => PastureCycleRepository(locator()));
+  locator.registerLazySingleton(() => PastureFileRepository(locator()));
+  locator.registerLazySingleton(() => PastureManageRepository(locator()));
+  locator.registerLazySingleton(() => PastureManageTypeRepository(locator()));
+  locator.registerLazySingleton(() => PastureNutritionRepository(locator()));
+  locator.registerLazySingleton(() => PasturePastureUseRepository(locator()));
+  locator.registerLazySingleton(() => PastureUseRepository(locator()));
   locator.registerLazySingleton(() => LivestockRepository(locator()));
   locator.registerLazySingleton(() => UserCropRepository(locator()));
   locator.registerLazySingleton(() => UserLivestockRepository(locator()));
@@ -490,16 +531,24 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => SyncService(
       syncController: locator(),
+      countryController: locator(),
+      countryRepository: locator(),
       cropRepository: locator(),
       livestockRepository: locator(),
       pastureRepository: locator(),
+      pastureClassificationRepository: locator(),
+      pastureCycleRepository: locator(),
+      pastureFileRepository: locator(),
+      pastureManageRepository: locator(),
+      pastureManageTypeRepository: locator(),
+      pastureNutritionRepository: locator(),
+      pasturePastureUseRepository: locator(),
+      pastureUseRepository: locator(),
       onboardingRepository: locator(),
       userTypeRepository: locator(),
       userCropRepository: locator(),
       userLivestockRepository: locator(),
       userPastureRepository: locator(),
-      countryController: locator(),
-      countryRepository: locator(),
       departmentRepository: locator(),
       farmRepository: locator(),
       landTenureRepository: locator(),
@@ -541,10 +590,10 @@ Future<void> setupLocator() async {
       diseaseLivestockTreatmentRepository: locator(),
       userParasiteLivestockFavoriteRepository: locator(),
       userDiseaseLivestockFavoriteRepository: locator(),
+      stageRepository: locator(),
       cropFileRepository: locator(),
       cropPracticeRepository: locator(),
       cropVarietyRepository: locator(),
-      stageRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -596,8 +645,26 @@ Future<void> setupLocator() async {
     ),
   );
   locator.registerLazySingleton(
-    () => PastureService(pastureRepository: locator()),
+    () => PastureService(
+      pastureRepository: locator(),
+      pastureClassificationRepository: locator(),
+      pastureCycleRepository: locator(),
+      pastureFileRepository: locator(),
+      pastureManageRepository: locator(),
+      pastureManageTypeRepository: locator(),
+      pastureNutritionRepository: locator(),
+      pastureUseRepository: locator(),
+    ),
   );
+  locator.registerLazySingleton(() => PastureClassificationService(pastureClassificationRepository: locator()));
+  locator.registerLazySingleton(() => PastureCycleService(repository: locator()));
+  locator.registerLazySingleton(() => PastureFileService(repository: locator()));
+  locator.registerLazySingleton(() => PastureManageService(repository: locator()));
+  locator.registerLazySingleton(() => PastureManageTypeService(repository: locator()));
+  locator.registerLazySingleton(() => PastureNutritionService(repository: locator()));
+  locator.registerLazySingleton(() => PasturePastureUseService(repository: locator()));
+  locator.registerLazySingleton(() => PastureUseService(repository: locator()));
+
   locator.registerLazySingleton(
     () => UserCropService(
       userCropRepository: locator(),
@@ -840,6 +907,7 @@ Future<void> setupLocator() async {
     mainProvider: locator<MainProvider>(),
   ));
 
+  locator.registerLazySingleton<LibraryPastureProvider>(() => LibraryPastureProvider());
   locator.registerLazySingleton<LibrarySearchService>(
     () => LibrarySearchService(
       cropService: locator(),

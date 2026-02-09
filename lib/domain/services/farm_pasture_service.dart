@@ -27,6 +27,23 @@ class FarmPastureService {
         iconUrl: e.iconUrl,
         thumbnail: e.thumbnail,
         status: e.status,
+        scientificallyName: e.scientificallyName,
+        pastureClassificationId: e.pastureClassificationId,
+        pastureCycleId: e.pastureCycleId,
+        minHarvestDay: e.minHarvestDay,
+        maxHarvestDay: e.maxHarvestDay,
+        minCarryingCapacity: e.minCarryingCapacity,
+        maxCarryingCapacity: e.maxCarryingCapacity,
+        minYield: e.minYield,
+        maxYield: e.maxYield,
+        minTemp: e.minTemp,
+        maxTemp: e.maxTemp,
+        minRh: e.minRh,
+        maxRh: e.maxRh,
+        minPrecip: e.minPrecip,
+        maxPrecip: e.maxPrecip,
+        minElev: e.minElev,
+        maxElev: e.maxElev,
       );
     }).toList();
   }

@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/core/enums/crop_favorite_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/livestock_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/order_enum.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/domain/models/crop_disease_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_crop_model.dart';
@@ -18,6 +19,10 @@ import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_classification_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_control_type_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_model.dart';
+import 'package:v3_climatica_app/domain/models/pasture_classification_model.dart';
+import 'package:v3_climatica_app/domain/models/pasture_model.dart';
+import 'package:v3_climatica_app/domain/models/pasture_pasture_use_model.dart';
+import 'package:v3_climatica_app/domain/models/pasture_use_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/pest_model.dart';
 import 'package:v3_climatica_app/domain/models/purpose_model.dart';
@@ -35,6 +40,10 @@ import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_classification_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_control_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_classification_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_pasture_use_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_use_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_file_service.dart';
 import 'package:v3_climatica_app/domain/services/pest_service.dart';
@@ -42,7 +51,6 @@ import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/stage_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/library_card_model.dart';
 
@@ -117,6 +125,10 @@ class LibraryProvider extends ChangeNotifier {
       locator<ParasiteLivestockClassificationService>();
   final _parasiteLivestockControlTypeService =
       locator<ParasiteLivestockControlTypeService>();
+  final _pastureService = locator<PastureService>();
+  final _pastureUseService = locator<PastureUseService>();
+  final _pastureClassificationService = locator<PastureClassificationService>();
+  final _pasturePastureUseService = locator<PasturePastureUseService>();
 
   LibraryProvider() {
     favoriteProvider.addListener(_onFavoritesChanged);
@@ -170,10 +182,18 @@ class LibraryProvider extends ChangeNotifier {
   List<ParasiteLivestockClassificationModel> _parasiteLivestockClassifications =
       [];
 
+  // Pasture
+  List<PastureModel> _pastures = [];
+  List<PastureUseModel> _pastureUses = [];
+  List<PastureClassificationModel> _pastureClassifications = [];
+  List<PasturePastureUseModel> _pasturePastureUses = [];
+
   // Filters & State
   int? _selectedPurposeId;
+  int? _selectedPastureClassificationId;
   OrderEnum _currentOrder = OrderEnum.asc;
   OrderEnum livestockOrder = OrderEnum.asc;
+  OrderEnum pastureOrder = OrderEnum.asc;
 
   // Getters
   LibraryStateEnum get status => _status;
@@ -195,6 +215,15 @@ class LibraryProvider extends ChangeNotifier {
 
   List<DiseaseLivestockModel> get diseaseLivestock => _diseaseLivestock;
 
+  List<PastureModel> get pastures => _pastures;
+
+  List<PastureClassificationModel> get pastureClassifications =>
+      _pastureClassifications;
+
+  List<PastureUseModel> get pastureUses => _pastureUses;
+
+  List<PasturePastureUseModel> get pasturePastureUses => _pasturePastureUses;
+
   List<PestModel> get pests => _allPests;
 
   List<DiseaseCropModel> get diseases => _allDiseaseCrops;
@@ -204,6 +233,8 @@ class LibraryProvider extends ChangeNotifier {
   List<StageModel> get stages => _stages;
 
   int? get selectedPurposeId => _selectedPurposeId;
+
+  int? get selectedPastureClassificationId => _selectedPastureClassificationId;
 
   OrderEnum get currentOrder => _currentOrder;
 
@@ -240,6 +271,10 @@ class LibraryProvider extends ChangeNotifier {
         _loadParasiteLivestockControlTypes(),
         favoriteProvider.loadAllFavorites(),
         _loadDiseaseLivestockClassifications(),
+        _loadPastureClassifications(),
+        _loadPasturePastureUses(),
+        _loadPastureUses(),
+        _loadPastures(),
       ]);
 
       _status = LibraryStateEnum.loaded;
@@ -313,30 +348,17 @@ class LibraryProvider extends ChangeNotifier {
       _diseaseLivestockClassifications =
           await _diseaseLivestockClassificationService
               .loadDiseaseLivestockClassifications();
+  Future<void> _loadPastures() async =>
+      _pastures = await _pastureService.loadPasture();
 
-  void setPurposeFilter(int? purposeId) {
-    _selectedPurposeId = (_selectedPurposeId == purposeId) ? null : purposeId;
-    _triggerFilterUpdate();
-  }
+  Future<void> _loadPastureClassifications() async => _pastureClassifications =
+      await _pastureClassificationService.loadPastureClassifications();
 
-  void setOrder(OrderEnum order) {
-    if (_currentOrder == order) return;
-    _currentOrder = order;
-    _triggerFilterUpdate();
-  }
+  Future<void> _loadPastureUses() async =>
+      _pastureUses = await _pastureUseService.loadPastureUses();
 
-  Future<void> _triggerFilterUpdate() async {
-    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
-
-    _status = LibraryStateEnum.processing;
-    notifyListeners();
-
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
-      
-      _status = LibraryStateEnum.loaded;
-      notifyListeners();
-    });
-  }
+  Future<void> _loadPasturePastureUses() async => _pasturePastureUses =
+      await _pasturePastureUseService.loadPasturePastureUses();
 
   List<LibraryCardModel> buildLivestockCards(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -359,6 +381,40 @@ class LibraryProvider extends ChangeNotifier {
     }).toList();
   }
 
+  void setPurposeFilter(int? purposeId) {
+    _triggerFilterUpdate();
+  }
+
+  void setPastureClassificationFilter(int? pastureClassificationId) {
+    _selectedPastureClassificationId =
+        (_selectedPastureClassificationId == pastureClassificationId)
+        ? null
+        : pastureClassificationId;
+    _triggerFilterUpdate();
+  }
+
+  void setOrder(OrderEnum order) {
+    if (_currentOrder == order) return;
+    _currentOrder = order;
+    _triggerFilterUpdate();
+  }
+
+  void setPastureOrder(OrderEnum order) {
+    if (pastureOrder == order) return;
+    pastureOrder = order;
+    _triggerFilterUpdate();
+  }
+
+  Future<void> _triggerFilterUpdate() async {
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+
+    _status = LibraryStateEnum.processing;
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
+      _status = LibraryStateEnum.loaded;
+      notifyListeners();
+    });
+  }
+
   List<LibraryCardModel> buildPestCards(BuildContext context, {int? cropId}) {
     final l10n = AppLocalizations.of(context)!;
 
@@ -366,7 +422,7 @@ class LibraryProvider extends ChangeNotifier {
     if (cropId != null) {
       pestsToRender = getPestsForCrop(cropId);
     } else {
-      pestsToRender = pests; // this is the pre-filtered _filteredPests
+      pestsToRender = pests;
     }
 
     return pestsToRender.map((pest) {
@@ -422,6 +478,34 @@ class LibraryProvider extends ChangeNotifier {
           }
         },
         description: '${l10n.libraryAffectedCropsLabel} $affectedCropsNames',
+      );
+    }).toList();
+  }
+
+  List<LibraryCardModel> buildPastureCards(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final pastureToRender = pastures;
+
+    return pastureToRender.map((pasture) {
+      final pastureUses = pasturePastureUses
+          .where((pPU) => pPU.pastureId == pasture.pastureId)
+          .map(
+            (pPU) => this.pastureUses
+                .firstWhere((pU) => pU.pastureUseId == pPU.pastureUseId)
+                .name,
+          )
+          .join(', ');
+
+      return LibraryCardModel(
+        id: pasture.pastureId,
+        title: pasture.name,
+        imageUrl: pasture.thumbnail ?? '',
+        isFavorite: false,
+        upsertFavorite: (value) {},
+        description: pasture.scientificallyName,
+        footer: pastureUses.isNotEmpty
+            ? '${l10n.libraryPastureUseLabel}: $pastureUses.'
+            : null,
       );
     }).toList();
   }
