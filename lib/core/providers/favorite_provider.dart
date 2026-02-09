@@ -3,11 +3,14 @@ import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_d
 import 'package:v3_climatica_app/data/api/dtos/user_disease_livestock_favorite/user_disease_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_parasite_livestock_favorite/user_parasite_livestock_favorite_upsert.dart';
+import 'package:v3_climatica_app/data/api/dtos/user_pasture_favorite/user_pasture_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
+
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_livestock_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_parasite_livestock_favorite_service.dart';
+import 'package:v3_climatica_app/domain/services/user_pasture_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
@@ -15,9 +18,13 @@ class FavoriteProvider extends ChangeNotifier {
   // Services
   final _favoriteService = locator<FavoriteService>();
   final _userPestFavoriteService = locator<UserPestFavoriteService>();
-  final _userDiseaseCropFavoriteService = locator<UserDiseaseCropFavoriteService>();
-  final _userParasiteLivestockFavoriteService = locator<UserParasiteLivestockFavoriteService>();
-  final _userDiseaseLivestockFavoriteService = locator<UserDiseaseLivestockFavoriteService>();
+  final _userDiseaseCropFavoriteService =
+      locator<UserDiseaseCropFavoriteService>();
+  final _userParasiteLivestockFavoriteService =
+      locator<UserParasiteLivestockFavoriteService>();
+  final _userDiseaseLivestockFavoriteService =
+      locator<UserDiseaseLivestockFavoriteService>();
+  final _userPastureFavoriteService = locator<UserPastureFavoriteService>();
 
   // Favorites
   Set<int> _favoriteLivestockIds = {};
@@ -25,6 +32,7 @@ class FavoriteProvider extends ChangeNotifier {
   Set<int> _favoriteDiseaseCropIds = {};
   Set<int> _favoriteParasiteLivestockIds = {};
   Set<int> _favoriteDiseaseLivestockIds = {};
+  Set<int> _favoritePastureIds = {};
 
   // Getters
   Set<int> get favoriteLivestockIds => _favoriteLivestockIds;
@@ -32,6 +40,7 @@ class FavoriteProvider extends ChangeNotifier {
   Set<int> get favoriteDiseaseCropIds => _favoriteDiseaseCropIds;
   Set<int> get favoriteParasiteLivestockIds => _favoriteParasiteLivestockIds;
   Set<int> get favoriteDiseaseLivestockIds => _favoriteDiseaseLivestockIds;
+  Set<int> get favoritePastureIds => _favoritePastureIds;
 
   // Loaders
   Future<void> loadAllFavorites() async {
@@ -41,7 +50,18 @@ class FavoriteProvider extends ChangeNotifier {
       _loadUserDiseaseCropFavorites(),
       _loadUserParasiteFavorites(),
       _loadDiseaseLivestockFavorites(),
+      _loadUserPastureFavorites(),
     ]);
+    notifyListeners();
+  }
+
+  void clear() {
+    _favoriteLivestockIds.clear();
+    _favoritePestIds.clear();
+    _favoriteDiseaseCropIds.clear();
+    _favoriteParasiteLivestockIds.clear();
+    _favoriteDiseaseLivestockIds.clear();
+    _favoritePastureIds.clear();
     notifyListeners();
   }
 
@@ -56,18 +76,30 @@ class FavoriteProvider extends ChangeNotifier {
   }
 
   Future<void> _loadUserDiseaseCropFavorites() async {
-    final favs = await _userDiseaseCropFavoriteService.loadUserDiseaseCropFavorites();
+    final favs = await _userDiseaseCropFavoriteService
+        .loadUserDiseaseCropFavorites();
     _favoriteDiseaseCropIds = favs.map((e) => e.diseaseCropId).toSet();
   }
 
   Future<void> _loadUserParasiteFavorites() async {
-    final favs = await _userParasiteLivestockFavoriteService.loadUserParasiteLivestockFavorites();
-    _favoriteParasiteLivestockIds = favs.map((e) => e.parasiteLivestockId).toSet();
+    final favs = await _userParasiteLivestockFavoriteService
+        .loadUserParasiteLivestockFavorites();
+    _favoriteParasiteLivestockIds = favs
+        .map((e) => e.parasiteLivestockId)
+        .toSet();
   }
 
   Future<void> _loadDiseaseLivestockFavorites() async {
-    final favs = await _userDiseaseLivestockFavoriteService.loadUserDiseaseLivestockFavorites();
-    _favoriteDiseaseLivestockIds = favs.map((e) => e.diseaseLivestockId).toSet();
+    final favs = await _userDiseaseLivestockFavoriteService
+        .loadUserDiseaseLivestockFavorites();
+    _favoriteDiseaseLivestockIds = favs
+        .map((e) => e.diseaseLivestockId)
+        .toSet();
+  }
+
+  Future<void> _loadUserPastureFavorites() async {
+    final favs = await _userPastureFavoriteService.loadUserPastureFavorites();
+    _favoritePastureIds = favs.map((e) => e.pastureId).toSet();
   }
 
   // Favorite Management
@@ -141,30 +173,54 @@ class FavoriteProvider extends ChangeNotifier {
     );
   }
 
-  Future<bool> toggleUserParasiteLivestockFavorite(int parasiteLivestockId) async {
+  Future<bool> toggleUserParasiteLivestockFavorite(
+    int parasiteLivestockId,
+  ) async {
     return _toggleFavorite(
       id: parasiteLivestockId,
       favoriteSet: _favoriteParasiteLivestockIds,
       apiCall: () => _favoriteService.upsertUserParasiteLivestockFavorite(
-        UserParasiteLivestockFavoriteUpsert(parasiteLivestockId: parasiteLivestockId),
+        UserParasiteLivestockFavoriteUpsert(
+          parasiteLivestockId: parasiteLivestockId,
+        ),
       ),
     );
   }
 
-  Future<bool> toggleUserDiseaseLivestockFavorite(int diseaseLivestockId) async {
+  Future<bool> toggleUserDiseaseLivestockFavorite(
+    int diseaseLivestockId,
+  ) async {
     return _toggleFavorite(
       id: diseaseLivestockId,
       favoriteSet: _favoriteDiseaseLivestockIds,
       apiCall: () => _favoriteService.upsertUserDiseaseLivestockFavorite(
-        UserDiseaseLivestockFavoriteUpsert(diseaseLivestockId: diseaseLivestockId),
+        UserDiseaseLivestockFavoriteUpsert(
+          diseaseLivestockId: diseaseLivestockId,
+        ),
+      ),
+    );
+  }
+
+  Future<bool> toggleUserPastureFavorite(int pastureId) async {
+    return _toggleFavorite(
+      id: pastureId,
+      favoriteSet: _favoritePastureIds,
+      apiCall: () => _favoriteService.upsertUserPastureFavorite(
+        UserPastureFavoriteUpsert(pastureId: pastureId),
       ),
     );
   }
 
   // Helpers
-  bool isLivestockFavorite(int livestockId) => _favoriteLivestockIds.contains(livestockId);
+  bool isLivestockFavorite(int livestockId) =>
+      _favoriteLivestockIds.contains(livestockId);
   bool isPestFavorite(int pestId) => _favoritePestIds.contains(pestId);
-  bool isDiseaseFavorite(int diseaseId) => _favoriteDiseaseCropIds.contains(diseaseId);
-  bool isParasiteLivestockFavorite(int parasiteId) => _favoriteParasiteLivestockIds.contains(parasiteId);
-  bool isDiseaseLivestockFavorite(int diseaseId) => _favoriteDiseaseLivestockIds.contains(diseaseId);
+  bool isDiseaseFavorite(int diseaseId) =>
+      _favoriteDiseaseCropIds.contains(diseaseId);
+  bool isParasiteLivestockFavorite(int parasiteId) =>
+      _favoriteParasiteLivestockIds.contains(parasiteId);
+  bool isDiseaseLivestockFavorite(int diseaseId) =>
+      _favoriteDiseaseLivestockIds.contains(diseaseId);
+  bool isPastureFavorite(int pastureId) =>
+      _favoritePastureIds.contains(pastureId);
 }
