@@ -131,7 +131,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
       child: PopScope(
         canPop: true,
         child: AnimatedBuilder(
-          // ✅ IMPORTANTE: escuchar favoriteProvider para que el corazón se actualice
           animation: Listenable.merge([
             provider,
             libraryProvider,
@@ -164,7 +163,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            // ✅ Favorito SOLO desde FavoriteProvider (tab raza)
                             LibraryImageWidget(
                               items: provider.buildLivestockImages(),
                               actionText: '',
@@ -404,7 +402,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
               style: AppTextStyles.bodyMedium(),
             ),
             imageUrl: disease.thumbnail,
-            // ✅ Favorito SOLO desde FavoriteProvider
             isFavorite: favoriteProvider.isDiseaseLivestockFavorite(
               disease.diseaseLivestockId,
             ),

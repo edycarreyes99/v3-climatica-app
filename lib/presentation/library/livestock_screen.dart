@@ -156,7 +156,6 @@ class _LivestockScreenState extends State<LivestockScreen>
         SliverToBoxAdapter(
           child: Column(
             children: [
-              // ✅ Filtro por propósito (esto era “raza por propósito”)
               TabGroupWidget<int>(
                 label: l10n.filterBy,
                 scrollable: true,
@@ -172,7 +171,6 @@ class _LivestockScreenState extends State<LivestockScreen>
               ),
               const SizedBox(height: AppSpacing.xxs),
 
-              // ✅ Orden separado de livestock
               OrderingWidget(
                 mainAxisAlignment: MainAxisAlignment.end,
                 initialOrder: provider.livestockOrder,
@@ -325,7 +323,6 @@ class _LivestockScreenState extends State<LivestockScreen>
         SliverToBoxAdapter(
           child: Column(
             children: [
-              // ✅ Filtro por clasificación de pasto (era el filtro que ya existía)
               TabGroupWidget<int>(
                 label: l10n.filterBy,
                 scrollable: true,
@@ -344,7 +341,6 @@ class _LivestockScreenState extends State<LivestockScreen>
               ),
               const SizedBox(height: AppSpacing.xxs),
 
-              // ✅ Orden separado de pasto
               OrderingWidget(
                 mainAxisAlignment: MainAxisAlignment.end,
                 initialOrder: provider.pastureOrder,
