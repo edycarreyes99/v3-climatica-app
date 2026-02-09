@@ -233,7 +233,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                             child: Text(
                               '${l10n.libraryPastureLoadCapacityMeasurementUnitLabel}: ${provider.selectedPasture?.minYield.toInt() ?? 0}-${provider.selectedPasture?.maxYield.toInt() ?? 0}',
                               style: AppTextStyles.bodyMediumBold(),
-                              maxLines: 2,
                               overflow: TextOverflow.clip,
                             ),
                           ),
@@ -242,7 +241,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       Text(
                         l10n.libraryPastureLoadCapacityDescriptionText,
                         style: AppTextStyles.bodyMedium(),
-                        maxLines: 2,
                         overflow: TextOverflow.clip,
                       ),
                     ],
@@ -253,6 +251,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
               Expanded(
                 child: OutlinedCardWidget(
                   child: Column(
+                    
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: AppSpacing.xs,
@@ -284,7 +283,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       Text(
                         l10n.libraryPasturePerformanceDescriptionText,
                         style: AppTextStyles.bodyMedium(),
-                        maxLines: 2,
                         overflow: TextOverflow.clip,
                       ),
                     ],
@@ -303,7 +301,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                 crossAxisAlignment: CrossAxisAlignment.center,
                 spacing: AppSpacing.xs,
                 children: [
-                  SvgPicture.asset(AppSvg.climate, height: AppSpacing.lg, width: AppSpacing.md),
+                  CachedImageWidget(path: AppIcons.pasture, height: AppDimens.iconSize),
                   Text(l10n.libraryPastureNutritionLabel, style: AppTextStyles.bodyLargeBold()),
                 ],
               ),
@@ -314,9 +312,11 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                 shrinkWrap: true,
                 padding: EdgeInsets.all(0),
                 physics: const NeverScrollableScrollPhysics(),
+                
                 itemBuilder: (context, index) {
                   final nutrition = provider.pastureNutrition[index];
                   return ListTile(
+                    contentPadding: EdgeInsets.symmetric(horizontal: 0),
                     minVerticalPadding: 0,
                     minTileHeight: 0,
                     title: Text(
@@ -331,7 +331,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                 },
                 separatorBuilder: (context, index) {
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                    padding: const EdgeInsets.symmetric(horizontal: 0),
                     child: Divider(),
                   );
                 },
@@ -360,7 +360,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       padding: AppSpacing.sm,
                       child: Row(
                         children: [
-                          CachedImageWidget(path: AppIcons.pasture,height: AppDimens.iconSize),
+                          CachedImageWidget(path: AppSvg.temperature,height: AppDimens.iconSize),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Column(
