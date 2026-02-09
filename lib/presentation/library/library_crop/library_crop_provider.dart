@@ -43,7 +43,9 @@ class LibraryCropProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final LibraryCropModel result = await _cropService.loadLibraryCrop(cropId);
+      final LibraryCropModel result = await _cropService.loadLibraryCrop(
+        cropId,
+      );
 
       selectedCrop = result.crop;
       _cropFiles = result.cropFiles;
@@ -59,12 +61,17 @@ class LibraryCropProvider extends ChangeNotifier {
   }
 
   List<LibraryImageModel> buildCropImages() {
-    return _cropFiles.map((f) => LibraryImageModel(imageUrl: f.imageUrl)).toList();
+    return _cropFiles
+        .map((f) => LibraryImageModel(id: cropId, imageUrl: f.imageUrl))
+        .toList();
   }
 
   String getCropVarietiesNames(int? cropId) {
     if (cropId == null) return '';
-    return _cropVarieties.where((cV) => cV.cropId == cropId).map((cv) => cv.name).join(', ');
+    return _cropVarieties
+        .where((cV) => cV.cropId == cropId)
+        .map((cv) => cv.name)
+        .join(', ');
   }
 
   List<CropPracticeModel> getPracticesByStage(int stageId) {

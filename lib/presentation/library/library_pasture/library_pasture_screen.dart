@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_pasture_section_enum.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -29,12 +30,15 @@ class LibraryPastureScreen extends StatefulWidget {
 class _LibraryPastureScreenState extends State<LibraryPastureScreen>
     with SingleTickerProviderStateMixin {
   late final LibraryPastureProvider provider;
+  late final FavoriteProvider favoriteProvider;
   late final TabController _tabController;
 
   @override
   void initState() {
     super.initState();
     provider = locator<LibraryPastureProvider>();
+    favoriteProvider = locator<FavoriteProvider>();
+
     provider.addListener(_providerListener);
 
     _tabController = TabController(length: 3, vsync: this);
@@ -66,7 +70,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
     if (!mounted) return;
 
     final l10n = AppLocalizations.of(context)!;
-
     _updateSearchConfiguration(l10n);
   }
 
@@ -101,11 +104,13 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final appBarTitle = provider.status == LibraryPastureStateEnum.loadingInitialData
+    final appBarTitle =
+        provider.status == LibraryPastureStateEnum.loadingInitialData
         ? ''
         : (provider.selectedPasture?.name ?? '');
+
     return AnimatedBuilder(
-      animation: provider,
+      animation: Listenable.merge([provider, favoriteProvider]),
       builder: (_, _) {
         return provider.status == LibraryPastureStateEnum.loadingInitialData
             ? const Center(child: CircularProgressIndicator())
@@ -131,7 +136,19 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       physics: const NeverScrollableScrollPhysics(),
                       padding: EdgeInsets.zero,
                       children: [
-                        LibraryImageWidget(items: provider.buildPastureImages(), actionText: ''),
+                        LibraryImageWidget(
+                          items: provider.buildPastureImages(),
+                          actionText: '',
+                          isFavorite: favoriteProvider.isPastureFavorite(
+                            provider.pastureId,
+                          ),
+                          onFavoriteTap: (_) async {
+                            await favoriteProvider.toggleUserPastureFavorite(
+                              provider.pastureId,
+                            );
+                          },
+                        ),
+
                         const SizedBox(height: AppSpacing.xs),
                         Padding(
                           padding: EdgeInsetsGeometry.only(
@@ -165,11 +182,8 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                             ],
                           ),
                         ),
-
-                        Divider(),
-
-                        SizedBox(height: AppSpacing.xs),
-
+                        const Divider(),
+                        const SizedBox(height: AppSpacing.xs),
                         Padding(
                           padding: EdgeInsetsGeometry.only(
                             left: AppDimens.paddingBody,
@@ -188,11 +202,14 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
   }
 
   Widget _buildLibraryPastureSection(AppLocalizations l10n) {
-    if (provider.selectedPastureSection == LibraryPastureSectionEnum.description.value) {
+    if (provider.selectedPastureSection ==
+        LibraryPastureSectionEnum.description.value) {
       return _buildLibraryPastureDescriptionSection(l10n);
-    } else if (provider.selectedPastureSection == LibraryPastureSectionEnum.climate.value) {
+    } else if (provider.selectedPastureSection ==
+        LibraryPastureSectionEnum.climate.value) {
       return _buildLibraryPastureClimateSection(l10n);
-    } else if (provider.selectedPastureSection == LibraryPastureSectionEnum.manage.value) {
+    } else if (provider.selectedPastureSection ==
+        LibraryPastureSectionEnum.manage.value) {
       return _buildLibraryPastureManageSection(l10n);
     } else {
       return WorkInProgressWidget(
@@ -227,7 +244,10 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                         mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Expanded(flex: 1, child: SvgPicture.asset(AppSvg.female)),
+                          Expanded(
+                            flex: 1,
+                            child: SvgPicture.asset(AppSvg.female),
+                          ),
                           Expanded(
                             flex: 3,
                             child: Text(
@@ -247,11 +267,9 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                   ),
                 ),
               ),
-
               Expanded(
                 child: OutlinedCardWidget(
                   child: Column(
-                    
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: AppSpacing.xs,
@@ -267,7 +285,10 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                         children: [
                           Expanded(
                             flex: 1,
-                            child: CachedImageWidget(path: AppSvg.efficiency, height: AppDimens.iconSize),
+                            child: CachedImageWidget(
+                              path: AppSvg.efficiency,
+                              height: AppDimens.iconSize,
+                            ),
                           ),
                           Expanded(
                             flex: 3,
@@ -292,7 +313,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
             ],
           ),
         ),
-
         OutlinedCardWidget(
           child: Column(
             children: [
@@ -301,22 +321,25 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                 crossAxisAlignment: CrossAxisAlignment.center,
                 spacing: AppSpacing.xs,
                 children: [
-                  CachedImageWidget(path: AppIcons.pasture, height: AppDimens.iconSize),
-                  Text(l10n.libraryPastureNutritionLabel, style: AppTextStyles.bodyLargeBold()),
+                  CachedImageWidget(
+                    path: AppIcons.pasture,
+                    height: AppDimens.iconSize,
+                  ),
+                  Text(
+                    l10n.libraryPastureNutritionLabel,
+                    style: AppTextStyles.bodyLargeBold(),
+                  ),
                 ],
               ),
-
-              SizedBox(height: AppSpacing.sm),
-
+              const SizedBox(height: AppSpacing.sm),
               ListView.separated(
                 shrinkWrap: true,
-                padding: EdgeInsets.all(0),
+                padding: EdgeInsets.zero,
                 physics: const NeverScrollableScrollPhysics(),
-                
                 itemBuilder: (context, index) {
                   final nutrition = provider.pastureNutrition[index];
                   return ListTile(
-                    contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 0),
                     minVerticalPadding: 0,
                     minTileHeight: 0,
                     title: Text(
@@ -330,10 +353,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                   );
                 },
                 separatorBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 0),
-                    child: Divider(),
-                  );
+                  return const Divider();
                 },
                 itemCount: provider.pastureNutrition.length,
               ),
@@ -372,8 +392,9 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                                 ),
                                 Text(
                                   'min ${provider.selectedPasture?.minTemp ?? 0} °C max ${provider.selectedPasture?.maxTemp ?? 0}°C',
-                                  style: AppTextStyles.bodyMedium(
-                                  ).copyWith(overflow: TextOverflow.clip),
+                                  style: AppTextStyles.bodyMedium().copyWith(
+                                    overflow: TextOverflow.clip,
+                                  ),
                                 ),
                               ],
                             ),
@@ -434,7 +455,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
             ],
           ),
         ),
-
         OutlinedCardWidget(
           padding: AppSpacing.md,
           child: Row(
@@ -448,11 +468,15 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.libraryCropInfoElevationLabel, style: AppTextStyles.bodyMediumBold()),
+                    Text(
+                      l10n.libraryCropInfoElevationLabel,
+                      style: AppTextStyles.bodyMediumBold(),
+                    ),
                     Text(
                       '${provider.selectedPasture?.minElev ?? 0} - ${provider.selectedPasture?.maxElev ?? 0} m.s.n.m.',
-                      style: AppTextStyles.bodyMedium(
-                      ).copyWith(overflow: TextOverflow.clip),
+                      style: AppTextStyles.bodyMedium().copyWith(
+                        overflow: TextOverflow.clip,
+                      ),
                     ),
                   ],
                 ),
@@ -470,8 +494,13 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
       mainAxisAlignment: MainAxisAlignment.start,
       children: provider.pastureManageTypes.map((pMT) {
         final pastureManageFilteredList = provider.pastureManages
-            .where((pM) => pM.pastureId == provider.pastureId && pM.pastureTypeManageId == pMT.pastureTypeManageId)
+            .where(
+              (pM) =>
+                  pM.pastureId == provider.pastureId &&
+                  pM.pastureTypeManageId == pMT.pastureTypeManageId,
+            )
             .toList();
+
         return FilledCardWidget(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,7 +508,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
               Text(pMT.name, style: AppTextStyles.bodyLargeBold()),
               const SizedBox(height: AppSpacing.xs),
               ListView.builder(
-                padding: EdgeInsets.all(0),
+                padding: EdgeInsets.zero,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: pastureManageFilteredList.length,
@@ -497,7 +526,10 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       textAlign: TextAlign.end,
                       style: AppTextStyles.bodyMedium(color: AppColors.orange),
                     ),
-                    title: Text(pastureManage.description,style: AppTextStyles.bodyMedium(),),
+                    title: Text(
+                      pastureManage.description,
+                      style: AppTextStyles.bodyMedium(),
+                    ),
                   );
                 },
               ),

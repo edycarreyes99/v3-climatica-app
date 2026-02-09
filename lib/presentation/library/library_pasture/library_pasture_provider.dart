@@ -14,7 +14,14 @@ import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
 
-enum LibraryPastureStateEnum { idle, loadingInitialData, loading, loaded, processing, error }
+enum LibraryPastureStateEnum {
+  idle,
+  loadingInitialData,
+  loading,
+  loaded,
+  processing,
+  error,
+}
 
 class LibraryPastureProvider extends ChangeNotifier {
   final _pastureService = locator<PastureService>();
@@ -41,7 +48,8 @@ class LibraryPastureProvider extends ChangeNotifier {
 
   List<PastureNutritionModel> get pastureNutrition => _pastureNutrition;
 
-  PastureClassificationModel? get pastureClassification => _pastureClassification;
+  PastureClassificationModel? get pastureClassification =>
+      _pastureClassification;
 
   List<PastureFileModel> get pastureFiles => _pastureFiles;
 
@@ -70,7 +78,6 @@ class LibraryPastureProvider extends ChangeNotifier {
 
       final libraryPastureModel = results[0] as LibraryPastureModel;
 
-      _pastureManageTypes = results[1] as List<PastureManageTypeModel>;
       _pastureClassification = libraryPastureModel.pastureClassification;
       _pastureUses = libraryPastureModel.pastureUses;
       _pastureCycle = libraryPastureModel.pastureCycle;
@@ -80,6 +87,8 @@ class LibraryPastureProvider extends ChangeNotifier {
 
       selectedPasture = libraryPastureModel.pasture;
       pastureName = selectedPasture?.name ?? '';
+
+      _pastureManageTypes = results[1] as List<PastureManageTypeModel>;
 
       _status = LibraryPastureStateEnum.loaded;
     } catch (error) {
@@ -93,7 +102,7 @@ class LibraryPastureProvider extends ChangeNotifier {
     try {
       final images = <LibraryImageModel>[];
       pastureFiles.where((lf) => lf.pastureId == pastureId).forEach((pF) {
-        images.add(LibraryImageModel(imageUrl: pF.imageUrl));
+        images.add(LibraryImageModel(id: pastureId, imageUrl: pF.imageUrl));
       });
       return images;
     } catch (error) {

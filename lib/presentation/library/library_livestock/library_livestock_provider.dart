@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/library_livestock_info_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/order_enum.dart';
 import 'package:v3_climatica_app/core/enums/technology_level_enum.dart';
-import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/domain/models/disease_livestock_classification_model.dart';
 import 'package:v3_climatica_app/domain/models/disease_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/gender_model.dart';
@@ -28,7 +27,6 @@ import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/management_type_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_classification_service.dart';
-import 'package:v3_climatica_app/domain/services/parasite_livestock_control_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
@@ -48,7 +46,6 @@ enum LibraryLivestockEnum {
 
 class LibraryLivestockProvider extends ChangeNotifier {
   final _mainProvider = locator<MainProvider>();
-  final _favoriteProvider = locator<FavoriteProvider>();
   final _managementTypeService = locator<ManagementTypeService>();
   final _technologyLevelService = locator<TechnologyLevelService>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
@@ -63,8 +60,6 @@ class LibraryLivestockProvider extends ChangeNotifier {
   final _genderService = locator<GenderService>();
   final _parasiteLivestockClassificationService =
       locator<ParasiteLivestockClassificationService>();
-  final _parasiteLivestockControlTypeService =
-      locator<ParasiteLivestockControlTypeService>();
 
   int livestockId = 0;
   LivestockModel? selectedLivestock;
@@ -137,60 +132,30 @@ class LibraryLivestockProvider extends ChangeNotifier {
 
   MainProvider get mainProvider => _mainProvider;
 
-  LibraryLivestockProvider() {
-    _favoriteProvider.addListener(_onFavoritesChanged);
-  }
-
-  @override
-  void dispose() {
-    _favoriteProvider.removeListener(_onFavoritesChanged);
-    super.dispose();
-  }
-
-  void _onFavoritesChanged() {
-    notifyListeners();
-  }
-
   Future<void> fetchInitialData() async {
     _status = LibraryLivestockEnum.loadingInitialData;
     notifyListeners();
 
     try {
       final results = await Future.wait([
-        _managementTypeService.loadManagementTypes(), // 0
-        _technologyLevelService.loadTechnologyLevels(), // 1
-        _livestockService.loadLibraryLivestock(livestockId), // 2
-        _favoriteProvider.loadAllFavorites(), // 3
-        _purposeService.loadPurposes(), // 4
-        _measurementUnitService.loadMeasurementUnits(), // 5
-        _genderService.loadGenders(), // 6
+        _livestockService.loadLibraryLivestock(livestockId), // 0
+        _managementTypeService.loadManagementTypes(), // 1
+        _technologyLevelService.loadTechnologyLevels(), // 2
+        _purposeService.loadPurposes(), // 3
+        _measurementUnitService.loadMeasurementUnits(), // 4
+        _genderService.loadGenders(), // 5
         _livestockCharacteristicTypeService
-            .loadLivestockCharacteristicTypes(), // 7
+            .loadLivestockCharacteristicTypes(), // 6
         _parasiteLivestockClassificationService
-            .loadParasiteLivestockClassifications(), // 8
-        _parasiteLivestockControlTypeService
-            .loadParasiteLivestockControlTypes(), // 9
-        _diseaseLivestockService.loadDiseaseLivestock(), // 10
-        _parasiteLivestockService.loadParasiteLivestock(), // 11
+            .loadParasiteLivestockClassifications(), // 7
+        _diseaseLivestockService.loadDiseaseLivestock(), // 8
+        _parasiteLivestockService.loadParasiteLivestock(), // 9
         _diseaseLivestockClassificationService
-            .loadDiseaseLivestockClassifications(), // 12
+            .loadDiseaseLivestockClassifications(), // 10
       ]);
 
-      _purposes = results[4] as List<PurposeModel>;
-      _measurementUnits = results[5] as List<MeasurementUnitModel>;
-      _genders = results[6] as List<GenderModel>;
-      _livestockCharacteristicTypes =
-          results[7] as List<LivestockCharacteristicTypeModel>;
-
       // 0
-      _managementTypes = results[0] as List<ManagementTypeModel>;
-
-      // 1
-      _technologyLevels = results[1] as List<TechnologyLevelModel>;
-
-      // 2
-      LibraryLivestockModel libraryLivestockModel =
-          results[2] as LibraryLivestockModel;
+      final libraryLivestockModel = results[0] as LibraryLivestockModel;
       selectedLivestock = libraryLivestockModel.livestockModel;
       _livestockBirthWeights = libraryLivestockModel.birthWeights;
       _livestockCharacteristics =
@@ -199,16 +164,38 @@ class LibraryLivestockProvider extends ChangeNotifier {
       _livestockManagements = libraryLivestockModel.livestockManagements;
       _livestockProductivity = libraryLivestockModel.livestockProductivity;
 
-      // 3
-      _parasiteLivestock = results[11] as List<ParasiteLivestockModel>;
+      // 1
+      _managementTypes = results[1] as List<ManagementTypeModel>;
 
-      _parasiteLivestockClassifications =
-          results[8] as List<ParasiteLivestockClassificationModel>;
+      // 2
+      _technologyLevels = results[2] as List<TechnologyLevelModel>;
+
+      // 3
+      _purposes = results[3] as List<PurposeModel>;
 
       // 4
-      _diseaseLivestock = results[10] as List<DiseaseLivestockModel>;
+      _measurementUnits = results[4] as List<MeasurementUnitModel>;
+
+      // 5
+      _genders = results[5] as List<GenderModel>;
+
+      // 6
+      _livestockCharacteristicTypes =
+          results[6] as List<LivestockCharacteristicTypeModel>;
+
+      // 7
+      _parasiteLivestockClassifications =
+          results[7] as List<ParasiteLivestockClassificationModel>;
+
+      // 8
+      _diseaseLivestock = results[8] as List<DiseaseLivestockModel>;
+
+      // 9
+      _parasiteLivestock = results[9] as List<ParasiteLivestockModel>;
+
+      // 10
       _diseaseLivestockClassifications =
-          results[12] as List<DiseaseLivestockClassificationModel>;
+          results[10] as List<DiseaseLivestockClassificationModel>;
 
       _status = LibraryLivestockEnum.loaded;
     } catch (error) {
@@ -238,7 +225,7 @@ class LibraryLivestockProvider extends ChangeNotifier {
     try {
       final images = <LibraryImageModel>[];
       livestockFiles.where((lf) => lf.livestockId == livestockId).forEach((lF) {
-        images.add(LibraryImageModel(imageUrl: lF.imageUrl));
+        images.add(LibraryImageModel(id: livestockId, imageUrl: lF.imageUrl));
       });
       return images;
     } catch (error) {
@@ -291,20 +278,5 @@ class LibraryLivestockProvider extends ChangeNotifier {
               diseaseLivestockClassificationId,
         )
         .name;
-  }
-
-  // Favorite logic (consistent with favorite_provider.dart)
-  bool isParasiteFavorite(int parasiteId) =>
-      _favoriteProvider.isParasiteLivestockFavorite(parasiteId);
-
-  bool isDiseaseLivestockFavorite(int diseaseId) =>
-      _favoriteProvider.isDiseaseLivestockFavorite(diseaseId);
-
-  Future<void> toggleParasiteFavorite(int parasiteId) async {
-    await _favoriteProvider.toggleUserParasiteLivestockFavorite(parasiteId);
-  }
-
-  Future<void> toggleDiseaseLivestockFavorite(int diseaseId) async {
-    await _favoriteProvider.toggleUserDiseaseLivestockFavorite(diseaseId);
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_crop_info_section_enum.dart';
 import 'package:v3_climatica_app/core/enums/stage_enum.dart';
+import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
@@ -36,6 +37,7 @@ class LibraryCropScreen extends StatefulWidget {
 class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTickerProviderStateMixin {
   late final LibraryCropProvider provider;
   late final LibraryProvider libraryProvider;
+  late final FavoriteProvider favoriteProvider;
   late final TabController _tabController;
 
   @override
@@ -44,6 +46,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
 
     provider = locator<LibraryCropProvider>();
     libraryProvider = locator<LibraryProvider>();
+    favoriteProvider = locator<FavoriteProvider>();
 
     provider.addListener(_providerListener);
     libraryProvider.addListener(_providerListener);
@@ -114,7 +117,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
       appBarTitle: appBarTitle,
       child: PopScope(
         child: AnimatedBuilder(
-          animation: Listenable.merge([provider, libraryProvider]),
+          animation: Listenable.merge([provider, libraryProvider, favoriteProvider]),
           builder: (_, __) {
             if (provider.status == LibraryCropStateEnum.loading) {
               return const Center(child: CircularProgressIndicator());
@@ -138,14 +141,25 @@ class _LibraryCropScreenState extends State<LibraryCropScreen> with SingleTicker
                   ],
                 ),
                 Expanded(
-                  // CAMBIO: CustomScrollView para soportar Slivers
                   child: CustomScrollView(
                     slivers: [
-                      // Header Content (Imagen y Datos) en SliverToBoxAdapter
+                      // Header Content  SliverToBoxAdapter
                       SliverToBoxAdapter(
                         child: Column(
                           children: [
-                            LibraryImageWidget(items: provider.buildCropImages(), actionText: ''),
+                            LibraryImageWidget(
+                            items: provider.buildCropImages(),
+                            actionText: '',
+                            isFavorite: favoriteProvider.isDiseaseFavorite(
+                              provider.cropId,
+                            ),
+                            onFavoriteTap: (_) async {
+                              await favoriteProvider
+                                  .toggleUserDiseaseCropFavorite(
+                                    provider.cropId,
+                                  );
+                            },
+                          ),
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
                               child: Row(

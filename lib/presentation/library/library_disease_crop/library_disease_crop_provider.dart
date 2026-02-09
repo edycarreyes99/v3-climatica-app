@@ -12,7 +12,14 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/models/library_image_model.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 
-enum LibraryDiseaseCropStateEnum { idle, loadingInitialData, loading, loaded, processing, error }
+enum LibraryDiseaseCropStateEnum {
+  idle,
+  loadingInitialData,
+  loading,
+  loaded,
+  processing,
+  error,
+}
 
 class LibraryDiseaseCropProvider extends ChangeNotifier {
   final _diseaseCropService = locator<DiseaseCropService>();
@@ -32,7 +39,8 @@ class LibraryDiseaseCropProvider extends ChangeNotifier {
 
   List<CropModel> _hostCrops = [];
 
-  int _selectedDiseaseCropSection = LibraryDiseaseCropSectionEnum.description.value;
+  int _selectedDiseaseCropSection =
+      LibraryDiseaseCropSectionEnum.description.value;
 
   int get selectedDiseaseCropSection => _selectedDiseaseCropSection;
 
@@ -50,9 +58,8 @@ class LibraryDiseaseCropProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final libraryDiseaseCropModel = await _diseaseCropService.loadLibraryDiseaseCrop(
-        diseaseCropId,
-      );
+      final libraryDiseaseCropModel = await _diseaseCropService
+          .loadLibraryDiseaseCrop(diseaseCropId);
 
       selectedDiseaseCrop = libraryDiseaseCropModel.diseaseCropModel;
 
@@ -75,7 +82,9 @@ class LibraryDiseaseCropProvider extends ChangeNotifier {
   }
 
   List<LibraryImageModel> buildDiseaseCropImages() {
-    return _diseaseCropFiles.map((f) => LibraryImageModel(imageUrl: f.imageUrl)).toList();
+    return _diseaseCropFiles
+        .map((f) => LibraryImageModel(id: diseaseCropId, imageUrl: f.imageUrl))
+        .toList();
   }
 
   String getDiseaseCropSectionLabel(
