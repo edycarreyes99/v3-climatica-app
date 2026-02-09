@@ -62,6 +62,7 @@ import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/stage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_livestock_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_favorite_entity.dart';
@@ -125,6 +126,7 @@ import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/stage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/technology_level_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_crop_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_livestock_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_favorite_repository.dart';
@@ -222,6 +224,8 @@ class SyncService {
   final UserDiseaseLivestockFavoriteRepository
   userDiseaseLivestockFavoriteRepository;
   final UserPastureFavoriteRepository userPastureFavoriteRepository;
+  final UserCropFavoriteRepository
+  userCropFavoriteRepository;
 
   final StageRepository stageRepository;
 
@@ -295,6 +299,7 @@ class SyncService {
     required this.cropPracticeRepository,
     required this.cropVarietyRepository,
     required this.userPastureFavoriteRepository,
+    required this.userCropFavoriteRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -1273,6 +1278,21 @@ class SyncService {
     // Persist
     await userPastureFavoriteRepository.syncUserPastureFavorite(
       userPastureFavorites,
+    );
+
+    // -------------------- User Disease Livestock Favorites --------------------
+    final userCropFavorites = response.data.userCropFavorites
+        .map(
+          (e) => UserCropFavoriteEntity(
+            userId: e.userId,
+            cropId: e.cropId,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await userCropFavoriteRepository.syncUserCropFavorite(
+      userCropFavorites,
     );
   }
 }

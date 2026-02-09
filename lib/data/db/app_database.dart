@@ -57,6 +57,7 @@ import 'package:v3_climatica_app/data/db/dao/stage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/technology_level_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_crop_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_disease_crop_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_disease_livestock_favorite_dao.dart';
@@ -122,6 +123,7 @@ import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/stage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_livestock_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
@@ -168,6 +170,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     FarmHighlightEntity,
     PurposeEntity,
     UserLivestockFavoriteEntity,
+    UserCropFavoriteEntity,
     FarmCropEntity,
     FarmLivestockEntity,
     FarmPastureEntity,
@@ -239,6 +242,7 @@ abstract class AppDatabase extends FloorDatabase {
   FarmHighlightDao get farmHighlightDao;
   PurposeDao get purposeDao;
   UserLivestockFavoriteDao get userLivestockFavoriteDao;
+  UserCropFavoriteDao get userCropFavoriteDao;
   FarmCropDao get farmCropDao;
   FarmLivestockDao get farmLivestockDao;
   FarmPastureDao get farmPastureDao;

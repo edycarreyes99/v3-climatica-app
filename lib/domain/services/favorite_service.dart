@@ -1,9 +1,11 @@
+import 'package:v3_climatica_app/data/api/dtos/user_crop_favorite/user_crop_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_disease_crop_favorite/user_disease_crop_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_disease_livestock_favorite/user_disease_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_livestock_favorite/user_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_parasite_livestock_favorite/user_parasite_livestock_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_pasture_favorite/user_pasture_favorite_upsert.dart';
 import 'package:v3_climatica_app/data/api/dtos/user_pest_favorite/user_pest_favorite_upsert.dart';
+import 'package:v3_climatica_app/domain/models/user_crop_favorite_model.dart';
 
 import 'package:v3_climatica_app/domain/models/user_disease_crop_favorite_model.dart';
 import 'package:v3_climatica_app/domain/models/user_disease_livestock_favorite_model.dart';
@@ -11,6 +13,7 @@ import 'package:v3_climatica_app/domain/models/user_livestock_favorite_model.dar
 import 'package:v3_climatica_app/domain/models/user_parasite_livestock_favorite_model.dart';
 import 'package:v3_climatica_app/domain/models/user_pasture_favorite_model.dart';
 import 'package:v3_climatica_app/domain/models/user_pest_favorite_model.dart';
+import 'package:v3_climatica_app/domain/services/user_crop_favorite_service.dart';
 
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_livestock_favorite_service.dart';
@@ -27,6 +30,7 @@ class FavoriteService {
   userParasiteLivestockFavoriteService;
   final UserDiseaseLivestockFavoriteService userDiseaseLivestockFavoriteService;
   final UserPastureFavoriteService userPastureFavoriteService;
+  final UserCropFavoriteService userCropFavoriteService;
 
   FavoriteService({
     required this.userLivestockFavoriteService,
@@ -35,6 +39,7 @@ class FavoriteService {
     required this.userParasiteLivestockFavoriteService,
     required this.userDiseaseLivestockFavoriteService,
     required this.userPastureFavoriteService,
+    required this.userCropFavoriteService,
   });
 
   // --- LIVESTOCK ---
@@ -118,5 +123,18 @@ class FavoriteService {
 
   Future<List<UserPastureFavoriteModel>> loadUserPastureFavorites() async {
     return await userPastureFavoriteService.loadUserPastureFavorites();
+  }
+
+  // --- CROP ---
+  Future<bool> upsertUserCropFavorite(
+    UserCropFavoriteUpsert userCropFavoriteInsert,
+  ) async {
+    return await userCropFavoriteService.upsertUserCropFavorite(
+      userCropFavoriteInsert,
+    );
+  }
+
+  Future<List<UserCropFavoriteModel>> loadUserCropFavorites() async {
+    return await userCropFavoriteService.loadUserCropFavorites();
   }
 }
