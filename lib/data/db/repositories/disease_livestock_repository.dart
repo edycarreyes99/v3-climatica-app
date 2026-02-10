@@ -17,4 +17,6 @@ class DiseaseLivestockRepository {
   Future<void> syncDiseaseLivestock(List<DiseaseLivestockEntity> list) async {
     await _dao.syncDiseaseLivestock(list);
   }
+
+  Future<dynamic> getAllByLivestockId(int livestockId) async {}
 }

@@ -153,4 +153,21 @@ class DiseaseLivestockService {
         )
         .toList();
   }
+
+  Future<List<DiseaseLivestockSymptomModel>> loadDiseaseLivestockSymptomsByDiseaseLivestockId(
+    int livestockId,
+  ) async {
+    final entities = await diseaseLivestockSymptomRepository.getByDiseaseLivestockId(livestockId);
+
+    return entities
+        .map(
+          (e) => DiseaseLivestockSymptomModel(
+            diseaseLivestockSymptomId: e.diseaseLivestockSymptomId,
+            diseaseLivestockId: e.diseaseLivestockId,
+            description: e.description,
+            position: e.position,
+          ),
+        )
+        .toList();
+  }
 }

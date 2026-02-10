@@ -100,4 +100,22 @@ class ParasiteLivestockService {
         )
         .toList();
   }
+
+  Future<List<ParasiteLivestockDamageModel>> loadParasiteLivestockDamagesByLivestockId(
+    int parasiteLivestockId,
+  ) async {
+    final entities = await parasiteLivestockDamageRepository.getAllByParasiteLivestockId(
+      parasiteLivestockId,
+    );
+    return entities
+        .map(
+          (e) => ParasiteLivestockDamageModel(
+            parasiteLivestockDamageId: e.parasiteLivestockDamageId,
+            parasiteLivestockId: e.parasiteLivestockId,
+            description: e.description,
+            position: e.position,
+          ),
+        )
+        .toList();
+  }
 }
