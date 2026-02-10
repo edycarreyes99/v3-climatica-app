@@ -140,7 +140,7 @@ abstract class FarmDao {
     L.livestockId   as livestockId,
     L.name          as name,
     L.thumbnail     as thumbnail,
-    G.name          as gender,
+    G.name          as genderName,
     G.genderId      as genderId,
     P.purposeId     as purposeId,
     P.name          as purposeName,

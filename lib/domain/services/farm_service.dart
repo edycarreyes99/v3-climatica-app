@@ -1,5 +1,4 @@
-import 'package:collection/collection.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/farm/farm_insert_dto.dart';
@@ -13,7 +12,6 @@ import 'package:v3_climatica_app/data/db/repositories/farm_livestock_repository.
 import 'package:v3_climatica_app/data/db/repositories/farm_pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
-import 'package:v3_climatica_app/domain/models/farm_livestock_productivity_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 
 class FarmService extends ChangeNotifier {
@@ -246,37 +244,5 @@ class FarmService extends ChangeNotifier {
         .toList();
 
     return (farm: farm, crops: crops, livestock: livestock, pastures: pastures);
-  }
-
-  Future<List<FarmLivestockProductivityModel>> loadLivestockProductivity() async {
-    final entities = await farmRepository.getLivestockProductivity();
-    final livestockGroups = groupBy(entities, (e) => e.livestockId);
-
-    final list = livestockGroups.entries.map((entry) {
-      final firstEntity = entry.value.first;
-
-      return FarmLivestockProductivityModel(
-        livestockId: entry.key,
-        name: firstEntity.name,
-        thumbnail: firstEntity.thumbnail,
-        productivity: entry.value
-            .map(
-              (e) => FarmLivestockProductivityItemModel(
-                gender: e.gender,
-                genderId: e.genderId,
-                purposeId: e.purposeId,
-                purposeName: e.purposeName,
-                min: e.min,
-                max: e.max,
-                measurementUnitAbbreviation: e.measurementUnitAbbreviation,
-              ),
-            )
-            .toList(),
-      );
-    }).toList();
-
-    list.shuffle();
-
-    return list.take(5).toList();
   }
 }

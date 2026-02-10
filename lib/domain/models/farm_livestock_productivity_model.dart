@@ -13,7 +13,7 @@ class FarmLivestockProductivityModel {
 }
 
 class FarmLivestockProductivityItemModel {
-  final String gender;
+  final String genderName;
   final int genderId;
   final int purposeId;
   final String purposeName;
@@ -22,7 +22,7 @@ class FarmLivestockProductivityItemModel {
   final String measurementUnitAbbreviation;
 
   FarmLivestockProductivityItemModel({
-    required this.gender,
+    required this.genderName,
     required this.genderId,
     required this.purposeId,
     required this.purposeName,

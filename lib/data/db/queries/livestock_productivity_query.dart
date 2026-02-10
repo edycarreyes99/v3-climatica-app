@@ -6,7 +6,7 @@ class LivestockProductivityQuery {
   final int livestockId;
   final String name;
   final String thumbnail;
-  final String gender;
+  final String genderName;
   final int genderId;
   final int purposeId;
   final String purposeName;
@@ -18,7 +18,7 @@ class LivestockProductivityQuery {
     required this.livestockId,
     required this.name,
     required this.thumbnail,
-    required this.gender,
+    required this.genderName,
     required this.genderId,
     required this.purposeId,
     required this.purposeName,

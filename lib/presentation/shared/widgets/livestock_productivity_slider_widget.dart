@@ -1,10 +1,12 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/livestock_gender_enum.dart';
+import 'package:v3_climatica_app/core/enums/purpose_enum.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -69,11 +71,21 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
                     final livestock = farmLivestockProductivity[index];
 
                     final female = livestock.productivity.firstWhereOrNull(
-                      (e) => e.genderId == LivestockGenderEnum.female.value,
+                      (e) =>
+                          e.genderId == LivestockGenderEnum.female.value &&
+                          e.purposeId == PurposeEnum.meat.value,
                     );
 
                     final male = livestock.productivity.firstWhereOrNull(
-                      (e) => e.genderId == LivestockGenderEnum.male.value,
+                      (e) =>
+                          e.genderId == LivestockGenderEnum.male.value &&
+                          e.purposeId == PurposeEnum.meat.value,
+                    );
+
+                    final milk = livestock.productivity.firstWhereOrNull(
+                      (e) =>
+                          e.genderId == LivestockGenderEnum.female.value &&
+                          e.purposeId == PurposeEnum.milk.value,
                     );
 
                     return SizedBox(
@@ -84,7 +96,7 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
                         elevation: 0,
                         clipBehavior: Clip.antiAlias,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppSpacing.cardBorderRadius),
+                          borderRadius: BorderRadius.circular(AppDimens.radius),
                         ),
                         child: InkWell(
                           onTap: widget.onTap != null
@@ -94,7 +106,7 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
                             children: [
                               Positioned.fill(
                                 child: livestock.thumbnail.isEmpty
-                                    ? Container(color: Colors.grey.shade300)
+                                    ? Container(color: AppColors.cardColor)
                                     : CachedImageWidget(
                                         path: livestock.thumbnail,
                                         fit: BoxFit.cover,
@@ -128,17 +140,25 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTextStyles.bodyMediumBold(color: Colors.white),
                                     ),
-                                    const SizedBox(height: 4),
                                     if (male != null)
                                       _buildRangeRow(
-                                        '${male.gender}:',
+                                        '${male.genderName}:',
                                         '${male.min.toStringAsFixed(0)}-${male.max.toStringAsFixed(0)} ${male.measurementUnitAbbreviation}',
                                       ),
+
                                     if (female != null)
                                       _buildRangeRow(
-                                        '${female.gender}:',
+                                        '${female.genderName}:',
                                         '${female.min.toStringAsFixed(0)}-${female.max.toStringAsFixed(0)} ${female.measurementUnitAbbreviation}',
                                       ),
+
+                                    if (milk != null) ...[
+                                      if (milk.purposeId == PurposeEnum.milk.value)
+                                        _buildRangeRow(
+                                          '${milk.purposeName}:',
+                                          '${milk.min.toStringAsFixed(0)}-${milk.max.toStringAsFixed(0)} ${milk.measurementUnitAbbreviation}',
+                                        ),
+                                    ],
                                   ],
                                 ),
                               ),
