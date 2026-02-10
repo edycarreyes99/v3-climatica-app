@@ -298,8 +298,7 @@ class StartScreenState extends State<StartScreen> {
                     const SizedBox(height: AppSpacing.sm),
                   ],
 
-                  if (mainProvider.farmLivestockProductivity.isNotEmpty &&
-                      mainProvider.farmPasturePerformances.isNotEmpty) ...[
+                  if (mainProvider.farmPasturePerformances.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
                       child: FarmPasturePerformanceSliderWidget(
