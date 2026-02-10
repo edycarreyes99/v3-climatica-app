@@ -192,6 +192,10 @@
   "startScreenHighlightActionText": "Learn more",
   "startScreenFarmWeatherTitle": "Check the weather forecast for your plots.",
   "startScreenFarmWeatherActionText": "See forecast",
+  "startScreenCropManagementSliderLabel": "Recommendations for managing your crops",
+  "startScreenLivestockProductivitySliderLabel": "Learn more about the productivity of your breeds",
+  "startScreenPasturePerformanceSliderLabel": "Learn more about the performance of your pastures",
+  "startScreenLivestockDiseasesCarouselLabel": "Protect your production by ensuring the health of your livestock",
 
   "forecastScreenTabToday": "Today",
   "forecastScreenTabTenDays": "10 days",

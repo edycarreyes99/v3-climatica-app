@@ -3,17 +3,21 @@ import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
-import 'package:v3_climatica_app/domain/models/farm_model.dart';
-import 'package:v3_climatica_app/domain/models/farm_weather_model.dart';
-import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_livestock_productivity_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_pasture_performance_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_weather_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
+import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_livestock_productivity_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_pasture_performance_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
-import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -28,8 +32,11 @@ class MainProvider extends ChangeNotifier {
   final serviceService = locator<CountryServiceService>();
   final farmService = locator<FarmService>();
   final openWeatherService = locator<OpenweatherService>();
+  final farmLivestockProductivityService = locator<FarmLivestockProductivityService>();
+  final farmPasturePerformanceService = locator<FarmPasturePerformanceService>();
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
+
   int get currentIndex => bottomNavigationSelection.index;
 
   FarmModel? selectedFarm;
@@ -39,6 +46,9 @@ class MainProvider extends ChangeNotifier {
   List<CountryServiceModel> serviceList = [];
   List<FarmModel> farms = [];
   final Map<int, FarmWeatherModel> farmWeatherById = {};
+
+  List<FarmLivestockProductivityModel> farmLivestockProductivity = [];
+  List<FarmPasturePerformanceModel> farmPasturePerformances = [];
 
   Future<void> loadInitialData({required int userId}) async {
     status = LoadingStatusEnum.loading;
@@ -50,6 +60,9 @@ class MainProvider extends ChangeNotifier {
       userPasture = await pastureService.loadUserPasture(userId);
       serviceList = await serviceService.loadCountryService();
       farms = await farmService.loadFarm(userId);
+      farmLivestockProductivity = await farmLivestockProductivityService
+          .loadLivestockProductivity();
+      farmPasturePerformances = await farmPasturePerformanceService.loadFarmPasturePerformance();
 
       selectedFarm = farms.isNotEmpty ? farms.first : null;
 
@@ -58,7 +71,7 @@ class MainProvider extends ChangeNotifier {
       }
 
       status = LoadingStatusEnum.loaded;
-    } catch (_) {
+    } catch (error) {
       status = LoadingStatusEnum.error;
     }
 

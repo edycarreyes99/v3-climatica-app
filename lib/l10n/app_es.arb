@@ -190,6 +190,10 @@
   "startScreenHighlightActionText": "Saber más",
   "startScreenFarmWeatherTitle": "Conoce el pronóstico del clima para tus parcelas",
   "startScreenFarmWeatherActionText": "Ver pronóstico",
+  "startScreenCropManagementSliderLabel": "Recomenodaciones para el manejo de tus cultivos",
+  "startScreenLivestockProductivitySliderLabel": "Conoce más sobre la productividad de tus razas",
+  "startScreenPasturePerformanceSliderLabel": "Conoce más sobre el rendimiento de tus pasturas",
+  "startScreenLivestockDiseasesCarouselLabel": "Protege tu producción, asegurando la salud de tu ganado",
 
   "forecastScreenTabToday": "Hoy",
   "forecastScreenTabTenDays": "10 días",
