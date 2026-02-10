@@ -5,6 +5,7 @@ import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_livestock_productivity_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_pasture_performance_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_weather_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -12,6 +13,7 @@ import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_livestock_productivity_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_pasture_performance_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
@@ -30,6 +32,7 @@ class MainProvider extends ChangeNotifier {
   final farmService = locator<FarmService>();
   final openWeatherService = locator<OpenweatherService>();
   final farmLivestockProductivityService = locator<FarmLivestockProductivityService>();
+  final farmPasturePerformanceService = locator<FarmPasturePerformanceService>();
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
 
@@ -44,6 +47,7 @@ class MainProvider extends ChangeNotifier {
   final Map<int, FarmWeatherModel> farmWeatherById = {};
 
   List<FarmLivestockProductivityModel> farmLivestockProductivity = [];
+  List<FarmPasturePerformanceModel> farmPasturePerformances = [];
 
   Future<void> loadInitialData({required int userId}) async {
     status = LoadingStatusEnum.loading;
@@ -57,6 +61,8 @@ class MainProvider extends ChangeNotifier {
       farms = await farmService.loadFarm(userId);
       farmLivestockProductivity = await farmLivestockProductivityService
           .loadLivestockProductivity();
+      farmPasturePerformances = await farmPasturePerformanceService.loadFarmPasturePerformance();
+
       selectedFarm = farms.isNotEmpty ? farms.first : null;
 
       if (hasService(AppServiceKey.forecast)) {

@@ -19,7 +19,8 @@ import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_mode
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_forecast_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_highlight_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/livestock_productivity_slider_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_livestock_productivity_slider_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_pasture_performance_slider_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_descriptor_screen.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_screen.dart';
@@ -284,11 +285,27 @@ class StartScreenState extends State<StartScreen> {
                   if (mainProvider.farmLivestockProductivity.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
-                      child: LivestockProductivitySliderWidget(
+                      child: FarmLivestockProductivitySliderWidget(
                         onTap: (livestockId) {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => LibraryLivestockScreen(livestockId: livestockId),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+
+                  if (mainProvider.farmPasturePerformances.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                      child: FarmPasturePerformanceSliderWidget(
+                        onTap: (pastureId) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => LibraryPastureScreen(pastureId: pastureId),
                             ),
                           );
                         },

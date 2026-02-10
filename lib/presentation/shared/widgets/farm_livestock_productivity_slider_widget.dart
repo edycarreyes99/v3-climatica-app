@@ -11,7 +11,7 @@ import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
-class LivestockProductivitySliderWidget extends StatefulWidget {
+class FarmLivestockProductivitySliderWidget extends StatefulWidget {
   final double itemSize;
   final int rows;
   final double padding;
@@ -19,7 +19,7 @@ class LivestockProductivitySliderWidget extends StatefulWidget {
   final double runSpacing;
   final Function(int)? onTap;
 
-  const LivestockProductivitySliderWidget({
+  const FarmLivestockProductivitySliderWidget({
     super.key,
     this.itemSize = AppDimens.iconCircleHeight,
     this.rows = 1,
@@ -30,11 +30,11 @@ class LivestockProductivitySliderWidget extends StatefulWidget {
   });
 
   @override
-  State<LivestockProductivitySliderWidget> createState() =>
-      _LivestockProductivitySliderWidgetState();
+  State<FarmLivestockProductivitySliderWidget> createState() =>
+      _FarmLivestockProductivitySliderWidgetState();
 }
 
-class _LivestockProductivitySliderWidgetState extends State<LivestockProductivitySliderWidget> {
+class _FarmLivestockProductivitySliderWidgetState extends State<FarmLivestockProductivitySliderWidget> {
   late final MainProvider mainProvider;
 
   @override
