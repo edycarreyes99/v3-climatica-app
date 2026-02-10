@@ -166,6 +166,7 @@ import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_highlight_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_livestock_productivity_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_livestock_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_pasture_performance_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/forecast_service.dart';
@@ -877,6 +878,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => DiseaseLivestockClassificationService(diseaseLivestockClassificationRepository: locator()));
 
   locator.registerLazySingleton(() => FarmLivestockProductivityService(farmRepository: locator()));
+
+  locator.registerLazySingleton(() => FarmPasturePerformanceService(farmRepository: locator()));
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************

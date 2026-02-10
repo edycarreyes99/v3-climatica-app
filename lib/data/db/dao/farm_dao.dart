@@ -3,7 +3,8 @@ import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
-import 'package:v3_climatica_app/data/db/queries/livestock_productivity_query.dart';
+import 'package:v3_climatica_app/data/db/queries/farm_livestock_productivity_query.dart';
+import 'package:v3_climatica_app/data/db/queries/farm_pasture_performance_query.dart';
 
 @dao
 abstract class FarmDao {
@@ -155,5 +156,18 @@ abstract class FarmDao {
     INNER JOIN Purpose P ON LP.purposeId = P.purposeId
     INNER JOIN Gender G ON LP.genderId = G.genderId
   ''')
-  Future<List<LivestockProductivityQuery>> getLivestockProductivity();
+  Future<List<FarmLivestockProductivityQuery>> getLivestockProductivity();
+
+  @Query('''
+  SELECT DISTINCT 
+    P.pastureId as pastureId,
+    P.name      as name,
+    P.thumbnail as thumbnail,
+    P.minYield  as minYield,
+    P.maxYield  as maxYield
+  FROM Farm F
+    INNER JOIN FarmPasture FP ON F.farmId = FP.farmId
+    INNER JOIN Pasture P ON FP.pastureId = P.pastureId
+  ''')
+  Future<List<FarmPasturePerformanceQuery>> getFarmPasturePerformance();
 }
