@@ -1,7 +1,4 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/enums/livestock_gender_enum.dart';
-import 'package:v3_climatica_app/core/enums/purpose_enum.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -11,7 +8,7 @@ import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
-class LivestockProductivitySliderWidget extends StatefulWidget {
+class FarmPasturePerformanceSliderWidget extends StatefulWidget {
   final double itemSize;
   final int rows;
   final double padding;
@@ -19,7 +16,7 @@ class LivestockProductivitySliderWidget extends StatefulWidget {
   final double runSpacing;
   final Function(int)? onTap;
 
-  const LivestockProductivitySliderWidget({
+  const FarmPasturePerformanceSliderWidget({
     super.key,
     this.itemSize = AppDimens.iconCircleHeight,
     this.rows = 1,
@@ -30,11 +27,10 @@ class LivestockProductivitySliderWidget extends StatefulWidget {
   });
 
   @override
-  State<LivestockProductivitySliderWidget> createState() =>
-      _LivestockProductivitySliderWidgetState();
+  State<FarmPasturePerformanceSliderWidget> createState() => _FarmPasturePerformanceSliderWidgetState();
 }
 
-class _LivestockProductivitySliderWidgetState extends State<LivestockProductivitySliderWidget> {
+class _FarmPasturePerformanceSliderWidgetState extends State<FarmPasturePerformanceSliderWidget> {
   late final MainProvider mainProvider;
 
   @override
@@ -49,13 +45,13 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
     return AnimatedBuilder(
       animation: mainProvider,
       builder: (_, _) {
-        final farmLivestockProductivity = mainProvider.farmLivestockProductivity;
+        final farmPasturePerformances = mainProvider.farmPasturePerformances;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.startScreenLivestockProductivitySliderLabel,
+              l10n.startScreenPasturePerformanceSliderLabel,
               style: AppTextStyles.bodyMedium(),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -67,26 +63,8 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
                   direction: Axis.vertical,
                   spacing: widget.spacing,
                   runSpacing: widget.runSpacing,
-                  children: List.generate(farmLivestockProductivity.length, (index) {
-                    final livestock = farmLivestockProductivity[index];
-
-                    final female = livestock.productivity.firstWhereOrNull(
-                      (e) =>
-                          e.genderId == LivestockGenderEnum.female.value &&
-                          e.purposeId == PurposeEnum.meat.value,
-                    );
-
-                    final male = livestock.productivity.firstWhereOrNull(
-                      (e) =>
-                          e.genderId == LivestockGenderEnum.male.value &&
-                          e.purposeId == PurposeEnum.meat.value,
-                    );
-
-                    final milk = livestock.productivity.firstWhereOrNull(
-                      (e) =>
-                          e.genderId == LivestockGenderEnum.female.value &&
-                          e.purposeId == PurposeEnum.milk.value,
-                    );
+                  children: List.generate(farmPasturePerformances.length, (index) {
+                    final pasture = farmPasturePerformances[index];
 
                     return SizedBox(
                       width: 200,
@@ -100,17 +78,14 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
                         ),
                         child: InkWell(
                           onTap: widget.onTap != null
-                              ? () => widget.onTap!(livestock.livestockId)
+                              ? () => widget.onTap!(pasture.pastureId)
                               : null,
                           child: Stack(
                             children: [
                               Positioned.fill(
-                                child: livestock.thumbnail.isEmpty
+                                child: pasture.thumbnail.isEmpty
                                     ? Container(color: AppColors.cardColor)
-                                    : CachedImageWidget(
-                                        path: livestock.thumbnail,
-                                        fit: BoxFit.cover,
-                                      ),
+                                    : CachedImageWidget(path: pasture.thumbnail, fit: BoxFit.cover),
                               ),
                               Positioned.fill(
                                 child: DecoratedBox(
@@ -135,30 +110,15 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      livestock.name,
+                                      pasture.name,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: AppTextStyles.bodyMediumBold(color: Colors.white),
                                     ),
-                                    if (male != null)
-                                      _buildRangeRow(
-                                        '${male.genderName}:',
-                                        '${male.min.toStringAsFixed(0)}-${male.max.toStringAsFixed(0)} ${male.measurementUnitAbbreviation}',
-                                      ),
-
-                                    if (female != null)
-                                      _buildRangeRow(
-                                        '${female.genderName}:',
-                                        '${female.min.toStringAsFixed(0)}-${female.max.toStringAsFixed(0)} ${female.measurementUnitAbbreviation}',
-                                      ),
-
-                                    if (milk != null) ...[
-                                      if (milk.purposeId == PurposeEnum.milk.value)
-                                        _buildRangeRow(
-                                          '${milk.purposeName}:',
-                                          '${milk.min.toStringAsFixed(0)}-${milk.max.toStringAsFixed(0)} ${milk.measurementUnitAbbreviation}',
-                                        ),
-                                    ],
+                                    Text(
+                                      '${pasture.minYield.toStringAsFixed(0)}-${pasture.maxYield.toStringAsFixed(0)} ${l10n.libraryPasturePerformanceMeasurementUnitLabel}',
+                                      style: AppTextStyles.bodyMedium(color: Colors.white),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -167,7 +127,7 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
                                 bottom: 0,
                                 child: IconButton(
                                   onPressed: widget.onTap != null
-                                      ? () => widget.onTap!(livestock.livestockId)
+                                      ? () => widget.onTap!(pasture.pastureId)
                                       : null,
                                   icon: const Icon(
                                     Icons.chevron_right_rounded,
@@ -188,17 +148,6 @@ class _LivestockProductivitySliderWidgetState extends State<LivestockProductivit
           ],
         );
       },
-    );
-  }
-
-  Widget _buildRangeRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        Text(label, style: AppTextStyles.bodyMedium(color: Colors.white)),
-        const SizedBox(width: AppSpacing.xxs),
-        Text(value, style: AppTextStyles.bodyMedium(color: Colors.white)),
-      ],
     );
   }
 }
