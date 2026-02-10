@@ -1,18 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
-import 'package:v3_climatica_app/core/services/location_service.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/utils/meteoblue_html_util.dart';
 
-enum MeteoblueStatus {
-  idle,
-  loading,
-  noInternet,
-  noLocationPermission,
-  gpsDisabled,
-  loaded,
-  error,
-}
+enum MeteoblueStatus { idle, loading, noInternet, loaded, error }
 
 class MeteoblueProvider extends ChangeNotifier {
   MeteoblueStatus _status = MeteoblueStatus.idle;
@@ -27,7 +17,10 @@ class MeteoblueProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> initializeMap() async {
+  Future<void> initializeWithCoords({
+    required double lat,
+    required double lng,
+  }) async {
     if (_isProcessing) return;
     _isProcessing = true;
 
@@ -39,26 +32,8 @@ class MeteoblueProvider extends ChangeNotifier {
       return;
     }
 
-    final position = await LocationService.requestLocation();
-
-    if (position == null) {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-
-      _setStatus(
-        serviceEnabled
-            ? MeteoblueStatus.noLocationPermission
-            : MeteoblueStatus.gpsDisabled,
-      );
-
-      _isProcessing = false;
-      return;
-    }
-
     try {
-      html = buildMeteoblueHtmlUtil(
-        lat: position.latitude,
-        lng: position.longitude,
-      );
+      html = buildMeteoblueHtmlUtil(lat: lat, lng: lng);
       _setStatus(MeteoblueStatus.loaded);
     } catch (_) {
       _setStatus(MeteoblueStatus.error);

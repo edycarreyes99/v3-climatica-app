@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_weather_model.dart';
@@ -19,7 +20,7 @@ import 'package:v3_climatica_app/locator.dart';
 
 class MainProvider extends ChangeNotifier {
   LoadingStatusEnum status = LoadingStatusEnum.idle;
-
+  final authPreferences = locator<AuthPreferences>();
   final cropService = locator<CropService>();
   final livestockService = locator<LivestockService>();
   final pastureService = locator<PastureService>();
@@ -126,4 +127,15 @@ class MainProvider extends ChangeNotifier {
 
   bool get isForecastVisible =>
       bottomNavigationSelection == BottomNavigationEnum.forecast;
+
+  Future<void> reloadFarms() async {
+    try {
+      final userId = authPreferences.getUserId();
+      if (userId == null) return;
+
+      farms = await farmService.loadFarm(userId);
+      selectedFarm = farms.isNotEmpty ? farms.first : null;
+      notifyListeners();
+    } catch (_) {}
+  }
 }

@@ -348,6 +348,9 @@
   "toolsDefaultWidget": "Herramienta",
 
   "meteoblueScreenTitle": "Mapa de clima",
+  "meteoblueScreenNoFarmTitle": "No hay parcelas añadidas",
+  "meteoblueScreenNoFarmMessage": "Agrega una parcela para ver el mapa de clima.",
+  "meteoblueScreenAddFarmButton": "Agregar parcela",
 
   "profileScreenHeaderNamePlaceholder": "—",
   "profileScreenHeaderEditUserButton": "Editar perfil",
@@ -357,7 +360,7 @@
   "profileScreenSettingsTerms": "Términos y condiciones",
   "profileScreenSettingsViewer": "Visualizador database",
   "profileScreenSettingsLogout": "Cerrar sesión",
-
+  "profileScreenNoFarm": "Aún no tienes parcelas",
   "profileScreenSectionFarms": "Mis parcelas",
   "profileScreenSectionCrops": "Mis cultivos",
   "profileScreenSectionLivestock": "Mi ganado",
@@ -527,5 +530,8 @@
   "librarySearchScreenFilterAll": "Todos",
   "librarySearchScreenFilterCrops": "Cultivo",
   "librarySearchScreenFilterLivestock": "Ganado",
-  "librarySearchScreenFilterPasture": "Pasto"
+  "librarySearchScreenFilterPasture": "Pasto",
+
+  "farmScreenSelectorTitle": "Seleccionar parcela",
+  "farmScreenSelectorSearchText": "Buscar parcela"
 }
