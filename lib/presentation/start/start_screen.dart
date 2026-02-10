@@ -104,9 +104,7 @@ class StartScreenState extends State<StartScreen> {
                   const SizedBox(height: AppSpacing.sm),
 
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppDimens.paddingBody,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
                     child: Text(
                       l10n.startScreenMyCropsLiveStockPastureTitle,
                       style: AppTextStyles.bodyMedium(),
@@ -120,24 +118,18 @@ class StartScreenState extends State<StartScreen> {
                     onTap: (item) {
                       if (item.typeId == ItemHorizontalTypeEnum.crop.value) {
                         Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => LibraryCropScreen(cropId: item.id!),
-                          ),
+                          MaterialPageRoute(builder: (_) => LibraryCropScreen(cropId: item.id!)),
                         );
-                      } else if (item.typeId ==
-                          ItemHorizontalTypeEnum.livestock.value) {
+                      } else if (item.typeId == ItemHorizontalTypeEnum.livestock.value) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (_) =>
-                                LibraryLivestockScreen(livestockId: item.id!),
+                            builder: (_) => LibraryLivestockScreen(livestockId: item.id!),
                           ),
                         );
-                      } else if (item.typeId ==
-                          ItemHorizontalTypeEnum.pasture.value) {
+                      } else if (item.typeId == ItemHorizontalTypeEnum.pasture.value) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (_) =>
-                                LibraryPastureScreen(pastureId: item.id!),
+                            builder: (_) => LibraryPastureScreen(pastureId: item.id!),
                           ),
                         );
                       }
@@ -148,8 +140,7 @@ class StartScreenState extends State<StartScreen> {
                     FarmForecastCardWidget(
                       farms: mainProvider.farms,
                       weatherByFarmId: mainProvider.farmWeatherById,
-                      departamentName: (farm, weather) =>
-                          weather?.departmentName,
+                      departamentName: (farm, weather) => weather?.departmentName,
                       title: l10n.startScreenFarmWeatherTitle,
                       accionText: l10n.startScreenFarmWeatherActionText,
                       onTapForecast: (farm) {
@@ -157,9 +148,7 @@ class StartScreenState extends State<StartScreen> {
                         mainProvider.setSelectedFarmId(farm.farmId);
 
                         //navigate to forecast screen
-                        mainProvider.updateBottomNavigationSelection(
-                          BottomNavigationEnum.forecast,
-                        );
+                        mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.forecast);
                       },
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -170,9 +159,7 @@ class StartScreenState extends State<StartScreen> {
                     builder: (context, _) {
                       if (startProvider.isLoading) {
                         return const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppDimens.paddingBody,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
                           child: SizedBox(
                             height: 220,
                             child: Center(child: CircularProgressIndicator()),
@@ -193,9 +180,7 @@ class StartScreenState extends State<StartScreen> {
                         height: 200,
                         actionText: l10n.startScreenHighlightActionText,
                         onTap: (selectedItem) {
-                          final typeEnum = TypeHighlightEnum.fromValue(
-                            selectedItem.type,
-                          );
+                          final typeEnum = TypeHighlightEnum.fromValue(selectedItem.type);
                           if (typeEnum == null) return;
 
                           switch (typeEnum) {
@@ -296,19 +281,21 @@ class StartScreenState extends State<StartScreen> {
 
                   const SizedBox(height: AppSpacing.sm),
 
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
-                    child: LivestockProductivitySliderWidget(
-                      onTap: (livestockId) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => LibraryLivestockScreen(livestockId: livestockId),
-                          ),
-                        );
-                      },
+                  if (mainProvider.farmLivestockProductivity.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                      child: LivestockProductivitySliderWidget(
+                        onTap: (livestockId) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => LibraryLivestockScreen(livestockId: livestockId),
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                 ],
               );
             },
