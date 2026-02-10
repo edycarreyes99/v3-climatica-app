@@ -706,9 +706,6 @@ Future<void> setupLocator() async {
       farmRepository: locator(),
       authPreferences: locator(),
       farmController: locator(),
-      farmCropRepository: locator(),
-      farmLivestockRepository: locator(),
-      farmPastureRepository: locator()
     ),
   );
   locator.registerLazySingleton(() => DepartmentService(repository: locator()));
