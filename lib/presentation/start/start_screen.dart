@@ -20,6 +20,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/farm_forecast_card_
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_highlight_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/livestock_productivity_slider_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/pasture_performance_slider_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_descriptor_screen.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_screen.dart';
@@ -289,6 +290,23 @@ class StartScreenState extends State<StartScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => LibraryLivestockScreen(livestockId: livestockId),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+
+                  if (mainProvider.farmLivestockProductivity.isNotEmpty &&
+                      mainProvider.farmPasturePerformances.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                      child: PasturePerformanceSliderWidget(
+                        onTap: (pastureId) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => LibraryPastureScreen(pastureId: pastureId),
                             ),
                           );
                         },

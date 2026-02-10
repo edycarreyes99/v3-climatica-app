@@ -1,7 +1,7 @@
 import 'package:floor/floor.dart';
 
 @Entity(tableName: 'LivestockProductivityQuery')
-class LivestockProductivityQuery {
+class FarmLivestockProductivityQuery {
   @PrimaryKey()
   final int livestockId;
   final String name;
@@ -14,7 +14,7 @@ class LivestockProductivityQuery {
   final double max;
   final String measurementUnitAbbreviation;
 
-  LivestockProductivityQuery({
+  FarmLivestockProductivityQuery({
     required this.livestockId,
     required this.name,
     required this.thumbnail,
