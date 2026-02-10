@@ -50,7 +50,9 @@ class UserService {
       userOnboardingState: userEntity.userOnboardingState,
       phoneNumber: userEntity.phoneNumber,
       userTypeId: userEntity.userTypeId,
-      gender: GenderEnum.fromValue(userEntity.gender)?.value ?? GenderEnum.male.value,
+      gender:
+          GenderEnum.fromValue(userEntity.gender)?.value ??
+          GenderEnum.male.value,
       birthDate: userEntity.birthDate,
       departmentId: userEntity.departmentId,
       email: userEntity.email,
@@ -242,6 +244,18 @@ class UserService {
       livestockIds: livestockIds,
       pastureIds: pastureIds,
     );
+
+    if (updateFavorite) {
+      final userId = authPreferences.getUserId();
+      if (userId == null) return false;
+
+      await userRepository.updateUserFavorite(
+        userId,
+        cropIds,
+        livestockIds,
+        pastureIds,
+      );
+    }
 
     return response.data ?? false;
   }

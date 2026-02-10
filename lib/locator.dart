@@ -423,7 +423,7 @@ Future<void> setupLocator() async {
   // ******************************************************************
   locator.registerLazySingleton(() => CountryRepository(locator()));
   locator.registerLazySingleton(() => OnboardingRepository(locator()));
-  locator.registerLazySingleton(() => UserRepository(locator()));
+  locator.registerLazySingleton(() => UserRepository(locator(),locator(),locator(),locator()));
   locator.registerLazySingleton(() => UserTypeRepository(locator()));
   locator.registerLazySingleton(() => CropRepository(locator()));
   locator.registerLazySingleton(() => PastureRepository(locator()));

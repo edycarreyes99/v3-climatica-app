@@ -96,13 +96,16 @@ class _CropScreenState extends State<CropScreen>
                       },
                     ),
 
-                  if (plantedCropsItems.isEmpty)
-                    Text(
-                      l10n.itemsNotFound,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.bodyMedium(),
+                  if (plantedCropsItems.isEmpty) ...[
+                    Center(
+                      child: Text(
+                        l10n.itemsNotFound,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodyMedium(),
+                      ),
                     ),
-
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   Text(
                     l10n.libraryCropMyCropsDescription,
                     style: AppTextStyles.bodyMedium(),
