@@ -3,6 +3,7 @@ import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
+import 'package:v3_climatica_app/data/db/queries/livestock_productivity_query.dart';
 
 class FarmRepository {
   final FarmDao _dao;
@@ -32,5 +33,9 @@ class FarmRepository {
 
   Future<void> deleteFarm({required int farmId}) async {
     _dao.deleteFarm(farmId);
+  }
+
+  Future<List<LivestockProductivityQuery>> getLivestockProductivity() async {
+    return _dao.getLivestockProductivity();
   }
 }
