@@ -224,8 +224,7 @@ class SyncService {
   final UserDiseaseLivestockFavoriteRepository
   userDiseaseLivestockFavoriteRepository;
   final UserPastureFavoriteRepository userPastureFavoriteRepository;
-  final UserCropFavoriteRepository
-  userCropFavoriteRepository;
+  final UserCropFavoriteRepository userCropFavoriteRepository;
 
   final StageRepository stageRepository;
 
@@ -1168,21 +1167,6 @@ class SyncService {
     // Persist
     await farmRepository.syncFarm(farmsEntities);
 
-    // -------------------- User Livestock Favorites --------------------
-    final userLivestockFavorites = response.data.userLivestockFavorites
-        .map(
-          (e) => UserLivestockFavoriteEntity(
-            userId: e.userId,
-            livestockId: e.livestockId,
-          ),
-        )
-        .toList();
-
-    // Persist
-    await userLivestockFavoriteRepository.syncUserLivestockFavorite(
-      userLivestockFavorites,
-    );
-
     // -------------------- Farm Crops --------------------
     final farmCrops = response.data.farmCrops
         .map((e) => FarmCropEntity(farmId: e.farmId, cropId: e.cropId))
@@ -1209,6 +1193,44 @@ class SyncService {
 
     // Persist
     await farmPastureRepository.syncFarmPasture(farmPastures);
+
+    // -------------------- User crop Favorites --------------------
+    final userCropFavorites = response.data.userCropFavorites
+        .map((e) => UserCropFavoriteEntity(userId: e.userId, cropId: e.cropId))
+        .toList();
+
+    // Persist
+    await userCropFavoriteRepository.syncUserCropFavorite(userCropFavorites);
+
+    // -------------------- User Livestock Favorites --------------------
+    final userLivestockFavorites = response.data.userLivestockFavorites
+        .map(
+          (e) => UserLivestockFavoriteEntity(
+            userId: e.userId,
+            livestockId: e.livestockId,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await userLivestockFavoriteRepository.syncUserLivestockFavorite(
+      userLivestockFavorites,
+    );
+    
+    // -------------------- User Pasture Favorites --------------------
+    final userPastureFavorites = response.data.userPastureFavorites
+        .map(
+          (e) => UserPastureFavoriteEntity(
+            userId: e.userId,
+            pastureId: e.pastureId,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await userPastureFavoriteRepository.syncUserPastureFavorite(
+      userPastureFavorites,
+    );
 
     // -------------------- User Pest Favorites --------------------
     final userPestFavorites = response.data.userPestFavorites
@@ -1264,35 +1286,5 @@ class SyncService {
     // Persist
     await userDiseaseLivestockFavoriteRepository
         .syncUserDiseaseLivestockFavorite(userDiseaseLivestockFavorites);
-
-    // -------------------- User Disease Livestock Favorites --------------------
-    final userPastureFavorites = response.data.userPastureFavorites
-        .map(
-          (e) => UserPastureFavoriteEntity(
-            userId: e.userId,
-            pastureId: e.pastureId,
-          ),
-        )
-        .toList();
-
-    // Persist
-    await userPastureFavoriteRepository.syncUserPastureFavorite(
-      userPastureFavorites,
-    );
-
-    // -------------------- User Disease Livestock Favorites --------------------
-    final userCropFavorites = response.data.userCropFavorites
-        .map(
-          (e) => UserCropFavoriteEntity(
-            userId: e.userId,
-            cropId: e.cropId,
-          ),
-        )
-        .toList();
-
-    // Persist
-    await userCropFavoriteRepository.syncUserCropFavorite(
-      userCropFavorites,
-    );
   }
 }

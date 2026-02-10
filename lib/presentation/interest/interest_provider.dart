@@ -157,10 +157,12 @@ class InterestProvider extends ChangeNotifier {
         return false;
       }
 
-      final resultInterest = await userService.updateUserInterest();
+      final resultInterest = await userService.updateUserInterest(true);
+
       _status = resultInterest
           ? InterestStatus.loaded
           : InterestStatus.validateError;
+
       notifyListeners();
 
       return result;
@@ -182,7 +184,7 @@ class InterestProvider extends ChangeNotifier {
         return false;
       }
 
-      final resultInterest = await userService.updateUserInterest();
+      final resultInterest = await userService.updateUserInterest(false);
       _status = resultInterest
           ? InterestStatus.loaded
           : InterestStatus.validateError;

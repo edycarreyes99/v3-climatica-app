@@ -50,7 +50,9 @@ class UserService {
       userOnboardingState: userEntity.userOnboardingState,
       phoneNumber: userEntity.phoneNumber,
       userTypeId: userEntity.userTypeId,
-      gender: GenderEnum.fromValue(userEntity.gender)?.value ?? GenderEnum.male.value,
+      gender:
+          GenderEnum.fromValue(userEntity.gender)?.value ??
+          GenderEnum.male.value,
       birthDate: userEntity.birthDate,
       departmentId: userEntity.departmentId,
       email: userEntity.email,
@@ -218,7 +220,7 @@ class UserService {
   }
 
   /// Sends all user interest selections (crops, livestock, pasture) to the API.
-  Future<bool> updateUserInterest() async {
+  Future<bool> updateUserInterest(bool updateFavorite) async {
     if (!await NetworkUtil.hasConnection()) {
       return false;
     }
@@ -237,10 +239,23 @@ class UserService {
     );
 
     final response = await userController.updateUserInterest(
+      updateFavorite: updateFavorite,
       cropIds: cropIds,
       livestockIds: livestockIds,
       pastureIds: pastureIds,
     );
+
+    if (updateFavorite) {
+      final userId = authPreferences.getUserId();
+      if (userId == null) return false;
+
+      await userRepository.updateUserFavorite(
+        userId,
+        cropIds,
+        livestockIds,
+        pastureIds,
+      );
+    }
 
     return response.data ?? false;
   }
