@@ -47,12 +47,14 @@ class UserController {
 
   /// Sends user interest selections (crops, livestock, pasture) to the backend.
   Future<UpdateUserInterestResponse> updateUserInterest({
+    required bool updateFavorite,
     required List<int> cropIds,
     required List<int> livestockIds,
     required List<int> pastureIds,
   }) async {
     try {
       final data = {
+        'updateFavorite': updateFavorite,
         'cropIds': cropIds,
         'livestockIds': livestockIds,
         'pastureIds': pastureIds,
