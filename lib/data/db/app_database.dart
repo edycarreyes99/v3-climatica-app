@@ -136,6 +136,7 @@ import 'package:v3_climatica_app/data/db/entities/user_pest_favorite_entity.dart
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 
 import 'entities/farm_entity.dart';
+import 'queries/livestock_productivity_query.dart';
 
 
 // Import the generated part (without the .dart extension)
@@ -212,6 +213,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     CropPracticeEntity,
     CropVarietyEntity,
     StageEntity,
+    LivestockProductivityQuery
   ],
   views: [],
 )

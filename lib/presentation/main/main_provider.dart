@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
+import 'package:v3_climatica_app/domain/models/farm_livestock_productivity_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_weather_model.dart';
 import 'package:v3_climatica_app/domain/models/service_model.dart';
@@ -39,6 +40,8 @@ class MainProvider extends ChangeNotifier {
   List<FarmModel> farms = [];
   final Map<int, FarmWeatherModel> farmWeatherById = {};
 
+  List<FarmLivestockProductivityModel> farmLivestockProductivity = [];
+
   Future<void> loadInitialData({required int userId}) async {
     status = LoadingStatusEnum.loading;
     notifyListeners();
@@ -49,7 +52,7 @@ class MainProvider extends ChangeNotifier {
       userPasture = await pastureService.loadUserPasture(userId);
       serviceList = await serviceService.loadCountryService();
       farms = await farmService.loadFarm(userId);
-
+      farmLivestockProductivity = await farmService.loadLivestockProductivity();
       selectedFarm = farms.isNotEmpty ? farms.first : null;
 
       if (hasService(AppServiceKey.forecast)) {
@@ -57,7 +60,8 @@ class MainProvider extends ChangeNotifier {
       }
 
       status = LoadingStatusEnum.loaded;
-    } catch (_) {
+    } catch (error) {
+      print(error);
       status = LoadingStatusEnum.error;
     }
 

@@ -19,6 +19,7 @@ import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_mode
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_forecast_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_highlight_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/livestock_productivity_slider_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_descriptor_screen.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_screen.dart';
@@ -202,9 +203,7 @@ class StartScreenState extends State<StartScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => LibraryPestScreen(
-                                    pestId: selectedItem.id,
-                                  ),
+                                  builder: (_) => LibraryPestScreen(pestId: selectedItem.id),
                                 ),
                               );
                               break;
@@ -212,9 +211,8 @@ class StartScreenState extends State<StartScreen> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => LibraryDiseaseCropScreen(
-                                    diseaseCropId: selectedItem.id,
-                                  ),
+                                  builder: (_) =>
+                                      LibraryDiseaseCropScreen(diseaseCropId: selectedItem.id),
                                 ),
                               );
                               break;
@@ -231,18 +229,14 @@ class StartScreenState extends State<StartScreen> {
                       if (service.nameKey == AppServiceKey.climateMap.value) {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const MeteoblueScreen(),
-                          ),
+                          MaterialPageRoute(builder: (_) => const MeteoblueScreen()),
                         );
 
                         return;
                       }
 
                       if (service.nameKey == AppServiceKey.forecast.value) {
-                        mainProvider.updateBottomNavigationSelection(
-                          BottomNavigationEnum.forecast,
-                        );
+                        mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.forecast);
 
                         return;
                       }
@@ -250,41 +244,31 @@ class StartScreenState extends State<StartScreen> {
                       if (service.nameKey == AppServiceKey.marketPrice.value) {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const MarketPriceScreen(),
-                          ),
+                          MaterialPageRoute(builder: (_) => const MarketPriceScreen()),
                         );
 
                         return;
                       }
 
                       if (service.nameKey == AppServiceKey.library.value) {
-                        mainProvider.updateBottomNavigationSelection(
-                          BottomNavigationEnum.library,
+                        mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.library);
+
+                        return;
+                      }
+
+                      if (service.nameKey == AppServiceKey.soilDescriptor.value) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const SoilDescriptorScreen()),
                         );
 
                         return;
                       }
 
-                      if (service.nameKey ==
-                          AppServiceKey.soilDescriptor.value) {
+                      if (service.nameKey == AppServiceKey.sowingCalendar.value) {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const SoilDescriptorScreen(),
-                          ),
-                        );
-
-                        return;
-                      }
-
-                      if (service.nameKey ==
-                          AppServiceKey.sowingCalendar.value) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const SowingCalendarScreen(),
-                          ),
+                          MaterialPageRoute(builder: (_) => const SowingCalendarScreen()),
                         );
 
                         return;
@@ -293,9 +277,7 @@ class StartScreenState extends State<StartScreen> {
                       if (service.nameKey == AppServiceKey.riskScore.value) {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const RiskScoreScreen(),
-                          ),
+                          MaterialPageRoute(builder: (_) => const RiskScoreScreen()),
                         );
 
                         return;
@@ -304,14 +286,27 @@ class StartScreenState extends State<StartScreen> {
                       if (service.nameKey == AppServiceKey.earlyAlerts.value) {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const AlertScreen(),
-                          ),
+                          MaterialPageRoute(builder: (_) => const AlertScreen()),
                         );
 
                         return;
                       }
                     },
+                  ),
+
+                  const SizedBox(height: AppSpacing.sm),
+
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                    child: LivestockProductivitySliderWidget(
+                      onTap: (livestockId) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => LibraryLivestockScreen(livestockId: livestockId),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
