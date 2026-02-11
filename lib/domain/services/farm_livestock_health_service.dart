@@ -16,7 +16,6 @@ class FarmLivestockHealthService {
   });
 
   Future<List<FarmLivestockHealthModel>> loadFarmLivestockHealths() async {
-    List<FarmLivestockHealthModel> farmLivestockHealths = [];
     List<FarmLivestockHealthDiseaseQuery> diseaseLivestockHealths = await diseaseLivestockRepository
         .getFarmLivestockHealthDiseases();
     List<FarmLivestockHealthParasiteQuery> parasiteLivestockHealths =
@@ -26,28 +25,27 @@ class FarmLivestockHealthService {
 
     parasiteLivestockHealths = parasiteLivestockHealths.shuffled().take(3).toList();
 
-    for (var diseaseLivestockHealth in diseaseLivestockHealths) {
-      farmLivestockHealths.add(
-        FarmLivestockHealthModel(
+    List<FarmLivestockHealthModel> farmLivestockHealths = [
+      ...diseaseLivestockHealths.map(
+        (diseaseLivestockHealth) => FarmLivestockHealthModel(
           imageUrl: diseaseLivestockHealth.thumbnail,
           name: diseaseLivestockHealth.diseaseLivestockName,
           description: diseaseLivestockHealth.diseaseLivestockSymptomDescription,
           type: FarmLivestockHealthType.disease.value,
           id: diseaseLivestockHealth.diseaseLivestockId,
         ),
-      );
-    }
-    for (var parasiteLivestockHealth in parasiteLivestockHealths) {
-      farmLivestockHealths.add(
-        FarmLivestockHealthModel(
+      ),
+
+      ...parasiteLivestockHealths.map(
+        (parasiteLivestockHealth) => FarmLivestockHealthModel(
           imageUrl: parasiteLivestockHealth.thumbnail,
           name: parasiteLivestockHealth.parasiteLivestockName,
           description: parasiteLivestockHealth.parasiteLivestockDamageDescription,
           type: FarmLivestockHealthType.parasite.value,
           id: parasiteLivestockHealth.parasiteLivestockId,
         ),
-      );
-    }
+      ),
+    ];
 
     return farmLivestockHealths.shuffled().toList();
   }
