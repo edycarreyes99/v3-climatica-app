@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/crop_screen.dart';
@@ -8,7 +11,6 @@ import 'package:v3_climatica_app/presentation/library/livestock_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -37,9 +39,9 @@ class _LibraryScreenState extends State<LibraryScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await provider.fetchInitialData();
-
       if (!mounted) return;
       _applySelectedTabToProvider();
+      setState(() {});
     });
   }
 
@@ -47,7 +49,6 @@ class _LibraryScreenState extends State<LibraryScreen>
   void dispose() {
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
-
     provider.removeListener(_onProviderChanged);
     super.dispose();
   }
@@ -55,8 +56,8 @@ class _LibraryScreenState extends State<LibraryScreen>
   void _onTabChanged() {
     if (_tabController.indexIsChanging) return;
     if (!mounted) return;
-
     _applySelectedTabToProvider();
+    setState(() {});
   }
 
   void _onProviderChanged() {
@@ -74,41 +75,55 @@ class _LibraryScreenState extends State<LibraryScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return AnimatedBuilder(
       animation: provider,
       builder: (_, __) {
-        return Scaffold(
-          body: Column(
-            children: [
-              TabBar(
-                controller: _tabController,
-                labelColor: colorScheme.primary,
-                unselectedLabelColor: colorScheme.onSurfaceVariant,
-                labelStyle: AppTextStyles.bodyMedium(),
-                unselectedLabelStyle: AppTextStyles.bodyMedium(),
-                tabs: [
-                  Tab(text: l10n.libraryCropTabLabel),
-                  Tab(text: l10n.libraryLivestockTabLabel),
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimens.paddingBody,
+              ),
+              child: TabGroupWidget<int>(
+                showLabel: false,
+                labelSpacing: 0,
+                scrollable: false,
+                initialSelectedValue: _tabController.index,
+                onSelectionChange: (value) {
+                  _tabController.animateTo(value);
+                  _applySelectedTabToProvider();
+                  setState(() {});
+                },
+                children: [
+                  TabGroupButtonWidget<int>(
+                    label: l10n.libraryCropTabLabel,
+                    value: 0,
+                    icon: AppIcons.crop,
+                  ),
+                  TabGroupButtonWidget<int>(
+                    label: l10n.libraryLivestockTabLabel,
+                    value: 1,
+                    icon: AppIcons.livestock,
+                  ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.paddingBody,
-                  ),
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: const [CropScreen(), LivestockScreen()],
-                  ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimens.paddingBody,
+                ),
+                child: TabBarView(
+                  controller: _tabController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: const [CropScreen(), LivestockScreen()],
                 ),
               ),
-              const SizedBox(height: AppSpacing.xxs),
-            ],
-          ),
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+          ],
         );
       },
     );

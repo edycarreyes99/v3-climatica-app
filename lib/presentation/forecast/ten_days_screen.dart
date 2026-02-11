@@ -71,9 +71,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
 
         return CustomScrollView(
           slivers: [
-            // Header spacing
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-
             // Info card
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
@@ -91,17 +88,17 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                       children: [
                         _infoRow(
                           label: '${l10n.forecastScreenLocation}:',
-                          value: location
+                          value: location,
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenStartDate}:',
-                          value: startDate
+                          value: startDate,
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenEndDate}:',
-                          value: endDate
+                          value: endDate,
                         ),
                       ],
                     ),
@@ -125,18 +122,8 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
             ),
             SliverPadding(
               padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) =>
-                      ClimateInfoCardWidget(item: rainCards[index]),
-                  childCount: rainCards.length,
-                ),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.66,
-                ),
+              sliver: SliverToBoxAdapter(
+                child: _responsiveCardsGrid(rainCards),
               ),
             ),
 
@@ -153,18 +140,8 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
             ),
             SliverPadding(
               padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) =>
-                      ClimateInfoCardWidget(item: tempCards[index]),
-                  childCount: tempCards.length,
-                ),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.66,
-                ),
+              sliver: SliverToBoxAdapter(
+                child: _responsiveCardsGrid(tempCards),
               ),
             ),
 
@@ -181,18 +158,8 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
             ),
             SliverPadding(
               padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) =>
-                      ClimateInfoCardWidget(item: humidityCards[index]),
-                  childCount: humidityCards.length,
-                ),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.66,
-                ),
+              sliver: SliverToBoxAdapter(
+                child: _responsiveCardsGrid(humidityCards),
               ),
             ),
 
@@ -224,17 +191,11 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
     );
   }
 
-  Widget _infoRow({
-    required String label,
-    required String value,
-  }) {
+  Widget _infoRow({required String label, required String value}) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '$label ',
-          style: AppTextStyles.bodyMediumBold()
-        ),
+        Text('$label ', style: AppTextStyles.bodyMediumBold()),
         Text(value, style: AppTextStyles.bodyMedium()),
       ],
     );
@@ -251,6 +212,32 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   }
 
   //build rain cards
+
+  Widget _responsiveCardsGrid(List<ClimateCardModel> items) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+
+        const spacing = 10.0;
+        const columns = 3;
+
+        final tileWidth = (width - (spacing * (columns - 1))) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final item in items)
+              SizedBox(
+                width: tileWidth,
+                child: ClimateInfoCardWidget(item: item),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   List<ClimateCardModel> _buildRainCards(AppLocalizations l10n) {
     return [
       ClimateCardModel(

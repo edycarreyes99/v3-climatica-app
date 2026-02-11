@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/library_livestock_parasite_section_enum.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_control_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -108,8 +110,6 @@ class _LibraryLivestockParasiteScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final String appBarTitle =
         provider.status == LibraryParasiteLivestockStateEnum.loading
@@ -126,23 +126,38 @@ class _LibraryLivestockParasiteScreenState
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                TabBar(
-                  controller: _tabController,
-                  labelColor: colorScheme.primary,
-                  unselectedLabelColor: colorScheme.onSurfaceVariant,
-                  labelStyle: theme.textTheme.labelLarge,
-                  unselectedLabelStyle: theme.textTheme.labelLarge,
-                  tabs: [
-                    Tab(
-                      text: l10n
-                          .libraryParasiteLivestockDamageTypeSectionTabLabel,
-                    ),
-                    Tab(
-                      text: l10n
-                          .libraryParasiteLivestockControlMeasureSectionTabLabel,
-                    ),
-                  ],
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppDimens.paddingBody,
+                  ),
+                  child: TabGroupWidget<int>(
+                    showLabel: false,
+                    scrollable: true,
+                    initialSelectedValue: _tabController.index, 
+                    onSelectionChange: (value) {
+                      _tabController.animateTo(value);
+                      provider.selectedSection = value;
+                      setState(() {});
+                    },
+                    children: [
+                      TabGroupButtonWidget<int>(
+                        label: l10n
+                            .libraryParasiteLivestockDamageTypeSectionTabLabel,
+                        value: LibraryLivestockParasiteSectionEnum
+                            .damageType
+                            .value,
+                      ),
+                      TabGroupButtonWidget<int>(
+                        label: l10n
+                            .libraryParasiteLivestockControlMeasureSectionTabLabel,
+                        value: LibraryLivestockParasiteSectionEnum
+                            .controlMeasures
+                            .value,
+                      ),
+                    ],
+                  ),
                 ),
+                SizedBox(height: AppSpacing.xxs),
                 Expanded(
                   child: ListView(
                     children: [

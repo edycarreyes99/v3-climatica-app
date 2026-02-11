@@ -3,6 +3,8 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:v3_climatica_app/core/enums/library_pest_section_enum.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
@@ -42,7 +44,6 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
     favoriteProvider = locator<FavoriteProvider>();
 
     _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(_onTabChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -58,7 +59,6 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
   @override
   void dispose() {
     provider.removeListener(_providerListener);
-    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
   }
@@ -76,13 +76,6 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
     setState(() {});
   }
 
-  void _onTabChanged() {
-    if (_tabController.indexIsChanging) return;
-
-    _updateSelectedSection();
-    setState(() {});
-  }
-
   void _updateSelectedSection() {
     provider.selectedPestSection = _tabController.index;
   }
@@ -90,8 +83,6 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final appBarTitle =
         provider.status == LibraryPestStateEnum.loadingInitialData
@@ -109,24 +100,40 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
               ? const Center(child: CircularProgressIndicator())
               : Column(
                   children: [
-                    TabBar(
-                      controller: _tabController,
-                      labelColor: colorScheme.primary,
-                      unselectedLabelColor: colorScheme.onSurfaceVariant,
-                      labelStyle: AppTextStyles.bodyMedium(),
-                      unselectedLabelStyle: AppTextStyles.bodyMedium(),
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      tabs: [
-                        Tab(text: l10n.libraryPestDescriptionSectionTabLabel),
-                        Tab(text: l10n.libraryPestDamageTypeLabel),
-                        Tab(
-                          text:
-                              l10n.libraryPestControlMeasurementSectionTabLabel,
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDimens.paddingBody,
+                      ),
+                      child: TabGroupWidget<int>(
+                        showLabel: false,
+                        labelSpacing: 0,
+                        scrollable: true,
+                        initialSelectedValue: _tabController.index,
+                        onSelectionChange: (value) {
+                          _tabController.animateTo(value);
+                          _updateSelectedSection();
+                          setState(() {});
+                        },
+                        children: [
+                          TabGroupButtonWidget<int>(
+                            label: l10n.libraryPestDescriptionSectionTabLabel,
+                            value: LibraryPestSectionEnum.description.value,
+                          ),
+                          TabGroupButtonWidget<int>(
+                            label: l10n.libraryPestDamageTypeLabel,
+                            value: LibraryPestSectionEnum.damageType.value,
+                          ),
+                          TabGroupButtonWidget<int>(
+                            label: l10n
+                                .libraryPestControlMeasurementSectionTabLabel,
+                            value: LibraryPestSectionEnum
+                                .controlMeasurements
+                                .value,
+                          ),
+                        ],
+                      ),
                     ),
-
+                    const SizedBox(height: AppSpacing.xs),
                     Expanded(
                       child: ListView(
                         padding: EdgeInsets.zero,
@@ -144,8 +151,9 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
                             },
                           ),
                           const SizedBox(height: AppSpacing.sm),
+
                           Padding(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: AppDimens.paddingBody,
                             ),
                             child: Column(
@@ -176,7 +184,7 @@ class _LibraryPestScreenState extends State<LibraryPestScreen>
                           const SizedBox(height: AppSpacing.sm),
 
                           Padding(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: AppDimens.paddingBody,
                             ),
                             child: _buildSection(l10n),

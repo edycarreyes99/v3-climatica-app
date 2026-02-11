@@ -51,7 +51,6 @@ import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/stage_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/library_card_model.dart';
 
 enum LibraryStateEnum {
@@ -113,7 +112,6 @@ class LibraryProvider extends ChangeNotifier {
   final _diseaseCropService = locator<DiseaseCropService>();
   final _diseaseCropFileService = locator<DiseaseCropFileService>();
   final _cropDiseaseCropService = locator<CropDiseaseCropService>();
-  final mainProvider = locator<MainProvider>();
   final favoriteProvider = locator<FavoriteProvider>();
   final _measurementUnitsService = locator<MeasurementUnitService>();
   final _genderService = locator<GenderService>();

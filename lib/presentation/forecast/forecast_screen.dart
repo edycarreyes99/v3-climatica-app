@@ -3,11 +3,14 @@ import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
@@ -34,8 +37,10 @@ class ForecastScreenState extends State<ForecastScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+
     forecastProvider.addListener(_providerListener);
     mainProvider.addListener(_maybeEnterForecast);
+
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeEnterForecast());
   }
 
@@ -63,6 +68,7 @@ class ForecastScreenState extends State<ForecastScreen>
   @override
   void dispose() {
     mainProvider.removeListener(_maybeEnterForecast);
+    forecastProvider.removeListener(_providerListener);
     _tabController.dispose();
     super.dispose();
   }
@@ -78,6 +84,7 @@ class ForecastScreenState extends State<ForecastScreen>
 
     _tabController.index = 0;
     forecastProvider.enterFarm(farmId);
+    if (mounted) setState(() {});
   }
 
   Future<void> _onGlobalRefresh() async {
@@ -90,12 +97,13 @@ class ForecastScreenState extends State<ForecastScreen>
       context,
     ).push(MaterialPageRoute(builder: (_) => FarmScreen()));
 
-     if (updated != null && updated) {
+    if (updated != null && updated) {
       await locator<AppBootstrapper>().refreshMainData();
       final farmId = mainProvider.selectedFarm;
       if (farmId != null) {
         _tabController.index = 0;
         forecastProvider.enterFarm(farmId, force: true);
+        if (mounted) setState(() {});
       }
     }
   }
@@ -103,8 +111,6 @@ class ForecastScreenState extends State<ForecastScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return AnimatedBuilder(
       animation: Listenable.merge([mainProvider, forecastProvider]),
@@ -119,30 +125,28 @@ class ForecastScreenState extends State<ForecastScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SvgPicture.asset(AppSvg.successIllustration),
-                  SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     l10n.forecastScreenNoFarmTitle,
                     style: AppTextStyles.bodyLargeBold(),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.forecastScreenNoFarmMessage,
                     style: AppTextStyles.bodyMedium(),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: AppSpacing.lg),
-                  SizedBox(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 32,
-                          vertical: 12,
-                        ),
+                  const SizedBox(height: AppSpacing.lg),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 12,
                       ),
-                      onPressed: () => _goToFarmScreen(context),
-                      child: Text(l10n.forecastScreenAddFarmButton),
                     ),
+                    onPressed: () => _goToFarmScreen(context),
+                    child: Text(l10n.forecastScreenAddFarmButton),
                   ),
                 ],
               ),
@@ -152,33 +156,36 @@ class ForecastScreenState extends State<ForecastScreen>
 
         return Column(
           children: [
-            TabBar(
-              controller: _tabController,
-              labelColor: colorScheme.primary,
-              unselectedLabelColor: colorScheme.onSurfaceVariant,
-              labelStyle: AppTextStyles.bodyMedium(),
-              unselectedLabelStyle: AppTextStyles.bodyMedium(),
-              tabs: [
-                Tab(
-                  child: Text(
-                    l10n.forecastScreenTabToday,
-                    style: AppTextStyles.bodyMedium(),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimens.paddingBody,
+              ),
+              child: TabGroupWidget<int>(
+                showLabel: false,
+                labelSpacing: 0,
+                scrollable: true,
+                initialSelectedValue: _tabController.index,
+                onSelectionChange: (value) {
+                  _tabController.animateTo(value);
+                  setState(() {});
+                },
+                children: [
+                  TabGroupButtonWidget<int>(
+                    label: l10n.forecastScreenTabToday,
+                    value: 0,
                   ),
-                ),
-                Tab(
-                  child: Text(
-                    l10n.forecastScreenTabTenDays,
-                    style: AppTextStyles.bodyMedium(),
+                  TabGroupButtonWidget<int>(
+                    label: l10n.forecastScreenTabTenDays,
+                    value: 1,
                   ),
-                ),
-                Tab(
-                  child: Text(
-                    l10n.forecastScreenTabThreeMonths,
-                    style: AppTextStyles.bodyMedium(),
+                  TabGroupButtonWidget<int>(
+                    label: l10n.forecastScreenTabThreeMonths,
+                    value: 2,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            const SizedBox(height: AppSpacing.sm),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _onGlobalRefresh,

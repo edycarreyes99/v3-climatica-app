@@ -119,59 +119,35 @@ class _CropScreenState extends State<CropScreen>
                   ),
 
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
-                        child: Transform.translate(
-                          offset: const Offset(0, -AppSpacing.sm),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              return SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                physics: const BouncingScrollPhysics(),
-                                child: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: constraints.maxWidth,
-                                  ),
-                                  child: TabGroupWidget<CropFavoriteSectionEnum>(
-                                    initialSelectedValue:
-                                        libraryProvider.selectedCropSection,
-                                    children: CropFavoriteSectionEnum.values
-                                        .map((cfs) {
-                                          final label = libraryProvider
-                                              .buildCropFavoriteSectionLabel(
-                                                cfs,
-                                                l10n,
-                                              );
+                        child: Padding(
+                          padding: const EdgeInsets.only(right:0),
+                          child: TabGroupWidget<CropFavoriteSectionEnum>(
+                            initialSelectedValue:
+                                libraryProvider.selectedCropSection,
+                            scrollable: true,
+                            showLabel: false,
+                            labelSpacing: 0,
+                            children: CropFavoriteSectionEnum.values.map((cfs) {
+                              final label = libraryProvider
+                                  .buildCropFavoriteSectionLabel(cfs, l10n);
 
-                                          return TabGroupButtonWidget<
-                                            CropFavoriteSectionEnum
-                                          >(value: cfs, label: label);
-                                        })
-                                        .toList(),
-                                    onSelectionChange: (value) {
-                                      libraryProvider.selectedCropSection =
-                                          value;
-                                    },
-                                  ),
-                                ),
-                              );
+                              return TabGroupButtonWidget<
+                                CropFavoriteSectionEnum
+                              >(value: cfs, label: label);
+                            }).toList(),
+                            onSelectionChange: (value) {
+                              libraryProvider.selectedCropSection = value;
                             },
                           ),
                         ),
                       ),
-
-                      const SizedBox(
-                        width: AppSpacing.buttonGroupBetweenSpacing,
-                      ),
-
-                      Transform.translate(
-                        offset: const Offset(0, -AppSpacing.sm),
-                        child: OrderingWidget(
-                          initialOrder: libraryProvider.cropOrder,
-                          onOrderChange: (value) =>
-                              libraryProvider.setCropOrder(value),
-                        ),
+                      OrderingWidget(
+                        initialOrder: libraryProvider.cropOrder,
+                        onOrderChange: (value) =>
+                            libraryProvider.setCropOrder(value),
                       ),
                     ],
                   ),

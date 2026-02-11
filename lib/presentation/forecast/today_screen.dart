@@ -1,16 +1,15 @@
 // ========================= today_screen.dart =========================
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/climatica_card_info_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/climatica_card_model.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/climatica_card_info_widget.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key});
@@ -84,7 +83,6 @@ class _TodayScreenState extends State<TodayScreen>
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  vertical: AppDimens.paddingBody,
                   horizontal: AppDimens.paddingBody,
                 ),
                 child: SizedBox(
@@ -144,18 +142,7 @@ class _TodayScreenState extends State<TodayScreen>
 
             SliverPadding(
               padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) => ClimateInfoCardWidget(item: cards[index]),
-                  childCount: cards.length,
-                ),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.6,
-                ),
-              ),
+              sliver: SliverToBoxAdapter(child: _responsiveCardsGrid(cards)),
             ),
 
             SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
@@ -171,6 +158,31 @@ class _TodayScreenState extends State<TodayScreen>
       '<head><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>'
       '<body style="margin:0;padding:0;background:transparent;"></body>'
       '</html>',
+    );
+  }
+
+  Widget _responsiveCardsGrid(List<ClimateCardModel> items) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+
+        const spacing = 10.0;
+        const columns = 3;
+
+        final tileWidth = (width - (spacing * (columns - 1))) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final item in items)
+              SizedBox(
+                width: tileWidth,
+                child: ClimateInfoCardWidget(item: item),
+              ),
+          ],
+        );
+      },
     );
   }
 

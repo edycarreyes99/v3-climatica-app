@@ -12,17 +12,24 @@ import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 
 class LibraryLivestockDiseaseScreen extends StatefulWidget {
   final int diseaseLivestockId;
 
-  const LibraryLivestockDiseaseScreen({super.key, required this.diseaseLivestockId});
+  const LibraryLivestockDiseaseScreen({
+    super.key,
+    required this.diseaseLivestockId,
+  });
 
   @override
-  State<LibraryLivestockDiseaseScreen> createState() => _LibraryLivestockDiseaseScreenState();
+  State<LibraryLivestockDiseaseScreen> createState() =>
+      _LibraryLivestockDiseaseScreenState();
 }
 
-class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseScreen>
+class _LibraryLivestockDiseaseScreenState
+    extends State<LibraryLivestockDiseaseScreen>
     with SingleTickerProviderStateMixin {
   late final LibraryLivestockDiseaseProvider provider;
   late final FavoriteProvider favoriteProvider;
@@ -30,6 +37,8 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
 
   @override
   void initState() {
+    super.initState();
+
     provider = locator<LibraryLivestockDiseaseProvider>();
     favoriteProvider = locator<FavoriteProvider>();
 
@@ -42,28 +51,34 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
     _tabController.addListener(_onTabChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        await provider.fetchInitialData();
-        if (mounted) setState(() {});
-      }
+      if (!mounted) return;
+
+      await provider.fetchInitialData();
+
+      if (!mounted) return;
+      _updateConfiguration(AppLocalizations.of(context)!);
+
+      if (mounted) setState(() {});
     });
-    super.initState();
   }
 
   @override
   void dispose() {
     provider.removeListener(_providerListener);
     favoriteProvider.removeListener(_providerListener);
+
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
+
     super.dispose();
   }
 
   void _onTabChanged() {
-    if (!_tabController.indexIsChanging) {
-      final l10n = AppLocalizations.of(context)!;
-      _updateConfiguration(l10n);
-    }
+    if (_tabController.indexIsChanging) return;
+    if (!mounted) return;
+
+    _updateConfiguration(AppLocalizations.of(context)!);
+    setState(() {});
   }
 
   void _providerListener() async {
@@ -81,24 +96,31 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
   }
 
   void _updateConfiguration(AppLocalizations l10n) {
-    if (_tabController.index == LibraryLivestockDiseaseSectionEnum.symptoms.value) {
-      provider.selectedSection = LibraryLivestockDiseaseSectionEnum.symptoms.value;
-    } else if (_tabController.index == LibraryLivestockDiseaseSectionEnum.transmission.value) {
-      provider.selectedSection = LibraryLivestockDiseaseSectionEnum.transmission.value;
-    } else if (_tabController.index == LibraryLivestockDiseaseSectionEnum.prevention.value) {
-      provider.selectedSection = LibraryLivestockDiseaseSectionEnum.prevention.value;
-    } else if (_tabController.index == LibraryLivestockDiseaseSectionEnum.treatment.value) {
-      provider.selectedSection = LibraryLivestockDiseaseSectionEnum.treatment.value;
+    if (_tabController.index ==
+        LibraryLivestockDiseaseSectionEnum.transmission.value) {
+      provider.selectedSection =
+          LibraryLivestockDiseaseSectionEnum.transmission.value;
+    } else if (_tabController.index ==
+        LibraryLivestockDiseaseSectionEnum.symptoms.value) {
+      provider.selectedSection =
+          LibraryLivestockDiseaseSectionEnum.symptoms.value;
+    } else if (_tabController.index ==
+        LibraryLivestockDiseaseSectionEnum.prevention.value) {
+      provider.selectedSection =
+          LibraryLivestockDiseaseSectionEnum.prevention.value;
+    } else if (_tabController.index ==
+        LibraryLivestockDiseaseSectionEnum.treatment.value) {
+      provider.selectedSection =
+          LibraryLivestockDiseaseSectionEnum.treatment.value;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
-    final String appBarTitle = provider.status == LibraryLivestockDiseaseStateEnum.loading
+    final String appBarTitle =
+        provider.status == LibraryLivestockDiseaseStateEnum.loading
         ? ''
         : provider.selectedDiseaseLivestock?.name ?? '';
 
@@ -106,25 +128,53 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
-      child: provider.status == LibraryLivestockDiseaseStateEnum.loadingInitialData
+      child:
+          provider.status == LibraryLivestockDiseaseStateEnum.loadingInitialData
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                TabBar(
-                  controller: _tabController,
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  labelColor: colorScheme.primary,
-                  unselectedLabelColor: colorScheme.onSurfaceVariant,
-                  labelStyle: theme.textTheme.labelLarge,
-                  unselectedLabelStyle: theme.textTheme.labelLarge,
-                  tabs: [
-                    Tab(text: l10n.libraryDiseaseLivestockTransmissionTabLabel),
-                    Tab(text: l10n.libraryDiseaseLivestockSymptomsTabLabel),
-                    Tab(text: l10n.libraryDiseaseLivestockPreventionTabLabel),
-                    Tab(text: l10n.libraryDiseaseLivestockTreatmentTabLabel),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimens.paddingBody,
+                  ),
+                  child: TabGroupWidget<int>(
+                    showLabel: false,
+                    labelSpacing: 0,
+                    scrollable: true,
+
+                    initialSelectedValue: _tabController.index,
+                    onSelectionChange: (value) {
+                      _tabController.animateTo(value);
+                      setState(() {});
+                    },
+                    children: [
+                      TabGroupButtonWidget<int>(
+                        label: l10n.libraryDiseaseLivestockTransmissionTabLabel,
+                        value: LibraryLivestockDiseaseSectionEnum
+                            .transmission
+                            .value,
+                      ),
+                      TabGroupButtonWidget<int>(
+                        label: l10n.libraryDiseaseLivestockSymptomsTabLabel,
+                        value:
+                            LibraryLivestockDiseaseSectionEnum.symptoms.value,
+                      ),
+                      TabGroupButtonWidget<int>(
+                        label: l10n.libraryDiseaseLivestockPreventionTabLabel,
+                        value:
+                            LibraryLivestockDiseaseSectionEnum.prevention.value,
+                      ),
+                      TabGroupButtonWidget<int>(
+                        label: l10n.libraryDiseaseLivestockTreatmentTabLabel,
+                        value:
+                            LibraryLivestockDiseaseSectionEnum.treatment.value,
+                      ),
+                    ],
+                  ),
                 ),
+
+                const SizedBox(height: AppSpacing.sm),
+
                 Expanded(
                   child: ListView(
                     children: [
@@ -133,14 +183,17 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
                         actionText: '',
                         isFavorite: provider.getIsDiseaseLivestockFavorite(),
                         onFavoriteTap: (id) async {
-                          await favoriteProvider.toggleUserDiseaseLivestockFavorite(
-                            provider.diseaseLivestockId,
-                          );
+                          await favoriteProvider
+                              .toggleUserDiseaseLivestockFavorite(
+                                provider.diseaseLivestockId,
+                              );
                         },
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDimens.paddingBody,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -181,13 +234,18 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
 
   Widget _buildLibraryDiseaseLivestockSection(AppLocalizations l10n) {
     List data = [];
-    if (_tabController.index == LibraryLivestockDiseaseSectionEnum.symptoms.value) {
+
+    if (_tabController.index ==
+        LibraryLivestockDiseaseSectionEnum.symptoms.value) {
       data = provider.diseaseSymptoms;
-    } else if (_tabController.index == LibraryLivestockDiseaseSectionEnum.transmission.value) {
+    } else if (_tabController.index ==
+        LibraryLivestockDiseaseSectionEnum.transmission.value) {
       data = provider.diseaseTransmissions;
-    } else if (_tabController.index == LibraryLivestockDiseaseSectionEnum.prevention.value) {
+    } else if (_tabController.index ==
+        LibraryLivestockDiseaseSectionEnum.prevention.value) {
       data = provider.diseasePreventions;
-    } else if (_tabController.index == LibraryLivestockDiseaseSectionEnum.treatment.value) {
+    } else if (_tabController.index ==
+        LibraryLivestockDiseaseSectionEnum.treatment.value) {
       data = provider.diseaseTreatments;
     }
 
@@ -202,8 +260,9 @@ class _LibraryLivestockDiseaseScreenState extends State<LibraryLivestockDiseaseS
         itemCount: data.length,
         itemBuilder: (context, index) {
           final item = data.firstWhere(
-            (element) => element.position == index + 1
+            (element) => element.position == index + 1,
           );
+
           return ListTile(
             minLeadingWidth: 25,
             titleAlignment: ListTileTitleAlignment.center,

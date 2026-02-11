@@ -14,7 +14,7 @@ class OutlinedCardWidget extends StatefulWidget {
     required this.child,
     this.borderColor = AppColors.primary,
     this.width = 1.0,
-    this.borderRadius = AppSpacing.buttonGroupBorderRadius * 2,
+    this.borderRadius = AppSpacing.radius,
     this.padding = AppSpacing.sm,
   });
 
