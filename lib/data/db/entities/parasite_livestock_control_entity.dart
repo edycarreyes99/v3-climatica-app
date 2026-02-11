@@ -3,7 +3,7 @@ import 'package:floor/floor.dart';
 @Entity(
   tableName: 'ParasiteLivestockControl',
   primaryKeys: [
-    'parasiteLivestockControl',
+    'parasiteLivestockControlId',
     'parasiteLivestockId',
     'parasiteLivestockControlTypeId',
   ],
