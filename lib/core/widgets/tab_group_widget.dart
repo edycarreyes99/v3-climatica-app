@@ -92,23 +92,6 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
     return totalNeeded + safety > availableWidth;
   }
 
-  double _maxButtonWidth() {
-    final textStyle = AppTextStyles.bodyMedium();
-    double maxW = 0;
-
-    for (final child in widget.children) {
-      final textW = _measureTextWidth(child.label, textStyle);
-      final padW = child.horizontalPadding * 2;
-      final iconW = child.icon == null ? 0 : (20 + AppSpacing.xs);
-      const extra = 2.0;
-
-      final w = textW + padW + iconW + extra;
-      if (w > maxW) maxW = w;
-    }
-
-    return maxW;
-  }
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -116,27 +99,19 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
         final useScroll = _shouldScroll(constraints);
 
         if (useScroll) {
-          final maxW = widget.equalWidthWhenScrollable
-              ? _maxButtonWidth()
-              : null;
-
           final buttons = widget.children.map((child) {
-            final button = TabGroupButtonWidget<T>(
-              label: child.label,
-              value: child.value,
-              active: child.value == selectedValue,
-              icon: child.icon,
-              onSelect: _onButtonSelect,
-              verticalPadding: child.verticalPadding,
-              horizontalPadding: child.horizontalPadding,
-              allowEllipsis: false, // mostrar completo en scroll
+            return Padding(
+              padding: EdgeInsets.only(right: widget.buttonsSpacing),
+              child: TabGroupButtonWidget<T>(
+                label: child.label,
+                value: child.value,
+                active: child.value == selectedValue,
+                icon: child.icon,
+                onSelect: _onButtonSelect,
+                verticalPadding: child.verticalPadding,
+                horizontalPadding: child.horizontalPadding,
+              ),
             );
-
-            // ✅ mismo ancho para todos
-            if (maxW != null) {
-              return SizedBox(width: maxW, child: button);
-            }
-            return button;
           }).toList();
 
           return SizedBox(
@@ -144,24 +119,17 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (widget.showLabel) ...[
-                  Text(
-                    widget.label,
-                    style: widget.labelStyle ?? AppTextStyles.bodyMedium(),
+                if (widget.showLabel)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: widget.labelSpacing),
+                    child: Text(
+                      widget.label,
+                      style: widget.labelStyle ?? AppTextStyles.bodyMedium(),
+                    ),
                   ),
-                  SizedBox(height: widget.labelSpacing),
-                ],
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (int i = 0; i < buttons.length; i++) ...[
-                        if (i > 0) SizedBox(width: widget.buttonsSpacing),
-                        buttons[i],
-                      ],
-                    ],
-                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
                 ),
               ],
             ),
@@ -178,7 +146,6 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
               onSelect: _onButtonSelect,
               verticalPadding: child.verticalPadding,
               horizontalPadding: child.horizontalPadding,
-              allowEllipsis: true,
             ),
           );
         }).toList();

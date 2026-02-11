@@ -28,7 +28,7 @@ class AppSpacing {
   static const double tabGroupLabelSpacing = 6.0;
   static const double buttonGroupBetweenSpacing = 8.0;
   static const double buttonGroupVerticalPadding = 10.0;
-  static const double buttonGroupHorizontalPadding = 10.0;
+  static const double buttonGroupHorizontalPadding = 25.0;
   static const double buttonGroupBorderRadius = 16.0;
 
   // ListViews

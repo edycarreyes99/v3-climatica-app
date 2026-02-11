@@ -11,7 +11,6 @@ class TabGroupButtonWidget<T> extends StatelessWidget {
   final Widget? icon;
   final double verticalPadding;
   final double horizontalPadding;
-  final bool allowEllipsis;
 
   const TabGroupButtonWidget({
     super.key,
@@ -22,7 +21,6 @@ class TabGroupButtonWidget<T> extends StatelessWidget {
     this.icon,
     this.verticalPadding = AppSpacing.buttonGroupVerticalPadding,
     this.horizontalPadding = AppSpacing.buttonGroupHorizontalPadding,
-    this.allowEllipsis = true,
   });
 
   @override
@@ -61,18 +59,12 @@ class TabGroupButtonWidget<T> extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
               ],
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.center,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: AppTextStyles.bodyMedium(
-                      color: isActive ? Colors.white : AppColors.primary,
-                    ),
-                  ),
+              Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                style: AppTextStyles.bodyMedium(
+                  color: isActive ? Colors.white : AppColors.primary,
                 ),
               ),
             ],
