@@ -4,6 +4,7 @@ import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_livestock_health_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_livestock_productivity_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_pasture_performance_model.dart';
@@ -13,6 +14,7 @@ import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/domain/models/service_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
+import 'package:v3_climatica_app/domain/services/farm_livestock_health_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_livestock_productivity_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_pasture_performance_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
@@ -34,6 +36,7 @@ class MainProvider extends ChangeNotifier {
   final openWeatherService = locator<OpenweatherService>();
   final farmLivestockProductivityService = locator<FarmLivestockProductivityService>();
   final farmPasturePerformanceService = locator<FarmPasturePerformanceService>();
+  final farmLivestockHealthService = locator<FarmLivestockHealthService>();
 
   BottomNavigationEnum bottomNavigationSelection = BottomNavigationEnum.home;
 
@@ -49,6 +52,7 @@ class MainProvider extends ChangeNotifier {
 
   List<FarmLivestockProductivityModel> farmLivestockProductivity = [];
   List<FarmPasturePerformanceModel> farmPasturePerformances = [];
+  List<FarmLivestockHealthModel> farmLivestockHealths = [];
 
   Future<void> loadInitialData({required int userId}) async {
     status = LoadingStatusEnum.loading;
@@ -63,6 +67,7 @@ class MainProvider extends ChangeNotifier {
       farmLivestockProductivity = await farmLivestockProductivityService
           .loadLivestockProductivity();
       farmPasturePerformances = await farmPasturePerformanceService.loadFarmPasturePerformance();
+      farmLivestockHealths = await farmLivestockHealthService.loadFarmLivestockHealths();
 
       selectedFarm = farms.isNotEmpty ? farms.first : null;
 
