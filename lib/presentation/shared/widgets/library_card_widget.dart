@@ -62,7 +62,7 @@ class LibraryCardWidget extends StatelessWidget {
                             onTap: onFavoriteToggle,
                             child: Icon(
                               isFavorite ? Icons.favorite : Icons.favorite_border,
-                              color: AppColors.primary,
+                              color: Colors.orange,
                               size: 24,
                             ),
                           ),
