@@ -56,7 +56,7 @@ class ParasiteLivestockService {
     final parasiteLivestockControls = (results[1] as List<ParasiteLivestockControlEntity>)
         .map(
           (pLC) => ParasiteLivestockControlModel(
-            parasiteLivestockControl: pLC.parasiteLivestockControl,
+            parasiteLivestockControlId: pLC.parasiteLivestockControlId,
             parasiteLivestockId: pLC.parasiteLivestockId,
             parasiteLivestockControlTypeId: pLC.parasiteLivestockControlTypeId,
             description: pLC.description,

@@ -909,7 +909,7 @@ class SyncService {
         .parasiteLivestockControls
         .map((dto) {
           return ParasiteLivestockControlEntity(
-            parasiteLivestockControl: dto.parasiteLivestockControl,
+            parasiteLivestockControlId: dto.parasiteLivestockControlId,
             parasiteLivestockId: dto.parasiteLivestockId,
             parasiteLivestockControlTypeId: dto.parasiteLivestockControlTypeId,
             description: dto.description,
