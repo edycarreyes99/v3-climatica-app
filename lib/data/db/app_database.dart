@@ -134,6 +134,8 @@ import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pest_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
+import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_disease_query.dart';
+import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_parasite_query.dart';
 
 import 'entities/farm_entity.dart';
 import 'queries/farm_livestock_productivity_query.dart';
@@ -216,6 +218,8 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     StageEntity,
     FarmLivestockProductivityQuery,
     FarmPasturePerformanceQuery,
+    FarmLivestockHealthDiseaseQuery,
+    FarmLivestockHealthParasiteQuery
   ],
   views: [],
 )

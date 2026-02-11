@@ -1,5 +1,6 @@
 import 'package:floor/floor.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_disease_query.dart';
 
 @dao
 abstract class DiseaseLivestockDao {
@@ -20,4 +21,19 @@ abstract class DiseaseLivestockDao {
     await clear();
     await insertAll(list);
   }
+
+  @Query('''
+  SELECT dL.diseaseLivestockId  AS diseaseLivestockId,
+       dL.Name                  AS diseaseLivestockName,
+       dLS.Description          AS diseaseLivestockSymptomDescription,
+       dL.thumbnail             AS thumbnail
+  FROM DiseaseLivestock dL
+         LEFT JOIN DiseaseLivestockSymptom dLS
+                   ON dLS.diseaseLivestockId = dL.diseaseLivestockId
+                       AND dLS.Position = (SELECT MIN(pos.Position)
+                                           FROM DiseaseLivestockSymptom pos
+                                           WHERE pos.diseaseLivestockId = dL.diseaseLivestockId)
+  ORDER BY dL.diseaseLivestockId;
+  ''')
+  Future<List<FarmLivestockHealthDiseaseQuery>> getFarmLivestockHealthDiseases();
 }
