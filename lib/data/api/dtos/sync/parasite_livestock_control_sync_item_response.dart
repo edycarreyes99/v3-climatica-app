@@ -1,12 +1,12 @@
 class ParasiteLivestockControlSyncItemResponse {
-  final int parasiteLivestockControl;
+  final int parasiteLivestockControlId;
   final int parasiteLivestockId;
   final int parasiteLivestockControlTypeId;
   final String description;
   final int position;
 
   ParasiteLivestockControlSyncItemResponse({
-    required this.parasiteLivestockControl,
+    required this.parasiteLivestockControlId,
     required this.parasiteLivestockId,
     required this.parasiteLivestockControlTypeId,
     required this.description,
@@ -15,7 +15,7 @@ class ParasiteLivestockControlSyncItemResponse {
 
   factory ParasiteLivestockControlSyncItemResponse.fromJson(Map<String, dynamic> json) {
     return ParasiteLivestockControlSyncItemResponse(
-      parasiteLivestockControl: json['parasiteLivestockControl'] ?? 0,
+      parasiteLivestockControlId: json['parasiteLivestockControlId'] ?? 0,
       parasiteLivestockId: json['parasiteLivestockId'] ?? 0,
       parasiteLivestockControlTypeId: json['parasiteLivestockControlTypeId'] ?? 0,
       description: json['description'] ?? '',
@@ -25,7 +25,7 @@ class ParasiteLivestockControlSyncItemResponse {
 
   Map<String, dynamic> toJson() {
     return {
-      'parasiteLivestockControl': parasiteLivestockControl,
+      'parasiteLivestockControlId': parasiteLivestockControlId,
       'parasiteLivestockId': parasiteLivestockId,
       'parasiteLivestockControlTypeId': parasiteLivestockControlTypeId,
       'description': description,

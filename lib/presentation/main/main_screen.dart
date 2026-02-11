@@ -41,6 +41,11 @@ class MainScreenState extends State<MainScreen> {
       return;
     }
 
+    if (mainProvider.bottomNavigationSelection != BottomNavigationEnum.home) {
+      mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.home);
+      return;
+    }
+
     if (Platform.isAndroid) {
       await minimizeApp();
     }

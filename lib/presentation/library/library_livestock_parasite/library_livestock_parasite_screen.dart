@@ -18,13 +18,18 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 class LibraryLivestockParasiteScreen extends StatefulWidget {
   final int parasiteLivestockId;
 
-  const LibraryLivestockParasiteScreen({super.key, required this.parasiteLivestockId});
+  const LibraryLivestockParasiteScreen({
+    super.key,
+    required this.parasiteLivestockId,
+  });
 
   @override
-  State<LibraryLivestockParasiteScreen> createState() => _LibraryLivestockParasiteScreenState();
+  State<LibraryLivestockParasiteScreen> createState() =>
+      _LibraryLivestockParasiteScreenState();
 }
 
-class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasiteScreen>
+class _LibraryLivestockParasiteScreenState
+    extends State<LibraryLivestockParasiteScreen>
     with SingleTickerProviderStateMixin {
   late final LibraryLivestockParasiteProvider provider;
   late final LibraryProvider libraryProvider;
@@ -47,11 +52,11 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
     _tabController.addListener(_onTabChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        await provider.fetchInitialData();
-        if (mounted) setState(() {});
-      }
+      if (!mounted) return;
+      await provider.fetchInitialData();
+      if (mounted) setState(() {});
     });
+
     super.initState();
   }
 
@@ -60,6 +65,10 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
     provider.removeListener(_providerListener);
     libraryProvider.removeListener(_providerListener);
     favoriteProvider.removeListener(_providerListener);
+
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
+
     super.dispose();
   }
 
@@ -85,10 +94,14 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
   }
 
   void _updateConfiguration(AppLocalizations l10n) {
-    if (_tabController.index == LibraryLivestockParasiteSectionEnum.damageType.value) {
-      provider.selectedSection = LibraryLivestockParasiteSectionEnum.damageType.value;
-    } else if (_tabController.index == LibraryLivestockParasiteSectionEnum.controlMeasures.value) {
-      provider.selectedSection = LibraryLivestockParasiteSectionEnum.controlMeasures.value;
+    if (_tabController.index ==
+        LibraryLivestockParasiteSectionEnum.damageType.value) {
+      provider.selectedSection =
+          LibraryLivestockParasiteSectionEnum.damageType.value;
+    } else if (_tabController.index ==
+        LibraryLivestockParasiteSectionEnum.controlMeasures.value) {
+      provider.selectedSection =
+          LibraryLivestockParasiteSectionEnum.controlMeasures.value;
     }
   }
 
@@ -98,7 +111,8 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final String appBarTitle = provider.status == LibraryParasiteLivestockStateEnum.loading
+    final String appBarTitle =
+        provider.status == LibraryParasiteLivestockStateEnum.loading
         ? ''
         : provider.selectedParasiteLivestock?.name ?? '';
 
@@ -106,7 +120,9 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
-      child: provider.status == LibraryParasiteLivestockStateEnum.loadingInitialData
+      child:
+          provider.status ==
+              LibraryParasiteLivestockStateEnum.loadingInitialData
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
@@ -117,11 +133,16 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                   labelStyle: theme.textTheme.labelLarge,
                   unselectedLabelStyle: theme.textTheme.labelLarge,
                   tabs: [
-                    Tab(text: l10n.libraryParasiteLivestockDamageTypeSectionTabLabel),
-                    Tab(text: l10n.libraryParasiteLivestockControlMeasureSectionTabLabel),
+                    Tab(
+                      text: l10n
+                          .libraryParasiteLivestockDamageTypeSectionTabLabel,
+                    ),
+                    Tab(
+                      text: l10n
+                          .libraryParasiteLivestockControlMeasureSectionTabLabel,
+                    ),
                   ],
                 ),
-
                 Expanded(
                   child: ListView(
                     children: [
@@ -130,16 +151,17 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                         actionText: '',
                         isFavorite: provider.getIsParasiteLivestockFavorite(),
                         onFavoriteTap: (id) async {
-                          await favoriteProvider.toggleUserParasiteLivestockFavorite(
-                            provider.parasiteLivestockId,
-                          );
+                          await favoriteProvider
+                              .toggleUserParasiteLivestockFavorite(
+                                provider.parasiteLivestockId,
+                              );
                         },
                       ),
-
                       SizedBox(height: AppSpacing.sm),
-
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppDimens.paddingBody,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -147,14 +169,11 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                               '${provider.parasiteLivestockName} (${provider.selectedParasiteLivestock?.scientificallyName ?? ''})',
                               style: AppTextStyles.bodyLargeBold(),
                             ),
-
                             SizedBox(height: AppSpacing.xxs),
-
                             Text(
                               '${l10n.libraryParasiteLivestockClassificationLabel} ${provider.getParasiteLivestockClassificationName()}',
                               style: AppTextStyles.bodyMedium(),
                             ),
-
                             Text(
                               '${l10n.libraryParasiteLivestockScientificallyNameLabel} ${provider.selectedParasiteLivestock?.scientificallyName ?? ''}',
                               style: AppTextStyles.bodyMedium(),
@@ -162,13 +181,9 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                           ],
                         ),
                       ),
-
                       SizedBox(height: AppSpacing.sm),
-
-                      Divider(),
-
+                      const Divider(),
                       SizedBox(height: AppSpacing.sm),
-
                       Padding(
                         padding: EdgeInsets.only(
                           left: AppDimens.paddingBody,
@@ -186,16 +201,18 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
   }
 
   Widget _buildLibraryParasiteLivestockSection(AppLocalizations l10n) {
-    if (_tabController.index == LibraryLivestockParasiteSectionEnum.damageType.value) {
+    if (_tabController.index ==
+        LibraryLivestockParasiteSectionEnum.damageType.value) {
+      final damages = [...provider.parasiteLivestockDamages]
+        ..sort((a, b) => a.position.compareTo(b.position));
+
       return FilledCardWidget(
         child: ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: provider.parasiteLivestockDamages.length,
+          itemCount: damages.length,
           itemBuilder: (context, index) {
-            final livestockDamage = provider.parasiteLivestockDamages
-                .where((lD) => lD.position == index + 1)
-                .first;
+            final livestockDamage = damages[index];
             return ListTile(
               minLeadingWidth: 25,
               titleAlignment: ListTileTitleAlignment.center,
@@ -210,21 +227,34 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                   style: AppTextStyles.listMedium(color: AppColors.orange),
                 ),
               ),
-              title: Text(livestockDamage.description, style: AppTextStyles.bodyMedium()),
+              title: Text(
+                livestockDamage.description,
+                style: AppTextStyles.bodyMedium(),
+              ),
             );
           },
         ),
       );
-    } else if (_tabController.index == LibraryLivestockParasiteSectionEnum.controlMeasures.value) {
+    } else if (_tabController.index ==
+        LibraryLivestockParasiteSectionEnum.controlMeasures.value) {
       return Column(
         spacing: AppSpacing.md,
         children: libraryProvider.parasiteLivestockControlTypes.map((pLC) {
-          final List<ParasiteLivestockControlModel> parasiteLivestockControlByControlType = provider
+          final List<ParasiteLivestockControlModel>
+          parasiteLivestockControlByControlType = provider
               .parasiteLivestockControls
               .where(
-                (lC) => lC.parasiteLivestockControlTypeId == pLC.parasiteLivestockControlTypeId,
+                (lC) =>
+                    lC.parasiteLivestockControlTypeId ==
+                    pLC.parasiteLivestockControlTypeId,
               )
               .toList();
+
+          final controls = [...parasiteLivestockControlByControlType]
+            ..sort((a, b) => a.position.compareTo(b.position));
+
+          if (controls.isEmpty) return const SizedBox.shrink();
+
           return FilledCardWidget(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,11 +263,9 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                 ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: parasiteLivestockControlByControlType.length,
+                  itemCount: controls.length,
                   itemBuilder: (context, index) {
-                    final parasiteLivestockControl = parasiteLivestockControlByControlType
-                        .where((pLC) => pLC.position == index + 1)
-                        .first;
+                    final parasiteLivestockControl = controls[index];
                     return ListTile(
                       minLeadingWidth: 25,
                       titleAlignment: ListTileTitleAlignment.center,
@@ -249,7 +277,9 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
                         child: Text(
                           '${parasiteLivestockControl.position}. ',
                           textAlign: TextAlign.end,
-                          style: AppTextStyles.listMedium(color: AppColors.orange),
+                          style: AppTextStyles.listMedium(
+                            color: AppColors.orange,
+                          ),
                         ),
                       ),
                       title: Text(
@@ -266,6 +296,6 @@ class _LibraryLivestockParasiteScreenState extends State<LibraryLivestockParasit
       );
     }
 
-    return SizedBox.shrink();
+    return const SizedBox.shrink();
   }
 }
