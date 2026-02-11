@@ -881,10 +881,9 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => FarmPasturePerformanceService(farmRepository: locator()));
 
   locator.registerLazySingleton(() =>
-      FarmLivestockHealthService(parasiteLivestockRepository: locator(),
-          parasiteLivestockDamageRepository: locator(),
-          diseaseLivestockRepository: locator(),
-          diseaseLivestockSymptomRepository: locator()
+      FarmLivestockHealthService(
+        parasiteLivestockRepository: locator(),
+        diseaseLivestockRepository: locator(),
       )
   );
 

@@ -68,6 +68,7 @@ class MainProvider extends ChangeNotifier {
           .loadLivestockProductivity();
       farmPasturePerformances = await farmPasturePerformanceService.loadFarmPasturePerformance();
       farmLivestockHealths = await farmLivestockHealthService.loadFarmLivestockHealths();
+      print('Farm livestock healths: $farmLivestockHealths');
 
       selectedFarm = farms.isNotEmpty ? farms.first : null;
 

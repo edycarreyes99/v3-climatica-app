@@ -1,5 +1,6 @@
 import 'package:v3_climatica_app/data/db/dao/disease_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_entity.dart';
+import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_disease_query.dart';
 
 class DiseaseLivestockRepository {
   final DiseaseLivestockDao _dao;
@@ -19,4 +20,8 @@ class DiseaseLivestockRepository {
   }
 
   Future<dynamic> getAllByLivestockId(int livestockId) async {}
+
+  Future<List<FarmLivestockHealthDiseaseQuery>> getFarmLivestockHealthDiseases() async {
+    return await _dao.getFarmLivestockHealthDiseases();
+  }
 }
