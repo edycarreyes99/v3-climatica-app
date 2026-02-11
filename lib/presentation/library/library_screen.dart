@@ -74,8 +74,6 @@ class _LibraryScreenState extends State<LibraryScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return AnimatedBuilder(
       animation: provider,
@@ -85,8 +83,6 @@ class _LibraryScreenState extends State<LibraryScreen>
             children: [
               TabBar(
                 controller: _tabController,
-                labelColor: colorScheme.primary,
-                unselectedLabelColor: colorScheme.onSurfaceVariant,
                 labelStyle: AppTextStyles.bodyMedium(),
                 unselectedLabelStyle: AppTextStyles.bodyMedium(),
                 tabs: [

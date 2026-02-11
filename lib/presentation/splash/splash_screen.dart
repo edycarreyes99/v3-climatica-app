@@ -228,7 +228,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     SvgPicture.asset(AppSvg.bannerApp, width: 240),
                     const SizedBox(height: AppSpacing.lg),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                      borderRadius: BorderRadius.circular(AppSpacing.radius),
                       child: Image.asset(
                         AppImages.splashBannerOnboarding,
                         width: double.infinity,
