@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/library_activity_type_enum.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
@@ -98,10 +99,12 @@ class _LibraryScreenState extends State<LibraryScreen>
                   TabGroupButtonWidget<int>(
                     label: l10n.libraryCropTabLabel,
                     value: 0,
+                    icon: AppIcons.crop,
                   ),
                   TabGroupButtonWidget<int>(
                     label: l10n.libraryLivestockTabLabel,
                     value: 1,
+                    icon: AppIcons.livestock,
                   ),
                 ],
               ),
@@ -114,6 +117,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                 ),
                 child: TabBarView(
                   controller: _tabController,
+                  physics: const NeverScrollableScrollPhysics(),
                   children: const [CropScreen(), LivestockScreen()],
                 ),
               ),

@@ -15,6 +15,7 @@ import 'package:v3_climatica_app/presentation/library/library_disease_crop/libra
 import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
+import 'package:v3_climatica_app/presentation/library_search/library_search_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
@@ -113,6 +114,15 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
+      appBarActions: [
+        IconButton(
+          icon: Icon(Icons.search),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const LibrarySearchScreen()),
+          ),
+        ),
+      ],
       child: PopScope(
         child: AnimatedBuilder(
           animation: Listenable.merge([

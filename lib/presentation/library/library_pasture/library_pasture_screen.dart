@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
+import 'package:v3_climatica_app/presentation/library_search/library_search_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget.dart';
@@ -123,6 +124,17 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
             : AppPageWidget(
                 appBarTitle: appBarTitle,
                 padding: EdgeInsets.zero,
+                appBarActions: [
+                  IconButton(
+                    icon: Icon(Icons.search),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const LibrarySearchScreen(),
+                      ),
+                    ),
+                  ),
+                ],
                 scroll: false,
                 child: Column(
                   children: [
