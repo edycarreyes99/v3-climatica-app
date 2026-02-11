@@ -9,9 +9,7 @@ class AppSpacing {
   static const double xxl = 48.0; // 6 * base
 
   // radii
-  static const double radiusSm = 8.0;
   static const double radius = 16.0;
-  static const double radiusLg = 24.0;
 
   // TextFields
   static const double textFieldLabelSpacing = 6.0;
@@ -29,9 +27,9 @@ class AppSpacing {
   // TabGroups
   static const double tabGroupLabelSpacing = 6.0;
   static const double buttonGroupBetweenSpacing = 8.0;
-  static const double buttonGroupVerticalPadding = 12.0;
-  static const double buttonGroupHorizontalPadding = 10.0;
-  static const double buttonGroupBorderRadius = 10.0;
+  static const double buttonGroupVerticalPadding = 10.0;
+  static const double buttonGroupHorizontalPadding = 25.0;
+  static const double buttonGroupBorderRadius = 16.0;
 
   // ListViews
   static const double listViewHorizontalPadding = 15.0;

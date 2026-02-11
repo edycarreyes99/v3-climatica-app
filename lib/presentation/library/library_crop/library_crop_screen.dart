@@ -15,6 +15,7 @@ import 'package:v3_climatica_app/presentation/library/library_disease_crop/libra
 import 'package:v3_climatica_app/presentation/library/library_pest/library_pest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/library/widgets/library_image_widget.dart';
+import 'package:v3_climatica_app/presentation/library_search/library_search_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_card_widget.dart';
@@ -104,7 +105,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final appBarTitle = provider.status == LibraryCropStateEnum.loading
         ? ''
@@ -114,6 +114,15 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       padding: EdgeInsets.zero,
       scroll: false,
       appBarTitle: appBarTitle,
+      appBarActions: [
+        IconButton(
+          icon: Icon(Icons.search),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const LibrarySearchScreen()),
+          ),
+        ),
+      ],
       child: PopScope(
         child: AnimatedBuilder(
           animation: Listenable.merge([
@@ -128,25 +137,45 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
 
             return Column(
               children: [
-                TabBar(
-                  controller: _tabController,
-                  labelColor: colorScheme.primary,
-                  unselectedLabelColor: colorScheme.onSurfaceVariant,
-                  labelStyle: AppTextStyles.bodyMedium(),
-                  unselectedLabelStyle: AppTextStyles.bodyMedium(),
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  tabs: [
-                    Tab(text: l10n.libraryCropInfoCropTabLabel),
-                    Tab(text: l10n.libraryCropInfoPestsTabLabel),
-                    Tab(text: l10n.libraryCropInfoDiseasesTabLabel),
-                    Tab(text: l10n.libraryCropInfoGoodPracticesTabLabel),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimens.paddingBody,
+                  ),
+                  child: TabGroupWidget<int>(
+                    showLabel: false,
+                    labelSpacing: 0,
+                    scrollable: true,
+                    initialSelectedValue: _tabController.index,
+                    onSelectionChange: (value) {
+                      _tabController.animateTo(value);
+                      setState(() {});
+                    },
+                    children: [
+                      TabGroupButtonWidget<int>(
+                        label: l10n.libraryCropInfoCropTabLabel,
+                        value: LibraryCropInfoSectionEnum.crop.value,
+                      ),
+                      TabGroupButtonWidget<int>(
+                        label: l10n.libraryCropInfoPestsTabLabel,
+                        value: LibraryCropInfoSectionEnum.pests.value,
+                      ),
+                      TabGroupButtonWidget<int>(
+                        label: l10n.libraryCropInfoDiseasesTabLabel,
+                        value: LibraryCropInfoSectionEnum.diseases.value,
+                      ),
+                      TabGroupButtonWidget<int>(
+                        label: l10n.libraryCropInfoGoodPracticesTabLabel,
+                        value: LibraryCropInfoSectionEnum.goodPractices.value,
+                      ),
+                    ],
+                  ),
                 ),
+
+                const SizedBox(height: AppSpacing.xxs),
+
                 Expanded(
                   child: CustomScrollView(
                     slivers: [
-                      // Header Content  SliverToBoxAdapter
                       SliverToBoxAdapter(
                         child: Column(
                           children: [
@@ -246,7 +275,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
   }
 
   Widget _buildCurrentTabSliver(AppLocalizations l10n, ThemeData theme) {
-    // -------------------- CROP TAB --------------------
     if (_tabController.index == LibraryCropInfoSectionEnum.crop.value) {
       return SliverToBoxAdapter(
         child: Padding(
@@ -286,8 +314,10 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                                       ),
                                       Text(
                                         'min ${provider.selectedCrop?.minTemp ?? 0} °C max ${provider.selectedCrop?.maxTemp ?? 0}°C',
-                                        style: AppTextStyles.bodyMedium(
-                                        ).copyWith(overflow: TextOverflow.clip),
+                                        style: AppTextStyles.bodyMedium()
+                                            .copyWith(
+                                              overflow: TextOverflow.clip,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -313,8 +343,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                                       ),
                                       Text(
                                         '${provider.selectedCrop?.minPrecipitation ?? 0} - ${provider.selectedCrop?.maxPrecipitation ?? 0}mm',
-                                        style: AppTextStyles.bodyMedium(
-                                        ),
+                                        style: AppTextStyles.bodyMedium(),
                                       ),
                                     ],
                                   ),
@@ -342,8 +371,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                             const SizedBox(height: AppSpacing.sm),
                             Text(
                               '${provider.selectedCrop?.minRh ?? 0} - ${provider.selectedCrop?.maxRh ?? 0} %',
-                              style: AppTextStyles.bodyMedium(
-                              ),
+                              style: AppTextStyles.bodyMedium(),
                             ),
                           ],
                         ),
@@ -383,8 +411,10 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                                       ),
                                       Text(
                                         '${provider.selectedCrop?.minSlope ?? 0} - ${provider.selectedCrop?.maxSlope ?? 0} %',
-                                        style: AppTextStyles.bodyMedium(
-                                        ).copyWith(overflow: TextOverflow.clip),
+                                        style: AppTextStyles.bodyMedium()
+                                            .copyWith(
+                                              overflow: TextOverflow.clip,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -416,8 +446,10 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                                       ),
                                       Text(
                                         '${provider.selectedCrop?.minElevation ?? 0} - ${provider.selectedCrop?.maxElevation ?? 0} m.s.n.m.',
-                                        style: AppTextStyles.bodyMedium(
-                                        ).copyWith(overflow: TextOverflow.clip),
+                                        style: AppTextStyles.bodyMedium()
+                                            .copyWith(
+                                              overflow: TextOverflow.clip,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -446,8 +478,7 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                             const SizedBox(height: AppSpacing.sm),
                             Text(
                               '${l10n.libraryCropInfoAboveLabel} ${provider.selectedCrop?.minSoilDepth} cm',
-                              style: AppTextStyles.bodyMedium(
-                              ),
+                              style: AppTextStyles.bodyMedium(),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -463,7 +494,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       );
     }
 
-    // -------------------- PESTS / DISEASES TAB --------------------
     if (_tabController.index == LibraryCropInfoSectionEnum.pests.value ||
         _tabController.index == LibraryCropInfoSectionEnum.diseases.value) {
       final isPests =
@@ -501,7 +531,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
         );
       }
 
-      // --- USO DE LIBRARYGRIDVIEW ---
       return SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
         sliver: LibraryGridViewWidget(
@@ -539,7 +568,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
       );
     }
 
-    // -------------------- GOOD PRACTICES TAB --------------------
     if (_tabController.index ==
         LibraryCropInfoSectionEnum.goodPractices.value) {
       return SliverToBoxAdapter(

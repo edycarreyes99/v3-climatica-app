@@ -3,6 +3,8 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:v3_climatica_app/core/enums/library_disease_crop_section_enum.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
@@ -47,7 +49,6 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     provider.diseaseCropId = widget.diseaseCropId;
 
     _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(_onTabChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -65,7 +66,6 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
   @override
   void dispose() {
     provider.removeListener(_providerListener);
-    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
   }
@@ -79,16 +79,6 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     if (provider.status == LibraryDiseaseCropStateEnum.error) {
       notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
     }
-
-    setState(() {});
-  }
-
-  void _onTabChanged() {
-    if (_tabController.indexIsChanging) return;
-    if (!mounted) return;
-
-    final l10n = AppLocalizations.of(context)!;
-    _updateSearchConfiguration(l10n);
 
     setState(() {});
   }
@@ -114,13 +104,11 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final appBarTitle =
         provider.status == LibraryDiseaseCropStateEnum.loadingInitialData
         ? ''
-        : (provider.diseaseCropName);
+        : provider.diseaseCropName;
 
     return AnimatedBuilder(
       animation: Listenable.merge([provider, favoriteProvider]),
@@ -129,35 +117,49 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
           appBarTitle: appBarTitle,
           padding: EdgeInsets.zero,
           scroll: false,
-
           child:
               provider.status == LibraryDiseaseCropStateEnum.loadingInitialData
               ? const Center(child: CircularProgressIndicator())
               : Column(
                   children: [
-                    TabBar(
-                      controller: _tabController,
-                      labelColor: colorScheme.primary,
-                      unselectedLabelColor: colorScheme.onSurfaceVariant,
-                      labelStyle: AppTextStyles.bodyMedium(),
-                      unselectedLabelStyle: AppTextStyles.bodyMedium(),
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      tabs: [
-                        Tab(
-                          text:
-                              l10n.libraryDiseaseCropDescriptionSectionTabLabel,
-                        ),
-                        Tab(
-                          text: l10n.libraryDiseaseCropSymptomsSectionTabLabel,
-                        ),
-                        Tab(
-                          text: l10n
-                              .libraryDiseaseCropControlMeasurementSectionTabLabel,
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDimens.paddingBody,
+                      ),
+                      child: TabGroupWidget<int>(
+                        showLabel: false,
+                        labelSpacing: 0,
+                        scrollable: true,
+                        initialSelectedValue: _tabController.index,
+                        onSelectionChange: (value) {
+                          _tabController.animateTo(value);
+                          final l10n = AppLocalizations.of(context)!;
+                          _updateSearchConfiguration(l10n);
+                          setState(() {});
+                        },
+                        children: [
+                          TabGroupButtonWidget<int>(
+                            label: l10n
+                                .libraryDiseaseCropDescriptionSectionTabLabel,
+                            value:
+                                LibraryDiseaseCropSectionEnum.description.value,
+                          ),
+                          TabGroupButtonWidget<int>(
+                            label:
+                                l10n.libraryDiseaseCropSymptomsSectionTabLabel,
+                            value: LibraryDiseaseCropSectionEnum.symptoms.value,
+                          ),
+                          TabGroupButtonWidget<int>(
+                            label: l10n
+                                .libraryDiseaseCropControlMeasurementSectionTabLabel,
+                            value: LibraryDiseaseCropSectionEnum
+                                .controlMeasurements
+                                .value,
+                          ),
+                        ],
+                      ),
                     ),
-
+                    const SizedBox(height: AppSpacing.xs),
                     Expanded(
                       child: ListView(
                         padding: EdgeInsets.zero,
@@ -175,10 +177,11 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                                   );
                             },
                           ),
+
                           const SizedBox(height: AppSpacing.sm),
 
                           Padding(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: AppDimens.paddingBody,
                             ),
                             child: Column(
@@ -197,8 +200,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                                   HtmlWidget(
                                     provider.selectedDiseaseCrop?.description ??
                                         '',
-                                    textStyle: AppTextStyles.bodyMedium()
-                                        .copyWith(height: 1),
+                                    textStyle: AppTextStyles.bodyMedium(),
                                   ),
                                 ],
                               ],
@@ -210,7 +212,7 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
                           const SizedBox(height: AppSpacing.sm),
 
                           Padding(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: AppDimens.paddingBody,
                             ),
                             child: _buildLibraryDiseaseCropSection(l10n),
@@ -258,13 +260,13 @@ class _LibraryDiseaseCropScreenState extends State<LibraryDiseaseCropScreen>
     if (_tabController.index == LibraryDiseaseCropSectionEnum.symptoms.value) {
       return HtmlWidget(
         provider.selectedDiseaseCrop?.symptom ?? '',
-        textStyle: AppTextStyles.bodyMedium().copyWith(height: 1.2),
+        textStyle: AppTextStyles.bodyMedium(),
       );
     }
 
     return HtmlWidget(
       provider.selectedDiseaseCrop?.controlMeasure ?? '',
-      textStyle: AppTextStyles.bodyMedium().copyWith(height: 1.1),
+      textStyle: AppTextStyles.bodyMedium(),
     );
   }
 }
