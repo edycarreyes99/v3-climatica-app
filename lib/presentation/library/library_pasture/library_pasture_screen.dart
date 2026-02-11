@@ -5,6 +5,8 @@ import 'package:v3_climatica_app/core/enums/library_pasture_section_enum.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_provider.dart';
@@ -36,6 +38,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
   @override
   void initState() {
     super.initState();
+
     provider = locator<LibraryPastureProvider>();
     favoriteProvider = locator<FavoriteProvider>();
 
@@ -53,6 +56,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
 
       final l10n = AppLocalizations.of(context)!;
       _updateSearchConfiguration(l10n);
+
       setState(() {});
     });
   }
@@ -60,8 +64,10 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
   @override
   void dispose() {
     provider.removeListener(_providerListener);
+
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
+
     super.dispose();
   }
 
@@ -71,6 +77,8 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
 
     final l10n = AppLocalizations.of(context)!;
     _updateSearchConfiguration(l10n);
+
+    setState(() {});
   }
 
   void _updateSearchConfiguration(AppLocalizations l10n) {
@@ -101,8 +109,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     final appBarTitle =
         provider.status == LibraryPastureStateEnum.loadingInitialData
@@ -111,88 +117,111 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
 
     return AnimatedBuilder(
       animation: Listenable.merge([provider, favoriteProvider]),
-      builder: (_, _) {
+      builder: (_, __) {
         return provider.status == LibraryPastureStateEnum.loadingInitialData
             ? const Center(child: CircularProgressIndicator())
             : AppPageWidget(
                 appBarTitle: appBarTitle,
                 padding: EdgeInsets.zero,
+                scroll: false,
                 child: Column(
                   children: [
-                    TabBar(
-                      controller: _tabController,
-                      labelColor: colorScheme.primary,
-                      unselectedLabelColor: colorScheme.onSurfaceVariant,
-                      labelStyle: AppTextStyles.bodyMedium(),
-                      unselectedLabelStyle: AppTextStyles.bodyMedium(),
-                      tabs: [
-                        Tab(text: l10n.libraryPastureDescriptionTabLabel),
-                        Tab(text: l10n.libraryPastureClimateTabLabel),
-                        Tab(text: l10n.libraryPastureManagementTabLabel),
-                      ],
-                    ),
-                    ListView(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero,
-                      children: [
-                        LibraryImageWidget(
-                          items: provider.buildPastureImages(),
-                          actionText: '',
-                          isFavorite: favoriteProvider.isPastureFavorite(
-                            provider.pastureId,
-                          ),
-                          onFavoriteTap: (_) async {
-                            await favoriteProvider.toggleUserPastureFavorite(
-                              provider.pastureId,
-                            );
-                          },
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDimens.paddingBody,
+                      ),
+                      child: TabGroupWidget<int>(
+                        showLabel: false,
+                        labelSpacing: 0,
+                        scrollable: true,
 
-                        const SizedBox(height: AppSpacing.xs),
-                        Padding(
-                          padding: EdgeInsetsGeometry.only(
-                            left: AppDimens.paddingBody,
-                            right: AppDimens.paddingBody,
-                            bottom: AppDimens.paddingBody,
+                        initialSelectedValue: _tabController.index,
+                        onSelectionChange: (value) {
+                          _tabController.animateTo(value);
+                          setState(() {});
+                        },
+                        children: [
+                          TabGroupButtonWidget<int>(
+                            label: l10n.libraryPastureDescriptionTabLabel,
+                            value: LibraryPastureSectionEnum.description.value,
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                provider.selectedPasture?.name ?? '',
-                                style: AppTextStyles.bodyMediumBold(),
-                              ),
-                              Text(
-                                '${l10n.libraryPastureClassificationLabel}: ${provider.pastureClassification?.name ?? ''}',
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                              Text(
-                                '${l10n.libraryPastureUseLabel}: ${provider.getPastureUses()}',
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                              Text(
-                                '${l10n.libraryPastureCycleLabel}: ${provider.pastureCycle?.name ?? ''}',
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                              Text(
-                                '${l10n.libraryPastureHarvestAgeLabel}: ${provider.selectedPasture?.minHarvestDay.toInt() ?? 0}-${provider.selectedPasture?.maxHarvestDay.toInt() ?? 0} ${l10n.libraryPastureHarvestAgeDaysLabel}',
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                            ],
+                          TabGroupButtonWidget<int>(
+                            label: l10n.libraryPastureClimateTabLabel,
+                            value: LibraryPastureSectionEnum.climate.value,
                           ),
-                        ),
-                        const Divider(),
-                        const SizedBox(height: AppSpacing.xs),
-                        Padding(
-                          padding: EdgeInsetsGeometry.only(
-                            left: AppDimens.paddingBody,
-                            right: AppDimens.paddingBody,
-                            bottom: AppDimens.paddingBody,
+                          TabGroupButtonWidget<int>(
+                            label: l10n.libraryPastureManagementTabLabel,
+                            value: LibraryPastureSectionEnum.manage.value,
                           ),
-                          child: _buildLibraryPastureSection(l10n),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          LibraryImageWidget(
+                            items: provider.buildPastureImages(),
+                            actionText: '',
+                            isFavorite: favoriteProvider.isPastureFavorite(
+                              provider.pastureId,
+                            ),
+                            onFavoriteTap: (_) async {
+                              await favoriteProvider.toggleUserPastureFavorite(
+                                provider.pastureId,
+                              );
+                            },
+                          ),
+
+                          const SizedBox(height: AppSpacing.xs),
+
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: AppDimens.paddingBody,
+                              right: AppDimens.paddingBody,
+                              bottom: AppDimens.paddingBody,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  provider.selectedPasture?.name ?? '',
+                                  style: AppTextStyles.bodyMediumBold(),
+                                ),
+                                Text(
+                                  '${l10n.libraryPastureClassificationLabel}: ${provider.pastureClassification?.name ?? ''}',
+                                  style: AppTextStyles.bodyMedium(),
+                                ),
+                                Text(
+                                  '${l10n.libraryPastureUseLabel}: ${provider.getPastureUses()}',
+                                  style: AppTextStyles.bodyMedium(),
+                                ),
+                                Text(
+                                  '${l10n.libraryPastureCycleLabel}: ${provider.pastureCycle?.name ?? ''}',
+                                  style: AppTextStyles.bodyMedium(),
+                                ),
+                                Text(
+                                  '${l10n.libraryPastureHarvestAgeLabel}: ${provider.selectedPasture?.minHarvestDay.toInt() ?? 0}-${provider.selectedPasture?.maxHarvestDay.toInt() ?? 0} ${l10n.libraryPastureHarvestAgeDaysLabel}',
+                                  style: AppTextStyles.bodyMedium(),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const Divider(),
+                          const SizedBox(height: AppSpacing.xs),
+
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: AppDimens.paddingBody,
+                              right: AppDimens.paddingBody,
+                              bottom: AppDimens.paddingBody,
+                            ),
+                            child: _buildLibraryPastureSection(l10n),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -241,8 +270,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       ),
                       Row(
                         spacing: AppSpacing.xxs,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
                             flex: 1,
@@ -280,8 +307,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                       ),
                       Row(
                         spacing: AppSpacing.xxs,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
                             flex: 1,
@@ -317,8 +342,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
           child: Column(
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
                 spacing: AppSpacing.xs,
                 children: [
                   CachedImageWidget(
@@ -352,9 +375,7 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
                     ),
                   );
                 },
-                separatorBuilder: (context, index) {
-                  return const Divider();
-                },
+                separatorBuilder: (context, index) => const Divider(),
                 itemCount: provider.pastureNutrition.length,
               ),
             ],
@@ -491,7 +512,6 @@ class _LibraryPastureScreenState extends State<LibraryPastureScreen>
   Widget _buildLibraryPastureManageSection(AppLocalizations l10n) {
     return Column(
       spacing: AppSpacing.sm,
-      mainAxisAlignment: MainAxisAlignment.start,
       children: provider.pastureManageTypes.map((pMT) {
         final pastureManageFilteredList = provider.pastureManages
             .where(

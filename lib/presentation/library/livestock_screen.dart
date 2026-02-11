@@ -138,6 +138,50 @@ class _LivestockScreenState extends State<LivestockScreen>
     }
   }
 
+
+  Widget _buildFilterAndOrderRow<T>({
+    required String label,
+    required T? initialSelectedValue,
+    required ValueChanged<T> onSelectionChange,
+    required List<TabGroupButtonWidget<T>> children,
+    required OrderingWidget ordering,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTextStyles.bodyMedium()),
+        const SizedBox(height: AppSpacing.xxs),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: TabGroupWidget<T>(
+                showLabel: false,
+                scrollable: true,
+                labelSpacing: 0,
+                initialSelectedValue: initialSelectedValue,
+                onSelectionChange: onSelectionChange,
+                children: children
+                    .map(
+                      (c) => TabGroupButtonWidget<T>(
+                        label: c.label,
+                        value: c.value,
+                        icon: c.icon,
+                        verticalPadding: c.verticalPadding,
+                        horizontalPadding: c.horizontalPadding,
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            ordering,
+          ],
+        ),
+      ],
+    );
+  }
+
+  // -------------------- BREED --------------------
   Widget _buildSliverLivestockBreed(AppLocalizations l10n) {
     if (provider.status == LibraryStateEnum.loadingInitialData ||
         provider.status == LibraryStateEnum.loading) {
@@ -156,9 +200,8 @@ class _LivestockScreenState extends State<LivestockScreen>
         SliverToBoxAdapter(
           child: Column(
             children: [
-              TabGroupWidget<int>(
+              _buildFilterAndOrderRow<int>(
                 label: l10n.filterBy,
-                scrollable: true,
                 initialSelectedValue: provider.selectedPurposeId,
                 onSelectionChange: (value) => provider.setPurposeFilter(value),
                 children: provider.purposes.map((purpose) {
@@ -168,15 +211,13 @@ class _LivestockScreenState extends State<LivestockScreen>
                     horizontalPadding: AppSpacing.md,
                   );
                 }).toList(),
+                ordering: OrderingWidget(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  initialOrder: provider.livestockOrder,
+                  onOrderChange: (value) => provider.setLivestockOrder(value),
+                ),
               ),
               const SizedBox(height: AppSpacing.xxs),
-
-              OrderingWidget(
-                mainAxisAlignment: MainAxisAlignment.end,
-                initialOrder: provider.livestockOrder,
-                onOrderChange: (value) => provider.setLivestockOrder(value),
-              ),
-
               if (isEmpty && !isProcessing)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -233,6 +274,7 @@ class _LivestockScreenState extends State<LivestockScreen>
     );
   }
 
+  // -------------------- PARASITES --------------------
   Widget _buildSliverParasites(AppLocalizations l10n) {
     return SliverPadding(
       padding: EdgeInsets.zero,
@@ -270,6 +312,7 @@ class _LivestockScreenState extends State<LivestockScreen>
     );
   }
 
+  // -------------------- DISEASES --------------------
   Widget _buildSliverDiseases(AppLocalizations l10n) {
     return SliverPadding(
       padding: EdgeInsets.zero,
@@ -305,6 +348,7 @@ class _LivestockScreenState extends State<LivestockScreen>
     );
   }
 
+  // -------------------- PASTURES --------------------
   Widget _buildSliverPastures(AppLocalizations l10n) {
     if (provider.status == LibraryStateEnum.loadingInitialData ||
         provider.status == LibraryStateEnum.loading) {
@@ -323,30 +367,25 @@ class _LivestockScreenState extends State<LivestockScreen>
         SliverToBoxAdapter(
           child: Column(
             children: [
-              TabGroupWidget<int>(
+              _buildFilterAndOrderRow<int>(
                 label: l10n.filterBy,
-                scrollable: true,
                 initialSelectedValue: provider.selectedPastureClassificationId,
                 onSelectionChange: (value) =>
                     provider.setPastureClassificationFilter(value),
-                children: provider.pastureClassifications.map((
-                  pastureClassification,
-                ) {
+                children: provider.pastureClassifications.map((pc) {
                   return TabGroupButtonWidget<int>(
-                    label: pastureClassification.name,
-                    value: pastureClassification.pastureClassificationId,
+                    label: pc.name,
+                    value: pc.pastureClassificationId,
                     horizontalPadding: AppSpacing.md,
                   );
                 }).toList(),
+                ordering: OrderingWidget(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  initialOrder: provider.pastureOrder,
+                  onOrderChange: (value) => provider.setPastureOrder(value),
+                ),
               ),
               const SizedBox(height: AppSpacing.xxs),
-
-              OrderingWidget(
-                mainAxisAlignment: MainAxisAlignment.end,
-                initialOrder: provider.pastureOrder,
-                onOrderChange: (value) => provider.setPastureOrder(value),
-              ),
-
               if (isEmpty && !isProcessing)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -377,7 +416,6 @@ class _LivestockScreenState extends State<LivestockScreen>
                 imageUrl: model.imageUrl,
                 isFavorite: model.isFavorite,
                 onFavoriteToggle: () => model.upsertFavorite(model.id),
-
                 onTap: () async {
                   final result = await Navigator.push(
                     context,

@@ -71,9 +71,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
 
         return CustomScrollView(
           slivers: [
-            // Header spacing
-            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-
             // Info card
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),

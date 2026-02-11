@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/order_enum.dart';
-import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class OrderingWidget extends StatefulWidget {
@@ -22,13 +21,11 @@ class OrderingWidget extends StatefulWidget {
 class _OrderingWidgetState extends State<OrderingWidget> {
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Text(l10n.orderBy, style: AppTextStyles.bodyMedium()),
         PopupMenuButton<OrderEnum>(
           color: Colors.white,
           icon: Icon(Icons.tune_rounded, color: theme.colorScheme.primary),

@@ -84,7 +84,6 @@ class _TodayScreenState extends State<TodayScreen>
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  vertical: AppDimens.paddingBody,
                   horizontal: AppDimens.paddingBody,
                 ),
                 child: SizedBox(

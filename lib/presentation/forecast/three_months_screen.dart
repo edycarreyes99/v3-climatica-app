@@ -149,8 +149,6 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
 
         return CustomScrollView(
           slivers: [
-            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-
             // Info Card
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
@@ -322,10 +320,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '$label ',
-          style: AppTextStyles.bodyMediumBold(),
-        ),
+        Text('$label ', style: AppTextStyles.bodyMediumBold()),
         Expanded(child: Text(value, style: AppTextStyles.bodyMedium())),
       ],
     );

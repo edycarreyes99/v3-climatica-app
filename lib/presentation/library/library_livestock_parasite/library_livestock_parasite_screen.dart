@@ -132,7 +132,7 @@ class _LibraryLivestockParasiteScreenState
                   ),
                   child: TabGroupWidget<int>(
                     showLabel: false,
-                    scrollable: false,
+                    scrollable: true,
                     initialSelectedValue: _tabController.index, 
                     onSelectionChange: (value) {
                       _tabController.animateTo(value);
