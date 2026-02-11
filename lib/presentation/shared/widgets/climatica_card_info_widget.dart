@@ -13,39 +13,50 @@ class ClimateInfoCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = AppColors.cardColor;
-
     return Container(
-      padding: EdgeInsets.all(AppSpacing.sm),
+      padding: EdgeInsets.all(AppSpacing.xxs),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(AppSpacing.sm),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            item.title,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMediumBold(color: AppColors.orange),
-          ),
-
-          if (item.value != null)
-            Text(item.value!, style: AppTextStyles.bodyMedium()),
-
-          if (item.iconPath != null)
-            SizedBox(
-              height: 25,
-              width: 25,
-              child: SvgPicture.asset(item.iconPath!, fit: BoxFit.contain),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              item.title,
+              textAlign: TextAlign.center,
+              softWrap: true,
+              style: AppTextStyles.bodyMediumBold(color: AppColors.orange),
             ),
 
-          if (item.subTitle != null)
+            const SizedBox(height: AppSpacing.xs),
             Text(
-              item.subTitle!,
+              item.value!,
               textAlign: TextAlign.center,
+              softWrap: true,
               style: AppTextStyles.bodyMedium(),
             ),
-        ],
+            if (item.iconPath != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              SizedBox(
+                height: 25,
+                width: 25,
+                child: SvgPicture.asset(item.iconPath!, fit: BoxFit.contain),
+              ),
+            ],
+
+            if (item.subTitle != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                item.subTitle!,
+                textAlign: TextAlign.center,
+                softWrap: true,
+                style: AppTextStyles.bodyMedium(),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

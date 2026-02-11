@@ -203,18 +203,8 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
             ),
             SliverPadding(
               padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) =>
-                      ClimateInfoCardWidget(item: rainCards[index]),
-                  childCount: rainCards.length,
-                ),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.66,
-                ),
+              sliver: SliverToBoxAdapter(
+                child: _responsiveCardsGrid(rainCards),
               ),
             ),
 
@@ -231,18 +221,8 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
             ),
             SliverPadding(
               padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) =>
-                      ClimateInfoCardWidget(item: tempCards[index]),
-                  childCount: tempCards.length,
-                ),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.66,
-                ),
+              sliver: SliverToBoxAdapter(
+                child: _responsiveCardsGrid(tempCards),
               ),
             ),
 
@@ -259,18 +239,8 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
             ),
             SliverPadding(
               padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
-              sliver: SliverGrid(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) =>
-                      ClimateInfoCardWidget(item: humidityCards[index]),
-                  childCount: humidityCards.length,
-                ),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.66,
-                ),
+              sliver: SliverToBoxAdapter(
+                child: _responsiveCardsGrid(humidityCards),
               ),
             ),
 
@@ -309,6 +279,31 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
         const SizedBox(width: AppSpacing.sm),
         Text(title, style: AppTextStyles.bodyMedium()),
       ],
+    );
+  }
+
+  Widget _responsiveCardsGrid(List<ClimateCardModel> items) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+
+        const spacing = 10.0;
+        const columns = 3;
+
+        final tileWidth = (width - (spacing * (columns - 1))) / columns;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final item in items)
+              SizedBox(
+                width: tileWidth,
+                child: ClimateInfoCardWidget(item: item),
+              ),
+          ],
+        );
+      },
     );
   }
 
