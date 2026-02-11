@@ -23,13 +23,10 @@ abstract class DiseaseLivestockDao {
   }
 
   @Query('''
-  SELECT dL.diseaseLivestockId       AS diseaseLivestockId,
-       dL.Name                     AS diseaseLivestockName,
-       dLS.Description             AS diseaseLivestockSymptomDescription,
-       (SELECT pF.ImageUrl
-        FROM DiseaseLivestockFile pF
-        WHERE pF.diseaseLivestockId = dL.diseaseLivestockId
-        ORDER BY RANDOM() LIMIT 1) AS thumbnail
+  SELECT dL.diseaseLivestockId  AS diseaseLivestockId,
+       dL.Name                  AS diseaseLivestockName,
+       dLS.Description          AS diseaseLivestockSymptomDescription,
+       dL.thumbnail             AS thumbnail
   FROM DiseaseLivestock dL
          LEFT JOIN DiseaseLivestockSymptom dLS
                    ON dLS.diseaseLivestockId = dL.diseaseLivestockId

@@ -23,13 +23,10 @@ abstract class ParasiteLivestockDao {
   Future<ParasiteLivestockEntity?> getById(int parasiteLivestockId);
 
   @Query('''
-  SELECT pL.ParasiteLivestockId      AS parasiteLivestockId,
-       pL.Name                     AS parasiteLivestockName,
-       pLD.Description             AS parasiteLivestockDamageDescription,
-       (SELECT pF.ImageUrl
-        FROM ParasiteFile pF
-        WHERE pF.ParasiteId = pL.ParasiteLivestockId
-        ORDER BY RANDOM() LIMIT 1) AS thumbnail
+  SELECT pL.ParasiteLivestockId  AS parasiteLivestockId,
+       pL.Name                   AS parasiteLivestockName,
+       pLD.Description           AS parasiteLivestockDamageDescription,
+       pL.thumbnail              AS thumbnail
   FROM ParasiteLivestock pL
          LEFT JOIN ParasiteLivestockDamage pLD
                    ON pLD.ParasiteLivestockId = pL.ParasiteLivestockId
