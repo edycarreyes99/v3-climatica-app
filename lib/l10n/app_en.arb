@@ -132,15 +132,15 @@
   "myFarmsTitle": "My Farm",
   "chooseFarmSuccessModalTitle": "Success!",
   "chooseFarmSuccessModalDescription": "You can now view information on crop and livestock management.",
-  "chooseFarmSuccessModalAddFarmButtonText": "Add Farm",
-  "chooseFarmSuccessModalContinueWithoutFarmButtonText": "Continue without registering a farm",
+  "chooseFarmSuccessModalAddFarmButtonText": "Add plot",
+  "chooseFarmSuccessModalContinueWithoutFarmButtonText": "Continue without registering a plot",
 
-  "chooseFarmExitWarningTitle": "Are you sure you don't want to add your farm?",
-  "chooseFarmExitWarningDescription": "If you continue without registering a farm, you won't be able to see weather forecasts or specific recommendations for your crops.",
+  "chooseFarmExitWarningTitle": "Are you sure you don't want to add your plot?",
+  "chooseFarmExitWarningDescription": "If you continue without registering a plot, you won't be able to see weather forecasts or specific recommendations for your crops.",
 
-  "chooseFarmCorrectFarmQuestionTitle": "Are you located in your farm?",
-  "chooseFarmChooseNewFarmNameLabel": "Farm Name",
-  "chooseFarmChooseNewFarmNameHint": "Enter the farm name",
+  "chooseFarmCorrectFarmQuestionTitle": "Are you located in your plt?",
+  "chooseFarmChooseNewFarmNameLabel": "plot Name",
+  "chooseFarmChooseNewFarmNameHint": "Enter the plot name",
   "chooseFarmNewFarmAreaLabel": "Planting Area",
   "chooseFarmNewFarmAreaHint": "Enter the planting area",
   "chooseFarmUnitOfMeasurementLabel": "Unit of Measure",
@@ -219,9 +219,9 @@
   "forecastScreenKilometersPerHour": "Kilometers per hour",
   "forecastScreenMillimeters": "Millimeters",
 
-  "forecastScreenNoFarmTitle": "No farms added",
-  "forecastScreenNoFarmMessage": "Add a farm to view the weather forecast.",
-  "forecastScreenAddFarmButton": "Add farm",
+  "forecastScreenNoFarmTitle": "No plots added",
+  "forecastScreenNoFarmMessage": "Add a plot to view the weather forecast.",
+  "forecastScreenAddFarmButton": "Add plot",
 
   "forecastScreenLocation": "Location",
   "forecastScreenStartDate": "Start date",
@@ -354,6 +354,10 @@
   "toolsDefaultWidget": "Tool",
 
   "meteoblueScreenTitle": "Climate map",
+  "meteoblueScreenNoFarmTitle": "No plots added",
+  "meteoblueScreenNoFarmMessage": "Add a plot to view the climate map.",
+  "meteoblueScreenAddFarmButton": "Add plot",
+
 
   "profileScreenHeaderNamePlaceholder": "—",
   "profileScreenHeaderEditUserButton": "Edit user",
@@ -363,6 +367,7 @@
   "profileScreenSettingsTerms": "Terms and conditions",
   "profileScreenSettingsViewer": "Database viewer",
   "profileScreenSettingsLogout": "Log out",
+  "profileScreenNoFarm": "You don't have any plots yet",
 
   "profileScreenSectionFarms": "My farms",
   "profileScreenSectionCrops": "My crops",
@@ -533,6 +538,8 @@
   "librarySearchScreenFilterAll": "All",
   "librarySearchScreenFilterCrops": "Crop",
   "librarySearchScreenFilterLivestock": "Livestock",
-  "librarySearchScreenFilterPasture": "Pasture"
-  
+  "librarySearchScreenFilterPasture": "Pasture",
+
+  "farmScreenSelectorTitle": "Select plot",
+  "farmScreenSelectorSearchText": "Search plot"
 }

@@ -218,6 +218,7 @@ import 'package:v3_climatica_app/domain/services/user_type_service.dart';
 import 'package:v3_climatica_app/core/providers/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
+import 'package:v3_climatica_app/presentation/farm-selector/farm_selector_provider.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_provider.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
@@ -707,9 +708,6 @@ Future<void> setupLocator() async {
       farmRepository: locator(),
       authPreferences: locator(),
       farmController: locator(),
-      farmCropRepository: locator(),
-      farmLivestockRepository: locator(),
-      farmPastureRepository: locator()
     ),
   );
   locator.registerLazySingleton(() => DepartmentService(repository: locator()));
@@ -964,6 +962,8 @@ Future<void> setupLocator() async {
   );
 
   locator.registerFactory(() => LibrarySearchProvider(librarySearchService: locator()));
+  
+  locator.registerFactory(() => FarmSelectorProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

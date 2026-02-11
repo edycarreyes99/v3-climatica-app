@@ -104,8 +104,9 @@ class _CropScreenState extends State<CropScreen>
                         style: AppTextStyles.bodyMedium(),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
                   ],
+
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.libraryCropMyCropsDescription,
                     style: AppTextStyles.bodyMedium(),

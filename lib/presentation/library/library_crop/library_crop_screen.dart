@@ -287,7 +287,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                                       Text(
                                         'min ${provider.selectedCrop?.minTemp ?? 0} °C max ${provider.selectedCrop?.maxTemp ?? 0}°C',
                                         style: AppTextStyles.bodyMedium(
-                                          color: AppColors.muted,
                                         ).copyWith(overflow: TextOverflow.clip),
                                       ),
                                     ],
@@ -315,7 +314,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                                       Text(
                                         '${provider.selectedCrop?.minPrecipitation ?? 0} - ${provider.selectedCrop?.maxPrecipitation ?? 0}mm',
                                         style: AppTextStyles.bodyMedium(
-                                          color: AppColors.muted,
                                         ),
                                       ),
                                     ],
@@ -345,7 +343,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                             Text(
                               '${provider.selectedCrop?.minRh ?? 0} - ${provider.selectedCrop?.maxRh ?? 0} %',
                               style: AppTextStyles.bodyMedium(
-                                color: AppColors.muted,
                               ),
                             ),
                           ],
@@ -387,7 +384,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                                       Text(
                                         '${provider.selectedCrop?.minSlope ?? 0} - ${provider.selectedCrop?.maxSlope ?? 0} %',
                                         style: AppTextStyles.bodyMedium(
-                                          color: AppColors.muted,
                                         ).copyWith(overflow: TextOverflow.clip),
                                       ),
                                     ],
@@ -421,7 +417,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                                       Text(
                                         '${provider.selectedCrop?.minElevation ?? 0} - ${provider.selectedCrop?.maxElevation ?? 0} m.s.n.m.',
                                         style: AppTextStyles.bodyMedium(
-                                          color: AppColors.muted,
                                         ).copyWith(overflow: TextOverflow.clip),
                                       ),
                                     ],
@@ -452,7 +447,6 @@ class _LibraryCropScreenState extends State<LibraryCropScreen>
                             Text(
                               '${l10n.libraryCropInfoAboveLabel} ${provider.selectedCrop?.minSoilDepth} cm',
                               style: AppTextStyles.bodyMedium(
-                                color: AppColors.muted,
                               ),
                               textAlign: TextAlign.center,
                             ),

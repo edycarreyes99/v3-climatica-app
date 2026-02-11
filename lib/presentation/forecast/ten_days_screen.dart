@@ -82,7 +82,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppColors.cardColor,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppDimens.radius),
                   ),
                   child: DefaultTextStyle(
                     style: AppTextStyles.bodyMedium(),
@@ -235,7 +235,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
           '$label ',
           style: AppTextStyles.bodyMediumBold()
         ),
-        Text(value, style: AppTextStyles.bodyMediumBold()),
+        Text(value, style: AppTextStyles.bodyMedium()),
       ],
     );
   }

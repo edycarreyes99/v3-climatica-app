@@ -86,14 +86,17 @@ class ForecastScreenState extends State<ForecastScreen>
   }
 
   Future<void> _goToFarmScreen(BuildContext context) async {
-    await Navigator.of(
+    final updated = await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (_) => const FarmScreen()));
-    await locator<AppBootstrapper>().refreshMainData();
-    final farmId = mainProvider.selectedFarm;
-    if (farmId != null) {
-      _tabController.index = 0;
-      forecastProvider.enterFarm(farmId, force: true);
+    ).push(MaterialPageRoute(builder: (_) => FarmScreen()));
+
+     if (updated != null && updated) {
+      await locator<AppBootstrapper>().refreshMainData();
+      final farmId = mainProvider.selectedFarm;
+      if (farmId != null) {
+        _tabController.index = 0;
+        forecastProvider.enterFarm(farmId, force: true);
+      }
     }
   }
 

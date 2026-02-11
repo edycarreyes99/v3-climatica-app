@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
@@ -17,13 +18,14 @@ class ProfileFarmsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (farms.isEmpty) {
       return SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.all(AppDimens.paddingBody),
           child: Center(
             child: Text(
-              'Aún no tienes parcelas',
+              l10n.profileScreenNoFarm,
               style: AppTextStyles.bodyMedium(),
               textAlign: TextAlign.center,
             ),
@@ -144,9 +146,7 @@ class _FarmCard extends StatelessWidget {
                         locationText,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodyMedium().copyWith(
-                          color: AppColors.muted,
-                        ),
+                        style: AppTextStyles.bodyMedium(),
                         textAlign: TextAlign.center,
                       ),
                     ),
