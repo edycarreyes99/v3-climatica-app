@@ -223,6 +223,9 @@
   "forecastScreenNoFarmMessage": "Add a plot to view the weather forecast.",
   "forecastScreenAddFarmButton": "Add plot",
 
+ "forecastScreenNameFarm": "Plot",
+ "forecastScreenToday": "Date today",
+
   "forecastScreenLocation": "Location",
   "forecastScreenStartDate": "Start date",
   "forecastScreenEndDate": "End date",
