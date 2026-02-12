@@ -4,6 +4,8 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -13,10 +15,8 @@ import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
-import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 enum InterestFlow { onboarding, editProfile }
 
@@ -68,7 +68,6 @@ class _InterestScreenState extends State<InterestScreen>
     currentIndex = widget.initialTab.index;
 
     _tabController.addListener(() {
-      // Only act when index change is finished
       if (!_tabController.indexIsChanging) {
         setState(() {
           currentIndex = _tabController.index;
@@ -187,6 +186,152 @@ class _InterestScreenState extends State<InterestScreen>
     });
   }
 
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return AnimatedBuilder(
+      animation: provider,
+      builder: (_, __) {
+        return AppPageWidget(
+          scroll: false,
+          padding: EdgeInsets.zero,
+          showBackButton: widget.flow == InterestFlow.editProfile,
+          appBarTitle: l10n.interestScreenTitle,
+          enableSearch: true,
+          searchHintText: _hintText(l10n),
+          searchController: _searchController,
+          searchFocusNode: _searchFocusNode,
+          onSearchChanged: (value) => setState(() => query = value),
+          onSearchClosed: () {
+            setState(() => query = '');
+            _searchController.clear();
+            FocusScope.of(context).unfocus();
+          },
+          footerHeight: AppDimens.footerHeight,
+          footerPadding: AppDimens.footerPadding,
+          footer: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _onContinuePressed,
+              child: Text(
+                widget.flow == InterestFlow.editProfile
+                    ? l10n.acceptText
+                    : l10n.btnContinue,
+              ),
+            ),
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimens.paddingBody,
+                ),
+                child: TabGroupWidget<int>(
+                  showLabel: false,
+                  labelSpacing: 0,
+                  scrollable: true,
+                  initialSelectedValue: currentIndex,
+                  onSelectionChange: (value) {
+                    _tabController.animateTo(value);
+                    setState(() => currentIndex = value);
+                  },
+                  children: [
+                    TabGroupButtonWidget<int>(
+                      label: selectedCrops.isNotEmpty
+                          ? '${l10n.interestScreenCrops} (${selectedCrops.length})'
+                          : l10n.interestScreenCrops,
+                      value: 0,
+                    ),
+                    TabGroupButtonWidget<int>(
+                      label: selectedBreeds.isNotEmpty
+                          ? '${l10n.interestScreenCattleBreed} (${selectedBreeds.length})'
+                          : l10n.interestScreenCattleBreed,
+                      value: 1,
+                    ),
+                    TabGroupButtonWidget<int>(
+                      label: selectedPastures.isNotEmpty
+                          ? '${l10n.interestScreenPasture} (${selectedPastures.length})'
+                          : l10n.interestScreenPasture,
+                      value: 2,
+                    ),
+                  ],
+                ),
+              ),
+              // --------------------------------------
+              const SizedBox(height: AppSpacing.sm),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    _buildTab<CropModel>(
+                      key: const ValueKey("crops"),
+                      query: query,
+                      list: provider.crops,
+                      selected: selectedCrops,
+                      emptyMessage: l10n.interestScreennoCropFound,
+                      onChanged: (v) async {
+                        setState(() => selectedCrops = v);
+
+                        if (widget.flow == InterestFlow.onboarding) {
+                          final ok = await provider.updateSelectedCrops(v);
+                          if (!ok && mounted) {
+                            locator<NotificationService>().showSystemError(
+                              l10n.unexpectedErrorOccurredTryAgainLater,
+                            );
+                          }
+                        }
+                      },
+                    ),
+                    _buildTab<LivestockModel>(
+                      key: const ValueKey("breeds"),
+                      query: query,
+                      list: provider.livestock,
+                      selected: selectedBreeds,
+                      emptyMessage: l10n.interestScreenNoLivestockFound,
+                      onChanged: (v) async {
+                        setState(() => selectedBreeds = v);
+
+                        if (widget.flow == InterestFlow.onboarding) {
+                          final ok = await provider.updateSelectedLivestock(v);
+                          if (!ok && mounted) {
+                            locator<NotificationService>().showSystemError(
+                              l10n.unexpectedErrorOccurredTryAgainLater,
+                            );
+                          }
+                        }
+                      },
+                    ),
+                    _buildTab<PastureModel>(
+                      key: const ValueKey("pastures"),
+                      query: query,
+                      list: provider.pastures,
+                      selected: selectedPastures,
+                      emptyMessage: l10n.interestScreenNoPastureFound,
+                      onChanged: (v) async {
+                        setState(() => selectedPastures = v);
+
+                        if (widget.flow == InterestFlow.onboarding) {
+                          final ok = await provider.updateSelectedPastures(v);
+                          if (!ok && mounted) {
+                            locator<NotificationService>().showSystemError(
+                              l10n.unexpectedErrorOccurredTryAgainLater,
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildTab<T>({
     required Key key,
     required String query,
@@ -244,140 +389,6 @@ class _InterestScreenState extends State<InterestScreen>
           ),
         ),
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return AnimatedBuilder(
-      animation: provider,
-      builder: (_, __) {
-        return AppPageWidget(
-          scroll: false,
-          padding: EdgeInsets.zero,
-          showBackButton: widget.flow == InterestFlow.editProfile,
-          appBarTitle: l10n.interestScreenTitle,
-          enableSearch: true,
-          searchHintText: _hintText(l10n),
-          searchController: _searchController,
-          searchFocusNode: _searchFocusNode,
-          onSearchChanged: (value) => setState(() => query = value),
-          onSearchClosed: () {
-            setState(() => query = '');
-            _searchController.clear();
-            FocusScope.of(context).unfocus();
-          },
-          footerHeight: AppDimens.footerHeight,
-          footerPadding: AppDimens.footerPadding,
-          footer: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _onContinuePressed,
-              child: Text(
-                widget.flow == InterestFlow.editProfile
-                    ? l10n.acceptText
-                    : l10n.btnContinue,
-              ),
-            ),
-          ),
-          child: Column(
-            children: [
-              TabBar(
-                controller: _tabController,
-                labelColor: AppColors.primary,
-                labelStyle: AppTextStyles.bodyMedium(),
-                unselectedLabelStyle: AppTextStyles.bodyMedium(),
-                tabs: [
-                  Tab(
-                    text: selectedCrops.isNotEmpty
-                        ? '${l10n.interestScreenCrops} (${selectedCrops.length})'
-                        : l10n.interestScreenCrops,
-                  ),
-                  Tab(
-                    text: selectedBreeds.isNotEmpty
-                        ? '${l10n.interestScreenCattleBreed} (${selectedBreeds.length})'
-                        : l10n.interestScreenCattleBreed,
-                  ),
-                  Tab(
-                    text: selectedPastures.isNotEmpty
-                        ? '${l10n.interestScreenPasture} (${selectedPastures.length})'
-                        : l10n.interestScreenPasture,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _buildTab<CropModel>(
-                      key: const ValueKey("crops"),
-                      query: query,
-                      list: provider.crops,
-                      selected: selectedCrops,
-                      emptyMessage: l10n.interestScreennoCropFound,
-                      onChanged: (v) async {
-                        setState(() => selectedCrops = v);
-
-                        if (widget.flow == InterestFlow.onboarding) {
-                          final ok = await provider.updateSelectedCrops(v);
-                          if (!ok && mounted) {
-                            locator<NotificationService>().showSystemError(
-                              l10n.unexpectedErrorOccurredTryAgainLater,
-                            );
-                          }
-                        }
-                      },
-                    ),
-
-                    _buildTab<LivestockModel>(
-                      key: const ValueKey("breeds"),
-                      query: query,
-                      list: provider.livestock,
-                      selected: selectedBreeds,
-                      emptyMessage: l10n.interestScreenNoLivestockFound,
-                      onChanged: (v) async {
-                        setState(() => selectedBreeds = v);
-
-                        if (widget.flow == InterestFlow.onboarding) {
-                          final ok = await provider.updateSelectedLivestock(v);
-                          if (!ok && mounted) {
-                            locator<NotificationService>().showSystemError(
-                              l10n.unexpectedErrorOccurredTryAgainLater,
-                            );
-                          }
-                        }
-                      },
-                    ),
-
-                    _buildTab<PastureModel>(
-                      key: const ValueKey("pastures"),
-                      query: query,
-                      list: provider.pastures,
-                      selected: selectedPastures,
-                      emptyMessage: l10n.interestScreenNoPastureFound,
-                      onChanged: (v) async {
-                        setState(() => selectedPastures = v);
-
-                        if (widget.flow == InterestFlow.onboarding) {
-                          final ok = await provider.updateSelectedPastures(v);
-                          if (!ok && mounted) {
-                            locator<NotificationService>().showSystemError(
-                              l10n.unexpectedErrorOccurredTryAgainLater,
-                            );
-                          }
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 
