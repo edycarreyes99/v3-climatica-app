@@ -234,7 +234,6 @@ class _InterestScreenState extends State<InterestScreen>
                   initialSelectedValue: currentIndex,
                   onSelectionChange: (value) {
                     _tabController.animateTo(value);
-                    // Actualizamos currentIndex para el buscador
                     setState(() => currentIndex = value);
                   },
                   children: [
