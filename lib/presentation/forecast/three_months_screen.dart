@@ -45,7 +45,6 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
   Widget build(BuildContext context) {
     final fp = locator<ForecastProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     final monthFull = <String>[
       l10n.monthJanuary,
@@ -147,6 +146,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
           model.charts.soilMoisture.categories,
         );
 
+        final String nameFarm = fp.farm?.name ?? "";
         return CustomScrollView(
           slivers: [
             // Info Card
@@ -165,21 +165,23 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _infoRow(
+                          label: '${l10n.forecastScreenNameFarm}:',
+                          value: nameFarm,
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        _infoRow(
                           label: '${l10n.forecastScreenAnalyzedPeriod}:',
                           value: analyzedPeriod,
-                          theme: theme,
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenStartDate}:',
                           value: startDate,
-                          theme: theme,
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenEndDate}:',
                           value: endDate,
-                          theme: theme,
                         ),
                       ],
                     ),
@@ -309,8 +311,7 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
 
   static Widget _infoRow({
     required String label,
-    required String value,
-    required ThemeData theme,
+    required String value
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

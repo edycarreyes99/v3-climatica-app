@@ -221,6 +221,9 @@
   "forecastScreenNoFarmMessage": "Agrega una parcela para ver el pronóstico del tiempo.",
   "forecastScreenAddFarmButton": "Agregar parcela",
 
+  "forecastScreenNameFarm": "Parcela",
+  "forecastScreenToday": "Fecha hoy",
+
   "forecastScreenLocation": "Ubicación",
   "forecastScreenStartDate": "Fecha de inicio",
   "forecastScreenEndDate": "Fecha final",

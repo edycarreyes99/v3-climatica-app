@@ -1,7 +1,9 @@
 // ========================= today_screen.dart =========================
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/domain/helpers/date_helper.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/climatica_card_info_widget.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -45,6 +47,9 @@ class _TodayScreenState extends State<TodayScreen>
   Widget build(BuildContext context) {
     super.build(context);
 
+    final now = DateTime.now();
+    final String startDate = DateHelper().formatDate(now);
+
     final l10n = AppLocalizations.of(context)!;
 
     final cards = _buildCards(l10n);
@@ -53,6 +58,10 @@ class _TodayScreenState extends State<TodayScreen>
       animation: fp,
       builder: (_, __) {
         final currentFarmId = fp.farm?.farmId;
+        final String nameFarm = fp.farm?.name ?? "";
+        final String location = fp.departmentModel != null
+            ? fp.departmentModel!.name
+            : "";
 
         if (_lastFarmIdSeen != currentFarmId) {
           _lastFarmIdSeen = currentFarmId;
@@ -80,6 +89,43 @@ class _TodayScreenState extends State<TodayScreen>
         return CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            // Info card
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+              sliver: SliverToBoxAdapter(
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardColor,
+                    borderRadius: BorderRadius.circular(AppDimens.radius),
+                  ),
+                  child: DefaultTextStyle(
+                    style: AppTextStyles.bodyMedium(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _infoRow(
+                          label: '${l10n.forecastScreenNameFarm}:',
+                          value: nameFarm,
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        _infoRow(
+                          label: '${l10n.forecastScreenLocation}:',
+                          value: location,
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        _infoRow(
+                          label: '${l10n.forecastScreenToday}:',
+                          value: startDate,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(
@@ -149,6 +195,16 @@ class _TodayScreenState extends State<TodayScreen>
           ],
         );
       },
+    );
+  }
+
+  Widget _infoRow({required String label, required String value}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('$label ', style: AppTextStyles.bodyMediumBold()),
+        Text(value, style: AppTextStyles.bodyMedium()),
+      ],
     );
   }
 
