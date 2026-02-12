@@ -193,6 +193,7 @@ class ForecastScreenState extends State<ForecastScreen>
                     notification.metrics.axis == Axis.vertical,
                 child: TabBarView(
                   controller: _tabController,
+                  physics: const NeverScrollableScrollPhysics(),
                   children: const [
                     TodayScreen(),
                     TenDaysScreen(),

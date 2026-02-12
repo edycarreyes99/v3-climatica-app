@@ -4,6 +4,8 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -160,9 +162,7 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final colorScheme = theme.colorScheme;
 
     return AnimatedBuilder(
       animation: provider,
@@ -190,39 +190,48 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
               child: Text(l10n.acceptText),
             ),
           ),
-
           child: Column(
             children: [
-              TabBar(
-                controller: _tabController,
-                labelColor: colorScheme.primary,
-                unselectedLabelColor: colorScheme.onSurfaceVariant,
-                labelStyle: AppTextStyles.bodyMedium(),
-                unselectedLabelStyle: AppTextStyles.bodyMedium(),
-                tabs: [
-                  Tab(
-                    text: selectedCrops.isNotEmpty
-                        ? '${l10n.farmProductionScreenCrops} (${selectedCrops.length})'
-                        : l10n.farmProductionScreenCrops,
-                  ),
-                  Tab(
-                    text: selectedBreeds.isNotEmpty
-                        ? '${l10n.farmProductionScreenCattleBreed} (${selectedBreeds.length})'
-                        : l10n.farmProductionScreenCattleBreed,
-                  ),
-                  Tab(
-                    text: selectedPastures.isNotEmpty
-                        ? '${l10n.farmProductionScreenPasture} (${selectedPastures.length})'
-                        : l10n.farmProductionScreenPasture,
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimens.paddingBody,
+                ),
+                child: TabGroupWidget<int>(
+                  showLabel: false,
+                  labelSpacing: 0,
+                  scrollable: true,
+                  initialSelectedValue: _tabController.index,
+                  onSelectionChange: (value) {
+                    _tabController.animateTo(value);
+                    setState(() {});
+                  },
+                  children: [
+                    TabGroupButtonWidget<int>(
+                      label: selectedCrops.isNotEmpty
+                          ? '${l10n.farmProductionScreenCrops} (${selectedCrops.length})'
+                          : l10n.farmProductionScreenCrops,
+                      value: 0,
+                    ),
+                    TabGroupButtonWidget<int>(
+                      label: selectedBreeds.isNotEmpty
+                          ? '${l10n.farmProductionScreenCattleBreed} (${selectedBreeds.length})'
+                          : l10n.farmProductionScreenCattleBreed,
+                      value: 1,
+                    ),
+                    TabGroupButtonWidget<int>(
+                      label: selectedPastures.isNotEmpty
+                          ? '${l10n.farmProductionScreenPasture} (${selectedPastures.length})'
+                          : l10n.farmProductionScreenPasture,
+                      value: 2,
+                    ),
+                  ],
+                ),
               ),
-
               const SizedBox(height: AppSpacing.sm),
-
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
+                  physics: const NeverScrollableScrollPhysics(),
                   children: [
                     _buildTab<CropModel>(
                       key: const ValueKey("crops"),
@@ -277,21 +286,18 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
         initialSelected: selected,
         emptyMessage: emptyMessage,
         selectionColor: theme.colorScheme.primary,
-
         getId: (i) {
           if (i is CropModel) return i.cropId.toString();
           if (i is LivestockModel) return i.livestockId.toString();
           if (i is PastureModel) return i.pastureId.toString();
           return "0";
         },
-
         getName: (i) {
           if (i is CropModel) return i.name;
           if (i is LivestockModel) return i.name;
           if (i is PastureModel) return i.name;
           return "";
         },
-
         getImage: (i) {
           final url = (i is CropModel)
               ? i.iconUrl
@@ -309,9 +315,7 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
             svgScale: 0.55,
           );
         },
-
         onSelectionChanged: onChanged,
-
         groupSeparator: (_) => Padding(
           padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
           child: Divider(
@@ -353,7 +357,7 @@ class _FarmProductionScreenState extends State<FarmProductionScreen>
                 Text(
                   l10n.farmProductionScreenNoSelectionTitle,
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.bodyMediumBold()
+                  style: AppTextStyles.bodyMediumBold(),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(

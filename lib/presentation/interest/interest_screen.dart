@@ -4,6 +4,8 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -13,10 +15,8 @@ import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
-import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 enum InterestFlow { onboarding, editProfile }
 
@@ -68,7 +68,6 @@ class _InterestScreenState extends State<InterestScreen>
     currentIndex = widget.initialTab.index;
 
     _tabController.addListener(() {
-      // Only act when index change is finished
       if (!_tabController.indexIsChanging) {
         setState(() {
           currentIndex = _tabController.index;
@@ -187,66 +186,6 @@ class _InterestScreenState extends State<InterestScreen>
     });
   }
 
-  Widget _buildTab<T>({
-    required Key key,
-    required String query,
-    required List<T> list,
-    required List<T> selected,
-    required Function(List<T>) onChanged,
-    required String emptyMessage,
-  }) {
-    final theme = Theme.of(context);
-
-    return Container(
-      key: key,
-      child: GroupedSelectorWidget<T>(
-        items: list,
-        searchText: query,
-        multiSelect: true,
-        initialSelected: selected,
-        emptyMessage: emptyMessage,
-        selectionColor: theme.colorScheme.primary,
-        getId: (i) {
-          if (i is CropModel) return i.cropId.toString();
-          if (i is LivestockModel) return i.livestockId.toString();
-          if (i is PastureModel) return i.pastureId.toString();
-          return "0";
-        },
-        getName: (i) {
-          if (i is CropModel) return i.name;
-          if (i is LivestockModel) return i.name;
-          if (i is PastureModel) return i.name;
-          return "";
-        },
-        getImage: (i) {
-          final url = (i is CropModel)
-              ? i.iconUrl
-              : (i is LivestockModel)
-              ? i.iconUrl
-              : (i as PastureModel).iconUrl;
-
-          final isSvg = (url ?? '').toLowerCase().endsWith(".svg");
-
-          return CachedImageWidget(
-            path: url ?? '',
-            width: isSvg ? 32 : 50,
-            height: isSvg ? 32 : 50,
-            fit: isSvg ? BoxFit.contain : BoxFit.cover,
-            svgScale: 0.55,
-          );
-        },
-        onSelectionChanged: onChanged,
-        groupSeparator: (_) => Padding(
-          padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
-          child: Divider(
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
-            thickness: 1,
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -307,10 +246,12 @@ class _InterestScreenState extends State<InterestScreen>
                   ),
                 ],
               ),
+              // --------------------------------------
               const SizedBox(height: AppSpacing.sm),
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
+                  physics: const NeverScrollableScrollPhysics(),
                   children: [
                     _buildTab<CropModel>(
                       key: const ValueKey("crops"),
@@ -331,7 +272,6 @@ class _InterestScreenState extends State<InterestScreen>
                         }
                       },
                     ),
-
                     _buildTab<LivestockModel>(
                       key: const ValueKey("breeds"),
                       query: query,
@@ -351,7 +291,6 @@ class _InterestScreenState extends State<InterestScreen>
                         }
                       },
                     ),
-
                     _buildTab<PastureModel>(
                       key: const ValueKey("pastures"),
                       query: query,
@@ -378,6 +317,66 @@ class _InterestScreenState extends State<InterestScreen>
           ),
         );
       },
+    );
+  }
+
+  Widget _buildTab<T>({
+    required Key key,
+    required String query,
+    required List<T> list,
+    required List<T> selected,
+    required Function(List<T>) onChanged,
+    required String emptyMessage,
+  }) {
+    final theme = Theme.of(context);
+
+    return Container(
+      key: key,
+      child: GroupedSelectorWidget<T>(
+        items: list,
+        searchText: query,
+        multiSelect: true,
+        initialSelected: selected,
+        emptyMessage: emptyMessage,
+        selectionColor: theme.colorScheme.primary,
+        getId: (i) {
+          if (i is CropModel) return i.cropId.toString();
+          if (i is LivestockModel) return i.livestockId.toString();
+          if (i is PastureModel) return i.pastureId.toString();
+          return "0";
+        },
+        getName: (i) {
+          if (i is CropModel) return i.name;
+          if (i is LivestockModel) return i.name;
+          if (i is PastureModel) return i.name;
+          return "";
+        },
+        getImage: (i) {
+          final url = (i is CropModel)
+              ? i.iconUrl
+              : (i is LivestockModel)
+              ? i.iconUrl
+              : (i as PastureModel).iconUrl;
+
+          final isSvg = (url ?? '').toLowerCase().endsWith(".svg");
+
+          return CachedImageWidget(
+            path: url ?? '',
+            width: isSvg ? 32 : 50,
+            height: isSvg ? 32 : 50,
+            fit: isSvg ? BoxFit.contain : BoxFit.cover,
+            svgScale: 0.55,
+          );
+        },
+        onSelectionChanged: onChanged,
+        groupSeparator: (_) => Padding(
+          padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+          child: Divider(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+            thickness: 1,
+          ),
+        ),
+      ),
     );
   }
 
