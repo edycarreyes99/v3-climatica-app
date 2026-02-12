@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
-
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 
 class DatabaseViewerScreen extends StatefulWidget {
@@ -48,12 +47,32 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
     });
   }
 
+  void _safePop() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppPageWidget(
       showAppBar: true,
       appBarTitle: "Database Viewer",
       scroll: false,
+      appBarActions: [
+        IconButton(
+          onPressed: () {
+            _safePop();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              Navigator.of(context).pushNamedAndRemoveUntil('/sync', (route) => false);
+            });
+          },
+          icon: Icon(Icons.sync),
+        ),
+      ],
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
@@ -78,18 +97,13 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
                         scrollDirection: Axis.horizontal,
                         child: DataTable(
                           columns: rows.first.keys
-                              .map(
-                                (col) =>
-                                    DataColumn(label: Text(col.toString())),
-                              )
+                              .map((col) => DataColumn(label: Text(col.toString())))
                               .toList(),
                           rows: rows
                               .map(
                                 (row) => DataRow(
                                   cells: row.values
-                                      .map(
-                                        (val) => DataCell(Text(val.toString())),
-                                      )
+                                      .map((val) => DataCell(Text(val.toString())))
                                       .toList(),
                                 ),
                               )
