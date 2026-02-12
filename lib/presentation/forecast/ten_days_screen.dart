@@ -38,9 +38,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    final String location = fp.departmentModel != null
-        ? fp.departmentModel!.name
-        : "";
     final now = DateTime.now();
     final end = now.add(const Duration(days: 9));
 
@@ -69,6 +66,11 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
         final tempCards = _buildTempCards(l10n);
         final humidityCards = _buildHumidityCards(l10n);
 
+        final String location = fp.departmentModel != null
+            ? fp.departmentModel!.name
+            : "";
+        final String nameFarm = fp.farm?.name ?? "";
+        
         return CustomScrollView(
           slivers: [
             // Info card
@@ -86,6 +88,11 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        _infoRow(
+                          label: '${l10n.forecastScreenNameFarm}:',
+                          value: nameFarm,
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenLocation}:',
                           value: location,
