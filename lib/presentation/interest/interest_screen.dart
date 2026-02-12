@@ -223,28 +223,41 @@ class _InterestScreenState extends State<InterestScreen>
           ),
           child: Column(
             children: [
-              TabBar(
-                controller: _tabController,
-                labelColor: AppColors.primary,
-                labelStyle: AppTextStyles.bodyMedium(),
-                unselectedLabelStyle: AppTextStyles.bodyMedium(),
-                tabs: [
-                  Tab(
-                    text: selectedCrops.isNotEmpty
-                        ? '${l10n.interestScreenCrops} (${selectedCrops.length})'
-                        : l10n.interestScreenCrops,
-                  ),
-                  Tab(
-                    text: selectedBreeds.isNotEmpty
-                        ? '${l10n.interestScreenCattleBreed} (${selectedBreeds.length})'
-                        : l10n.interestScreenCattleBreed,
-                  ),
-                  Tab(
-                    text: selectedPastures.isNotEmpty
-                        ? '${l10n.interestScreenPasture} (${selectedPastures.length})'
-                        : l10n.interestScreenPasture,
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimens.paddingBody,
+                ),
+                child: TabGroupWidget<int>(
+                  showLabel: false,
+                  labelSpacing: 0,
+                  scrollable: true,
+                  initialSelectedValue: currentIndex,
+                  onSelectionChange: (value) {
+                    _tabController.animateTo(value);
+                    // Actualizamos currentIndex para el buscador
+                    setState(() => currentIndex = value);
+                  },
+                  children: [
+                    TabGroupButtonWidget<int>(
+                      label: selectedCrops.isNotEmpty
+                          ? '${l10n.interestScreenCrops} (${selectedCrops.length})'
+                          : l10n.interestScreenCrops,
+                      value: 0,
+                    ),
+                    TabGroupButtonWidget<int>(
+                      label: selectedBreeds.isNotEmpty
+                          ? '${l10n.interestScreenCattleBreed} (${selectedBreeds.length})'
+                          : l10n.interestScreenCattleBreed,
+                      value: 1,
+                    ),
+                    TabGroupButtonWidget<int>(
+                      label: selectedPastures.isNotEmpty
+                          ? '${l10n.interestScreenPasture} (${selectedPastures.length})'
+                          : l10n.interestScreenPasture,
+                      value: 2,
+                    ),
+                  ],
+                ),
               ),
               // --------------------------------------
               const SizedBox(height: AppSpacing.sm),
