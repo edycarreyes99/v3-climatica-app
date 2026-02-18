@@ -17,6 +17,7 @@ class CropModel {
   final String? homologation;
   final bool status;
   final String? thumbnail;
+  final int cultivationFrequencyId;
 
   CropModel({
     required this.cropId,
@@ -36,6 +37,7 @@ class CropModel {
     required this.minSlope,
     required this.maxSlope,
     required this.minSoilDepth,
+    required this.cultivationFrequencyId,
     this.thumbnail,
   });
 
@@ -58,6 +60,7 @@ class CropModel {
       minSlope: double.parse(json["minSlope"].toString()),
       maxSlope: double.parse(json["maxSlope"].toString()),
       minSoilDepth: double.parse(json["minSoilDepth"].toString()),
+      cultivationFrequencyId: json["cultivationFrecuencyId"] ?? 0,
       thumbnail: json['thumbnail'],
     );
   }
@@ -80,6 +83,7 @@ class CropModel {
       "minSlope": minSlope,
       "maxSlope": maxSlope,
       "minSoilDepth": minSoilDepth,
+      "cultivationFrecuencyId": cultivationFrequencyId,
       'thumbnail': thumbnail,
       "homologation": homologation,
     };

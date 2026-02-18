@@ -23,6 +23,7 @@ import 'package:v3_climatica_app/data/db/dao/crop_disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_practice_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_variety_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/cultivation_frequency_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_file_dao.dart';
@@ -68,6 +69,7 @@ import 'package:v3_climatica_app/data/db/dao/pest_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/pest_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/purpose_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/sowing_calendar_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/stage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/technology_level_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
@@ -87,6 +89,7 @@ import 'package:v3_climatica_app/data/db/repositories/crop_disease_crop_reposito
 import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_variety_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/cultivation_frequency_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/department_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
@@ -157,6 +160,7 @@ import 'package:v3_climatica_app/domain/services/crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_practice_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_variety_service.dart';
+import 'package:v3_climatica_app/domain/services/cultivation_frequency_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_file_service.dart';
 import 'package:v3_climatica_app/domain/services/disease_crop_service.dart';
@@ -202,6 +206,7 @@ import 'package:v3_climatica_app/domain/services/pest_service.dart';
 import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/stage_service.dart';
+import 'package:v3_climatica_app/domain/services/sowing_calendar_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_favorite_service.dart';
@@ -242,11 +247,14 @@ import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart'
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
+import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
+
+import 'data/db/repositories/sowing_calendar_repository.dart';
 
 // Service Locator
 final GetIt locator = GetIt.instance;
@@ -422,6 +430,10 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<CropVarietyDao>(() => database.cropVarietyDao);
   locator.registerLazySingleton<StageDao>(() => database.stageDao);
 
+  locator.registerLazySingleton<SowingCalendarDao>(() => database.sowingCalendarDao);
+
+  locator.registerLazySingleton<CultivationFrequencyDao>(() => database.cultivationFrequencyDao);
+
   // ******************************************************************
   // ************************** REPOSITORY ****************************
   // ******************************************************************
@@ -532,6 +544,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => CropPracticeRepository(locator()));
   locator.registerLazySingleton(() => CropVarietyRepository(locator()));
   locator.registerLazySingleton(() => StageRepository(locator()));
+  locator.registerLazySingleton(() => SowingCalendarRepository(locator()));
+  locator.registerLazySingleton(() => CultivationFrequencyRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -618,6 +632,8 @@ Future<void> setupLocator() async {
       cropVarietyRepository: locator(),
       userPastureFavoriteRepository: locator(),
       userCropFavoriteRepository: locator(),
+      sowingCalendarRepository: locator(),
+      cultivationFrequencyRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -807,6 +823,13 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => DiseaseCropFileService(diseaseCropFileRepository: locator()));
   locator.registerLazySingleton(() => LivestockFileService(livestockFileRepository: locator()));
 
+  locator.registerLazySingleton(
+    () => SowingCalendarService(repository: locator()),
+  );
+  locator.registerLazySingleton(
+    () => CultivationFrequencyService(repository: locator()),
+  );
+
   locator.registerLazySingleton<OpenweatherService>(
     () => OpenweatherService(openWeatherController: locator()),
   );
@@ -948,6 +971,7 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<LibraryLivestockDiseaseProvider>(() => LibraryLivestockDiseaseProvider());
 
+
   locator.registerLazySingleton<UserProvider>(() => UserProvider());
 
   locator.registerLazySingleton<AppBootstrapper>(() => AppBootstrapper(
@@ -972,6 +996,8 @@ Future<void> setupLocator() async {
   locator.registerFactory(() => LibrarySearchProvider(librarySearchService: locator()));
   
   locator.registerFactory(() => FarmSelectorProvider());
+
+  locator.registerFactory(() => SowingCalendarProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

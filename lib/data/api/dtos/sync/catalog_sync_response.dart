@@ -3,6 +3,8 @@ import 'package:v3_climatica_app/data/api/dtos/sync/crop_file_sync_item_response
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_practice_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_variety_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/cultivation_frequency_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/sowing_calendar_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/department_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_sync_item_response.dart';
@@ -52,10 +54,7 @@ class CatalogSyncResponse {
   final bool success;
   final CatalogsSyncData data;
 
-  CatalogSyncResponse({
-    required this.success,
-    required this.data,
-  });
+  CatalogSyncResponse({required this.success, required this.data});
 
   factory CatalogSyncResponse.fromJson(Map<String, dynamic> json) {
     return CatalogSyncResponse(
@@ -84,7 +83,8 @@ class CatalogsSyncData {
   final List<GenderSyncItemResponse> genders;
   final List<LivestockBirthWeightSyncItemResponse> livestockBirthWeights;
   final List<LivestockCharacteristicSyncItemResponse> livestockCharacteristics;
-  final List<LivestockCharacteristicTypeSyncItemResponse> livestockCharacteristicTypes;
+  final List<LivestockCharacteristicTypeSyncItemResponse>
+  livestockCharacteristicTypes;
   final List<LivestockManagementSyncItemResponse> livestockManagements;
   final List<LivestockProductivitySyncItemResponse> livestockProductivity;
   final List<ManagementTypeSyncItemResponse> managementTypes;
@@ -92,17 +92,24 @@ class CatalogsSyncData {
   final List<LivestockFileSyncItemResponse> livestockFiles;
   final List<ParasiteFileSyncItemResponse> parasiteFiles;
   final List<ParasiteLivestockSyncItemResponse> parasiteLivestock;
-  final List<ParasiteLivestockClassificationSyncItemResponse> parasiteLivestockClassifications;
-  final List<ParasiteLivestockControlSyncItemResponse> parasiteLivestockControls;
-  final List<ParasiteLivestockControlTypeSyncItemResponse> parasiteLivestockControlTypes;
+  final List<ParasiteLivestockClassificationSyncItemResponse>
+  parasiteLivestockClassifications;
+  final List<ParasiteLivestockControlSyncItemResponse>
+  parasiteLivestockControls;
+  final List<ParasiteLivestockControlTypeSyncItemResponse>
+  parasiteLivestockControlTypes;
   final List<ParasiteLivestockDamageSyncItemResponse> parasiteLivestockDamages;
   final List<DiseaseLivestockSyncItemResponse> diseaseLivestock;
-  final List<DiseaseLivestockClassificationSyncItemResponse> diseaseLivestockClassifications;
+  final List<DiseaseLivestockClassificationSyncItemResponse>
+  diseaseLivestockClassifications;
   final List<DiseaseLivestockFileSyncItemResponse> diseaseLivestockFiles;
-  final List<DiseaseLivestockPreventionSyncItemResponse> diseaseLivestockPreventions;
+  final List<DiseaseLivestockPreventionSyncItemResponse>
+  diseaseLivestockPreventions;
   final List<DiseaseLivestockSymptomSyncItemResponse> diseaseLivestockSymptoms;
-  final List<DiseaseLivestockTransmissionSyncItemResponse> diseaseLivestockTransmissions;
-  final List<DiseaseLivestockTreatmentSyncItemResponse> diseaseLivestockTreatments;
+  final List<DiseaseLivestockTransmissionSyncItemResponse>
+  diseaseLivestockTransmissions;
+  final List<DiseaseLivestockTreatmentSyncItemResponse>
+  diseaseLivestockTreatments;
   final List<CropFileSyncItemResponse> cropFiles;
   final List<CropPracticeSyncItemResponse> cropPractices;
   final List<CropVarietySyncItemResponse> cropVarieties;
@@ -115,6 +122,8 @@ class CatalogsSyncData {
   final List<PastureNutritionSyncItemResponse> pastureNutritions;
   final List<PasturePastureUseSyncItemResponse> pasturePastureUses;
   final List<PastureUseSyncItemResponse> pastureUses;
+  final List<CultivationFrequencySyncItemResponse> cultivationFrequencies;
+  final List<SowingCalendarSyncItemResponse> sowingCalendar;
 
   CatalogsSyncData({
     required this.cropList,
@@ -166,6 +175,8 @@ class CatalogsSyncData {
     required this.pastureNutritions,
     required this.pasturePastureUses,
     required this.pastureUses,
+    required this.cultivationFrequencies,
+    required this.sowingCalendar,
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -215,12 +226,16 @@ class CatalogsSyncData {
       livestockBirthWeights: (json['livestockBirthWeights'] as List? ?? [])
           .map((e) => LivestockBirthWeightSyncItemResponse.fromJson(e))
           .toList(),
-      livestockCharacteristics: (json['livestockCharacteristics'] as List? ?? [])
-          .map((e) => LivestockCharacteristicSyncItemResponse.fromJson(e))
-          .toList(),
-      livestockCharacteristicTypes: (json['livestockCharacteristicTypes'] as List? ?? [])
-          .map((e) => LivestockCharacteristicTypeSyncItemResponse.fromJson(e))
-          .toList(),
+      livestockCharacteristics:
+          (json['livestockCharacteristics'] as List? ?? [])
+              .map((e) => LivestockCharacteristicSyncItemResponse.fromJson(e))
+              .toList(),
+      livestockCharacteristicTypes:
+          (json['livestockCharacteristicTypes'] as List? ?? [])
+              .map(
+                (e) => LivestockCharacteristicTypeSyncItemResponse.fromJson(e),
+              )
+              .toList(),
       livestockManagements: (json['livestockManagement'] as List? ?? [])
           .map((e) => LivestockManagementSyncItemResponse.fromJson(e))
           .toList(),
@@ -242,39 +257,60 @@ class CatalogsSyncData {
       parasiteLivestock: (json['parasiteLivestock'] as List? ?? [])
           .map((e) => ParasiteLivestockSyncItemResponse.fromJson(e))
           .toList(),
-      parasiteLivestockClassifications: (json['parasiteLivestockClassifications'] as List? ?? [])
-          .map((e) => ParasiteLivestockClassificationSyncItemResponse.fromJson(e))
-          .toList(),
-      parasiteLivestockControls: (json['parasiteLivestockControls'] as List? ?? [])
-          .map((e) => ParasiteLivestockControlSyncItemResponse.fromJson(e))
-          .toList(),
-      parasiteLivestockControlTypes: (json['parasiteLivestockControlTypes'] as List? ?? [])
-          .map((e) => ParasiteLivestockControlTypeSyncItemResponse.fromJson(e))
-          .toList(),
-      parasiteLivestockDamages: (json['parasiteLivestockDamages'] as List? ?? [])
-          .map((e) => ParasiteLivestockDamageSyncItemResponse.fromJson(e))
-          .toList(),
+      parasiteLivestockClassifications:
+          (json['parasiteLivestockClassifications'] as List? ?? [])
+              .map(
+                (e) =>
+                    ParasiteLivestockClassificationSyncItemResponse.fromJson(e),
+              )
+              .toList(),
+      parasiteLivestockControls:
+          (json['parasiteLivestockControls'] as List? ?? [])
+              .map((e) => ParasiteLivestockControlSyncItemResponse.fromJson(e))
+              .toList(),
+      parasiteLivestockControlTypes:
+          (json['parasiteLivestockControlTypes'] as List? ?? [])
+              .map(
+                (e) => ParasiteLivestockControlTypeSyncItemResponse.fromJson(e),
+              )
+              .toList(),
+      parasiteLivestockDamages:
+          (json['parasiteLivestockDamages'] as List? ?? [])
+              .map((e) => ParasiteLivestockDamageSyncItemResponse.fromJson(e))
+              .toList(),
       diseaseLivestock: (json['diseaseLivestock'] as List? ?? [])
           .map((e) => DiseaseLivestockSyncItemResponse.fromJson(e))
           .toList(),
-      diseaseLivestockClassifications: (json['diseaseLivestockClassifications'] as List? ?? [])
-          .map((e) => DiseaseLivestockClassificationSyncItemResponse.fromJson(e))
-          .toList(),
+      diseaseLivestockClassifications:
+          (json['diseaseLivestockClassifications'] as List? ?? [])
+              .map(
+                (e) =>
+                    DiseaseLivestockClassificationSyncItemResponse.fromJson(e),
+              )
+              .toList(),
       diseaseLivestockFiles: (json['diseaseLivestockFiles'] as List? ?? [])
           .map((e) => DiseaseLivestockFileSyncItemResponse.fromJson(e))
           .toList(),
-      diseaseLivestockPreventions: (json['diseaseLivestockPreventions'] as List? ?? [])
-          .map((e) => DiseaseLivestockPreventionSyncItemResponse.fromJson(e))
-          .toList(),
-      diseaseLivestockSymptoms: (json['diseaseLivestockSymptoms'] as List? ?? [])
-          .map((e) => DiseaseLivestockSymptomSyncItemResponse.fromJson(e))
-          .toList(),
-      diseaseLivestockTransmissions: (json['diseaseLivestockTransmissions'] as List? ?? [])
-          .map((e) => DiseaseLivestockTransmissionSyncItemResponse.fromJson(e))
-          .toList(),
-      diseaseLivestockTreatments: (json['diseaseLivestockTreatments'] as List? ?? [])
-          .map((e) => DiseaseLivestockTreatmentSyncItemResponse.fromJson(e))
-          .toList(),
+      diseaseLivestockPreventions:
+          (json['diseaseLivestockPreventions'] as List? ?? [])
+              .map(
+                (e) => DiseaseLivestockPreventionSyncItemResponse.fromJson(e),
+              )
+              .toList(),
+      diseaseLivestockSymptoms:
+          (json['diseaseLivestockSymptoms'] as List? ?? [])
+              .map((e) => DiseaseLivestockSymptomSyncItemResponse.fromJson(e))
+              .toList(),
+      diseaseLivestockTransmissions:
+          (json['diseaseLivestockTransmissions'] as List? ?? [])
+              .map(
+                (e) => DiseaseLivestockTransmissionSyncItemResponse.fromJson(e),
+              )
+              .toList(),
+      diseaseLivestockTreatments:
+          (json['diseaseLivestockTreatments'] as List? ?? [])
+              .map((e) => DiseaseLivestockTreatmentSyncItemResponse.fromJson(e))
+              .toList(),
       cropFiles: (json['cropFiles'] as List? ?? [])
           .map((e) => CropFileSyncItemResponse.fromJson(e))
           .toList(),
@@ -310,6 +346,12 @@ class CatalogsSyncData {
           .toList(),
       pastureUses: (json['pastureUses'] as List? ?? [])
           .map((e) => PastureUseSyncItemResponse.fromJson(e))
+          .toList(),
+      cultivationFrequencies: (json['cultivationFrequency'] as List? ?? [])
+          .map((e) => CultivationFrequencySyncItemResponse.fromJson(e))
+          .toList(),
+      sowingCalendar: (json['sowingCalendar'] as List? ?? [])
+          .map((e) => SowingCalendarSyncItemResponse.fromJson(e))
           .toList(),
     );
   }

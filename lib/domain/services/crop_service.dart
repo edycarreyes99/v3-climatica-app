@@ -51,6 +51,7 @@ class CropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
@@ -77,6 +78,7 @@ class CropService {
         minSoilDepth: e.minSoilDepth,
         iconUrl: e.iconUrl,
         status: e.status,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
@@ -103,6 +105,7 @@ class CropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
@@ -136,10 +139,17 @@ class CropService {
         minSlope: cropEntity.minSlope,
         maxSlope: cropEntity.maxSlope,
         minSoilDepth: cropEntity.minSoilDepth,
+        cultivationFrequencyId: cropEntity.cultivationFrequencyId,
       );
 
       final cropFiles = (results[1] as List<CropFileEntity>)
-          .map((e) => CropFileModel(cropId: e.cropId, fileId: e.fileId, imageUrl: e.imageUrl))
+          .map(
+            (e) => CropFileModel(
+              cropId: e.cropId,
+              fileId: e.fileId,
+              imageUrl: e.imageUrl,
+            ),
+          )
           .toList();
 
       final cropPractices = (results[2] as List<CropPracticeEntity>)
@@ -197,15 +207,15 @@ class CropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
-        homologation: e.homologation
+        homologation: e.homologation,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
 
   Future<List<CropModel>> loadPlantedCrops() async {
-
     final userId = authPreferences.getUserId();
-    
+
     final entities = await cropRepository.getAllPlantedCrop(userId);
 
     return entities.map((e) {
@@ -227,8 +237,8 @@ class CropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
-  
 }

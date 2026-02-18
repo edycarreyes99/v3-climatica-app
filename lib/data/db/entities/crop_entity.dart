@@ -10,9 +10,9 @@ class CropEntity {
   /// crop name
   final String name;
 
- /// crop code for homologation price guatemala
+  /// crop code for homologation price guatemala
   final String? homologation;
-  
+
   /// scientifically name
   final String scientificallyName;
 
@@ -38,6 +38,9 @@ class CropEntity {
   /// status of crop
   final bool status;
 
+  /// cultivation frequency
+  final int cultivationFrequencyId;
+
   CropEntity({
     required this.cropId,
     required this.name,
@@ -56,6 +59,7 @@ class CropEntity {
     required this.maxSlope,
     required this.minSoilDepth,
     required this.status,
-    this.thumbnail
+    required this.cultivationFrequencyId,
+    this.thumbnail,
   });
 }

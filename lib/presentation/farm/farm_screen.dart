@@ -349,7 +349,7 @@ class _FarmScreenState extends State<FarmScreen> {
                       width: 140,
                       child: DropdownFieldWidget<int>(
                         labelText: l10n.chooseFarmUnitOfMeasurementLabel,
-                        value: provider.measurementUnit,
+                        initialValue: provider.measurementUnit,
                         items: provider.measurementUnits
                             .map(
                               (u) => DropdownMenuItem(
@@ -370,7 +370,7 @@ class _FarmScreenState extends State<FarmScreen> {
               if (provider.landTenures.isNotEmpty)
                 DropdownFieldWidget<int>(
                   labelText: l10n.farmScreenTenureLabel,
-                  value: provider.farmTenure,
+                  initialValue: provider.farmTenure,
                   items: provider.landTenures
                       .map(
                         (t) => DropdownMenuItem(
