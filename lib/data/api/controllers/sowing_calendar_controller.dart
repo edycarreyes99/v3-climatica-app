@@ -25,11 +25,9 @@ class SowingCalendarController {
       return SowingCalendarInsertResponse.fromJson(response.data);
     } on DioException catch (error) {
       final status = error.response?.statusCode;
-      print("error: $error");
       throw Exception(
           "Failed to insert sowing calendar (HTTP $status): ${error.message}");
     } catch (error) {
-      print("error: $error");
       throw Exception("Parsing failed: $error");
     }
   }
