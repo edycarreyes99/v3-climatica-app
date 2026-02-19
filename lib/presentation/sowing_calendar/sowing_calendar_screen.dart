@@ -1,13 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/enums/sowing_calendar_state_tab_enum.dart';
+import 'package:v3_climatica_app/core/utils/date_util.dart';
+import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
+import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/work_in_progress_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_screen.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
+import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 
 class SowingCalendarScreen extends StatefulWidget {
   const SowingCalendarScreen({super.key});
@@ -25,9 +37,12 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
     provider = locator<SowingCalendarProvider>();
     provider.addListener(_providerListener);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      await provider.fetchInitialData();
+      final mainProvider = locator<MainProvider>();
+      provider.fetchInitialData(
+        initialFarmId: mainProvider.selectedFarm?.farmId,
+      );
     });
   }
 
@@ -54,53 +69,192 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    final mainProvider = locator<MainProvider>();
-
     return AppPageWidget(
       showAppBar: true,
       appBarTitle: l10n.sowingCalendarScreenTitle,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
       scroll: false,
+      footerHeight: AppDimens.footerHeight,
+      footerPadding: AppDimens.footerPadding,
       footer: SizedBox(
         width: double.infinity,
-        child: ElevatedButton.icon(
+        child: ElevatedButton(
           onPressed: () async {
-            final result = await Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AddSowingCalendarScreen()),
+            await Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const AddSowingCalendarScreen(),
+              ),
             );
-            if (result == true) {
-              await provider.fetchInitialData();
-            }
+
+            await provider.fetchInitialData();
           },
-          label: Text(l10n.sowingCalendarNewPlanificationButtonLabel),
-          icon: const Icon(Icons.add),
+          child: Text(l10n.sowingCalendarNewPlanificationButtonLabel),
         ),
       ),
       child: AnimatedBuilder(
-        animation: Listenable.merge([provider, mainProvider]),
+        animation: provider,
         builder: (context, _) {
-          if (mainProvider.selectedFarm == null) {
-            return EmptyFarmsWidget(
-              title: l10n.sowingCalendarEmptyFarmsTitle,
-              description: l10n.sowingCalendarEmptyFarmsDescription,
-              onFarmAdded: () async {
-                final farmId = mainProvider.selectedFarm;
-                if (farmId != null) {
-                  await provider.fetchInitialData();
-                }
-              },
-            );
-          }
-
           if (provider.status == SowingCalendarStateEnum.loadingInitialData) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          return Center(
-            child: WorkInProgressWidget(
-              title: l10n.workInProgressTitle,
-              description: l10n.workInProgressMessage,
-            ),
+          if (provider.farms.isEmpty) {
+            return EmptyFarmsWidget(
+              title: l10n.sowingCalendarEmptyFarmsTitle,
+              description: l10n.sowingCalendarEmptyFarmsDescription,
+              onFarmAdded: () async {
+                await provider.fetchInitialData();
+              },
+            );
+          }
+
+          final filteredList = provider.filteredSowingCalendars;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: AppSpacing.md),
+              DropdownFieldWidget<int>(
+                labelText: l10n.sowingCalendarChooseFarmLabel,
+                initialValue: provider.selectedFarmId,
+                items: provider.farms.map((f) {
+                  return DropdownMenuItem(value: f.farmId, child: Text(f.name));
+                }).toList(),
+                onChanged: (value) => provider.selectedFarmId = value,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TabGroupWidget<SowingCalendarStateTabEnum>(
+                showLabel: false,
+                onSelectionChange: (value) =>
+                    provider.selectedSowingCalendarStateTab = value,
+                initialSelectedValue: provider.selectedSowingCalendarStateTab,
+                children: [
+                  TabGroupButtonWidget(
+                    icon: AppIcons.list,
+                    label: l10n.sowingCalendarCurrentSowingCalendarsTabLabel,
+                    value: SowingCalendarStateTabEnum.current,
+                  ),
+                  TabGroupButtonWidget(
+                    icon: AppIcons.clock,
+                    label: l10n.sowingCalendarFinishedSowingCalendarsTabLabel,
+                    value: SowingCalendarStateTabEnum.finished,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () => provider.fetchInitialData(),
+                  child: filteredList.isEmpty
+                      ? ListView(
+                          children: [
+                            SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.4,
+                              child: Center(
+                                child: Text(
+                                  l10n.itemsNotFound,
+                                  style: AppTextStyles.bodyMedium(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : ListView.separated(
+                          itemCount: filteredList.length,
+                          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: AppSpacing.md),
+                          itemBuilder: (context, index) {
+                            final item = filteredList[index];
+                            final crop = provider.allCrops.firstWhere(
+                              (c) => c.cropId == item.cropId,
+                            );
+
+                            final sowingDate = DateTime.parse(item.sowingDate);
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      DateUtil.formatTimeAgo(
+                                        item.createdAt,
+                                        l10n,
+                                      ),
+                                      style: AppTextStyles.bodyMedium(),
+                                    ),
+                                    Text(
+                                      DateUtil.formatShortDate(item.createdAt),
+                                      style: AppTextStyles.bodyMedium(),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                OutlinedCardWidget(
+                                  borderColor: AppColors.primary,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 60,
+                                            height: 60,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: AppColors.primary,
+                                                width: 1.1,
+                                              ),
+                                            ),
+                                            clipBehavior: Clip.hardEdge,
+                                            child: CachedImageWidget(
+                                              width: 60,
+                                              height: 60,
+                                              path: crop.iconUrl,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                          const SizedBox(width: AppSpacing.sm),
+                                          Text(
+                                            crop.name,
+                                            style:
+                                                AppTextStyles.bodyMediumBold(),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: AppSpacing.xxs),
+                                      Divider(),
+                                      const SizedBox(height: AppSpacing.xxs),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            '${l10n.sowingCalendarPlanneddDateLabel}:',
+                                            style: AppTextStyles.bodyMedium(),
+                                          ),
+                                          const SizedBox(width: AppSpacing.xxs),
+                                          Text(
+                                            DateUtil.formatShortDate(
+                                              sowingDate,
+                                            ),
+                                            style: AppTextStyles.bodyMedium(),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                ),
+              ),
+            ],
           );
         },
       ),

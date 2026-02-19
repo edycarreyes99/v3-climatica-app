@@ -13,4 +13,8 @@ class SowingCalendarRepository {
   Future<void> syncSowingCalendar(List<SowingCalendarEntity> entities) async {
     await _dao.syncSowingCalendar(entities);
   }
+
+  Future<void> insertSowingCalendar(SowingCalendarEntity entity) async {
+    await _dao.insertSowingCalendar(entity);
+  }
 }

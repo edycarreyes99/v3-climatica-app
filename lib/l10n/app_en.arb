@@ -566,5 +566,17 @@
   "librarySearchScreenFilterPasture": "Pasture",
 
   "farmScreenSelectorTitle": "Select plot",
-  "farmScreenSelectorSearchText": "Search plot"
+  "farmScreenSelectorSearchText": "Search plot",
+  
+  "dateUtilTimeAgoSeconds": "a few seconds ago",
+  "dateUtilTimeAgoMinute": "{count} minute ago",
+  "dateUtilTimeAgoMinutes": "{count} minutes ago",
+  "dateUtilTimeAgoHour": "{count} hour ago",
+  "dateUtilTimeAgoHours": "{count} hours ago",
+  "dateUtilTimeAgoDay": "{count} day ago",
+  "dateUtilTimeAgoDays": "{count} days ago",
+  "dateUtilTimeAgoMonth": "{count} month ago",
+  "dateUtilTimeAgoMonths": "{count} months ago",
+  "dateUtilTimeAgoYear": "{count} year ago",
+  "dateUtilTimeAgoYears": "{count} years ago"
 }

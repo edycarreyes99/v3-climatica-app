@@ -527,6 +527,7 @@ class SyncService {
         farmId: dto.farmId,
         cropId: dto.cropId,
         sowingDate: dto.sowingDate,
+        createdAt: dto.createdAt.toIso8601String(),
       );
     }).toList();
     await sowingCalendarRepository.syncSowingCalendar(sowingCalendarEntities);

@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/data/api/controllers/forecast_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/market_price_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/meteoblue_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/sowing_calendar_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
@@ -560,6 +561,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => MeteoblueController(dio: locator()));
   locator.registerLazySingleton(() => MarketPriceController(dio: locator()));
   locator.registerLazySingleton(() => ForecastController(dio: locator()));
+  locator.registerLazySingleton(() => SowingCalendarController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -824,7 +826,10 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => LivestockFileService(livestockFileRepository: locator()));
 
   locator.registerLazySingleton(
-    () => SowingCalendarService(repository: locator()),
+    () => SowingCalendarService(
+      repository: locator(),
+      controller: locator(),
+    ),
   );
   locator.registerLazySingleton(
     () => CultivationFrequencyService(repository: locator()),

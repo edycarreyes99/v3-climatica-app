@@ -563,5 +563,17 @@
   "librarySearchScreenFilterPasture": "Pasto",
 
   "farmScreenSelectorTitle": "Seleccionar parcela",
-  "farmScreenSelectorSearchText": "Buscar parcela"
+  "farmScreenSelectorSearchText": "Buscar parcela",
+  
+  "dateUtilTimeAgoSeconds": "hace unos segundos",
+  "dateUtilTimeAgoMinute": "hace {count} minuto",
+  "dateUtilTimeAgoMinutes": "hace {count} minutos",
+  "dateUtilTimeAgoHour": "hace {count} hora",
+  "dateUtilTimeAgoHours": "hace {count} horas",
+  "dateUtilTimeAgoDay": "hace {count} día",
+  "dateUtilTimeAgoDays": "hace {count} días",
+  "dateUtilTimeAgoMonth": "hace {count} mes",
+  "dateUtilTimeAgoMonths": "hace {count} meses",
+  "dateUtilTimeAgoYear": "hace {count} año",
+  "dateUtilTimeAgoYears": "hace {count} años"
 }

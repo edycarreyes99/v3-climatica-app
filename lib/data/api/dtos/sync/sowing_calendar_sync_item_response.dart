@@ -3,12 +3,14 @@ class SowingCalendarSyncItemResponse {
   final int farmId;
   final int cropId;
   final String sowingDate;
+  final DateTime createdAt;
 
   SowingCalendarSyncItemResponse({
     required this.sowingCalendarId,
     required this.farmId,
     required this.cropId,
     required this.sowingDate,
+    required this.createdAt,
   });
 
   factory SowingCalendarSyncItemResponse.fromJson(Map<String, dynamic> json) {
@@ -17,6 +19,9 @@ class SowingCalendarSyncItemResponse {
       farmId: json['farmId'] ?? 0,
       cropId: json['cropId'] ?? 0,
       sowingDate: json['sowingDate'] ?? '',
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : DateTime.now(),
     );
   }
 
@@ -26,6 +31,7 @@ class SowingCalendarSyncItemResponse {
       'farmId': farmId,
       'cropId': cropId,
       'sowingDate': sowingDate,
+      'createdAt': createdAt.toIso8601String(),
     };
   }
 }

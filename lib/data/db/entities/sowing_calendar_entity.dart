@@ -7,11 +7,13 @@ class SowingCalendarEntity {
   final int farmId;
   final int cropId;
   final String sowingDate;
+  final String createdAt;
 
   SowingCalendarEntity({
     required this.sowingCalendarId,
     required this.farmId,
     required this.cropId,
     required this.sowingDate,
+    required this.createdAt,
   });
 }

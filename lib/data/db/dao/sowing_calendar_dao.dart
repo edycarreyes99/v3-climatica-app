@@ -9,6 +9,9 @@ abstract class SowingCalendarDao {
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertAll(List<SowingCalendarEntity> entities);
 
+  @Insert(onConflict: OnConflictStrategy.replace)
+  Future<void> insertSowingCalendar(SowingCalendarEntity entity);
+
   @Query('DELETE FROM SowingCalendar')
   Future<void> clear();
 
