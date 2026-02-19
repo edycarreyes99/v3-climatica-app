@@ -24,6 +24,7 @@ class SowingCalendarService {
             cropId: e.cropId,
             sowingDate: e.sowingDate,
             createdAt: DateTime.parse(e.createdAt),
+            cropAge: e.cropAge,
           ),
         )
         .toList();
@@ -37,6 +38,7 @@ class SowingCalendarService {
         farmId: model.farmId,
         cropId: model.cropId,
         sowingDate: model.sowingDate,
+        cropAge: model.cropAge,
       );
 
       final remoteResponse = await controller.insert(dto);
@@ -48,6 +50,7 @@ class SowingCalendarService {
         cropId: model.cropId,
         sowingDate: model.sowingDate,
         createdAt: model.createdAt.toIso8601String(),
+        cropAge: model.cropAge,
       );
 
       await repository.insertSowingCalendar(entity);

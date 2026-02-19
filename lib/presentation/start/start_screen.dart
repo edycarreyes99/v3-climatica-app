@@ -258,7 +258,11 @@ class StartScreenState extends State<StartScreen> {
                       if (service.nameKey == AppServiceKey.sowingCalendar.value) {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const SowingCalendarScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => SowingCalendarScreen(
+                              farmId: mainProvider.selectedFarm?.farmId,
+                            ),
+                          ),
                         );
 
                         return;

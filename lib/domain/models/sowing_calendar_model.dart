@@ -4,6 +4,7 @@ class SowingCalendarModel {
   final int cropId;
   final String sowingDate;
   final DateTime createdAt;
+  final int? cropAge;
 
   SowingCalendarModel({
     required this.sowingCalendarId,
@@ -11,6 +12,7 @@ class SowingCalendarModel {
     required this.cropId,
     required this.sowingDate,
     required this.createdAt,
+    this.cropAge,
   });
 
   factory SowingCalendarModel.fromJson(Map<String, dynamic> json) {
@@ -22,6 +24,7 @@ class SowingCalendarModel {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
+      cropAge: json['cropAge'],
     );
   }
 
@@ -32,6 +35,7 @@ class SowingCalendarModel {
       'cropId': cropId,
       'sowingDate': sowingDate,
       'createdAt': createdAt.toIso8601String(),
+      'cropAge': cropAge,
     };
   }
 }

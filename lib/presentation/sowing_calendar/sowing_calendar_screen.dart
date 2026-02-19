@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/sowing_calendar_state_tab_enum.dart';
 import 'package:v3_climatica_app/core/utils/date_util.dart';
-import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
-import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm-selector/farm_selector_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -22,7 +22,12 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 
 class SowingCalendarScreen extends StatefulWidget {
-  const SowingCalendarScreen({super.key});
+  final int? farmId;
+
+  const SowingCalendarScreen({
+    super.key,
+    this.farmId,
+  });
 
   @override
   State<SowingCalendarScreen> createState() => _SowingCalendarScreenState();
@@ -39,9 +44,8 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final mainProvider = locator<MainProvider>();
       provider.fetchInitialData(
-        initialFarmId: mainProvider.selectedFarm?.farmId,
+        initialFarmId: widget.farmId,
       );
     });
   }
@@ -65,6 +69,28 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
     setState(() {});
   }
 
+  Future<void> _goToFarmScreen() async {
+    final updated = await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => FarmScreen()),
+    );
+
+    if (updated != null && updated) {
+      await locator<AppBootstrapper>().refreshMainData();
+      await provider.fetchInitialData();
+    }
+  }
+
+  Future<void> _openFarmSelector() async {
+    final selectedId = await Navigator.of(context).push<int>(
+      MaterialPageRoute(builder: (_) => const FarmSelectorScreen()),
+    );
+
+    if (selectedId != null) {
+      provider.selectedFarmId = selectedId;
+      await provider.fetchInitialData();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -74,6 +100,12 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
       appBarTitle: l10n.sowingCalendarScreenTitle,
       padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
       scroll: false,
+      appBarActions: [
+        IconButton(
+          icon: const Icon(Icons.place_outlined),
+          onPressed: _openFarmSelector,
+        ),
+      ],
       footerHeight: AppDimens.footerHeight,
       footerPadding: AppDimens.footerPadding,
       footer: SizedBox(
@@ -102,27 +134,17 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
             return EmptyFarmsWidget(
               title: l10n.sowingCalendarEmptyFarmsTitle,
               description: l10n.sowingCalendarEmptyFarmsDescription,
-              onFarmAdded: () async {
-                await provider.fetchInitialData();
-              },
+              onAction: _goToFarmScreen,
             );
           }
+
 
           final filteredList = provider.filteredSowingCalendars;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: AppSpacing.md),
-              DropdownFieldWidget<int>(
-                labelText: l10n.sowingCalendarChooseFarmLabel,
-                initialValue: provider.selectedFarmId,
-                items: provider.farms.map((f) {
-                  return DropdownMenuItem(value: f.farmId, child: Text(f.name));
-                }).toList(),
-                onChanged: (value) => provider.selectedFarmId = value,
-              ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               TabGroupWidget<SowingCalendarStateTabEnum>(
                 showLabel: false,
                 onSelectionChange: (value) =>

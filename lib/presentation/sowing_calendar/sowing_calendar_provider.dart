@@ -37,6 +37,7 @@ class SowingCalendarProvider extends ChangeNotifier {
   List<FarmCropModel> _farmCrops = [];
   List<SowingCalendarModel> _sowingCalendars = [];
   List<CropModel> _allCrops = [];
+  List<CropModel> _plantedCrops = [];
 
   int? _selectedFarmId;
   SowingCalendarStateTabEnum _selectedSowingCalendarStateTab =
@@ -49,6 +50,8 @@ class SowingCalendarProvider extends ChangeNotifier {
   List<SowingCalendarModel> get sowingCalendars => _sowingCalendars;
 
   List<CropModel> get allCrops => _allCrops;
+
+  List<CropModel> get plantedCrops => _plantedCrops;
 
   int? get selectedFarmId => _selectedFarmId;
 
@@ -101,12 +104,14 @@ class SowingCalendarProvider extends ChangeNotifier {
         _farmCropService.loadFarmCrops(),
         _sowingCalendarService.getAll(),
         _cropService.loadCrop(),
+        _cropService.loadPlantedCrops(),
       ]);
 
       _farms = results[0] as List<FarmModel>;
       _farmCrops = results[1] as List<FarmCropModel>;
       _sowingCalendars = results[2] as List<SowingCalendarModel>;
       _allCrops = results[3] as List<CropModel>;
+      _plantedCrops = results[4] as List<CropModel>;
 
       if (initialFarmId != null) {
         _selectedFarmId = initialFarmId;
@@ -126,6 +131,7 @@ class SowingCalendarProvider extends ChangeNotifier {
     required int farmId,
     required int cropId,
     DateTime? date,
+    int? cropAge,
   }) async {
     try {
       _status = SowingCalendarStateEnum.loading;
@@ -137,6 +143,7 @@ class SowingCalendarProvider extends ChangeNotifier {
         cropId: cropId,
         sowingDate: date?.toIso8601String() ?? '',
         createdAt: DateTime.now(),
+        cropAge: cropAge,
       );
 
       final success = await _sowingCalendarService.insertSowingCalendar(model);

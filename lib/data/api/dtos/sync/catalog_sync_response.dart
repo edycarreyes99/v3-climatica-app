@@ -318,7 +318,7 @@ class CatalogsSyncData {
       pastureUses: (json['pastureUses'] as List? ?? [])
           .map((e) => PastureUseSyncItemResponse.fromJson(e))
           .toList(),
-      cultivationFrequencies: (json['cultivationFrequency'] as List? ?? [])
+      cultivationFrequencies: (json['cultivationFrequencies'] as List? ?? [])
           .map((e) => CultivationFrequencySyncItemResponse.fromJson(e))
           .toList(),
       sowingCalendar: (json['sowingCalendar'] as List? ?? [])

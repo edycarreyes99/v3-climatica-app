@@ -1,42 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
-import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
-class EmptyFarmsWidget extends StatefulWidget {
+class EmptyFarmsWidget extends StatelessWidget {
   final String title;
   final String description;
-  final VoidCallback? onFarmAdded;
+  final String? actionLabel;
+  final VoidCallback onAction;
 
   const EmptyFarmsWidget({
     super.key,
     required this.title,
     required this.description,
-    this.onFarmAdded,
+    required this.onAction,
+    this.actionLabel,
   });
-
-  @override
-  State<EmptyFarmsWidget> createState() => _EmptyFarmsWidgetState();
-}
-
-class _EmptyFarmsWidgetState extends State<EmptyFarmsWidget> {
-  Future<void> _goToFarmScreen(BuildContext context) async {
-    final updated = await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => FarmScreen()),
-    );
-
-    if (updated != null && updated) {
-      await locator<AppBootstrapper>().refreshMainData();
-      if (widget.onFarmAdded != null) {
-        widget.onFarmAdded!();
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +32,13 @@ class _EmptyFarmsWidgetState extends State<EmptyFarmsWidget> {
             SvgPicture.asset(AppSvg.successIllustration),
             const SizedBox(height: AppSpacing.md),
             Text(
-              widget.title,
+              title,
               style: AppTextStyles.bodyLargeBold(),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              widget.description,
+              description,
               style: AppTextStyles.bodyMedium(),
               textAlign: TextAlign.center,
             ),
@@ -69,8 +50,8 @@ class _EmptyFarmsWidgetState extends State<EmptyFarmsWidget> {
                   vertical: 12,
                 ),
               ),
-              onPressed: () => _goToFarmScreen(context),
-              child: Text(l10n.forecastScreenAddFarmButton),
+              onPressed: onAction,
+              child: Text(actionLabel ?? l10n.forecastScreenAddFarmButton),
             ),
           ],
         ),

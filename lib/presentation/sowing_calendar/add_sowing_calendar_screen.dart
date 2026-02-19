@@ -7,11 +7,9 @@ import 'package:v3_climatica_app/core/widgets/text_field_date_picker_widget.dart
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/library/library_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -27,8 +25,6 @@ class AddSowingCalendarScreen extends StatefulWidget {
 
 class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
   final _sowingCalendarProvider = locator<SowingCalendarProvider>();
-  final _libraryProvider = locator<LibraryProvider>();
-  final _mainProvider = locator<MainProvider>();
 
   final _formKey = GlobalKey<FormState>();
   late TextFieldValidator _dateValidator;
@@ -46,7 +42,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
       emptyMessage: '',
       required: true,
     );
-    _selectedFarmId = _mainProvider.selectedFarm?.farmId;
+    _selectedFarmId = _sowingCalendarProvider.selectedFarmId;
     _sowingCalendarProvider.addListener(_providerListener);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -93,18 +89,14 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
     final theme = Theme.of(context);
 
     return AnimatedBuilder(
-      animation: Listenable.merge([
-        _sowingCalendarProvider,
-        _libraryProvider,
-        _mainProvider,
-      ]),
+      animation: _sowingCalendarProvider,
       builder: (context, _) {
         if (_sowingCalendarProvider.status == SowingCalendarStateEnum.loadingInitialData) {
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
 
-        final farms = _mainProvider.farms;
-        final plantedCrops = _libraryProvider.plantedCrops;
+        final farms = _sowingCalendarProvider.farms;
+        final plantedCrops = _sowingCalendarProvider.plantedCrops;
 
         final cropItems = plantedCrops.map((pc) {
           return ItemHorizontalModel(
@@ -234,11 +226,13 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
   Future<void> _save(BuildContext context) async {
     _showCropError = _selectedCropId == null;
 
+    final plantedCrops = _sowingCalendarProvider.plantedCrops;
+
     final isDateValid = _selectedCropId != null &&
-        _libraryProvider.plantedCrops
-                .firstWhere((c) => c.cropId == _selectedCropId)
-                .cultivationFrequencyId ==
-            CultivationFrequencyEnum.seasonal.value
+            plantedCrops
+                    .firstWhere((c) => c.cropId == _selectedCropId)
+                    .cultivationFrequencyId ==
+                CultivationFrequencyEnum.seasonal.value
         ? _selectedDate != null
         : true;
 
@@ -253,9 +247,14 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
 
     if (!isFormValid || _showCropError || !isDateValid) return;
 
-    final selectedCrop = _libraryProvider.plantedCrops.firstWhere(
+    final selectedCrop = plantedCrops.firstWhere(
       (c) => c.cropId == _selectedCropId,
     );
+
+    int? cropAge;
+    if (selectedCrop.cultivationFrequencyId == CultivationFrequencyEnum.perennial.value) {
+      cropAge = _selectedAge?.value;
+    }
 
     DateTime? finalDate = _selectedDate;
 
@@ -270,6 +269,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
       farmId: _selectedFarmId!,
       cropId: _selectedCropId!,
       date: finalDate,
+      cropAge: cropAge,
     );
   }
 }
