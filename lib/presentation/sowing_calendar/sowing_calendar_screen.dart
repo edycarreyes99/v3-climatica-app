@@ -149,7 +149,7 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
               SelectedFarmInfoWidget(
                 farmName: provider.selectedFarm?.name ?? '',
                 farmLocation: provider.departmentModel?.name ?? '',
-                showDate: true,
+                showDate: false,
               ),
               const SizedBox(height: AppSpacing.md),
               TabGroupWidget<SowingCalendarStateTabEnum>(

@@ -146,7 +146,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                 SelectedFarmInfoWidget(
                   farmName: _addSowingCalendarProvider.selectedFarm?.name ?? '',
                   farmLocation: _addSowingCalendarProvider.departmentModel?.name ?? '',
-                  showDate: true,
+                  showDate: false,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(l10n.sowingCalendarSelectCropLabel, style: AppTextStyles.bodyMediumBold()),
