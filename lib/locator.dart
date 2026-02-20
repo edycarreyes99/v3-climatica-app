@@ -13,6 +13,7 @@ import 'package:v3_climatica_app/data/api/controllers/meteoblue_controller.dart'
 import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sowing_calendar_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/profile_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
@@ -208,6 +209,7 @@ import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/stage_service.dart';
 import 'package:v3_climatica_app/domain/services/sowing_calendar_service.dart';
+import 'package:v3_climatica_app/domain/services/profile_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_favorite_service.dart';
@@ -248,6 +250,7 @@ import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart'
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
+import 'package:v3_climatica_app/presentation/profile/update_user_phone_number_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
@@ -563,6 +566,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => MarketPriceController(dio: locator()));
   locator.registerLazySingleton(() => ForecastController(dio: locator()));
   locator.registerLazySingleton(() => SowingCalendarController(dio: locator()));
+  locator.registerLazySingleton(() => ProfileController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -664,6 +668,13 @@ Future<void> setupLocator() async {
       userCropRepository: locator(),
       userLivestockRepository: locator(),
       userPastureRepository: locator(),
+      authPreferences: authPrefs,
+    ),
+  );
+  locator.registerLazySingleton(
+    () => ProfileService(
+      profileController: locator(),
+      userRepository: locator(),
       authPreferences: authPrefs,
     ),
   );
@@ -951,6 +962,10 @@ Future<void> setupLocator() async {
   );
 
   locator.registerLazySingleton<ProfileProvider>(() => ProfileProvider());
+
+  locator.registerLazySingleton<UpdateUserPhoneNumberProvider>(
+    () => UpdateUserPhoneNumberProvider(),
+  );
 
   locator.registerLazySingleton<FavoriteProvider>(() => FavoriteProvider());
 

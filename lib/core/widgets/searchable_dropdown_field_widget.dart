@@ -24,6 +24,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
     Color fillColor = Colors.white,
     double spacing = AppSpacing.textFieldLabelSpacing,
     double menuHeight = 250.0,
+    bool enabled = true,
   }) : super(
          autovalidateMode: AutovalidateMode.onUserInteraction,
          validator: (value) {
@@ -39,7 +40,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                fieldValidator.controller.clear();
              }
              fieldValidator.validateField();
-             return fieldValidator.isValid ? null : fieldValidator.error;
+             if (!fieldValidator.isValid) return fieldValidator.error;
            }
            return validator?.call(value);
          },
@@ -79,15 +80,17 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                    DropdownMenu<T>(
                      width: dropdownWidth,
                      controller: effectiveController,
-                     enableFilter: true,
-                     requestFocusOnTap: true,
+                     initialSelection: state.value,
+                     enableFilter: enabled,
+                     enabled: enabled,
+                     requestFocusOnTap: enabled,
                      menuHeight: menuHeight,
                      //leadingIcon: leadingIcon,
                      hintText: hintText ?? l10n.selectAnOption,
-                     textStyle: AppTextStyles.bodyMedium(),
+                     textStyle: AppTextStyles.bodyMedium(color: enabled ? AppColors.text : AppColors.gray),
                      inputDecorationTheme: InputDecorationTheme(
                        filled: true,
-                       fillColor: fillColor,
+                       fillColor: enabled ? fillColor : AppColors.cardColor,
                        constraints: BoxConstraints.tightFor(
                          height: AppSpacing.textFieldsHeight,
                        ),
@@ -99,6 +102,13 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                          borderRadius: BorderRadius.circular(AppDimens.radius),
                          borderSide: BorderSide(
                            color: theme.primaryColor.withValues(alpha: 0.5),
+                           width: 1,
+                         ),
+                       ),
+                       disabledBorder: OutlineInputBorder(
+                         borderRadius: BorderRadius.circular(AppDimens.radius),
+                         borderSide: BorderSide(
+                           color: theme.primaryColor.withValues(alpha: 0.2),
                            width: 1,
                          ),
                        ),

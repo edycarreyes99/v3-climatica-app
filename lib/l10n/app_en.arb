@@ -578,5 +578,14 @@
   "dateUtilTimeAgoMonth": "{count} month ago",
   "dateUtilTimeAgoMonths": "{count} months ago",
   "dateUtilTimeAgoYear": "{count} year ago",
-  "dateUtilTimeAgoYears": "{count} years ago"
+  "dateUtilTimeAgoYears": "{count} years ago",
+
+  "profileUpdatePhoneNumberScreenTitle": "Update phone number",
+  "profilePhoneSameAsCurrentTitle": "Same phone number",
+  "profilePhoneSameAsCurrentMessage": "The new phone number cannot be the same as your current number. Please enter a different number.",
+  "profileNewPhoneLabel": "New phone number",
+  "profileNewPhoneHintText": "Enter your new phone number",
+  "profileVerifyNewPhoneLabel": "Verify new phone number",
+  "profileVerifyNewPhoneHintText": "Enter your new phone number again",
+  "profileNewPhoneNumberNotMatchLabel": "Does not match."
 }
