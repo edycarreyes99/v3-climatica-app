@@ -10,7 +10,9 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
-import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/selected_farm_info_widget.dart';
+import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_provider.dart';
+import 'package:v3_climatica_app/presentation/farm-selector/farm_selector_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -24,12 +26,11 @@ class AddSowingCalendarScreen extends StatefulWidget {
 }
 
 class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
-  final _sowingCalendarProvider = locator<SowingCalendarProvider>();
+  final _addSowingCalendarProvider = locator<AddSowingCalendarProvider>();
 
   final _formKey = GlobalKey<FormState>();
   late TextFieldValidator _dateValidator;
 
-  int? _selectedFarmId;
   int? _selectedCropId;
   DateTime? _selectedDate;
   CropAgeEnum? _selectedAge = CropAgeEnum.oneMonth;
@@ -42,19 +43,18 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
       emptyMessage: '',
       required: true,
     );
-    _selectedFarmId = _sowingCalendarProvider.selectedFarmId;
-    _sowingCalendarProvider.addListener(_providerListener);
+    _addSowingCalendarProvider.addListener(_providerListener);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
       _dateValidator.emptyMessage = l10n.requiredField;
-      _sowingCalendarProvider.fetchInitialData();
+      _addSowingCalendarProvider.fetchInitialData();
     });
   }
 
   @override
   void dispose() {
-    _sowingCalendarProvider.removeListener(_providerListener);
+    _addSowingCalendarProvider.removeListener(_providerListener);
     _dateValidator.dispose();
     super.dispose();
   }
@@ -64,22 +64,32 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
 
     final notif = locator<NotificationService>();
 
-    switch (_sowingCalendarProvider.status) {
-      case SowingCalendarStateEnum.loading:
+    switch (_addSowingCalendarProvider.status) {
+      case AddSowingCalendarStateEnum.loading:
         notif.showLoading();
         break;
 
-      case SowingCalendarStateEnum.success:
+      case AddSowingCalendarStateEnum.success:
         notif.hideLoading();
         Navigator.of(context).pop(true);
         break;
 
-      case SowingCalendarStateEnum.error:
+      case AddSowingCalendarStateEnum.error:
         notif.hideLoading();
         break;
 
       default:
         break;
+    }
+  }
+
+  Future<void> _openFarmSelector() async {
+    final selectedId = await Navigator.of(context).push<int>(
+      MaterialPageRoute(builder: (_) => const FarmSelectorScreen()),
+    );
+
+    if (selectedId != null) {
+      _addSowingCalendarProvider.selectedFarmId = selectedId;
     }
   }
 
@@ -89,14 +99,13 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
     final theme = Theme.of(context);
 
     return AnimatedBuilder(
-      animation: _sowingCalendarProvider,
+      animation: _addSowingCalendarProvider,
       builder: (context, _) {
-        if (_sowingCalendarProvider.status == SowingCalendarStateEnum.loadingInitialData) {
+        if (_addSowingCalendarProvider.status == AddSowingCalendarStateEnum.loadingInitialData) {
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
 
-        final farms = _sowingCalendarProvider.farms;
-        final plantedCrops = _sowingCalendarProvider.plantedCrops;
+        final plantedCrops = _addSowingCalendarProvider.plantedCrops;
 
         final cropItems = plantedCrops.map((pc) {
           return ItemHorizontalModel(
@@ -114,6 +123,12 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
         return AppPageWidget(
           showAppBar: true,
           appBarTitle: l10n.sowingCalendarAddScreenTitle,
+          appBarActions: [
+            IconButton(
+              icon: const Icon(Icons.place_outlined),
+              onPressed: _openFarmSelector,
+            ),
+          ],
           footerHeight: AppDimens.footerHeight,
           footerPadding: AppDimens.footerPadding,
           footer: SizedBox(
@@ -128,18 +143,10 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DropdownFieldWidget<int>(
-                  labelText: l10n.sowingCalendarChooseFarmLabel,
-                  initialValue: _selectedFarmId,
-                  items: farms.map((f) {
-                    return DropdownMenuItem(value: f.farmId, child: Text(f.name));
-                  }).toList(),
-                  validator: (value) => value == null ? l10n.requiredField : null,
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedFarmId = value;
-                    });
-                  },
+                SelectedFarmInfoWidget(
+                  farmName: _addSowingCalendarProvider.selectedFarm?.name ?? '',
+                  farmLocation: _addSowingCalendarProvider.departmentModel?.name ?? '',
+                  showDate: true,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(l10n.sowingCalendarSelectCropLabel, style: AppTextStyles.bodyMediumBold()),
@@ -226,7 +233,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
   Future<void> _save(BuildContext context) async {
     _showCropError = _selectedCropId == null;
 
-    final plantedCrops = _sowingCalendarProvider.plantedCrops;
+    final plantedCrops = _addSowingCalendarProvider.plantedCrops;
 
     final isDateValid = _selectedCropId != null &&
             plantedCrops
@@ -265,8 +272,8 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
       }
     }
 
-    await _sowingCalendarProvider.saveSowingCalendar(
-      farmId: _selectedFarmId!,
+    await _addSowingCalendarProvider.saveSowingCalendar(
+      farmId: _addSowingCalendarProvider.selectedFarmId!,
       cropId: _selectedCropId!,
       date: finalDate,
       cropAge: cropAge,

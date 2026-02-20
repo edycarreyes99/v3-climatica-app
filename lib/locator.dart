@@ -249,6 +249,7 @@ import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dar
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
+import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
@@ -1003,6 +1004,7 @@ Future<void> setupLocator() async {
   locator.registerFactory(() => FarmSelectorProvider());
 
   locator.registerFactory(() => SowingCalendarProvider());
+  locator.registerFactory(() => AddSowingCalendarProvider());
 
   // Wait for all async singletons to be ready
   await locator.allReady();

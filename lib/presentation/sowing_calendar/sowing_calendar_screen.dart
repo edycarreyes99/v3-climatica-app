@@ -13,6 +13,7 @@ import 'package:v3_climatica_app/presentation/farm-selector/farm_selector_screen
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/selected_farm_info_widget.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
@@ -145,6 +146,12 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AppSpacing.sm),
+              SelectedFarmInfoWidget(
+                farmName: provider.selectedFarm?.name ?? '',
+                farmLocation: provider.departmentModel?.name ?? '',
+                showDate: true,
+              ),
+              const SizedBox(height: AppSpacing.md),
               TabGroupWidget<SowingCalendarStateTabEnum>(
                 showLabel: false,
                 onSelectionChange: (value) =>

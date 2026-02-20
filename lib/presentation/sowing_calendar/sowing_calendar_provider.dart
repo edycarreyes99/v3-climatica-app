@@ -5,7 +5,9 @@ import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_crop_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/sowing_calendar_model.dart';
+import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
+import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/sowing_calendar_service.dart';
@@ -27,6 +29,7 @@ class SowingCalendarProvider extends ChangeNotifier {
   final _farmCropService = locator<FarmCropService>();
   final _sowingCalendarService = locator<SowingCalendarService>();
   final _cropService = locator<CropService>();
+  final _departmentService = locator<DepartmentService>();
   final _authPreferences = locator<AuthPreferences>();
 
   SowingCalendarStateEnum _status = SowingCalendarStateEnum.idle;
@@ -37,9 +40,9 @@ class SowingCalendarProvider extends ChangeNotifier {
   List<FarmCropModel> _farmCrops = [];
   List<SowingCalendarModel> _sowingCalendars = [];
   List<CropModel> _allCrops = [];
-  List<CropModel> _plantedCrops = [];
 
   int? _selectedFarmId;
+  DepartmentModel? _departmentModel;
   SowingCalendarStateTabEnum _selectedSowingCalendarStateTab =
       SowingCalendarStateTabEnum.current;
 
@@ -51,15 +54,38 @@ class SowingCalendarProvider extends ChangeNotifier {
 
   List<CropModel> get allCrops => _allCrops;
 
-  List<CropModel> get plantedCrops => _plantedCrops;
-
   int? get selectedFarmId => _selectedFarmId;
+
+  DepartmentModel? get departmentModel => _departmentModel;
+
+  FarmModel? get selectedFarm {
+    if (_selectedFarmId == null || _farms.isEmpty) return null;
+    try {
+      return _farms.firstWhere((f) => f.farmId == _selectedFarmId);
+    } catch (_) {
+      return null;
+    }
+  }
 
   SowingCalendarStateTabEnum get selectedSowingCalendarStateTab =>
       _selectedSowingCalendarStateTab;
 
   set selectedFarmId(int? value) {
-    _selectedFarmId = value;
+    if (_selectedFarmId != value) {
+      _selectedFarmId = value;
+      _loadDepartment();
+      notifyListeners();
+    }
+  }
+
+  Future<void> _loadDepartment() async {
+    final farm = selectedFarm;
+    if (farm != null && farm.departmentId != null) {
+      _departmentModel =
+          await _departmentService.getDepartmentById(farm.departmentId!);
+    } else {
+      _departmentModel = null;
+    }
     notifyListeners();
   }
 
@@ -104,20 +130,20 @@ class SowingCalendarProvider extends ChangeNotifier {
         _farmCropService.loadFarmCrops(),
         _sowingCalendarService.getAll(),
         _cropService.loadCrop(),
-        _cropService.loadPlantedCrops(),
       ]);
 
       _farms = results[0] as List<FarmModel>;
       _farmCrops = results[1] as List<FarmCropModel>;
       _sowingCalendars = results[2] as List<SowingCalendarModel>;
       _allCrops = results[3] as List<CropModel>;
-      _plantedCrops = results[4] as List<CropModel>;
 
       if (initialFarmId != null) {
         _selectedFarmId = initialFarmId;
       } else if (_farms.isNotEmpty && _selectedFarmId == null) {
         _selectedFarmId = _farms.first.farmId;
       }
+
+      await _loadDepartment();
 
       _status = SowingCalendarStateEnum.loaded;
     } catch (e) {
@@ -127,36 +153,4 @@ class SowingCalendarProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> saveSowingCalendar({
-    required int farmId,
-    required int cropId,
-    DateTime? date,
-    int? cropAge,
-  }) async {
-    try {
-      _status = SowingCalendarStateEnum.loading;
-      notifyListeners();
-
-      final model = SowingCalendarModel(
-        sowingCalendarId: 0,
-        farmId: farmId,
-        cropId: cropId,
-        sowingDate: date?.toIso8601String() ?? '',
-        createdAt: DateTime.now(),
-        cropAge: cropAge,
-      );
-
-      final success = await _sowingCalendarService.insertSowingCalendar(model);
-
-      if (success) {
-        _status = SowingCalendarStateEnum.success;
-      } else {
-        _status = SowingCalendarStateEnum.error;
-      }
-    } catch (_) {
-      _status = SowingCalendarStateEnum.error;
-    } finally {
-      notifyListeners();
-    }
-  }
 }
