@@ -6,7 +6,6 @@ import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
-import 'package:v3_climatica_app/domain/services/profile_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
@@ -29,7 +28,6 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   final UserService _userService = locator<UserService>();
   final CountryService _countryService = locator<CountryService>();
   final AuthService _authService = locator<AuthService>();
-  final ProfileService _profileService = locator<ProfileService>();
   final AuthPreferences _authPreferences = locator<AuthPreferences>();
 
   final formKey = GlobalKey<FormState>();
@@ -278,7 +276,7 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
       );
 
       if (verifySuccess) {
-        final updateSuccess = await _profileService.updateUserPhoneNumber(
+        final updateSuccess = await _userService.updateUserPhoneNumber(
           newPhoneValidator.controller.text.trim(),
         );
 

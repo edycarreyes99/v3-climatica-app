@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:v3_climatica_app/data/api/dtos/user/update_phone_number_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_information_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_interest_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_profile_response.dart';
@@ -98,8 +99,9 @@ class UserController {
         '$cdnBaseUrl/$cdnImagesController',
         data: formData,
         options: Options(
-            responseType: ResponseType.plain,
-            headers: {'Accept': 'application/json'}),
+          responseType: ResponseType.plain,
+          headers: {'Accept': 'application/json'},
+        ),
       );
 
       return UploadImageToCdnResponse.fromJson(jsonDecode(response.data));
@@ -149,6 +151,33 @@ class UserController {
       );
     } catch (error) {
       throw Exception("Parsing failed: $error");
+    }
+  }
+
+  Future<UpdatePhoneNumberItemResponse> updatePhoneNumber({
+    required String phoneNumber,
+  }) async {
+    try {
+      final data = {'phoneNumber': phoneNumber};
+
+      final response = await dio.put(
+        '/user/updateUserPhoneNumber',
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+
+      return UpdatePhoneNumberItemResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      throw Exception('Request failed (HTTP $status): ${e.message}');
+    } catch (e) {
+      throw Exception('Parsing failed: $e');
     }
   }
 }
