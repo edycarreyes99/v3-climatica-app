@@ -151,11 +151,18 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(l10n.sowingCalendarSelectCropLabel, style: AppTextStyles.bodyMediumBold()),
                 const SizedBox(height: AppSpacing.sm),
-                ListHorizontalWidget(
-                  padding: 0,
-                  items: cropItems,
-                  selectedId: _selectedCropId,
-                  selectedColor: theme.primaryColor,
+                if (cropItems.isEmpty)
+                  Text(
+                    l10n.itemsNotFound,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodyMedium(),
+                  )
+                else
+                  ListHorizontalWidget(
+                    padding: 0,
+                    items: cropItems,
+                    selectedId: _selectedCropId,
+                    selectedColor: theme.primaryColor,
                   onTap: (item) {
                     setState(() {
                       if (item.id != _selectedCropId) {
