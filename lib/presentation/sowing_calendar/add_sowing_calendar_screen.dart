@@ -144,12 +144,6 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
         return AppPageWidget(
           showAppBar: true,
           appBarTitle: l10n.sowingCalendarAddScreenTitle,
-          appBarActions: [
-            IconButton(
-              icon: const Icon(Icons.place_outlined),
-              onPressed: _openFarmSelector,
-            ),
-          ],
           footerHeight: AppDimens.footerHeight,
           footerPadding: AppDimens.footerPadding,
           footer: SizedBox(
