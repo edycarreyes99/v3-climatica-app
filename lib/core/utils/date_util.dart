@@ -35,6 +35,13 @@ class DateUtil {
           : l10n.dateUtilTimeAgoYears(years);
     }
   }
+  
+  static String formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final year = date.year.toString();
+    return '$day/$month/$year';
+  }
 
   static String formatLongDate(DateTime date, String locale) {
     return DateFormat("EEEE, d 'de' MMMM yyyy", locale).format(date);

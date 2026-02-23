@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/domain/helpers/date_helper.dart';
+import 'package:v3_climatica_app/core/utils/date_util.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -21,7 +21,7 @@ class SelectedFarmInfoWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final String startDate = DateHelper().formatDate(DateTime.now());
+    final String startDate = DateUtil.formatDate(DateTime.now());
 
     return Container(
       padding: const EdgeInsets.all(14),
