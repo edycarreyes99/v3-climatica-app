@@ -33,8 +33,4 @@ class CropRepository {
   Future<List<CropEntity>> getAllPlantedCrop(userId) async {
     return _dao.getPlantedCropByUserId(userId);
   }
-
-  Future<List<CropEntity>> getPlantedCropByFarmId(int farmId) async {
-    return _dao.getPlantedCropByFarmId(farmId);
-  }
 }

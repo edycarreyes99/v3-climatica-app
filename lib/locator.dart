@@ -670,6 +670,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => CropService(
       cropRepository: locator(),
+      farmCropRepository: locator(),
       cropFileRepository: locator(),
       cropPracticeRepository: locator(),
       cropVarietyRepository: locator(),

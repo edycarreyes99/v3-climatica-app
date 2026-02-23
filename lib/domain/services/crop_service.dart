@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart'
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_variety_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/crop_file_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
@@ -15,6 +16,7 @@ import 'package:v3_climatica_app/domain/models/library_crop_model.dart';
 
 class CropService {
   final CropRepository cropRepository;
+  final FarmCropRepository farmCropRepository;
   final CropFileRepository cropFileRepository;
   final CropPracticeRepository cropPracticeRepository;
   final CropVarietyRepository cropVarietyRepository;
@@ -22,6 +24,7 @@ class CropService {
 
   CropService({
     required this.cropRepository,
+    required this.farmCropRepository,
     required this.cropFileRepository,
     required this.cropPracticeRepository,
     required this.cropVarietyRepository,
@@ -243,7 +246,7 @@ class CropService {
   }
 
   Future<List<CropModel>> loadPlantedCropsByFarm(int farmId) async {
-    final entities = await cropRepository.getPlantedCropByFarmId(farmId);
+    final entities = await farmCropRepository.getFarmCropByFarmId(farmId);
 
     return entities.map((e) {
       return CropModel(

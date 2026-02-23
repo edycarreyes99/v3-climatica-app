@@ -47,14 +47,4 @@ abstract class CropDao {
   WHERE f.userId = :userId
   ''')
   Future<List<CropEntity>> getPlantedCropByUserId(int userId);
-
-  @Query('''
-  SELECT DISTINCT c.*
-  FROM Crop c
-  INNER JOIN FarmCrop fc 
-    ON c.cropId = fc.cropId
-  WHERE fc.farmId = :farmId
-  ''')
-  Future<List<CropEntity>> getPlantedCropByFarmId(int farmId);
-
 }
