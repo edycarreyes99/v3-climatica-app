@@ -47,5 +47,4 @@ abstract class CropDao {
   WHERE f.userId = :userId
   ''')
   Future<List<CropEntity>> getPlantedCropByUserId(int userId);
-
 }

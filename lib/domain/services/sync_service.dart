@@ -70,6 +70,8 @@ import 'package:v3_climatica_app/data/db/entities/user_parasite_livestock_favori
 import 'package:v3_climatica_app/data/db/entities/user_pasture_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pest_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/cultivation_frequency_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/sowing_calendar_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
@@ -134,6 +136,8 @@ import 'package:v3_climatica_app/data/db/repositories/user_parasite_livestock_fa
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pest_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/cultivation_frequency_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/sowing_calendar_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
@@ -157,6 +161,8 @@ class SyncService {
   final PasturePastureUseRepository pasturePastureUseRepository;
   final PastureUseRepository pastureUseRepository;
   final OnboardingRepository onboardingRepository;
+  final CultivationFrequencyRepository cultivationFrequencyRepository;
+  final SowingCalendarRepository sowingCalendarRepository;
   final UserTypeRepository userTypeRepository;
 
   final UserCropRepository userCropRepository;
@@ -248,6 +254,8 @@ class SyncService {
     required this.pasturePastureUseRepository,
     required this.pastureUseRepository,
     required this.onboardingRepository,
+    required this.cultivationFrequencyRepository,
+    required this.sowingCalendarRepository,
     required this.userTypeRepository,
     required this.userCropRepository,
     required this.userLivestockRepository,
@@ -348,6 +356,7 @@ class SyncService {
         minSlope: dto.minSlope,
         maxSlope: dto.maxSlope,
         minSoilDepth: dto.minSoilDepth,
+        cultivationFrequencyId: dto.cultivationFrequencyId,
         thumbnail: dto.thumbnail,
       );
     }).toList();
@@ -495,6 +504,33 @@ class SyncService {
       );
     }).toList();
     await pastureUseRepository.syncPastureUse(pastureUseEntities);
+
+    // ---------------- CULTIVATION FREQUENCIES ----------------
+    final cultivationFrequencyEntities = response.data.cultivationFrequencies
+        .map((dto) {
+          return CultivationFrequencyEntity(
+            cultivationFrequencyId: dto.cultivationFrequencyId,
+            name: dto.name,
+            description: dto.description,
+            status: dto.status,
+          );
+        })
+        .toList();
+    await cultivationFrequencyRepository.syncCultivationFrequency(
+      cultivationFrequencyEntities,
+    );
+
+    // ---------------- SOWING CALENDAR ----------------
+    final sowingCalendarEntities = response.data.sowingCalendar.map((dto) {
+      return SowingCalendarEntity(
+        sowingCalendarId: dto.sowingCalendarId,
+        farmId: dto.farmId,
+        cropId: dto.cropId,
+        sowingDate: dto.sowingDate,
+        registrationDate: dto.registrationDate.toIso8601String(),
+      );
+    }).toList();
+    await sowingCalendarRepository.syncSowingCalendar(sowingCalendarEntities);
 
     // ---------------- ONBOARDING ----------------
     final onboardingList = response.data.onboarding.onboardingList;
@@ -1216,7 +1252,7 @@ class SyncService {
     await userLivestockFavoriteRepository.syncUserLivestockFavorite(
       userLivestockFavorites,
     );
-    
+
     // -------------------- User Pasture Favorites --------------------
     final userPastureFavorites = response.data.userPastureFavorites
         .map(

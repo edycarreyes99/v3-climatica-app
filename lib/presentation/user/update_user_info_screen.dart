@@ -382,7 +382,7 @@ class _UpdateUserInfoScreenState extends State<UpdateUserInfoScreen> {
                     DropdownFieldWidget<GenderEnum>(
                       labelText: l10n.manageUserInfoGenderLabel,
                       hintText: l10n.manageUserInfoGenderHintText,
-                      value: provider.selectedGender,
+                      initialValue: provider.selectedGender,
                       items: [
                         DropdownMenuItem<GenderEnum>(
                           value: GenderEnum.male,

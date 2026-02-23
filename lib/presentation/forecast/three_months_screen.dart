@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/domain/helpers/date_helper.dart';
+import 'package:v3_climatica_app/core/utils/date_util.dart';
 import 'package:v3_climatica_app/domain/models/forecast_three_month_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -102,8 +102,8 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
         final start = DateTime(now.year, now.month, 1);
         final end = DateTime(now.year, now.month + 3, 0);
 
-        final startDate = DateHelper().formatDate(start);
-        final endDate = DateHelper().formatDate(end);
+        final startDate = DateUtil.formatDate(start);
+        final endDate = DateUtil.formatDate(end);
 
         // --- Analyzed period (Month1, Month2, Month3) ---
         final m1 = addMonths(now.month, 0);

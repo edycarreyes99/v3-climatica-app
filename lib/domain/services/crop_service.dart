@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart'
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_variety_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/crop_file_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
@@ -15,6 +16,7 @@ import 'package:v3_climatica_app/domain/models/library_crop_model.dart';
 
 class CropService {
   final CropRepository cropRepository;
+  final FarmCropRepository farmCropRepository;
   final CropFileRepository cropFileRepository;
   final CropPracticeRepository cropPracticeRepository;
   final CropVarietyRepository cropVarietyRepository;
@@ -22,6 +24,7 @@ class CropService {
 
   CropService({
     required this.cropRepository,
+    required this.farmCropRepository,
     required this.cropFileRepository,
     required this.cropPracticeRepository,
     required this.cropVarietyRepository,
@@ -51,6 +54,7 @@ class CropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
@@ -77,6 +81,7 @@ class CropService {
         minSoilDepth: e.minSoilDepth,
         iconUrl: e.iconUrl,
         status: e.status,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
@@ -103,6 +108,7 @@ class CropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
@@ -136,10 +142,17 @@ class CropService {
         minSlope: cropEntity.minSlope,
         maxSlope: cropEntity.maxSlope,
         minSoilDepth: cropEntity.minSoilDepth,
+        cultivationFrequencyId: cropEntity.cultivationFrequencyId,
       );
 
       final cropFiles = (results[1] as List<CropFileEntity>)
-          .map((e) => CropFileModel(cropId: e.cropId, fileId: e.fileId, imageUrl: e.imageUrl))
+          .map(
+            (e) => CropFileModel(
+              cropId: e.cropId,
+              fileId: e.fileId,
+              imageUrl: e.imageUrl,
+            ),
+          )
           .toList();
 
       final cropPractices = (results[2] as List<CropPracticeEntity>)
@@ -197,15 +210,15 @@ class CropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
-        homologation: e.homologation
+        homologation: e.homologation,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
 
   Future<List<CropModel>> loadPlantedCrops() async {
-
     final userId = authPreferences.getUserId();
-    
+
     final entities = await cropRepository.getAllPlantedCrop(userId);
 
     return entities.map((e) {
@@ -227,8 +240,35 @@ class CropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
-  
+
+  Future<List<CropModel>> loadPlantedCropsByFarm(int farmId) async {
+    final entities = await farmCropRepository.getFarmCropByFarmId(farmId);
+
+    return entities.map((e) {
+      return CropModel(
+        cropId: e.cropId,
+        name: e.name,
+        homologation: e.homologation,
+        iconUrl: e.iconUrl,
+        status: e.status,
+        scientificallyName: e.scientificallyName,
+        minTemp: e.minTemp,
+        maxTemp: e.maxTemp,
+        minRh: e.minRh,
+        maxRh: e.maxRh,
+        minPrecipitation: e.minPrecipitation,
+        maxPrecipitation: e.maxPrecipitation,
+        minElevation: e.minElevation,
+        maxElevation: e.maxElevation,
+        minSlope: e.minSlope,
+        maxSlope: e.maxSlope,
+        minSoilDepth: e.minSoilDepth,
+        cultivationFrequencyId: e.cultivationFrequencyId,
+      );
+    }).toList();
+  }
 }

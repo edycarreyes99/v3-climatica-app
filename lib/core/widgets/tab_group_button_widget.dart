@@ -9,7 +9,7 @@ class TabGroupButtonWidget<T> extends StatelessWidget {
   final T value;
   final bool? active;
   final String label;
-  final String? icon;
+  final dynamic icon;
   final double? iconSize;
 
   final double verticalPadding;
@@ -55,12 +55,21 @@ class TabGroupButtonWidget<T> extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                SvgPicture.asset(
-                  icon!,
-                  width: iconSize,
-                  height: iconSize,
-                  colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-                ),
+                if (icon is String)
+                  SvgPicture.asset(
+                    icon,
+                    width: iconSize,
+                    height: iconSize,
+                    colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+                  )
+                else if (icon is Widget)
+                  IconTheme(
+                    data: IconThemeData(
+                      color: iconColor,
+                      size: iconSize,
+                    ),
+                    child: icon,
+                  ),
                 const SizedBox(width: AppSpacing.xxs),
               ],
               Text(

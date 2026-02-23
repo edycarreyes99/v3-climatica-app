@@ -37,6 +37,7 @@ class FarmCropService {
         minSlope: e.minSlope,
         maxSlope: e.maxSlope,
         minSoilDepth: e.minSoilDepth,
+        cultivationFrequencyId: e.cultivationFrequencyId,
       );
     }).toList();
   }
