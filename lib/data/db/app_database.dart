@@ -8,6 +8,8 @@ import 'package:v3_climatica_app/data/db/dao/crop_practice_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_variety_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/cultivation_frequency_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/sowing_calendar_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_file_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_livestock_classification_dao.dart';
@@ -72,9 +74,11 @@ import 'package:v3_climatica_app/data/db/entities/crop_disease_crop_entity.dart'
 import 'package:v3_climatica_app/data/db/entities/crop_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_practice_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_variety_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/sowing_calendar_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/cultivation_frequency_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_classification_entity.dart';
@@ -141,7 +145,6 @@ import 'entities/farm_entity.dart';
 import 'queries/farm_livestock_productivity_query.dart';
 import 'queries/farm_pasture_performance_query.dart';
 
-
 // Import the generated part (without the .dart extension)
 part 'app_database.g.dart'; // It's not an import, it's a 'part'
 
@@ -150,6 +153,8 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
   entities: [
     CountryEntity,
     OnboardingEntity,
+    CultivationFrequencyEntity,
+    SowingCalendarEntity,
     CropEntity,
     LivestockEntity,
     PastureEntity,
@@ -219,13 +224,15 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     FarmLivestockProductivityQuery,
     FarmPasturePerformanceQuery,
     FarmLivestockHealthDiseaseQuery,
-    FarmLivestockHealthParasiteQuery
+    FarmLivestockHealthParasiteQuery,
   ],
   views: [],
 )
 abstract class AppDatabase extends FloorDatabase {
   CountryDao get countryDao;
   OnboardingDao get onboardingDao;
+  CultivationFrequencyDao get cultivationFrequencyDao;
+  SowingCalendarDao get sowingCalendarDao;
   CropDao get cropDao;
   LivestockDao get livestockDao;
   PastureDao get pastureDao;

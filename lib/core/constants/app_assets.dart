@@ -11,6 +11,8 @@ class AppIcons {
   static const pasture = 'assets/icons/pasture.svg';
   static const parasite = 'assets/icons/parasite.svg';
   static const disease = 'assets/icons/disease.svg';
+  static const list = 'assets/icons/list.svg';
+  static const clock = 'assets/icons/clock.svg';
 }
 
 class AppImages {

@@ -526,6 +526,28 @@
   "marketPriceScreenErrorMessage": "We couldn't load the data. Please try again.",
 
   "sowingCalendarScreenTitle": "Sowing calendar",
+  "sowingCalendarChooseYourCropSelectLabel": "Choose your crop",
+  "sowingCalendarCurrentSowingCalendarsTabLabel": "Current",
+  "sowingCalendarFinishedSowingCalendarsTabLabel": "Finished",
+  "sowingCalendarNewPlanificationButtonLabel": "New planning",
+  "sowingCalendarPlanneddDateLabel": "Planned date",
+  "sowingCalendarFarmLabel": "Farm",
+  "sowingCalendarEmptyFarmsTitle": "No plots added",
+  "sowingCalendarEmptyFarmsDescription": "Add a plot to see the sowing calendar.",
+  "sowingCalendarChooseFarmLabel": "Choose your farm",
+  "sowingCalendarSelectCropLabel": "Select your crop",
+  "sowingCalendarPlanificationLabel": "Sowing planning",
+  "sowingCalendarSelectCropAgeLabel": "Select crop age",
+  "sowingCalendarAgeOneMonth": "1 month",
+  "sowingCalendarAgeSixMonths": "6 months",
+  "sowingCalendarAgeOneYear": "1 year",
+  "sowingCalendarAgeTwoYears": "2 years",
+  "sowingCalendarAgeThreeYears": "3 years",
+  "sowingCalendarAgeFourYears": "4 years",
+  "sowingCalendarAddScreenTitle": "New sowing",
+  "sowingCalendarPlanningHintText": "Select the date for the sowing planning.",
+  "sowingCalendarCropAgeHintText": "Select the crop age.",
+
   "soilDescriptorScreenTitle": "Soil descriptor",
   "riskScoreScreenTitle": "Risk score",
 
@@ -544,5 +566,17 @@
   "librarySearchScreenFilterPasture": "Pasture",
 
   "farmScreenSelectorTitle": "Select plot",
-  "farmScreenSelectorSearchText": "Search plot"
+  "farmScreenSelectorSearchText": "Search plot",
+  
+  "dateUtilTimeAgoSeconds": "a few seconds ago",
+  "dateUtilTimeAgoMinute": "{count} minute ago",
+  "dateUtilTimeAgoMinutes": "{count} minutes ago",
+  "dateUtilTimeAgoHour": "{count} hour ago",
+  "dateUtilTimeAgoHours": "{count} hours ago",
+  "dateUtilTimeAgoDay": "{count} day ago",
+  "dateUtilTimeAgoDays": "{count} days ago",
+  "dateUtilTimeAgoMonth": "{count} month ago",
+  "dateUtilTimeAgoMonths": "{count} months ago",
+  "dateUtilTimeAgoYear": "{count} year ago",
+  "dateUtilTimeAgoYears": "{count} years ago"
 }

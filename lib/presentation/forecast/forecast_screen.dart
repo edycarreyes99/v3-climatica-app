@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
-import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
@@ -12,7 +10,7 @@ import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:v3_climatica_app/theme/app_text_styles.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
 
 import 'today_screen.dart';
 import 'ten_days_screen.dart';
@@ -92,10 +90,10 @@ class ForecastScreenState extends State<ForecastScreen>
     await Future.delayed(const Duration(milliseconds: 600));
   }
 
-  Future<void> _goToFarmScreen(BuildContext context) async {
-    final updated = await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => FarmScreen()));
+  Future<void> _goToFarmScreen() async {
+    final updated = await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => FarmScreen()),
+    );
 
     if (updated != null && updated) {
       await locator<AppBootstrapper>().refreshMainData();
@@ -118,39 +116,10 @@ class ForecastScreenState extends State<ForecastScreen>
         final farmId = mainProvider.selectedFarm;
 
         if (farmId == null) {
-          return Center(
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset(AppSvg.successIllustration),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    l10n.forecastScreenNoFarmTitle,
-                    style: AppTextStyles.bodyLargeBold(),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.forecastScreenNoFarmMessage,
-                    style: AppTextStyles.bodyMedium(),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 32,
-                        vertical: 12,
-                      ),
-                    ),
-                    onPressed: () => _goToFarmScreen(context),
-                    child: Text(l10n.forecastScreenAddFarmButton),
-                  ),
-                ],
-              ),
-            ),
+          return EmptyFarmsWidget(
+            title: l10n.forecastScreenNoFarmTitle,
+            description: l10n.forecastScreenNoFarmMessage,
+            onAction: _goToFarmScreen,
           );
         }
 

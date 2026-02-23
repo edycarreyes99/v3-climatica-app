@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -15,6 +16,7 @@ class TextFieldDatePickerWidget extends FormField<String> {
   final TextEditingController? controller;
   final bool enabled;
   final ValueChanged<DateTime>? onDateSelected;
+  final AutovalidateMode autovalidateMode;
 
   TextFieldDatePickerWidget({
     super.key,
@@ -27,6 +29,7 @@ class TextFieldDatePickerWidget extends FormField<String> {
     this.fieldValidator,
     this.enabled = true,
     this.onDateSelected,
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
     ValueChanged<String>? onChanged,
   }) : super(
          validator: (value) {
@@ -36,18 +39,21 @@ class TextFieldDatePickerWidget extends FormField<String> {
            }
            return null;
          },
-         autovalidateMode: AutovalidateMode.onUserInteraction,
+         autovalidateMode: autovalidateMode,
          builder: (FormFieldState<String> state) {
            final effectiveController = fieldValidator?.controller ?? controller;
            return Builder(
              builder: (context) {
                final theme = Theme.of(context);
                Future<void> selectDate(BuildContext context) async {
+                 final l10n = AppLocalizations.of(context)!;
                  final DateTime? picked = await showDatePicker(
                    context: context,
                    initialDate: DateTime.now(),
                    firstDate: DateTime(1900),
                    lastDate: DateTime(2101),
+                   confirmText: l10n.acceptText,
+                   cancelText: l10n.btnCancel,
                  );
                  if (picked != null) {
                    String formattedDate =

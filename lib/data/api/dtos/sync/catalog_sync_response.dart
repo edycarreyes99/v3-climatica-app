@@ -3,6 +3,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/crop_file_sync_item_response
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_practice_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_variety_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/cultivation_frequency_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/department_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_sync_item_response.dart';
@@ -44,6 +45,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/pest_crop_sync_item_response
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/pest_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/purpose_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/sowing_calendar_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/stage_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/technology_level_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
@@ -115,6 +117,8 @@ class CatalogsSyncData {
   final List<PastureNutritionSyncItemResponse> pastureNutritions;
   final List<PasturePastureUseSyncItemResponse> pasturePastureUses;
   final List<PastureUseSyncItemResponse> pastureUses;
+  final List<CultivationFrequencySyncItemResponse> cultivationFrequencies;
+  final List<SowingCalendarSyncItemResponse> sowingCalendar;
 
   CatalogsSyncData({
     required this.cropList,
@@ -166,6 +170,9 @@ class CatalogsSyncData {
     required this.pastureNutritions,
     required this.pasturePastureUses,
     required this.pastureUses,
+    required this.cultivationFrequencies,
+    required this.sowingCalendar,
+
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -310,6 +317,12 @@ class CatalogsSyncData {
           .toList(),
       pastureUses: (json['pastureUses'] as List? ?? [])
           .map((e) => PastureUseSyncItemResponse.fromJson(e))
+          .toList(),
+      cultivationFrequencies: (json['cultivationFrequencies'] as List? ?? [])
+          .map((e) => CultivationFrequencySyncItemResponse.fromJson(e))
+          .toList(),
+      sowingCalendar: (json['sowingCalendar'] as List? ?? [])
+          .map((e) => SowingCalendarSyncItemResponse.fromJson(e))
           .toList(),
     );
   }

@@ -6,22 +6,24 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class DropdownFieldWidget<T> extends StatelessWidget {
   final String labelText;
-  final T? value;
+  final T? initialValue;
   final List<DropdownMenuItem<T>> items;
   final ValueChanged<T?>? onChanged;
   final String? hintText;
   final String? Function(T?)? validator;
   final bool enabled;
+  final AutovalidateMode autovalidateMode;
 
   const DropdownFieldWidget({
     super.key,
     required this.labelText,
     required this.items,
-    this.value,
+    this.initialValue,
     this.onChanged,
     this.hintText,
     this.validator,
     this.enabled = true,
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
   });
 
   @override
@@ -34,13 +36,14 @@ class DropdownFieldWidget<T> extends StatelessWidget {
         Text(labelText, style: AppTextStyles.bodyMediumBold()),
         const SizedBox(height: AppSpacing.textFieldLabelSpacing),
         DropdownButtonFormField<T>(
-          initialValue: value,
+          initialValue: initialValue,
           items: items,
           onChanged: enabled ? onChanged : null,
           validator: validator,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+          autovalidateMode: autovalidateMode,
           style: AppTextStyles.bodyMedium(),
           decoration: InputDecoration(
+            hintStyle: AppTextStyles.bodyMedium(),
             hintText: hintText,
             filled: true,
             fillColor: Colors.white,

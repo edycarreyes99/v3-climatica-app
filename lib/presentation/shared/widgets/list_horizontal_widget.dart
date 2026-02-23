@@ -18,6 +18,8 @@ class ListHorizontalWidget extends StatelessWidget {
   final double runSpacing;
 
   final Function(ItemHorizontalModel)? onTap;
+  final int? selectedId;
+  final Color? selectedColor;
 
   const ListHorizontalWidget({
     super.key,
@@ -28,6 +30,8 @@ class ListHorizontalWidget extends StatelessWidget {
     this.spacing = 10,
     this.runSpacing = 14,
     this.onTap,
+    this.selectedId,
+    this.selectedColor,
   });
 
   @override
@@ -63,9 +67,12 @@ class ListHorizontalWidget extends StatelessWidget {
                       Container(
                         width: itemSize,
                         height: itemSize,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: AppColors.cardColor,
+                          border: item.id == selectedId && selectedColor != null
+                              ? Border.all(color: selectedColor!, width: 2)
+                              : null,
                         ),
                         clipBehavior: Clip.hardEdge,
                         child: CachedImageWidget(
