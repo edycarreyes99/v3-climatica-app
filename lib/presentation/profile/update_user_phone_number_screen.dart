@@ -73,12 +73,20 @@ class _UpdateUserPhoneNumberScreenState
       case UpdateUserPhoneNumberStateEnum.success:
         notif.hideLoading();
         notif.showSuccess(
-          title: l10n.codeVerificationDialogSuccessTitle,
-          message: l10n.recordSavedSuccessfully,
+          title: l10n.profilePhoneUpdateSuccessTitle,
+          message: l10n.profilePhoneUpdateSuccessMessage,
           onConfirm: () {
             Navigator.of(context)
                 .pushNamedAndRemoveUntil('/sync', (route) => false);
           },
+        );
+        break;
+
+      case UpdateUserPhoneNumberStateEnum.alreadyExistsError:
+        notif.hideLoading();
+        notif.showValidationError(
+          title: l10n.confirm,
+          message: l10n.profilePhoneAlreadyExistsMessage,
         );
         break;
 

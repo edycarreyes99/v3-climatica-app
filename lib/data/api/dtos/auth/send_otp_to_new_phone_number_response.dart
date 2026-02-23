@@ -1,19 +1,19 @@
-class UpdatePhoneNumberItemResponse {
+class SendOtpToNewPhoneNumberResponse {
   final bool success;
   final bool data;
   final int? errorCode;
 
-  UpdatePhoneNumberItemResponse({
+  SendOtpToNewPhoneNumberResponse({
     required this.success,
     required this.data,
     this.errorCode,
   });
 
-  factory UpdatePhoneNumberItemResponse.fromJson(Map<String, dynamic> json) {
-    return UpdatePhoneNumberItemResponse(
+  factory SendOtpToNewPhoneNumberResponse.fromJson(Map<String, dynamic> json) {
+    return SendOtpToNewPhoneNumberResponse(
       success: json['success'] ?? false,
       data: json['data'] ?? false,
-      errorCode: json['errorCode'],
+      errorCode: json['errorCode'], // Puede ser null
     );
   }
 

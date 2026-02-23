@@ -584,5 +584,9 @@
   "profileNewPhoneHintText": "Ingrese su nuevo número de teléfono",
   "profileVerifyNewPhoneLabel": "Verificar nuevo número de teléfono",
   "profileVerifyNewPhoneHintText": "Ingrese nuevamente su nuevo número de teléfono",
-  "profileNewPhoneNumberNotMatchLabel": "No coincide."
+  "profileNewPhoneNumberNotMatchLabel": "No coincide.",
+  "profilePhoneAlreadyExistsTitle": "Número en uso",
+  "profilePhoneAlreadyExistsMessage": "El número de teléfono ingresado ya se encuentra registrado. Por favor, intenta con otro diferente.",
+  "profilePhoneUpdateSuccessTitle": "Confirmación",
+  "profilePhoneUpdateSuccessMessage": "Su número ha sido actualizado correctamente."
 }

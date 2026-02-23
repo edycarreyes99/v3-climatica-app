@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/user_error_code_enum.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
-import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -17,6 +17,7 @@ enum UpdateUserPhoneNumberStateEnum {
   success,
   error,
   invalidOtp,
+  alreadyExistsError,
   resendSuccess,
   resendError,
   validateError,
@@ -27,7 +28,6 @@ enum UpdateUserPhoneNumberStateEnum {
 class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   final UserService _userService = locator<UserService>();
   final CountryService _countryService = locator<CountryService>();
-  final AuthService _authService = locator<AuthService>();
   final AuthPreferences _authPreferences = locator<AuthPreferences>();
 
   final formKey = GlobalKey<FormState>();
@@ -205,14 +205,15 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final success = await _authService.sendOtp(
-        entryNumber: _selectedCountry!.entryNumber,
-        phone: newPhoneValidator.controller.text.trim(),
+      final response = await _userService.sendOtpToNewPhoneNumber(
+        newPhone: newPhoneValidator.controller.text.trim(),
       );
 
-      if (success) {
+      if (response != null && response.success) {
         _status = UpdateUserPhoneNumberStateEnum.otpSent;
         startResendCountdown();
+      } else if (response != null && response.errorCode == UserErrorCodeEnum.userAlreadyExists.value) {
+        _status = UpdateUserPhoneNumberStateEnum.alreadyExistsError;
       } else {
         _status = UpdateUserPhoneNumberStateEnum.error;
       }
@@ -227,14 +228,15 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
     if (_selectedCountry == null) return;
 
     try {
-      final success = await _authService.sendOtp(
-        entryNumber: _selectedCountry!.entryNumber,
-        phone: newPhoneValidator.controller.text.trim(),
+      final response = await _userService.sendOtpToNewPhoneNumber(
+        newPhone: newPhoneValidator.controller.text.trim(),
       );
 
-      if (success) {
+      if (response != null && response.success) {
         _status = UpdateUserPhoneNumberStateEnum.resendSuccess;
         startResendCountdown();
+      } else if (response != null && response.errorCode == UserErrorCodeEnum.userAlreadyExists.value) {
+        _status = UpdateUserPhoneNumberStateEnum.alreadyExistsError;
       } else {
         _status = UpdateUserPhoneNumberStateEnum.resendError;
       }
@@ -269,9 +271,8 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final verifySuccess = await _authService.verifyOtp(
-        entryNumber: _selectedCountry!.entryNumber,
-        phone: newPhoneValidator.controller.text.trim(),
+      final verifySuccess = await _userService.verifyOtpForNewPhoneNumber(
+        newPhone: newPhoneValidator.controller.text.trim(),
         code: otp,
       );
 

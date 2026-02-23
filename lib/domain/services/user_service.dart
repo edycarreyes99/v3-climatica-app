@@ -6,7 +6,6 @@ import 'package:path/path.dart' as p;
 import 'package:v3_climatica_app/core/enums/gender_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
-import 'package:v3_climatica_app/data/api/dtos/user/update_phone_number_item_response.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
@@ -14,6 +13,8 @@ import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.da
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
+import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_to_new_phone_number_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_for_new_phone_number_response.dart';
 
 class UserService {
   final UserRepository userRepository;
@@ -262,45 +263,67 @@ class UserService {
   }
 
   Future<bool> updateUserPhoneNumber(String newPhone) async {
-    final isOnline = await NetworkUtil.hasConnection();
-    if (!isOnline) {
+    try {
+      final userId = authPreferences.getUserId();
+      if (userId != null) {
+        final currentUserEntity = await userRepository.getById(userId);
+        if (currentUserEntity != null) {
+          final updatedEntity = UserEntity(
+            userId: currentUserEntity.userId,
+            firstName: currentUserEntity.firstName,
+            lastName: currentUserEntity.lastName,
+            phoneNumber: newPhone,
+            userTypeId: currentUserEntity.userTypeId,
+            userStateId: currentUserEntity.userStateId,
+            userOnboardingState: currentUserEntity.userOnboardingState,
+            languageId: currentUserEntity.languageId,
+            languageCode: currentUserEntity.languageCode,
+            status: currentUserEntity.status,
+            gender: currentUserEntity.gender,
+            birthDate: currentUserEntity.birthDate,
+            departmentId: currentUserEntity.departmentId,
+            email: currentUserEntity.email,
+            dpi: currentUserEntity.dpi,
+            profileImageUrl: currentUserEntity.profileImageUrl,
+            needsSync: false,
+          );
+          await userRepository.updateProfile(updatedEntity);
+        }
+      }
+      return true;
+    } catch (_) {
       return false;
     }
+  }
 
+  Future<SendOtpToNewPhoneNumberResponse?> sendOtpToNewPhoneNumber({
+    required String newPhone,
+  }) async {
     try {
-      final UpdatePhoneNumberItemResponse response =
-          await userController.updatePhoneNumber(phoneNumber: newPhone);
+      final SendOtpToNewPhoneNumberResponse response =
+          await userController.sendOtpToNewPhoneNumber(newPhoneNumber: newPhone);
+      return response;
+    } catch (_) {
+      return null;
+    }
+  }
 
-      if (response.success && response.data) {
-        final userId = authPreferences.getUserId();
-        if (userId != null) {
-          final currentUserEntity = await userRepository.getById(userId);
-          if (currentUserEntity != null) {
-            final updatedEntity = UserEntity(
-              userId: currentUserEntity.userId,
-              firstName: currentUserEntity.firstName,
-              lastName: currentUserEntity.lastName,
-              phoneNumber: newPhone,
-              userTypeId: currentUserEntity.userTypeId,
-              userStateId: currentUserEntity.userStateId,
-              userOnboardingState: currentUserEntity.userOnboardingState,
-              languageId: currentUserEntity.languageId,
-              languageCode: currentUserEntity.languageCode,
-              status: currentUserEntity.status,
-              gender: currentUserEntity.gender,
-              birthDate: currentUserEntity.birthDate,
-              departmentId: currentUserEntity.departmentId,
-              email: currentUserEntity.email,
-              dpi: currentUserEntity.dpi,
-              profileImageUrl: currentUserEntity.profileImageUrl,
-              needsSync: false,
-            );
-            await userRepository.updateProfile(updatedEntity);
-          }
-        }
-        return true;
+  Future<bool> verifyOtpForNewPhoneNumber({
+    required String newPhone,
+    required String code,
+  }) async {
+    try {
+      final VerifyOtpForNewPhoneNumberResponse response =
+          await userController.verifyOtpForNewPhoneNumber(
+        newPhoneNumber: newPhone,
+        codeOtp: code,
+      );
+
+      if (!response.success || response.data == null) {
+        return false;
       }
-      return false;
+
+      return true;
     } catch (_) {
       return false;
     }
