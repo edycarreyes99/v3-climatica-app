@@ -205,7 +205,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                   ),
                 if (_showCropError)
                   Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: Text(
                       l10n.requiredField,
                       style: AppTextStyles.bodySmall(color: AppColors.error),
