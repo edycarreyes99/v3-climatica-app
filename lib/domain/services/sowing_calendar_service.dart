@@ -23,7 +23,7 @@ class SowingCalendarService {
             farmId: e.farmId,
             cropId: e.cropId,
             sowingDate: e.sowingDate,
-            createdAt: DateTime.parse(e.createdAt),
+            registrationDate: DateTime.parse(e.registrationDate),
             cropAge: e.cropAge,
           ),
         )
@@ -49,7 +49,7 @@ class SowingCalendarService {
         farmId: model.farmId,
         cropId: model.cropId,
         sowingDate: model.sowingDate,
-        createdAt: model.createdAt.toIso8601String(),
+        registrationDate: model.registrationDate.toIso8601String(),
         cropAge: model.cropAge,
       );
 

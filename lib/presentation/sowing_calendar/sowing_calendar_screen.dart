@@ -210,13 +210,13 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
                                   children: [
                                     Text(
                                       DateUtil.formatTimeAgo(
-                                        item.createdAt,
+                                        item.registrationDate,
                                         l10n,
                                       ),
                                       style: AppTextStyles.bodyMedium(),
                                     ),
                                     Text(
-                                      DateUtil.formatShortDate(item.createdAt),
+                                      DateUtil.formatShortDate(item.registrationDate),
                                       style: AppTextStyles.bodyMedium(),
                                     ),
                                   ],

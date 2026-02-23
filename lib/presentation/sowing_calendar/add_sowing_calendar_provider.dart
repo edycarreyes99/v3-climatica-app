@@ -118,7 +118,7 @@ class AddSowingCalendarProvider extends ChangeNotifier {
         farmId: farmId,
         cropId: cropId,
         sowingDate: date?.toIso8601String() ?? '',
-        createdAt: DateTime.now(),
+        registrationDate: DateTime.now(),
         cropAge: cropAge,
       );
 

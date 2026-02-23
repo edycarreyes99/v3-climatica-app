@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/domain/helpers/date_helper.dart';
+import 'package:v3_climatica_app/core/utils/date_util.dart';
 import 'package:v3_climatica_app/domain/models/forecast_ten_day_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -41,8 +41,8 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
     final now = DateTime.now();
     final end = now.add(const Duration(days: 9));
 
-    final String startDate = DateHelper().formatDate(now);
-    final String endDate = DateHelper().formatDate(end);
+    final String startDate = DateUtil.formatDate(now);
+    final String endDate = DateUtil.formatDate(end);
 
     return AnimatedBuilder(
       animation: fp,

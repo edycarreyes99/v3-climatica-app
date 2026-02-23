@@ -7,7 +7,7 @@ class SowingCalendarEntity {
   final int farmId;
   final int cropId;
   final String sowingDate;
-  final String createdAt;
+  final String registrationDate;
   final int? cropAge;
 
   SowingCalendarEntity({
@@ -15,7 +15,7 @@ class SowingCalendarEntity {
     required this.farmId,
     required this.cropId,
     required this.sowingDate,
-    required this.createdAt,
+    required this.registrationDate,
     this.cropAge,
   });
 }
