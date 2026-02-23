@@ -22,7 +22,8 @@ class AddSowingCalendarScreen extends StatefulWidget {
   const AddSowingCalendarScreen({super.key});
 
   @override
-  State<AddSowingCalendarScreen> createState() => _AddSowingCalendarScreenState();
+  State<AddSowingCalendarScreen> createState() =>
+      _AddSowingCalendarScreenState();
 }
 
 class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
@@ -39,10 +40,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
   @override
   void initState() {
     super.initState();
-    _dateValidator = TextFieldValidator(
-      emptyMessage: '',
-      required: true,
-    );
+    _dateValidator = TextFieldValidator(emptyMessage: '', required: true);
     _addSowingCalendarProvider.addListener(_providerListener);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -84,9 +82,9 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
   }
 
   Future<void> _openFarmSelector() async {
-    final selectedId = await Navigator.of(context).push<int>(
-      MaterialPageRoute(builder: (_) => const FarmSelectorScreen()),
-    );
+    final selectedId = await Navigator.of(
+      context,
+    ).push<int>(MaterialPageRoute(builder: (_) => const FarmSelectorScreen()));
 
     if (selectedId != null) {
       _addSowingCalendarProvider.selectedFarmId = selectedId;
@@ -101,8 +99,11 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
     return AnimatedBuilder(
       animation: _addSowingCalendarProvider,
       builder: (context, _) {
-        if (_addSowingCalendarProvider.status == AddSowingCalendarStateEnum.loadingInitialData) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        if (_addSowingCalendarProvider.status ==
+            AddSowingCalendarStateEnum.loadingInitialData) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
 
         final plantedCrops = _addSowingCalendarProvider.plantedCrops;
@@ -145,11 +146,15 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
               children: [
                 SelectedFarmInfoWidget(
                   farmName: _addSowingCalendarProvider.selectedFarm?.name ?? '',
-                  farmLocation: _addSowingCalendarProvider.departmentModel?.name ?? '',
+                  farmLocation:
+                      _addSowingCalendarProvider.departmentModel?.name ?? '',
                   showDate: false,
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                Text(l10n.sowingCalendarSelectCropLabel, style: AppTextStyles.bodyMediumBold()),
+                Text(
+                  l10n.sowingCalendarSelectCropLabel,
+                  style: AppTextStyles.bodyMediumBold(),
+                ),
                 const SizedBox(height: AppSpacing.sm),
                 if (cropItems.isEmpty)
                   Text(
@@ -163,17 +168,17 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                     items: cropItems,
                     selectedId: _selectedCropId,
                     selectedColor: theme.primaryColor,
-                  onTap: (item) {
-                    setState(() {
-                      if (item.id != _selectedCropId) {
-                        _selectedCropId = item.id;
-                        _selectedDate = null;
-                        _selectedAge = null;
-                        _showCropError = false;
-                      }
-                    });
-                  },
-                ),
+                    onTap: (item) {
+                      setState(() {
+                        if (item.id != _selectedCropId) {
+                          _selectedCropId = item.id;
+                          _selectedDate = null;
+                          _selectedAge = null;
+                          _showCropError = false;
+                        }
+                      });
+                    },
+                  ),
                 if (_showCropError)
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0),
@@ -184,7 +189,8 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                   ),
                 if (selectedCrop != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  if (selectedCrop.cultivationFrequencyId == CultivationFrequencyEnum.seasonal.value)
+                  if (selectedCrop.cultivationFrequencyId ==
+                      CultivationFrequencyEnum.seasonal.value)
                     TextFieldDatePickerWidget(
                       fieldValidator: _dateValidator,
                       labelText: l10n.sowingCalendarPlanificationLabel,
@@ -204,7 +210,8 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                         final label = _getAgeLabel(age, l10n);
                         return DropdownMenuItem(value: age, child: Text(label));
                       }).toList(),
-                      validator: (value) => value == null ? l10n.requiredField : null,
+                      validator: (value) =>
+                          value == null ? l10n.requiredField : null,
                       onChanged: (value) {
                         setState(() {
                           _selectedAge = value;
@@ -242,7 +249,8 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
 
     final plantedCrops = _addSowingCalendarProvider.plantedCrops;
 
-    final isDateValid = _selectedCropId != null &&
+    final isDateValid =
+        _selectedCropId != null &&
             plantedCrops
                     .firstWhere((c) => c.cropId == _selectedCropId)
                     .cultivationFrequencyId ==
@@ -266,16 +274,22 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
     );
 
     int? cropAge;
-    if (selectedCrop.cultivationFrequencyId == CultivationFrequencyEnum.perennial.value) {
+    if (selectedCrop.cultivationFrequencyId ==
+        CultivationFrequencyEnum.perennial.value) {
       cropAge = _selectedAge?.value;
     }
 
     DateTime? finalDate = _selectedDate;
 
-    if (selectedCrop.cultivationFrequencyId == CultivationFrequencyEnum.perennial.value) {
+    if (selectedCrop.cultivationFrequencyId ==
+        CultivationFrequencyEnum.perennial.value) {
       if (_selectedAge != null) {
         final now = DateTime.now();
-        finalDate = DateTime(now.year, now.month + _selectedAge!.value, now.day);
+        finalDate = DateTime(
+          now.year,
+          now.month + _selectedAge!.value,
+          now.day,
+        );
       }
     }
 
