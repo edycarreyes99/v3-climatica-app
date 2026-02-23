@@ -16,6 +16,7 @@ class TextFieldDatePickerWidget extends FormField<String> {
   final TextEditingController? controller;
   final bool enabled;
   final ValueChanged<DateTime>? onDateSelected;
+  final AutovalidateMode autovalidateMode;
 
   TextFieldDatePickerWidget({
     super.key,
@@ -28,6 +29,7 @@ class TextFieldDatePickerWidget extends FormField<String> {
     this.fieldValidator,
     this.enabled = true,
     this.onDateSelected,
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
     ValueChanged<String>? onChanged,
   }) : super(
          validator: (value) {
@@ -37,7 +39,7 @@ class TextFieldDatePickerWidget extends FormField<String> {
            }
            return null;
          },
-         autovalidateMode: AutovalidateMode.onUserInteraction,
+         autovalidateMode: autovalidateMode,
          builder: (FormFieldState<String> state) {
            final effectiveController = fieldValidator?.controller ?? controller;
            return Builder(

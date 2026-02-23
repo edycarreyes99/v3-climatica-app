@@ -19,7 +19,12 @@ import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class AddSowingCalendarScreen extends StatefulWidget {
-  const AddSowingCalendarScreen({super.key});
+  final int? farmId;
+
+  const AddSowingCalendarScreen({
+    super.key,
+    this.farmId,
+  });
 
   @override
   State<AddSowingCalendarScreen> createState() =>
@@ -46,7 +51,9 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
       _dateValidator.emptyMessage = l10n.requiredField;
-      _addSowingCalendarProvider.fetchInitialData();
+      _addSowingCalendarProvider.fetchInitialData(
+        initialFarmId: widget.farmId,
+      );
     });
   }
 
@@ -88,7 +95,20 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
 
     if (selectedId != null) {
       _addSowingCalendarProvider.selectedFarmId = selectedId;
+      _resetFormFields();
     }
+  }
+
+  void _resetFormFields() {
+    setState(() {
+      _selectedCropId = null;
+      _selectedDate = null;
+      _selectedAge = null;
+      _showCropError = false;
+      _dateValidator.controller.clear();
+      _dateValidator.error = null;
+      _formKey.currentState?.reset();
+    });
   }
 
   @override
@@ -171,9 +191,19 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                     onTap: (item) {
                       setState(() {
                         if (item.id != _selectedCropId) {
+                          final crops = _addSowingCalendarProvider.plantedCrops;
+                          final previousCrop = crops.where((c) => c.cropId == _selectedCropId).firstOrNull;
+                          final newCrop = crops.firstWhere((c) => c.cropId == item.id);
+
+                          if (previousCrop?.cultivationFrequencyId !=
+                              newCrop.cultivationFrequencyId) {
+                            _selectedDate = null;
+                            _selectedAge = null;
+                            _dateValidator.controller.clear();
+                            _dateValidator.error = null;
+                          }
+
                           _selectedCropId = item.id;
-                          _selectedDate = null;
-                          _selectedAge = null;
                           _showCropError = false;
                         }
                       });
@@ -195,6 +225,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                       fieldValidator: _dateValidator,
                       labelText: l10n.sowingCalendarPlanificationLabel,
                       hintText: l10n.sowingCalendarPlanningHintText,
+                      autovalidateMode: AutovalidateMode.disabled,
                       onDateSelected: (date) {
                         setState(() {
                           _selectedDate = date;
@@ -206,6 +237,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                       labelText: l10n.sowingCalendarSelectCropAgeLabel,
                       hintText: l10n.sowingCalendarCropAgeHintText,
                       initialValue: _selectedAge,
+                      autovalidateMode: AutovalidateMode.disabled,
                       items: CropAgeEnum.values.map((age) {
                         final label = _getAgeLabel(age, l10n);
                         return DropdownMenuItem(value: age, child: Text(label));
@@ -259,8 +291,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
         : true;
 
     if (!isDateValid) {
-      _dateValidator.controller.text = ''; // Reset to show error
-      _dateValidator.validate(''); // Force error
+      _dateValidator.error = AppLocalizations.of(context)!.requiredField;
     }
 
     final isFormValid = _formKey.currentState?.validate() ?? false;

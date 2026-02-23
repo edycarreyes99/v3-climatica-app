@@ -12,6 +12,7 @@ class DropdownFieldWidget<T> extends StatelessWidget {
   final String? hintText;
   final String? Function(T?)? validator;
   final bool enabled;
+  final AutovalidateMode autovalidateMode;
 
   const DropdownFieldWidget({
     super.key,
@@ -22,6 +23,7 @@ class DropdownFieldWidget<T> extends StatelessWidget {
     this.hintText,
     this.validator,
     this.enabled = true,
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
   });
 
   @override
@@ -38,7 +40,7 @@ class DropdownFieldWidget<T> extends StatelessWidget {
           items: items,
           onChanged: enabled ? onChanged : null,
           validator: validator,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+          autovalidateMode: autovalidateMode,
           style: AppTextStyles.bodyMedium(),
           decoration: InputDecoration(
             hintStyle: AppTextStyles.bodyMedium(),

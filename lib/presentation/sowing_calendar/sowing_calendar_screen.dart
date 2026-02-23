@@ -115,7 +115,9 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
           onPressed: () async {
             await Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => const AddSowingCalendarScreen(),
+                builder: (_) => AddSowingCalendarScreen(
+                  farmId: provider.selectedFarmId,
+                ),
               ),
             );
 
