@@ -580,7 +580,7 @@
   "dateUtilTimeAgoYear": "{count} year ago",
   "dateUtilTimeAgoYears": "{count} years ago",
 
-  "profileUpdatePhoneNumberScreenTitle": "Update phone number",
+  "profileUpdatePhoneNumberScreenTitle": "Change phone number",
   "profilePhoneSameAsCurrentTitle": "Same phone number",
   "profilePhoneSameAsCurrentMessage": "The new phone number cannot be the same as your current number. Please enter a different number.",
   "profileNewPhoneLabel": "New phone number",

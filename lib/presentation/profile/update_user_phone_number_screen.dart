@@ -33,11 +33,11 @@ class _UpdateUserPhoneNumberScreenState
   void initState() {
     super.initState();
     provider = locator<UpdateUserPhoneNumberProvider>();
+    provider.resetState();
     provider.addListener(_providerListener);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await provider.init();
-      provider.resetState();
     });
   }
 
