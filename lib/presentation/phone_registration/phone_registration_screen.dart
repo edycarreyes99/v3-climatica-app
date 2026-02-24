@@ -221,6 +221,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                               if (iso == null) return;
                               final country = _countryByIso(iso);
                               if (country == null) return;
+                              provider.changeCountry(country);
                               setState(() {});
                             },
 

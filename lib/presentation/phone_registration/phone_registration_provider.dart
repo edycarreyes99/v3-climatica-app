@@ -66,6 +66,20 @@ class PhoneRegistrationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void changeCountry(CountryModel? value) {
+    selectedCountry = value;
+    phoneValidator.controller.clear();
+
+    maxDigitsForCountry(selectedCountry);
+    phoneValidator.updateRules(
+      newMinLength: value?.phoneDigits,
+      newMaxLength: value?.phoneDigits,
+    );
+
+    _status = PhoneRegistrationStatus.idle;
+    notifyListeners();
+  }
+
   bool validateForm() {
     bool isFormValid = formKey.currentState?.validate() ?? false;
 
