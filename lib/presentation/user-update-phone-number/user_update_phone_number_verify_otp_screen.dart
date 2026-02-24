@@ -7,33 +7,33 @@ import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/update-user-phone-number/update_user_phone_number_verify_otp_provider.dart';
+import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_verify_otp_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
-class UpdateUserPhoneNumberVerifyOtpScreen extends StatefulWidget {
+class UserUpdatePhoneNumberVerifyOtpScreen extends StatefulWidget {
   final String newPhone;
 
-  const UpdateUserPhoneNumberVerifyOtpScreen({
+  const UserUpdatePhoneNumberVerifyOtpScreen({
     super.key,
     required this.newPhone,
   });
 
   @override
-  State<UpdateUserPhoneNumberVerifyOtpScreen> createState() =>
-      _UpdateUserPhoneNumberVerifyOtpScreenState();
+  State<UserUpdatePhoneNumberVerifyOtpScreen> createState() =>
+      _UserUpdatePhoneNumberVerifyOtpScreenState();
 }
 
-class _UpdateUserPhoneNumberVerifyOtpScreenState
-    extends State<UpdateUserPhoneNumberVerifyOtpScreen> {
-  late final UpdateUserPhoneNumberVerifyOtpProvider provider;
+class _UserUpdatePhoneNumberVerifyOtpScreenState
+    extends State<UserUpdatePhoneNumberVerifyOtpScreen> {
+  late final UserUpdatePhoneNumberVerifyOtpProvider provider;
 
   @override
   void initState() {
     super.initState();
-    provider = locator<UpdateUserPhoneNumberVerifyOtpProvider>();
+    provider = locator<UserUpdatePhoneNumberVerifyOtpProvider>();
     provider.setNewPhone(widget.newPhone);
     provider.resetState();
     provider.addListener(_providerListener);
@@ -55,7 +55,7 @@ class _UpdateUserPhoneNumberVerifyOtpScreenState
     final l10n = AppLocalizations.of(context)!;
 
     switch (provider.status) {
-      case UpdateUserPhoneNumberVerifyOtpStatus.success:
+      case UserUpdatePhoneNumberVerifyOtpStatus.success:
         notif.showSuccess(
           title: l10n.profilePhoneUpdateSuccessTitle,
           message: l10n.profilePhoneUpdateSuccessMessage,
@@ -67,7 +67,7 @@ class _UpdateUserPhoneNumberVerifyOtpScreenState
         );
         break;
 
-      case UpdateUserPhoneNumberVerifyOtpStatus.invalidOtp:
+      case UserUpdatePhoneNumberVerifyOtpStatus.invalidOtp:
         notif.showValidationError(
           title: l10n.codeVerificationDialogErrorTitle,
           message: l10n.codeVerificationDialogErrorMessage,
@@ -75,7 +75,7 @@ class _UpdateUserPhoneNumberVerifyOtpScreenState
         provider.resetStatus();
         break;
 
-      case UpdateUserPhoneNumberVerifyOtpStatus.resendSuccess:
+      case UserUpdatePhoneNumberVerifyOtpStatus.resendSuccess:
         notif.showSuccess(
           title: l10n.codeVerificationDialogResentTitle,
           message: l10n.codeVerificationDialogResentMessage,
@@ -83,7 +83,7 @@ class _UpdateUserPhoneNumberVerifyOtpScreenState
         provider.resetStatus();
         break;
 
-      case UpdateUserPhoneNumberVerifyOtpStatus.resendError:
+      case UserUpdatePhoneNumberVerifyOtpStatus.resendError:
         notif.showValidationError(
           title: l10n.codeVerificationDialogResentTitle,
           message: l10n.codeVerificationResendError,
@@ -91,7 +91,7 @@ class _UpdateUserPhoneNumberVerifyOtpScreenState
         provider.resetStatus();
         break;
 
-      case UpdateUserPhoneNumberVerifyOtpStatus.error:
+      case UserUpdatePhoneNumberVerifyOtpStatus.error:
         notif.showSystemError();
         provider.resetStatus();
         break;

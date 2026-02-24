@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum UpdateUserPhoneNumberVerifyOtpStatus {
+enum UserUpdatePhoneNumberVerifyOtpStatus {
   idle,
   loading,
   success,
@@ -13,12 +13,12 @@ enum UpdateUserPhoneNumberVerifyOtpStatus {
   resendError,
 }
 
-class UpdateUserPhoneNumberVerifyOtpProvider extends ChangeNotifier {
+class UserUpdatePhoneNumberVerifyOtpProvider extends ChangeNotifier {
   final UserService _userService = locator<UserService>();
 
-  UpdateUserPhoneNumberVerifyOtpStatus _status = UpdateUserPhoneNumberVerifyOtpStatus.idle;
-  UpdateUserPhoneNumberVerifyOtpStatus get status => _status;
-  bool get isLoading => _status == UpdateUserPhoneNumberVerifyOtpStatus.loading;
+  UserUpdatePhoneNumberVerifyOtpStatus _status = UserUpdatePhoneNumberVerifyOtpStatus.idle;
+  UserUpdatePhoneNumberVerifyOtpStatus get status => _status;
+  bool get isLoading => _status == UserUpdatePhoneNumberVerifyOtpStatus.loading;
 
   final List<TextEditingController> otpControllers = List.generate(4, (_) => TextEditingController());
   final List<FocusNode> otpFocusNodes = List.generate(4, (_) => FocusNode());
@@ -36,8 +36,12 @@ class UpdateUserPhoneNumberVerifyOtpProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    for (var c in otpControllers) c.dispose();
-    for (var f in otpFocusNodes) f.dispose();
+    for (var c in otpControllers) {
+      c.dispose();
+    }
+    for (var f in otpFocusNodes) {
+      f.dispose();
+    }
     _timer?.cancel();
     resendCountdown.dispose();
     super.dispose();
@@ -60,17 +64,17 @@ class UpdateUserPhoneNumberVerifyOtpProvider extends ChangeNotifier {
     try {
       final response = await _userService.sendOtpToNewPhoneNumber(newPhone: _newPhone);
       if (response != null && response.success) {
-        _status = UpdateUserPhoneNumberVerifyOtpStatus.resendSuccess;
+        _status = UserUpdatePhoneNumberVerifyOtpStatus.resendSuccess;
         startResendCountdown();
       } else {
-        _status = UpdateUserPhoneNumberVerifyOtpStatus.resendError;
+        _status = UserUpdatePhoneNumberVerifyOtpStatus.resendError;
       }
     } catch (_) {
-      _status = UpdateUserPhoneNumberVerifyOtpStatus.resendError;
+      _status = UserUpdatePhoneNumberVerifyOtpStatus.resendError;
     } finally {
       notifyListeners();
       Future.delayed(const Duration(seconds: 1), () {
-        _status = UpdateUserPhoneNumberVerifyOtpStatus.idle;
+        _status = UserUpdatePhoneNumberVerifyOtpStatus.idle;
         notifyListeners();
       });
     }
@@ -84,7 +88,7 @@ class UpdateUserPhoneNumberVerifyOtpProvider extends ChangeNotifier {
       return;
     }
 
-    _status = UpdateUserPhoneNumberVerifyOtpStatus.loading;
+    _status = UserUpdatePhoneNumberVerifyOtpStatus.loading;
     _showErrors = false;
     notifyListeners();
 
@@ -97,22 +101,22 @@ class UpdateUserPhoneNumberVerifyOtpProvider extends ChangeNotifier {
       if (verifySuccess) {
         final updateSuccess = await _userService.updateUserPhoneNumber(_newPhone);
         if (updateSuccess) {
-          _status = UpdateUserPhoneNumberVerifyOtpStatus.success;
+          _status = UserUpdatePhoneNumberVerifyOtpStatus.success;
         } else {
-          _status = UpdateUserPhoneNumberVerifyOtpStatus.error;
+          _status = UserUpdatePhoneNumberVerifyOtpStatus.error;
         }
       } else {
-        _status = UpdateUserPhoneNumberVerifyOtpStatus.invalidOtp;
+        _status = UserUpdatePhoneNumberVerifyOtpStatus.invalidOtp;
       }
     } catch (_) {
-      _status = UpdateUserPhoneNumberVerifyOtpStatus.error;
+      _status = UserUpdatePhoneNumberVerifyOtpStatus.error;
     } finally {
       notifyListeners();
     }
   }
 
   void resetState() {
-    _status = UpdateUserPhoneNumberVerifyOtpStatus.idle;
+    _status = UserUpdatePhoneNumberVerifyOtpStatus.idle;
     _showErrors = false;
     for (var controller in otpControllers) {
       controller.clear();
@@ -123,7 +127,7 @@ class UpdateUserPhoneNumberVerifyOtpProvider extends ChangeNotifier {
   }
 
   void resetStatus() {
-    _status = UpdateUserPhoneNumberVerifyOtpStatus.idle;
+    _status = UserUpdatePhoneNumberVerifyOtpStatus.idle;
     notifyListeners();
   }
 }

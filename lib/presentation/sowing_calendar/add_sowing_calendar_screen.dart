@@ -12,7 +12,6 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dar
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/selected_farm_info_widget.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_provider.dart';
-import 'package:v3_climatica_app/presentation/farm-selector/farm_selector_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -86,29 +85,6 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
       default:
         break;
     }
-  }
-
-  Future<void> _openFarmSelector() async {
-    final selectedId = await Navigator.of(
-      context,
-    ).push<int>(MaterialPageRoute(builder: (_) => const FarmSelectorScreen()));
-
-    if (selectedId != null) {
-      _addSowingCalendarProvider.selectedFarmId = selectedId;
-      _resetFormFields();
-    }
-  }
-
-  void _resetFormFields() {
-    setState(() {
-      _selectedCropId = null;
-      _selectedDate = null;
-      _selectedAge = null;
-      _showCropError = false;
-      _dateValidator.controller.clear();
-      _dateValidator.error = null;
-      _formKey.currentState?.reset();
-    });
   }
 
   @override

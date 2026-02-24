@@ -9,23 +9,23 @@ import 'package:v3_climatica_app/core/widgets/searchable_dropdown_field_widget.d
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/update-user-phone-number/update_user_phone_number_provider.dart';
+import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:v3_climatica_app/presentation/update-user-phone-number/update_user_phone_number_verify_otp_screen.dart';
+import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_verify_otp_screen.dart';
 
-class UpdateUserPhoneNumberScreen extends StatefulWidget {
-  const UpdateUserPhoneNumberScreen({super.key});
+class UserUpdatePhoneNumberScreen extends StatefulWidget {
+  const UserUpdatePhoneNumberScreen({super.key});
 
   @override
-  State<UpdateUserPhoneNumberScreen> createState() =>
-      _UpdateUserPhoneNumberScreenState();
+  State<UserUpdatePhoneNumberScreen> createState() =>
+      _UserUpdatePhoneNumberScreenState();
 }
 
-class _UpdateUserPhoneNumberScreenState
-    extends State<UpdateUserPhoneNumberScreen> {
-  late final UpdateUserPhoneNumberProvider provider;
+class _UserUpdatePhoneNumberScreenState
+    extends State<UserUpdatePhoneNumberScreen> {
+  late final UserUpdatePhoneNumberProvider provider;
   bool _initialized = false;
 
   final FocusNode _newPhoneFocusNode = FocusNode();
@@ -33,7 +33,7 @@ class _UpdateUserPhoneNumberScreenState
   @override
   void initState() {
     super.initState();
-    provider = locator<UpdateUserPhoneNumberProvider>();
+    provider = locator<UserUpdatePhoneNumberProvider>();
     provider.resetState();
     provider.addListener(_providerListener);
 
@@ -71,7 +71,7 @@ class _UpdateUserPhoneNumberScreenState
     final l10n = AppLocalizations.of(context)!;
 
     switch (provider.status) {
-      case UpdateUserPhoneNumberStateEnum.success:
+      case UserUpdatePhoneNumberStateEnum.success:
         notif.hideLoading();
         notif.showSuccess(
           title: l10n.profilePhoneUpdateSuccessTitle,
@@ -84,7 +84,7 @@ class _UpdateUserPhoneNumberScreenState
         );
         break;
 
-      case UpdateUserPhoneNumberStateEnum.alreadyExistsError:
+      case UserUpdatePhoneNumberStateEnum.alreadyExistsError:
         notif.hideLoading();
         notif.showSuccess(
           title: l10n.notification,
@@ -92,7 +92,7 @@ class _UpdateUserPhoneNumberScreenState
         );
         break;
 
-      case UpdateUserPhoneNumberStateEnum.samePhoneError:
+      case UserUpdatePhoneNumberStateEnum.samePhoneError:
         notif.hideLoading();
         notif.showSuccess(
           title: l10n.notification,
@@ -100,7 +100,7 @@ class _UpdateUserPhoneNumberScreenState
         );
         break;
 
-      case UpdateUserPhoneNumberStateEnum.noConnectionError:
+      case UserUpdatePhoneNumberStateEnum.noConnectionError:
         notif.hideLoading();
         notif.showSuccess(
           title: l10n.notification,
@@ -108,7 +108,7 @@ class _UpdateUserPhoneNumberScreenState
         );
         break;
 
-      case UpdateUserPhoneNumberStateEnum.otpSent:
+      case UserUpdatePhoneNumberStateEnum.otpSent:
         notif.hideLoading();
         notif.showSuccess(
           title: l10n.notification,
@@ -116,7 +116,7 @@ class _UpdateUserPhoneNumberScreenState
           onConfirm: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => UpdateUserPhoneNumberVerifyOtpScreen(
+                builder: (_) => UserUpdatePhoneNumberVerifyOtpScreen(
                   newPhone: provider.newPhoneValidator.controller.text.trim(),
                 ),
               ),
@@ -125,11 +125,11 @@ class _UpdateUserPhoneNumberScreenState
         );
         break;
 
-      case UpdateUserPhoneNumberStateEnum.error:
+      case UserUpdatePhoneNumberStateEnum.error:
         notif.showSystemError();
         break;
 
-      case UpdateUserPhoneNumberStateEnum.validateError:
+      case UserUpdatePhoneNumberStateEnum.validateError:
         if (provider.newPhoneValidator.error != null) {
           _newPhoneFocusNode.requestFocus();
         }
@@ -170,7 +170,7 @@ class _UpdateUserPhoneNumberScreenState
   }
 
   Widget _buildPhoneInputForm(
-    UpdateUserPhoneNumberProvider provider,
+    UserUpdatePhoneNumberProvider provider,
     AppLocalizations l10n,
   ) {
     if (provider.isLoadingCountry) {
@@ -229,10 +229,10 @@ class _UpdateUserPhoneNumberScreenState
   }
 
   Widget _buildFooterButton(
-    UpdateUserPhoneNumberProvider provider,
+    UserUpdatePhoneNumberProvider provider,
     AppLocalizations l10n,
   ) {
-    final isLoading = provider.status == UpdateUserPhoneNumberStateEnum.loading;
+    final isLoading = provider.status == UserUpdatePhoneNumberStateEnum.loading;
 
     return SizedBox(
       width: double.infinity,

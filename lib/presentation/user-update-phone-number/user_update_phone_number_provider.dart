@@ -10,9 +10,9 @@ import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum UpdateUserPhoneNumberFlowEnum { input, otp }
+enum UserUpdatePhoneNumberFlowEnum { input, otp }
 
-enum UpdateUserPhoneNumberStateEnum {
+enum UserUpdatePhoneNumberStateEnum {
   idle,
   loading,
   success,
@@ -27,18 +27,18 @@ enum UpdateUserPhoneNumberStateEnum {
   noConnectionError,
 }
 
-class UpdateUserPhoneNumberProvider extends ChangeNotifier {
+class UserUpdatePhoneNumberProvider extends ChangeNotifier {
   final UserService _userService = locator<UserService>();
   final CountryService _countryService = locator<CountryService>();
   final AuthPreferences _authPreferences = locator<AuthPreferences>();
 
   final formKey = GlobalKey<FormState>();
 
-  UpdateUserPhoneNumberFlowEnum _flowState = UpdateUserPhoneNumberFlowEnum.input;
-  UpdateUserPhoneNumberStateEnum _status = UpdateUserPhoneNumberStateEnum.idle;
+  UserUpdatePhoneNumberFlowEnum _flowState = UserUpdatePhoneNumberFlowEnum.input;
+  UserUpdatePhoneNumberStateEnum _status = UserUpdatePhoneNumberStateEnum.idle;
 
-  UpdateUserPhoneNumberFlowEnum get flowState => _flowState;
-  UpdateUserPhoneNumberStateEnum get status => _status;
+  UserUpdatePhoneNumberFlowEnum get flowState => _flowState;
+  UserUpdatePhoneNumberStateEnum get status => _status;
 
   UserModel? _currentUser;
   CountryEntity? _selectedCountry;
@@ -51,7 +51,7 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   late TextFieldValidator currentPhoneValidator;
   late TextFieldValidator newPhoneValidator;
 
-  UpdateUserPhoneNumberProvider() {
+  UserUpdatePhoneNumberProvider() {
     currentPhoneValidator = TextFieldValidator(
       emptyMessage: '',
       required: false,
@@ -74,7 +74,7 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   }
 
   Future<void> init() async {
-    _status = UpdateUserPhoneNumberStateEnum.loading;
+    _status = UserUpdatePhoneNumberStateEnum.loading;
     _isLoadingCountry = true;
     notifyListeners();
 
@@ -86,12 +86,11 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
         _selectedCountry = await _countryService.countryRepository.getById(savedCountryId);
       }
 
-      if (_selectedCountry == null) {
-        // Fallback to all if somehow not saved or not found by ID (though it should be there)
-        final all = await _countryService.countryRepository.getAll();
-        if (all.isNotEmpty) {
-          _selectedCountry = all.first;
-        }
+      if(selectedCountry == null) {
+        _status = UserUpdatePhoneNumberStateEnum.error;
+        _isLoadingCountry = false;
+        notifyListeners();
+        return;
       }
 
       _updateValidatorsRules();
@@ -100,9 +99,9 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
         currentPhoneValidator.controller.text = _currentUser!.phoneNumber;
       }
 
-      _status = UpdateUserPhoneNumberStateEnum.idle;
+      _status = UserUpdatePhoneNumberStateEnum.idle;
     } catch (_) {
-      _status = UpdateUserPhoneNumberStateEnum.error;
+      _status = UserUpdatePhoneNumberStateEnum.error;
     } finally {
       _isLoadingCountry = false;
       notifyListeners();
@@ -166,7 +165,7 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
     }
 
     if (!isFormValid) {
-      _status = UpdateUserPhoneNumberStateEnum.validateError;
+      _status = UserUpdatePhoneNumberStateEnum.validateError;
       notifyListeners();
     }
 
@@ -178,18 +177,18 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
 
     final hasConnection = await NetworkUtil.hasConnection();
     if (!hasConnection) {
-      _status = UpdateUserPhoneNumberStateEnum.noConnectionError;
+      _status = UserUpdatePhoneNumberStateEnum.noConnectionError;
       notifyListeners();
       return;
     }
 
     if (isNewPhoneSameAsCurrent) {
-      _status = UpdateUserPhoneNumberStateEnum.samePhoneError;
+      _status = UserUpdatePhoneNumberStateEnum.samePhoneError;
       notifyListeners();
       return;
     }
 
-    _status = UpdateUserPhoneNumberStateEnum.loading;
+    _status = UserUpdatePhoneNumberStateEnum.loading;
     notifyListeners();
 
     try {
@@ -198,14 +197,14 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
       );
 
       if (response != null && response.success) {
-        _status = UpdateUserPhoneNumberStateEnum.otpSent;
+        _status = UserUpdatePhoneNumberStateEnum.otpSent;
       } else if (response != null && response.errorCode == UserErrorCodeEnum.userAlreadyExists.value) {
-        _status = UpdateUserPhoneNumberStateEnum.alreadyExistsError;
+        _status = UserUpdatePhoneNumberStateEnum.alreadyExistsError;
       } else {
-        _status = UpdateUserPhoneNumberStateEnum.error;
+        _status = UserUpdatePhoneNumberStateEnum.error;
       }
     } catch (_) {
-      _status = UpdateUserPhoneNumberStateEnum.error;
+      _status = UserUpdatePhoneNumberStateEnum.error;
     } finally {
       notifyListeners();
     }
@@ -231,13 +230,13 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   }
 
   void resetStatus() {
-    _status = UpdateUserPhoneNumberStateEnum.idle;
+    _status = UserUpdatePhoneNumberStateEnum.idle;
     notifyListeners();
   }
 
   void resetState() {
-    _flowState = UpdateUserPhoneNumberFlowEnum.input;
-    _status = UpdateUserPhoneNumberStateEnum.idle;
+    _flowState = UserUpdatePhoneNumberFlowEnum.input;
+    _status = UserUpdatePhoneNumberStateEnum.idle;
     newPhoneValidator.controller.clear();
     notifyListeners();
   }
