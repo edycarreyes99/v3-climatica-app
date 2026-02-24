@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/user_error_code_enum.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
@@ -23,6 +24,7 @@ enum UpdateUserPhoneNumberStateEnum {
   validateError,
   samePhoneError,
   otpSent,
+  noConnectionError,
 }
 
 class UpdateUserPhoneNumberProvider extends ChangeNotifier {
@@ -39,12 +41,10 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   UpdateUserPhoneNumberStateEnum get status => _status;
 
   UserModel? _currentUser;
-  List<CountryEntity> _countries = [];
   CountryEntity? _selectedCountry;
   bool _isLoadingCountry = true;
 
   UserModel? get currentUser => _currentUser;
-  List<CountryEntity> get countries => _countries;
   CountryEntity? get selectedCountry => _selectedCountry;
   bool get isLoadingCountry => _isLoadingCountry;
 
@@ -79,17 +79,19 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _countries = await _countryService.countryRepository.getAll();
       _currentUser = await _userService.getUser();
 
       final savedCountryId = _authPreferences.getCountryId();
       if (savedCountryId != null) {
-        _selectedCountry = _countries.firstWhere(
-          (c) => c.countryId == savedCountryId,
-          orElse: () => _countries.first,
-        );
-      } else {
-        _selectedCountry = _countries.isNotEmpty ? _countries.first : null;
+        _selectedCountry = await _countryService.countryRepository.getById(savedCountryId);
+      }
+
+      if (_selectedCountry == null) {
+        // Fallback to all if somehow not saved or not found by ID (though it should be there)
+        final all = await _countryService.countryRepository.getAll();
+        if (all.isNotEmpty) {
+          _selectedCountry = all.first;
+        }
       }
 
       _updateValidatorsRules();
@@ -174,6 +176,13 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   Future<void> sendVerificationOtp() async {
     if (!validateForm()) return;
 
+    final hasConnection = await NetworkUtil.hasConnection();
+    if (!hasConnection) {
+      _status = UpdateUserPhoneNumberStateEnum.noConnectionError;
+      notifyListeners();
+      return;
+    }
+
     if (isNewPhoneSameAsCurrent) {
       _status = UpdateUserPhoneNumberStateEnum.samePhoneError;
       notifyListeners();
@@ -203,10 +212,22 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   }
 
   bool get isNewPhoneSameAsCurrent {
-    if (_currentUser == null) return false;
-    final cleanCurrent = _currentUser!.phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
-    final cleanNew = newPhoneValidator.controller.text.replaceAll(RegExp(r'[^0-9]'), '');
-    return cleanCurrent == cleanNew;
+    if (_currentUser == null || _selectedCountry == null) return false;
+
+    final entered =
+        newPhoneValidator.controller.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (entered.isEmpty) return false;
+
+    final prefix = _selectedCountry!.entryNumber.toString();
+    final cleanCurrent =
+        _currentUser!.phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
+    final cleanNewWithPrefix = '$prefix$entered';
+
+    return cleanCurrent == entered ||
+        cleanCurrent == cleanNewWithPrefix ||
+        (cleanCurrent.startsWith(prefix) &&
+            cleanCurrent.length > prefix.length &&
+            cleanCurrent.substring(prefix.length) == entered);
   }
 
   void resetStatus() {

@@ -592,5 +592,6 @@
   "profilePhoneAlreadyExistsTitle": "Number in use",
   "profilePhoneAlreadyExistsMessage": "The phone number you entered is already registered. Please try a different one.",
   "profilePhoneUpdateSuccessTitle": "Confirmation",
-  "profilePhoneUpdateSuccessMessage": "Your number has been updated successfully."
+  "profilePhoneUpdateSuccessMessage": "Your number has been updated successfully.",
+  "profilePhoneUpdateNoInternetMessage": "To change your phone number, you must be connected to the internet."
 }

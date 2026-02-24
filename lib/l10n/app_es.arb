@@ -589,5 +589,6 @@
   "profilePhoneAlreadyExistsTitle": "Número en uso",
   "profilePhoneAlreadyExistsMessage": "El número de teléfono ingresado ya se encuentra registrado. Por favor, intenta con otro diferente.",
   "profilePhoneUpdateSuccessTitle": "Confirmación",
-  "profilePhoneUpdateSuccessMessage": "Su número ha sido actualizado correctamente."
+  "profilePhoneUpdateSuccessMessage": "Su número ha sido actualizado correctamente.",
+  "profilePhoneUpdateNoInternetMessage": "Para poder realizar un cambio de número de teléfono es necesario estar conectado a internet"
 }

@@ -9,11 +9,11 @@ import 'package:v3_climatica_app/core/widgets/searchable_dropdown_field_widget.d
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/profile/update_user_phone_number_provider.dart';
+import 'package:v3_climatica_app/presentation/update-user-phone-number/update_user_phone_number_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:v3_climatica_app/presentation/profile/update_user_phone_number_verify_otp_screen.dart';
+import 'package:v3_climatica_app/presentation/update-user-phone-number/update_user_phone_number_verify_otp_screen.dart';
 
 class UpdateUserPhoneNumberScreen extends StatefulWidget {
   const UpdateUserPhoneNumberScreen({super.key});
@@ -86,20 +86,42 @@ class _UpdateUserPhoneNumberScreenState
 
       case UpdateUserPhoneNumberStateEnum.alreadyExistsError:
         notif.hideLoading();
-        notif.showValidationError(
-          title: l10n.confirm,
+        notif.showSuccess(
+          title: l10n.notification,
           message: l10n.profilePhoneAlreadyExistsMessage,
+        );
+        break;
+
+      case UpdateUserPhoneNumberStateEnum.samePhoneError:
+        notif.hideLoading();
+        notif.showSuccess(
+          title: l10n.notification,
+          message: l10n.profilePhoneSameAsCurrentMessage,
+        );
+        break;
+
+      case UpdateUserPhoneNumberStateEnum.noConnectionError:
+        notif.hideLoading();
+        notif.showSuccess(
+          title: l10n.notification,
+          message: l10n.profilePhoneUpdateNoInternetMessage,
         );
         break;
 
       case UpdateUserPhoneNumberStateEnum.otpSent:
         notif.hideLoading();
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => UpdateUserPhoneNumberVerifyOtpScreen(
-              newPhone: provider.newPhoneValidator.controller.text.trim(),
-            ),
-          ),
+        notif.showSuccess(
+          title: l10n.notification,
+          message: l10n.phoneRegistrationOtpSentMessage,
+          onConfirm: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => UpdateUserPhoneNumberVerifyOtpScreen(
+                  newPhone: provider.newPhoneValidator.controller.text.trim(),
+                ),
+              ),
+            );
+          },
         );
         break;
 
@@ -148,27 +170,29 @@ class _UpdateUserPhoneNumberScreenState
   }
 
   Widget _buildPhoneInputForm(
-      UpdateUserPhoneNumberProvider provider, AppLocalizations l10n) {
+    UpdateUserPhoneNumberProvider provider,
+    AppLocalizations l10n,
+  ) {
     if (provider.isLoadingCountry) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final countryEntries = provider.countries.map((c) {
-      return DropdownMenuEntry<String>(
-        value: c.isoAlpha2Code,
-        label: '${c.name} (+${c.entryNumber})',
-      );
-    }).toList();
+    final countryEntries = provider.selectedCountry != null
+        ? [
+            DropdownMenuEntry<String>(
+              value: provider.selectedCountry!.isoAlpha2Code,
+              label:
+                  '${provider.selectedCountry!.name} (+${provider.selectedCountry!.entryNumber})',
+            ),
+          ]
+        : <DropdownMenuEntry<String>>[];
 
     final selectedIso = provider.selectedCountry?.isoAlpha2Code;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SvgPicture.asset(
-          AppSvg.updateUserPhoneNumber,
-          width: 250,
-        ),
+        SvgPicture.asset(AppSvg.updateUserPhoneNumber, width: 250),
         const SizedBox(height: AppSpacing.xxl),
         SearchableDropdownFieldWidget<String>(
           label: l10n.phoneRegistrationCountryLabel,
@@ -196,7 +220,8 @@ class _UpdateUserPhoneNumberScreenState
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(
-                provider.maxDigitsForCountry(provider.selectedCountry)),
+              provider.maxDigitsForCountry(provider.selectedCountry),
+            ),
           ],
         ),
       ],
@@ -204,7 +229,9 @@ class _UpdateUserPhoneNumberScreenState
   }
 
   Widget _buildFooterButton(
-      UpdateUserPhoneNumberProvider provider, AppLocalizations l10n) {
+    UpdateUserPhoneNumberProvider provider,
+    AppLocalizations l10n,
+  ) {
     final isLoading = provider.status == UpdateUserPhoneNumberStateEnum.loading;
 
     return SizedBox(
@@ -216,11 +243,12 @@ class _UpdateUserPhoneNumberScreenState
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
-                    strokeWidth: 2, color: Colors.white),
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
               )
             : Text(l10n.btnContinue),
       ),
     );
   }
 }
-

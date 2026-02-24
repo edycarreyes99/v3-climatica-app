@@ -15,11 +15,11 @@ import 'package:v3_climatica_app/presentation/privacy_policy/privacy_policy_scre
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_farms_grid_widget.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_header_card_widgets.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_section_header_widget.dart';
-import 'package:v3_climatica_app/presentation/profile/update_user_phone_number_screen.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_settings_list_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/term_and_condition/term_and_condition_screen.dart';
+import 'package:v3_climatica_app/presentation/update-user-phone-number/update_user_phone_number_screen.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';

@@ -22,4 +22,7 @@ abstract class CountryDao {
   @Query('SELECT * FROM Country ORDER BY name ASC')
   Future<List<CountryEntity>> getAll();
 
+  @Query('SELECT * FROM Country WHERE countryId = :id')
+  Future<CountryEntity?> getById(int id);
+
 }

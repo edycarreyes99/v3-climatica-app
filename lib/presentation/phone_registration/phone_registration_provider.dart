@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
-import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/country_model.dart';
 import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
@@ -64,25 +63,6 @@ class PhoneRegistrationProvider extends ChangeNotifier {
       _status = PhoneRegistrationStatus.errorUnexpected;
     }
 
-    notifyListeners();
-  }
-
-  void changeCountry(CountryModel? value) async {
-    selectedCountry = value;
-    phoneValidator.controller.clear();
-
-    if (value != null) {
-      final authPrefs = await AuthPreferences.getInstance();
-      authPrefs.setCountryId(value.countryId);
-    }
-
-    maxDigitsForCountry(selectedCountry);
-    phoneValidator.updateRules(
-      newMinLength: value?.phoneDigits,
-      newMaxLength: value?.phoneDigits,
-    );
-
-    _status = PhoneRegistrationStatus.idle;
     notifyListeners();
   }
 
