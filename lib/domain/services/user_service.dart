@@ -266,29 +266,7 @@ class UserService {
     try {
       final userId = authPreferences.getUserId();
       if (userId != null) {
-        final currentUserEntity = await userRepository.getById(userId);
-        if (currentUserEntity != null) {
-          final updatedEntity = UserEntity(
-            userId: currentUserEntity.userId,
-            firstName: currentUserEntity.firstName,
-            lastName: currentUserEntity.lastName,
-            phoneNumber: newPhone,
-            userTypeId: currentUserEntity.userTypeId,
-            userStateId: currentUserEntity.userStateId,
-            userOnboardingState: currentUserEntity.userOnboardingState,
-            languageId: currentUserEntity.languageId,
-            languageCode: currentUserEntity.languageCode,
-            status: currentUserEntity.status,
-            gender: currentUserEntity.gender,
-            birthDate: currentUserEntity.birthDate,
-            departmentId: currentUserEntity.departmentId,
-            email: currentUserEntity.email,
-            dpi: currentUserEntity.dpi,
-            profileImageUrl: currentUserEntity.profileImageUrl,
-            needsSync: false,
-          );
-          await userRepository.updateProfile(updatedEntity);
-        }
+        await userRepository.updatePhoneNumber(userId, newPhone);
       }
       return true;
     } catch (_) {

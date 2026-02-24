@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/searchable_dropdown_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
@@ -75,9 +77,10 @@ class _UpdateUserPhoneNumberScreenState
         notif.showSuccess(
           title: l10n.profilePhoneUpdateSuccessTitle,
           message: l10n.profilePhoneUpdateSuccessMessage,
-          onConfirm: () {
-            Navigator.of(context)
-                .pushNamedAndRemoveUntil('/sync', (route) => false);
+          onConfirm: () async {
+            Navigator.of(context).pop();
+            await locator<UserProvider>().refresh();
+            await locator<AppBootstrapper>().refreshMainData();
           },
         );
         break;
@@ -208,11 +211,7 @@ class _UpdateUserPhoneNumberScreenState
           initialValue: selectedIso,
           entries: countryEntries,
           enabled: false,
-          onSelected: (iso) {
-            final country =
-                provider.countries.firstWhere((c) => c.isoAlpha2Code == iso);
-            provider.selectedCountry = country;
-          },
+          onSelected: (_) {},
         ),
         const SizedBox(height: AppSpacing.sm),
         TextFieldWidget(

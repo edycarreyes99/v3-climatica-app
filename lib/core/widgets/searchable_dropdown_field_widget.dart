@@ -40,7 +40,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                fieldValidator.controller.clear();
              }
              fieldValidator.validateField();
-             if (!fieldValidator.isValid) return fieldValidator.error;
+             return fieldValidator.isValid ? null : fieldValidator.error;
            }
            return validator?.call(value);
          },
@@ -80,10 +80,10 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                    DropdownMenu<T>(
                      width: dropdownWidth,
                      controller: effectiveController,
-                     initialSelection: state.value,
-                     enableFilter: enabled,
                      enabled: enabled,
-                     requestFocusOnTap: enabled,
+                     initialSelection: state.value,
+                     enableFilter: true,
+                     requestFocusOnTap: true,
                      menuHeight: menuHeight,
                      //leadingIcon: leadingIcon,
                      hintText: hintText ?? l10n.selectAnOption,

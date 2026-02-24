@@ -12,14 +12,4 @@ enum UserErrorCodeEnum {
 
   final int value;
   const UserErrorCodeEnum(this.value);
-
-  static UserErrorCodeEnum? fromValue(int? value) {
-    if (value == null) return null;
-    for (var enumValue in UserErrorCodeEnum.values) {
-      if (enumValue.value == value) {
-        return enumValue;
-      }
-    }
-    return null;
-  }
 }

@@ -6,8 +6,8 @@ class TextFieldValidator extends BaseValidator<String> {
   int? maxLength;
 
   String emptyMessage;
-  String? shortMessage;
-  String? longMessage;
+  final String? shortMessage;
+  final String? longMessage;
   final String? invalidMessage;
   final RegExp? pattern;
   final bool required;

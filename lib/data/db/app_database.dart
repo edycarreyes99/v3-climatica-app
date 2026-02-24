@@ -229,9 +229,6 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
   views: [],
 )
 abstract class AppDatabase extends FloorDatabase {
-  static final migration1to2 = Migration(1, 2, (database) async {
-    await database.execute('ALTER TABLE SowingCalendar ADD COLUMN cropAge INTEGER');
-  });
   CountryDao get countryDao;
   OnboardingDao get onboardingDao;
   CultivationFrequencyDao get cultivationFrequencyDao;

@@ -130,12 +130,6 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
     );
   }
 
-  set selectedCountry(CountryEntity? country) {
-    _selectedCountry = country;
-    _updateValidatorsRules();
-    notifyListeners();
-  }
-
   int maxDigitsForCountry(CountryEntity? country) {
     return country?.phoneDigits ?? 8;
   }

@@ -17,7 +17,6 @@ class TextFieldWidget extends FormField<String> {
   final List<TextInputFormatter>? inputFormatters;
   final TextFieldValidator? fieldValidator;
   final ValueChanged<String>? onChanged;
-  final FormFieldValidator<String>? validator;
   final bool enabled;
 
   TextFieldWidget({
@@ -32,16 +31,15 @@ class TextFieldWidget extends FormField<String> {
     this.inputFormatters,
     this.fieldValidator,
     this.onChanged,
-    this.validator,
     this.enabled = true,
   }) : super(
          initialValue: fieldValidator?.controller.text ?? '',
          validator: (value) {
            if (fieldValidator != null) {
              fieldValidator.validateField();
-             if (!fieldValidator.isValid) return fieldValidator.error;
+             return fieldValidator.error;
            }
-           return validator?.call(value);
+           return null;
          },
          autovalidateMode: AutovalidateMode.onUserInteraction,
          builder: (FormFieldState<String> state) {
@@ -61,7 +59,7 @@ class TextFieldWidget extends FormField<String> {
                  maxLines: maxLines,
                  inputFormatters: inputFormatters,
                  enabled: enabled,
-                  style: AppTextStyles.bodyMedium(color: enabled ? AppColors.text : AppColors.gray),
+                 style: AppTextStyles.bodyMedium(color: enabled ? AppColors.text : AppColors.gray),
                   decoration: InputDecoration(
                     hintStyle: AppTextStyles.bodyMedium(),
                     hintText: hintText,
