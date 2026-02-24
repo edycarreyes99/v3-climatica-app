@@ -578,6 +578,7 @@
   "dateUtilTimeAgoYears": "hace {count} años",
 
   "profileUpdatePhoneNumberScreenTitle": "Cambiar número de teléfono",
+  "profileVerifyNewPhoneTitle": "Verificar nuevo número de teléfono",
   "profilePhoneSameAsCurrentTitle": "Número de teléfono idéntico",
   "profilePhoneSameAsCurrentMessage": "El nuevo número de teléfono no puede ser igual al actual. Por favor, ingresa un número diferente.",
   "profileNewPhoneLabel": "Nuevo número de teléfono",

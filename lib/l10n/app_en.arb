@@ -581,6 +581,7 @@
   "dateUtilTimeAgoYears": "{count} years ago",
 
   "profileUpdatePhoneNumberScreenTitle": "Change phone number",
+  "profileVerifyNewPhoneTitle": "Verify new phone number",
   "profilePhoneSameAsCurrentTitle": "Same phone number",
   "profilePhoneSameAsCurrentMessage": "The new phone number cannot be the same as your current number. Please enter a different number.",
   "profileNewPhoneLabel": "New phone number",

@@ -51,13 +51,6 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   late TextFieldValidator currentPhoneValidator;
   late TextFieldValidator newPhoneValidator;
 
-  final List<TextEditingController> otpControllers =
-      List.generate(4, (_) => TextEditingController());
-  final List<FocusNode> otpFocusNodes = List.generate(4, (_) => FocusNode());
-
-  final ValueNotifier<int> resendCountdown = ValueNotifier<int>(0);
-  Timer? _timer;
-
   UpdateUserPhoneNumberProvider() {
     currentPhoneValidator = TextFieldValidator(
       emptyMessage: '',
@@ -77,14 +70,6 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
   void dispose() {
     currentPhoneValidator.dispose();
     newPhoneValidator.dispose();
-    for (var c in otpControllers) {
-      c.dispose();
-    }
-    for (var f in otpFocusNodes) {
-      f.dispose();
-    }
-    _timer?.cancel();
-    resendCountdown.dispose();
     super.dispose();
   }
 
@@ -205,83 +190,10 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
 
       if (response != null && response.success) {
         _status = UpdateUserPhoneNumberStateEnum.otpSent;
-        startResendCountdown();
       } else if (response != null && response.errorCode == UserErrorCodeEnum.userAlreadyExists.value) {
         _status = UpdateUserPhoneNumberStateEnum.alreadyExistsError;
       } else {
         _status = UpdateUserPhoneNumberStateEnum.error;
-      }
-    } catch (_) {
-      _status = UpdateUserPhoneNumberStateEnum.error;
-    } finally {
-      notifyListeners();
-    }
-  }
-
-  Future<void> resendOtp() async {
-    if (_selectedCountry == null) return;
-
-    try {
-      final response = await _userService.sendOtpToNewPhoneNumber(
-        newPhone: newPhoneValidator.controller.text.trim(),
-      );
-
-      if (response != null && response.success) {
-        _status = UpdateUserPhoneNumberStateEnum.resendSuccess;
-        startResendCountdown();
-      } else if (response != null && response.errorCode == UserErrorCodeEnum.userAlreadyExists.value) {
-        _status = UpdateUserPhoneNumberStateEnum.alreadyExistsError;
-      } else {
-        _status = UpdateUserPhoneNumberStateEnum.resendError;
-      }
-    } catch (_) {
-      _status = UpdateUserPhoneNumberStateEnum.resendError;
-    } finally {
-      notifyListeners();
-      Future.delayed(const Duration(seconds: 1), () {
-        _status = UpdateUserPhoneNumberStateEnum.idle;
-        notifyListeners();
-      });
-    }
-  }
-
-  void startResendCountdown() {
-    resendCountdown.value = 60;
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (resendCountdown.value > 0) {
-        resendCountdown.value--;
-      } else {
-        timer.cancel();
-      }
-    });
-  }
-
-  Future<void> executePhoneUpdate() async {
-    final otp = otpControllers.map((c) => c.text).join();
-    if (otp.length < 4) return;
-
-    _status = UpdateUserPhoneNumberStateEnum.loading;
-    notifyListeners();
-
-    try {
-      final verifySuccess = await _userService.verifyOtpForNewPhoneNumber(
-        newPhone: newPhoneValidator.controller.text.trim(),
-        code: otp,
-      );
-
-      if (verifySuccess) {
-        final updateSuccess = await _userService.updateUserPhoneNumber(
-          newPhoneValidator.controller.text.trim(),
-        );
-
-        if (updateSuccess) {
-          _status = UpdateUserPhoneNumberStateEnum.success;
-        } else {
-          _status = UpdateUserPhoneNumberStateEnum.error;
-        }
-      } else {
-        _status = UpdateUserPhoneNumberStateEnum.invalidOtp;
       }
     } catch (_) {
       _status = UpdateUserPhoneNumberStateEnum.error;
@@ -302,32 +214,10 @@ class UpdateUserPhoneNumberProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void switchToOtpFlow() {
-    _flowState = UpdateUserPhoneNumberFlowEnum.otp;
-    _status = UpdateUserPhoneNumberStateEnum.idle;
-    notifyListeners();
-  }
-
-  void revertToInput() {
-    _flowState = UpdateUserPhoneNumberFlowEnum.input;
-    _status = UpdateUserPhoneNumberStateEnum.idle;
-    for (var c in otpControllers) {
-      c.clear();
-    }
-    _timer?.cancel();
-    resendCountdown.value = 0;
-    notifyListeners();
-  }
-
   void resetState() {
     _flowState = UpdateUserPhoneNumberFlowEnum.input;
     _status = UpdateUserPhoneNumberStateEnum.idle;
     newPhoneValidator.controller.clear();
-    for (var c in otpControllers) {
-      c.clear();
-    }
-    _timer?.cancel();
-    resendCountdown.value = 0;
     notifyListeners();
   }
 }

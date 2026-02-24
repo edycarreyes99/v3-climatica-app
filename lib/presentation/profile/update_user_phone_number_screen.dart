@@ -11,10 +11,9 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/profile/update_user_phone_number_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
-import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:v3_climatica_app/theme/app_text_styles.dart';
+import 'package:v3_climatica_app/presentation/profile/update_user_phone_number_verify_otp_screen.dart';
 
 class UpdateUserPhoneNumberScreen extends StatefulWidget {
   const UpdateUserPhoneNumberScreen({super.key});
@@ -93,39 +92,14 @@ class _UpdateUserPhoneNumberScreenState
         );
         break;
 
-      case UpdateUserPhoneNumberStateEnum.invalidOtp:
-        notif.hideLoading();
-        notif.showValidationError(
-          title: l10n.codeVerificationDialogErrorTitle,
-          message: l10n.codeVerificationDialogErrorMessage,
-        );
-        break;
-
-      case UpdateUserPhoneNumberStateEnum.resendSuccess:
-        notif.showSuccess(
-          title: l10n.codeVerificationDialogSuccessTitle,
-          message: l10n.codeVerificationDialogSuccessTitle,
-        );
-        break;
-
-      case UpdateUserPhoneNumberStateEnum.resendError:
-        notif.showSystemError();
-        break;
-
-      case UpdateUserPhoneNumberStateEnum.samePhoneError:
-        notif.showValidationError(
-          title: l10n.notification,
-          message: l10n.profilePhoneSameAsCurrentMessage,
-        );
-        break;
-
       case UpdateUserPhoneNumberStateEnum.otpSent:
-        notif.showSuccess(
-          title: l10n.phoneRegistrationOtpSentTitle,
-          message: l10n.phoneRegistrationOtpSentMessage,
-          onConfirm: () {
-            provider.switchToOtpFlow();
-          },
+        notif.hideLoading();
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => UpdateUserPhoneNumberVerifyOtpScreen(
+              newPhone: provider.newPhoneValidator.controller.text.trim(),
+            ),
+          ),
         );
         break;
 
@@ -149,8 +123,6 @@ class _UpdateUserPhoneNumberScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isOtpFlow =
-        provider.flowState == UpdateUserPhoneNumberFlowEnum.otp;
 
     return AnimatedBuilder(
       animation: provider,
@@ -160,21 +132,14 @@ class _UpdateUserPhoneNumberScreenState
           appBarTitle: l10n.profileUpdatePhoneNumberScreenTitle,
           scroll: true,
           padding: EdgeInsets.zero,
-          footerHeight: isOtpFlow ? 0 : AppDimens.footerHeight,
-          footerPadding: isOtpFlow ? EdgeInsets.zero : AppDimens.footerPadding,
-          footer: isOtpFlow ? null : _buildFooterButton(provider, l10n),
+          footerHeight: AppDimens.footerHeight,
+          footerPadding: AppDimens.footerPadding,
+          footer: _buildFooterButton(provider, l10n),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Form(
               key: provider.formKey,
-              child: Column(
-                children: [
-                  if (provider.flowState == UpdateUserPhoneNumberFlowEnum.input)
-                    _buildPhoneInputForm(provider, l10n)
-                  else
-                    _buildOtpVerificationForm(provider, l10n),
-                ],
-              ),
+              child: _buildPhoneInputForm(provider, l10n),
             ),
           ),
         );
@@ -238,149 +203,14 @@ class _UpdateUserPhoneNumberScreenState
     );
   }
 
-  Widget _buildOtpVerificationForm(
-      UpdateUserPhoneNumberProvider provider, AppLocalizations l10n) {
-    final theme = Theme.of(context);
-
-    return Column(
-      children: [
-        SvgPicture.asset(AppSvg.smsCodeVerification, width: 80),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.codeVerificationTitle,
-          style: AppTextStyles.bodyLargeBold(),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.codeVerificationSubtitle,
-          textAlign: TextAlign.center,
-          style: AppTextStyles.bodyMedium(color: AppColors.muted),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(
-            4,
-            (index) => SizedBox(
-              width: 55,
-              height: 60,
-              child: TextField(
-                controller: provider.otpControllers[index],
-                focusNode: provider.otpFocusNodes[index],
-                textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                maxLength: 1,
-                style: AppTextStyles.displayMedium(),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-                ],
-                decoration: InputDecoration(
-                  counterText: '',
-                  filled: true,
-                  fillColor: theme.inputDecorationTheme.fillColor,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(
-                      color: AppColors.muted.withValues(alpha: 0.3),
-                    ),
-                  ),
-                ),
-                onChanged: (value) {
-                  if (value.isNotEmpty && index < 3) {
-                    provider.otpFocusNodes[index + 1].requestFocus();
-                  } else if (value.isEmpty && index > 0) {
-                    provider.otpFocusNodes[index - 1].requestFocus();
-                  }
-                  if (provider.otpControllers.every((c) => c.text.isNotEmpty)) {
-                    provider.executePhoneUpdate();
-                  }
-                },
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-          child: ValueListenableBuilder<int>(
-            valueListenable: provider.resendCountdown,
-            builder: (_, secondsLeft, __) {
-              final canResend = secondsLeft == 0;
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.codeVerificationNoCode,
-                    style: AppTextStyles.bodyMedium(),
-                  ),
-                  GestureDetector(
-                    onTap: canResend ? () => provider.resendOtp() : null,
-                    child: Text(
-                      canResend
-                          ? l10n.codeVerificationResend
-                          : _formatTime(secondsLeft),
-                      style: AppTextStyles.bodySmallBold().copyWith(
-                        color: canResend ? AppColors.primary : AppColors.muted,
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: provider.status == UpdateUserPhoneNumberStateEnum.loading
-                ? null
-                : () => provider.executePhoneUpdate(),
-            child: provider.status == UpdateUserPhoneNumberStateEnum.loading
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(l10n.btnContinue),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        GestureDetector(
-          onTap: () => provider.revertToInput(),
-          child: Text(
-            l10n.btnCancel,
-            style: AppTextStyles.bodyMedium(color: AppColors.error),
-          ),
-        ),
-      ],
-    );
-  }
-
-  String _formatTime(int t) {
-    final m = (t ~/ 60).toString().padLeft(2, '0');
-    final s = (t % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
-
   Widget _buildFooterButton(
       UpdateUserPhoneNumberProvider provider, AppLocalizations l10n) {
     final isLoading = provider.status == UpdateUserPhoneNumberStateEnum.loading;
-    final isInputState =
-        provider.flowState == UpdateUserPhoneNumberFlowEnum.input;
 
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: isLoading
-            ? null
-            : () => isInputState
-                ? provider.sendVerificationOtp()
-                : provider.executePhoneUpdate(),
+        onPressed: isLoading ? null : () => provider.sendVerificationOtp(),
         child: isLoading
             ? const SizedBox(
                 width: 20,
@@ -388,7 +218,7 @@ class _UpdateUserPhoneNumberScreenState
                 child: CircularProgressIndicator(
                     strokeWidth: 2, color: Colors.white),
               )
-            : Text(isInputState ? l10n.btnContinue : l10n.save),
+            : Text(l10n.btnContinue),
       ),
     );
   }

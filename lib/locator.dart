@@ -249,6 +249,7 @@ import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dar
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/update_user_phone_number_provider.dart';
+import 'package:v3_climatica_app/presentation/profile/update_user_phone_number_verify_otp_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
@@ -955,6 +956,9 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<UpdateUserPhoneNumberProvider>(
     () => UpdateUserPhoneNumberProvider(),
+  );
+  locator.registerLazySingleton<UpdateUserPhoneNumberVerifyOtpProvider>(
+    () => UpdateUserPhoneNumberVerifyOtpProvider(),
   );
 
   locator.registerLazySingleton<FavoriteProvider>(() => FavoriteProvider());
