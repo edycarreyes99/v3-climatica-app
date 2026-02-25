@@ -15,7 +15,6 @@ class FarmEntity {
   final String name;
   final double plantingArea;
   final int measurementUnitId;
-  final int landTenureId;
   final int? departmentId;
   final String? departmentName; //from departament column
   final int userId;
@@ -28,7 +27,6 @@ class FarmEntity {
     required this.name,
     required this.plantingArea,
     required this.measurementUnitId,
-    required this.landTenureId,
     required this.userId,
     required this.uuid,
     required this.departmentId,

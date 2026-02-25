@@ -11,7 +11,7 @@ import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_onboarding/farm_onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
@@ -179,7 +179,7 @@ class _InterestScreenState extends State<InterestScreen>
         MaterialPageRoute(
           builder: (_) => hasFarmData
               ? const MainScreen()
-              : const FarmScreen(lockScreen: true),
+              : const FarmOnboardingScreen(lockScreen: true),
         ),
         (_) => false,
       );

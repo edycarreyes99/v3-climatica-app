@@ -8,7 +8,6 @@ import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
-import 'package:v3_climatica_app/domain/models/land_tenure_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
@@ -17,7 +16,6 @@ import 'package:v3_climatica_app/domain/services/farm_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
-import 'package:v3_climatica_app/domain/services/land_tenure_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -63,13 +61,11 @@ class FarmProvider extends ChangeNotifier {
 
   final usersService = locator<UserService>();
   final measurementUnitService = locator<MeasurementUnitService>();
-  final landTenureService = locator<LandTenureService>();
 
   late TextFieldValidator farmNameValidator;
   late TextFieldValidator farmAreaValidator;
 
   List<MeasurementUnitModel> _measurementUnits = [];
-  List<LandTenureModel> _landTenures = [];
 
   LatLng? _currentLocation;
   LatLng? _selectedLocation;
@@ -135,7 +131,6 @@ class FarmProvider extends ChangeNotifier {
   FarmScreenStateEnum _status = FarmScreenStateEnum.idle;
   FarmScreenStateEnum get status => _status;
 
-  List<LandTenureModel> get landTenures => _landTenures;
   List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
 
   bool get isLoading =>
@@ -251,7 +246,6 @@ class FarmProvider extends ChangeNotifier {
     notifyListeners();
     try {
       _measurementUnits = await measurementUnitService.loadMeasurementUnits();
-      _landTenures = await landTenureService.loadLandTenures();
       _status = FarmScreenStateEnum.loaded;
     } catch (_) {
       _status = FarmScreenStateEnum.error;
@@ -290,7 +284,6 @@ class FarmProvider extends ChangeNotifier {
       farmNameValidator.controller.text = farm.name;
       farmAreaValidator.controller.text = farm.plantingArea.toStringAsFixed(2);
       measurementUnit = farm.measurementUnitId;
-      farmTenure = farm.landTenureId;
 
       selectedLocation = LatLng(farm.latitude, farm.longitude);
 
@@ -339,7 +332,6 @@ class FarmProvider extends ChangeNotifier {
         name: farmNameValidator.controller.text,
         plantingArea: double.parse(farmAreaValidator.controller.text),
         measurementUnitId: measurementUnit!,
-        landTenureId: farmTenure!,
         departmentId: selectedDepartment?.departmentId,
         uuid: uuid,
         departmentName: selectedDepartment?.name,

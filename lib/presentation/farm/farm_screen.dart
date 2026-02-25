@@ -244,9 +244,6 @@ class _FarmScreenState extends State<FarmScreen> {
       provider.measurementUnit =
           provider.measurementUnits.first.measurementUnitId;
     }
-    if (provider.landTenures.isNotEmpty && provider.farmTenure == null) {
-      provider.farmTenure = provider.landTenures.first.landTenureId;
-    }
   }
 
   Future<void> _openFarmProduction() async {
@@ -364,23 +361,6 @@ class _FarmScreenState extends State<FarmScreen> {
                     ),
                 ],
               ),
-
-              const SizedBox(height: AppSpacing.sm),
-
-              if (provider.landTenures.isNotEmpty)
-                DropdownFieldWidget<int>(
-                  labelText: l10n.farmScreenTenureLabel,
-                  initialValue: provider.farmTenure,
-                  items: provider.landTenures
-                      .map(
-                        (t) => DropdownMenuItem(
-                          value: t.landTenureId,
-                          child: Text(t.name),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (val) => setState(() => provider.farmTenure = val),
-                ),
 
               const SizedBox(height: AppSpacing.sm),
 
