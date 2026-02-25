@@ -19,6 +19,7 @@ import 'package:v3_climatica_app/presentation/profile/widgets/profile_settings_l
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/term_and_condition/term_and_condition_screen.dart';
+import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_screen.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -186,6 +187,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => const TermAndConditionScreen(),
+                        ),
+                      );
+                    },
+                    onUpdatePhone: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const UserUpdatePhoneNumberScreen(),
                         ),
                       );
                     },

@@ -10,6 +10,10 @@ class CountryRepository {
     return _dao.getAll();
   }
 
+  Future<CountryEntity?> getById(int id) {
+    return _dao.getById(id);
+  }
+
   Future<void> syncCountry(List<CountryEntity> list) async {
     return _dao.syncCountry(list);
   }

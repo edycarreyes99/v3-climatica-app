@@ -13,6 +13,8 @@ import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.da
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
+import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_to_new_phone_number_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_for_new_phone_number_response.dart';
 
 class UserService {
   final UserRepository userRepository;
@@ -258,5 +260,50 @@ class UserService {
     }
 
     return response.data ?? false;
+  }
+
+  Future<bool> updateUserPhoneNumber(String newPhone) async {
+    try {
+      final userId = authPreferences.getUserId();
+      if (userId != null) {
+        await userRepository.updatePhoneNumber(userId, newPhone);
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<SendOtpToNewPhoneNumberResponse?> sendOtpToNewPhoneNumber({
+    required String newPhone,
+  }) async {
+    try {
+      final SendOtpToNewPhoneNumberResponse response =
+          await userController.sendOtpToNewPhoneNumber(newPhoneNumber: newPhone);
+      return response;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> verifyOtpForNewPhoneNumber({
+    required String newPhone,
+    required String code,
+  }) async {
+    try {
+      final VerifyOtpForNewPhoneNumberResponse response =
+          await userController.verifyOtpForNewPhoneNumber(
+        newPhoneNumber: newPhone,
+        codeOtp: code,
+      );
+
+      if (!response.success || response.data == null) {
+        return false;
+      }
+
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }
