@@ -59,41 +59,48 @@ class TextFieldWidget extends FormField<String> {
                  maxLines: maxLines,
                  inputFormatters: inputFormatters,
                  enabled: enabled,
-                 style: AppTextStyles.bodyMedium(),
-                 decoration: InputDecoration(
-                   hintStyle: AppTextStyles.bodyMedium(),
-                   hintText: hintText,
-                   errorText: state.errorText,
-                   counterText: '',
-                   filled: true,
-                   fillColor: Colors.white,
-                   contentPadding: const EdgeInsets.symmetric(
-                     horizontal: 12,
-                     vertical: 12,
-                   ),
-                   enabledBorder: OutlineInputBorder(
-                     borderRadius: BorderRadius.circular(AppDimens.radius),
-                     borderSide: BorderSide(
-                       color: AppColors.primary.withValues(alpha: 0.5),
-                       width: 1,
-                     ),
-                   ),
-                   focusedBorder: OutlineInputBorder(
-                     borderRadius: BorderRadius.circular(AppDimens.radius),
-                     borderSide: const BorderSide(
-                       color: AppColors.primary,
-                       width: 2,
-                     ),
-                   ),
-                   errorBorder: OutlineInputBorder(
-                     borderRadius: BorderRadius.circular(AppDimens.radius),
-                     borderSide: const BorderSide(color: AppColors.error, width: 1),
-                   ),
-                   focusedErrorBorder: OutlineInputBorder(
-                     borderRadius: BorderRadius.circular(AppDimens.radius),
-                     borderSide: const BorderSide(color: AppColors.error, width: 2),
-                   ),
-                 ),
+                 style: AppTextStyles.bodyMedium(color: enabled ? AppColors.text : AppColors.gray),
+                  decoration: InputDecoration(
+                    hintStyle: AppTextStyles.bodyMedium(),
+                    hintText: hintText,
+                    errorText: state.errorText,
+                    counterText: '',
+                    filled: true,
+                    fillColor: enabled ? Colors.white : AppColors.cardColor,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radius),
+                      borderSide: BorderSide(
+                        color: AppColors.primary.withValues(alpha: 0.5),
+                        width: 1,
+                      ),
+                    ),
+                    disabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radius),
+                      borderSide: BorderSide(
+                        color: AppColors.primary.withValues(alpha: 0.2),
+                        width: 1,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radius),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 2,
+                      ),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radius),
+                      borderSide: const BorderSide(color: AppColors.error, width: 1),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radius),
+                      borderSide: const BorderSide(color: AppColors.error, width: 2),
+                    ),
+                  ),
                  onChanged: (value) {
                    state.didChange(value);
                    onChanged?.call(value);

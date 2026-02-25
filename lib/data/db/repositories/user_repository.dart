@@ -40,6 +40,10 @@ class UserRepository {
     return _dao.updateUserInformation(userTypeId, userOnboardingState, userId);
   }
 
+  Future<void> updatePhoneNumber(int userId, String phoneNumber) {
+    return _dao.updatePhoneNumber(userId, phoneNumber);
+  }
+
   Future<void> updateProfile(UserEntity user) {
     return _dao.updateProfile(user);
   }

@@ -13,12 +13,14 @@ class ProfileSettingsList extends StatelessWidget {
   final VoidCallback onNotifications;
   final VoidCallback onPrivacy;
   final VoidCallback onTerms;
+  final VoidCallback onUpdatePhone;
 
   const ProfileSettingsList({
     super.key,
     required this.onNotifications,
     required this.onPrivacy,
     required this.onTerms,
+    required this.onUpdatePhone,
   });
 
   Future<void> _logout(BuildContext context) async {
@@ -65,6 +67,13 @@ class ProfileSettingsList extends StatelessWidget {
                 icon: Icons.settings_outlined,
                 title: l10n.profileScreenSettingsNotifications,
                 onTap: onNotifications,
+              ),
+              const Divider(height: 1),
+
+              _item(
+                icon: Icons.phone_outlined,
+                title: l10n.profileUpdatePhoneNumberScreenTitle,
+                onTap: onUpdatePhone,
               ),
               const Divider(height: 1),
 

@@ -575,5 +575,20 @@
   "dateUtilTimeAgoMonth": "hace {count} mes",
   "dateUtilTimeAgoMonths": "hace {count} meses",
   "dateUtilTimeAgoYear": "hace {count} año",
-  "dateUtilTimeAgoYears": "hace {count} años"
+  "dateUtilTimeAgoYears": "hace {count} años",
+
+  "profileUpdatePhoneNumberScreenTitle": "Cambiar número de teléfono",
+  "profileVerifyNewPhoneTitle": "Verificar nuevo número de teléfono",
+  "profilePhoneSameAsCurrentTitle": "Número de teléfono idéntico",
+  "profilePhoneSameAsCurrentMessage": "El nuevo número de teléfono no puede ser igual al actual. Por favor, ingresa un número diferente.",
+  "profileNewPhoneLabel": "Nuevo número de teléfono",
+  "profileNewPhoneHintText": "Ingrese su nuevo número de teléfono",
+  "profileVerifyNewPhoneLabel": "Verificar nuevo número de teléfono",
+  "profileVerifyNewPhoneHintText": "Ingrese nuevamente su nuevo número de teléfono",
+  "profileNewPhoneNumberNotMatchLabel": "No coincide.",
+  "profilePhoneAlreadyExistsTitle": "Número en uso",
+  "profilePhoneAlreadyExistsMessage": "El número de teléfono ingresado ya se encuentra registrado. Por favor, intenta con otro diferente.",
+  "profilePhoneUpdateSuccessTitle": "Confirmación",
+  "profilePhoneUpdateSuccessMessage": "Su número ha sido actualizado correctamente.",
+  "profilePhoneUpdateNoInternetMessage": "Para poder realizar un cambio de número de teléfono es necesario estar conectado a internet"
 }
