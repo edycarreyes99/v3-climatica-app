@@ -19,4 +19,12 @@ abstract class MeasurementUnitDao {
     await clear();
     await insertAll(measurementUnitsEntities);
   }
+
+
+  @Query('SELECT * FROM MeasurementUnit WHERE area = 1')
+  Future<List<MeasurementUnitEntity>> getAllArea();
+
+  @Query('SELECT * FROM MeasurementUnit WHERE weight = 1')
+  Future<List<MeasurementUnitEntity>> getAllWeight();
+  
 }

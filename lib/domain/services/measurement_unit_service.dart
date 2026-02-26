@@ -9,8 +9,8 @@ class MeasurementUnitService {
     required this.measurementUnitRepository,
   });
 
-  Future<List<MeasurementUnitModel>> loadMeasurementUnits() async {
-    final measurementUnits = await measurementUnitRepository.getAll();
+  Future<List<MeasurementUnitModel>> loadMeasurementUnitsArea() async {
+    final measurementUnits = await measurementUnitRepository.getAllArea();
 
     return measurementUnits.map((e) => MeasurementUnitModel(
       measurementUnitId: e.measurementUnitId,
@@ -22,4 +22,19 @@ class MeasurementUnitService {
       weather: e.weather
     )).toList();
   }
+
+  Future<List<MeasurementUnitModel>> loadMeasurementUnitsWeight() async {
+    final measurementUnits = await measurementUnitRepository.getAllWeight();
+
+    return measurementUnits.map((e) => MeasurementUnitModel(
+      measurementUnitId: e.measurementUnitId,
+      name: e.name,
+      description: e.description,
+      abbreviation: e.abbreviation,
+      area: e.area,
+      weight: e.weight,
+      weather: e.weather
+    )).toList();
+  }
+
 }

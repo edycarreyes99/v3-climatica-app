@@ -249,13 +249,14 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
 
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
 
+            // --- SOIL ---
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
               sliver: SliverToBoxAdapter(
                 child: _sectionHeader(
                   context,
-                  iconPath: AppSvg.temperature,
-                  title: l10n.forecastScreenTenScreenSoil,
+                  iconPath: AppSvg.soil,
+                  title: l10n.forecastScreenThreeMonthsSoil,
                 ),
               ),
             ),
@@ -347,17 +348,14 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsRainAccumulated,
         value: '${toTwoDecimalsNoRound(model.rain.accumulated)} mm',
-        subTitle: l10n.forecastScreenMillimeters,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsRainMin,
         value: '${toTwoDecimalsNoRound(model.rain.minPerMonth)} mm',
-        subTitle: l10n.forecastScreenMillimeters,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsRainMax,
         value: '${toTwoDecimalsNoRound(model.rain.maxPerMonth)} mm',
-        subTitle: l10n.forecastScreenMillimeters,
       ),
     ];
   }
@@ -370,17 +368,14 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsTemperatureAverage,
         value: '${toTwoDecimalsNoRound(model.temperature.mean)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsTemperatureMin,
         value: '${toTwoDecimalsNoRound(model.temperature.min)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsTemperatureMax,
         value: '${toTwoDecimalsNoRound(model.temperature.max)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
       ),
     ];
   }
@@ -393,17 +388,14 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsRelativeHumidityAvg,
         value: '${toTwoDecimalsNoRound(model.humidity.mean)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsRelativeHumidityMin,
         value: '${toTwoDecimalsNoRound(model.humidity.min)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsRelativeHumidityMax,
         value: '${toTwoDecimalsNoRound(model.humidity.max)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
     ];
   }
@@ -415,33 +407,27 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
     return [
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsSoilTemperatureAvg,
-        value: '${toTwoDecimalsNoRound(model.temperature.soilMean)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+        value: '${toTwoDecimalsNoRound(model.temperature.soilMean)} °C',
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsSoilTemperatureMin,
-        value: '${toTwoDecimalsNoRound(model.temperature.soilMin)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+        value: '${toTwoDecimalsNoRound(model.temperature.soilMin)} °C',
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsSoilTemperatureMax,
-        value: '${toTwoDecimalsNoRound(model.temperature.soilMax)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+        value: '${toTwoDecimalsNoRound(model.temperature.soilMax)} °C',
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsSoilHumidityAvg,
         value: '${toTwoDecimalsNoRound(model.humidity.soilMean)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsSoilHumidityMin,
         value: '${toTwoDecimalsNoRound(model.humidity.soilMin)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenThreeMonthsSoilHumidityMax,
         value: '${toTwoDecimalsNoRound(model.humidity.soilMax)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
     ];
   }

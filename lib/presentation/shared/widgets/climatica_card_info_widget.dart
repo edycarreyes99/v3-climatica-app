@@ -14,7 +14,7 @@ class ClimateInfoCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final bgColor = AppColors.cardColor;
     return Container(
-      padding: EdgeInsets.all(AppSpacing.xxs),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(AppSpacing.sm),

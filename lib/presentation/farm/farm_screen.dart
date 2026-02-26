@@ -6,8 +6,8 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/formatters/decimal_text_input_formatter.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/location_field_widget.dart';
+import 'package:v3_climatica_app/core/widgets/segmented_button_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
@@ -60,7 +60,6 @@ class _FarmScreenState extends State<FarmScreen> {
   String _initialName = '';
   String _initialArea = '';
   int? _initialMeasurementUnit;
-  int? _initialFarmTenure;
   LatLng? _initialLocation;
 
   List<CropModel> _crops = [];
@@ -79,7 +78,6 @@ class _FarmScreenState extends State<FarmScreen> {
       provider.selectedLocation = null;
       provider.selectedDepartment = null;
       provider.measurementUnit = null;
-      provider.farmTenure = null;
 
       _crops = [];
       _livestock = [];
@@ -193,7 +191,6 @@ class _FarmScreenState extends State<FarmScreen> {
     _initialName = provider.farmNameValidator.controller.text;
     _initialArea = provider.farmAreaValidator.controller.text;
     _initialMeasurementUnit = provider.measurementUnit;
-    _initialFarmTenure = provider.farmTenure;
     _initialLocation = provider.selectedLocation;
   }
 
@@ -201,7 +198,6 @@ class _FarmScreenState extends State<FarmScreen> {
     if (provider.farmNameValidator.controller.text != _initialName) return true;
     if (provider.farmAreaValidator.controller.text != _initialArea) return true;
     if (provider.measurementUnit != _initialMeasurementUnit) return true;
-    if (provider.farmTenure != _initialFarmTenure) return true;
     if (provider.selectedLocation?.latitude != _initialLocation?.latitude) {
       return true;
     }
@@ -324,6 +320,7 @@ class _FarmScreenState extends State<FarmScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
+                    flex: 2,
                     child: TextFieldWidget(
                       fieldValidator: provider.farmAreaValidator,
                       focusNode: _areaFocusNode,
@@ -340,11 +337,16 @@ class _FarmScreenState extends State<FarmScreen> {
                       ],
                     ),
                   ),
+
                   const SizedBox(width: AppSpacing.sm),
+
                   if (provider.measurementUnits.isNotEmpty)
-                    SizedBox(
-                      width: 140,
-                      child: DropdownFieldWidget<int>(
+                    Expanded(
+                      flex: 3,
+                      child: SegmentedButtonFieldWidget<int>(
+                        key: ValueKey(
+                          '${widget.farmId ?? 'new'}-${provider.measurementUnit ?? 'null'}',
+                        ),
                         labelText: l10n.chooseFarmUnitOfMeasurementLabel,
                         initialValue: provider.measurementUnit,
                         items: provider.measurementUnits
@@ -361,7 +363,6 @@ class _FarmScreenState extends State<FarmScreen> {
                     ),
                 ],
               ),
-
               const SizedBox(height: AppSpacing.sm),
 
               LocationFieldWidget(

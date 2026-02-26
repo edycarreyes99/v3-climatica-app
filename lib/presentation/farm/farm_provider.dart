@@ -85,7 +85,6 @@ class FarmProvider extends ChangeNotifier {
   }
 
   int? measurementUnit;
-  int? farmTenure;
 
   static int typeCrop = ItemHorizontalTypeEnum.crop.value;
   static int typeLivestock = ItemHorizontalTypeEnum.livestock.value;
@@ -184,9 +183,7 @@ class FarmProvider extends ChangeNotifier {
       isFormValid = false;
     }
 
-    if (selectedLocation == null ||
-        measurementUnit == null ||
-        farmTenure == null) {
+    if (selectedLocation == null || measurementUnit == null) {
       isFormValid = false;
     }
 
@@ -204,7 +201,6 @@ class FarmProvider extends ChangeNotifier {
     selectedLocation = null;
     selectedDepartment = null;
     measurementUnit = null;
-    farmTenure = null;
     if (clearProduction) clearProductions();
   }
 
@@ -245,7 +241,7 @@ class FarmProvider extends ChangeNotifier {
     _status = FarmScreenStateEnum.loadingInitialData;
     notifyListeners();
     try {
-      _measurementUnits = await measurementUnitService.loadMeasurementUnits();
+      _measurementUnits = await measurementUnitService.loadMeasurementUnitsArea();
       _status = FarmScreenStateEnum.loaded;
     } catch (_) {
       _status = FarmScreenStateEnum.error;

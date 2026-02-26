@@ -276,16 +276,16 @@
   "forecastScreenSeriesMax": "Max",
   "forecastScreenSeriesProbability": "Probability",
 
-  "forecastScreenPrecipitationProbability": "Precipitation probability",
+  "forecastScreenPrecipitationProbability": "Rain probability",
   "forecastScreenRelativeHumidity": "Relative humidity",
   "forecastScreenSoilTemperature": "Soil temperature",
 
-  "forecastScreenCharPrecipitationTitle": "Precipitation",
+  "forecastScreenCharPrecipitationTitle": "Rain",
   "forecastScreenCharPrecipitationLegend": "Accumulated",
   "forecastScreenCharPrecipitationLabel": "Decennial dates",
   "forecastScreenCharPrecipitationUnit": "Millimeters (mm)",
 
-  "forecastScreenCharPrecipitationProbabilityTitle": "Precipitation probability",
+  "forecastScreenCharPrecipitationProbabilityTitle": "Rain probability",
   "forecastScreenCharPrecipitationProbabilityLegend": "Probability",
   "forecastScreenCharPrecipitationProbabilityLabel": "Decennial dates",
   "forecastScreenCharPrecipitationProbabilityUnit": "Percentage (%)",

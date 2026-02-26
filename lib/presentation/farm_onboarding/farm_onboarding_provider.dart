@@ -5,15 +5,19 @@ import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/core/validators/text_field_validator.dart';
+import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
+import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
+import 'package:v3_climatica_app/domain/services/livestock_service.dart';
 import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
+import 'package:v3_climatica_app/domain/services/pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
@@ -54,9 +58,15 @@ class FarmOnboardingProvider extends ChangeNotifier {
   final MeasurementUnitService measurementUnitService =
       locator<MeasurementUnitService>();
   final UserService usersService = locator<UserService>();
+  final AuthPreferences authPreferences = locator<AuthPreferences>();
+  final CropService cropService = locator<CropService>();
+  final LivestockService livestockService = locator<LivestockService>();
+  final PastureService pastureService = locator<PastureService>();
 
   late TextFieldValidator farmNameValidator;
   late TextFieldValidator farmAreaValidator;
+  String _requiredFieldMessage = '';
+  FormFieldValidator<int?>? measurementUnitValidator;
 
   List<MeasurementUnitModel> _measurementUnits = [];
 
@@ -122,6 +132,7 @@ class FarmOnboardingProvider extends ChangeNotifier {
   }) {
     final currentNameText = farmNameValidator.controller.text;
     final currentAreaText = farmAreaValidator.controller.text;
+    _requiredFieldMessage = requiredFieldMessage;
 
     farmNameValidator.dispose();
     farmAreaValidator.dispose();
@@ -139,6 +150,11 @@ class FarmOnboardingProvider extends ChangeNotifier {
       pattern: RegExp(r'^(?!^0+(\.0+)?$)\d+(\.\d{1,2})?$'),
       required: true,
     )..controller.text = currentAreaText;
+
+    measurementUnitValidator = (val) {
+      if (val == null) return _requiredFieldMessage;
+      return null;
+    };
   }
 
   void clearAll() {
@@ -179,11 +195,18 @@ class FarmOnboardingProvider extends ChangeNotifier {
     _status = FarmOnboardingStateEnum.loadingInitialData;
     notifyListeners();
     try {
-      _measurementUnits = await measurementUnitService.loadMeasurementUnits();
-
+      _measurementUnits = await measurementUnitService
+          .loadMeasurementUnitsArea();
       _allDepartments = await departmentService.loadDepartments();
       _filteredDepartments = List.from(_allDepartments);
 
+      int? userId = authPreferences.getUserId();
+
+      if (userId != null) {
+        _crops = await cropService.loadUserCrop(userId);
+        _livestock = await livestockService.loadUserLivestock(userId);
+        _pastures = await pastureService.loadUserPasture(userId);
+      }
       _status = FarmOnboardingStateEnum.loaded;
     } catch (_) {
       _status = FarmOnboardingStateEnum.error;

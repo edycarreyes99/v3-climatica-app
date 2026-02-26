@@ -7,8 +7,8 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/formatters/decimal_text_input_formatter.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
+import 'package:v3_climatica_app/core/widgets/segmented_button_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
@@ -29,6 +29,7 @@ import 'farm_onboarding_provider.dart';
 
 class FarmOnboardingScreen extends StatefulWidget {
   final bool lockScreen;
+
   const FarmOnboardingScreen({super.key, this.lockScreen = true});
 
   @override
@@ -85,7 +86,11 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
       await provider.fetchInitialData();
       await _getUserLocationAndCenter();
 
-      // Panel inicia colapsado abajo
+      //set default values for crops, livestock and pastures to show in the production screen
+      _crops = provider.crops;
+      _livestock = provider.livestock;
+      _pastures = provider.pastures;
+
       _sheetController.jumpTo(0.25);
 
       if (mounted) setState(() {});
@@ -135,11 +140,6 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
           _nameFocus.requestFocus();
         } else if (provider.farmAreaValidator.error != null) {
           _areaFocus.requestFocus();
-        } else if (provider.measurementUnit == null) {
-          notif.showValidationError(
-            title: notif.l10n.notification,
-            message: notif.l10n.requiredField,
-          );
         }
         break;
 
@@ -324,15 +324,13 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
                   bottom: false,
                   child: Row(
                     children: [
-                      // Tu buscador flotante
                       Expanded(
                         child: SearchBarFloatingWidget(
-                          hintText: "Buscar ubicación",
-                          controller: _searchController, // tu controller
-                          focusNode: _searchFocus, // tu focusNode
+                          hintText: l10n.searchDepartmentHintInputText,
+                          controller: _searchController,
+                          focusNode: _searchFocus,
                           showIconSearch: true,
                           onChanged: (value) {
-                            // lo que ya haces: filtrar departamentos / geocode / etc
                             provider.filterDepartments(value);
                           },
                           onClose: () {
@@ -434,10 +432,9 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
                 ),
               ),
 
-              // Panel arrastrable
               DraggableScrollableSheet(
                 controller: _sheetController,
-                initialChildSize: 0.25, // colapsado por defecto
+                initialChildSize: 0.25,
                 minChildSize: 0.20,
                 maxChildSize: 0.95,
                 snap: true,
@@ -488,6 +485,7 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Expanded(
+                                              flex: 2,
                                               child: TextFieldWidget(
                                                 fieldValidator:
                                                     provider.farmAreaValidator,
@@ -511,16 +509,19 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
                                             const SizedBox(
                                               width: AppSpacing.sm,
                                             ),
+
                                             if (provider
                                                 .measurementUnits
                                                 .isNotEmpty)
-                                              SizedBox(
-                                                width: 140,
-                                                child: DropdownFieldWidget<int>(
+                                              Expanded(
+                                                flex: 2,
+                                                child: SegmentedButtonFieldWidget<int>(
                                                   labelText: l10n
                                                       .chooseFarmUnitOfMeasurementLabel,
                                                   initialValue:
                                                       provider.measurementUnit,
+                                                  validator: provider
+                                                      .measurementUnitValidator,
                                                   items: provider
                                                       .measurementUnits
                                                       .map(

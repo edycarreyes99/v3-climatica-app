@@ -6,8 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:v3_climatica_app/core/enums/gender_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/searchable_dropdown_field_widget.dart';
+import 'package:v3_climatica_app/core/widgets/segmented_button_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_date_picker_widget.dart';
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -379,9 +379,8 @@ class _UpdateUserInfoScreenState extends State<UpdateUserInfoScreen> {
 
                     const SizedBox(height: AppSpacing.sm),
 
-                    DropdownFieldWidget<GenderEnum>(
+                    SegmentedButtonFieldWidget<GenderEnum>(
                       labelText: l10n.manageUserInfoGenderLabel,
-                      hintText: l10n.manageUserInfoGenderHintText,
                       initialValue: provider.selectedGender,
                       items: [
                         DropdownMenuItem<GenderEnum>(
@@ -399,7 +398,6 @@ class _UpdateUserInfoScreenState extends State<UpdateUserInfoScreen> {
                         }
                       },
                     ),
-
                     const SizedBox(height: AppSpacing.sm),
 
                     TextFieldDatePickerWidget(

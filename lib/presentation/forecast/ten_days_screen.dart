@@ -153,12 +153,13 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
               ),
             ),
 
+            // --- SOIL ---
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
               sliver: SliverToBoxAdapter(
                 child: _sectionHeader(
                   context,
-                  iconPath: AppSvg.temperature,
+                  iconPath: AppSvg.soil,
                   title: l10n.forecastScreenTenScreenSoil,
                 ),
               ),
@@ -248,7 +249,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
 
         final tileWidth = (width - (spacing * (columns - 1))) / columns;
 
-        return Wrap(
+        return  Wrap(
           spacing: spacing,
           runSpacing: spacing,
           children: [
@@ -269,17 +270,14 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
         title: l10n.forecastScreenTeenScreenRainAccumulated,
         value:
             '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.rain.accumulated)} mm',
-        subTitle: l10n.forecastScreenMillimeters,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenRainMin,
         value: '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.rain.min)} mm',
-        subTitle: l10n.forecastScreenMillimeters,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenRainMax,
         value: '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.rain.max)} mm',
-        subTitle: l10n.forecastScreenMillimeters,
       ),
     ];
   }
@@ -290,20 +288,17 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenTemperatureAverage,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.mean)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.mean)} °C',
       ),
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenTemperatureMin,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.min)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.min)} °C',
       ),
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenTemperatureMax,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.max)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.max)} °C',
       ),
     ];
   }
@@ -314,19 +309,17 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenAvgDewPoint,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.dewPoint)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.dewPoint)} °C',
       ),
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenAvgSoilTemperature,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.soil)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.soil)} °C',
       ),
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenAvgSoilHumidity,
-        value: '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.soil)} %',
-        subTitle: l10n.forecastScreenPercentage,
+        value:
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.soil)} %',
       ),
     ];
   }
@@ -339,17 +332,14 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenRelativeHumidityAvg,
         value: '${toTwoDecimalsNoRound(humidity.mean)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenRelativeHumidityMin,
         value: '${toTwoDecimalsNoRound(humidity.min)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
       ClimateCardModel(
         title: l10n.forecastScreenTeenScreenRelativeHumidityMax,
         value: '${toTwoDecimalsNoRound(humidity.max)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
     ];
   }

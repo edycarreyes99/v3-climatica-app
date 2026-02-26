@@ -103,7 +103,6 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     _status = UpdateUserInfoState.loading;
     notifyListeners();
     isGlobalUser = prefs.getIsGlobalAPP();
-
     try {
       final l10n = AppLocalizations.of(context)!;
       departments = await _departmentService.loadDepartments();
