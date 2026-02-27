@@ -19,6 +19,11 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
   ).copyWith(color: color ?? AppColors.text);
 
+  static TextStyle titleLargeBold({Color? color}) => const TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+  ).copyWith(color: color ?? AppColors.text);
+
   // Body
   static TextStyle bodyLarge({Color? color}) => const TextStyle(
     fontSize: 16,

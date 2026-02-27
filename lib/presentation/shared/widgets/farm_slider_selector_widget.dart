@@ -120,7 +120,6 @@ class _FarmSliderSelectorWidgetState extends State<FarmSliderSelectorWidget> {
               farmName: farm.name,
               isSelected: isSelected,
               onTap: () {
-                // ✅ callback en tap + animación
                 controller.animateToPage(
                   index,
                   duration: const Duration(milliseconds: 220),

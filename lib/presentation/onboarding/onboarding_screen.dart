@@ -130,8 +130,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         final onboardingData = onboardingProvider.onboardingData;
 
         return AppPageWidget(
-          scroll: false,
+          scroll: true, 
           showAppBar: false,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
           footer: _buildFooterButton(
             text: _currentPage == onboardingData.length - 1
                 ? l10n.onboardingStart
@@ -141,6 +142,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           footerHeight: AppDimens.footerHeight,
           footerPadding: AppDimens.footerPadding,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: AppSpacing.xxl),
 
@@ -148,6 +150,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 AppSvg.bannerApp,
                 width: MediaQuery.of(context).size.width * 0.6,
               ),
+
+              const SizedBox(height: AppSpacing.sm),
 
               Align(
                 alignment: Alignment.centerRight,
@@ -174,47 +178,51 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
 
               const SizedBox(height: AppSpacing.sm),
-              Expanded(
-                child: CarouselWidget<Map<String, String>>(
-                  controller: _pageController,
-                  items: onboardingData,
-                  onPageChanged: (i) => setState(() => _currentPage = i),
-                  itemBuilder: (context, item, index) {
-                    final screenH = MediaQuery.of(context).size.height;
-                    final imageH = (screenH * 0.32).clamp(200.0, 280.0);
 
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.max,
-                      children: [
-                        CachedImageWidget(
-                          path: item['image']!,
-                          width: MediaQuery.of(context).size.width * 0.85,
-                          height: imageH,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          item['title']!,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.bodyLargeBold(),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Text(
-                            item['description']!,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.bodyMedium(),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+              CarouselWidget<Map<String, String>>(
+                controller: _pageController,
+                height: (MediaQuery.of(context).size.height * 0.52).clamp(
+                  320.0,
+                  520.0,
                 ),
+                items: onboardingData,
+                onPageChanged: (i) => setState(() => _currentPage = i),
+                itemBuilder: (context, item, index) {
+                  final screenH = MediaQuery.of(context).size.height;
+                  final imageH = (screenH * 0.26).clamp(160.0, 250.0);
+
+                  return Column(
+                    mainAxisSize: MainAxisSize.min, 
+                    children: [
+                      CachedImageWidget(
+                        path: item['image']!,
+                        width: MediaQuery.of(context).size.width * 0.85,
+                        height: imageH,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        item['title']!,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodyLargeBold(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Text(
+                          item['description']!,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodyMedium(),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
+
+              const SizedBox(height: AppSpacing.md),
             ],
           ),
         );

@@ -9,6 +9,7 @@
 
   "accept" : "Ok",
   "btnContinue" : "Continuar",
+  "btnEdit" : "Editar", 
   "btnCancel" : "Cancelar",
   "close": "Cerrar",
   "acceptText": "Aceptar",
@@ -58,7 +59,7 @@
   "splashScreenAllSynced": "¡Todos los catálogos se sincronizaron correctamente!",
   "splashScreenValidatingSession": "Validando sesión...",
 
-  "phoneRegistrationTitle": "Inicia sesión con tu número de celular",
+  "phoneRegistrationTitle": "Inicia sesión o crea una cuenta con tu número de celular",
   "phoneRegistrationNoCountries": "No hay países disponibles",
   "phoneRegistrationCountryLabel": "País",
   "phoneRegistrationCountryPlaceholder": "Por favor, selecciona un país",
@@ -76,8 +77,7 @@
   "phoneRegistrationTermsEnd": "de uso y las políticas legales",
   "phoneRegistrationPhoneErrorVerificationTitle": "Notificación",
   "phoneRegistrationPhoneErrorVerification": "Error al generar el código. Inténtalo nuevamente.",
-  "phoneRegistrationOtpSentTitle": "Mensaje enviado",
-  "phoneRegistrationOtpSentMessage": "Tu código fue generado correctamente. Revisa tu WhatsApp.",
+  "phoneRegistrationPhoneTitleConfirmNumber": "¿Es este el número correcto?",
 
   "codeVerificationTitle": "Verifica tu número de celular",
   "codeVerificationSubtitle": "Te enviamos un código de verificación al número de celular que registraste. Revisa tus mensajes.",
@@ -154,6 +154,7 @@
   "farmScreenTenureLabel": "Tenencia de la tierra",
   "farmScreenlocation": "Ubicación",
   "farmScreenSelectlocation": "Seleccionar ubicación",
+  "farmScreenLocationAreYouInYourPlotTitle": "¿Estás ubicado en tu parcela?",
 
   "farmProductionScreenTitle": "Producción de la finca",
   "farmProductionScreenCrops": "Cultivos",

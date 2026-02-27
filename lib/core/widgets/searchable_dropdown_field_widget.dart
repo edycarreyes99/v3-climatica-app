@@ -21,7 +21,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
     String? hintText,
     Widget? leadingIcon,
     TextStyle? labelTextStyle,
-    Color fillColor = Colors.white,
+    Color fillColor = AppColors.inputForeground,
     double spacing = AppSpacing.textFieldLabelSpacing,
     double menuHeight = 250.0,
   }) : super(

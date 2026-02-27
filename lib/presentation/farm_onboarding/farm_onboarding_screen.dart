@@ -345,7 +345,7 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
                 ),
               ),
 
-              // Chips departamentos (igual a LocationScreen)
+              // Chip
               Positioned(
                 top: 50,
                 left: 0,
@@ -417,7 +417,7 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
                 ),
               ),
 
-              // FAB mi ubicación (igual a LocationScreen)
+              // FAB My locacion
               Positioned(
                 right: 16,
                 bottom: 12 + 54 + 16,
@@ -459,6 +459,9 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
                             ),
                             children: [
                               const _SheetHandle(),
+                              _buildLocationInfoHeader(l10n),
+                              const SizedBox(height: AppSpacing.sm),
+
                               AnimatedOpacity(
                                 duration: const Duration(milliseconds: 180),
                                 opacity: 1,
@@ -604,6 +607,69 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildLocationInfoHeader(AppLocalizations l10n) {
+    final dep = provider.selectedDepartment; // asumo que tiene .name
+    final loc = provider.selectedLocation;
+
+    final hasDep = dep != null;
+    final hasLoc = loc != null;
+
+    final placeText = hasDep ? dep.name : l10n.searchDepartmentHintInputText;
+
+    final coordsText = hasLoc
+        ? '${loc.latitude.toStringAsFixed(5)}, ${loc.longitude.toStringAsFixed(5)}'
+        : '';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimens.paddingBody,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.cardColor,
+        borderRadius: BorderRadius.circular(AppDimens.radius),
+        border: Border.all(color: AppColors.primary),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            l10n.farmScreenLocationAreYouInYourPlotTitle,
+            style: AppTextStyles.bodyMediumBold(),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 4),
+
+          Text(
+            placeText,
+            style: AppTextStyles.bodyMedium(),
+            textAlign: TextAlign.center,
+          ),
+
+          if (hasLoc) ...[
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.location_on,
+                  size: 14,
+                  color: AppColors.orange,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  coordsText,
+                  style: AppTextStyles.bodyMedium()
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 

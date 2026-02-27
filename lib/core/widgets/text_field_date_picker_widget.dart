@@ -80,7 +80,7 @@ class TextFieldDatePickerWidget extends FormField<String> {
                      onTap: () => selectDate(context),
                      enabled: enabled,
                      decoration: InputDecoration(
-                       fillColor: AppColors.background,
+                       fillColor: AppColors.inputForeground,
                        hintStyle: AppTextStyles.bodyMedium(),
                        hintText: hintText,
                        errorText: displayErrorText,

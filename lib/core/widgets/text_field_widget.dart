@@ -66,7 +66,7 @@ class TextFieldWidget extends FormField<String> {
                    errorText: state.errorText,
                    counterText: '',
                    filled: true,
-                   fillColor: Colors.white,
+                   fillColor: AppColors.inputForeground,
                    contentPadding: const EdgeInsets.symmetric(
                      horizontal: 12,
                      vertical: 12,

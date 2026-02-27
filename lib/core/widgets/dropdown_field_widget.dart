@@ -47,11 +47,17 @@ class DropdownFieldWidget<T> extends StatelessWidget {
             hintStyle: AppTextStyles.bodyMedium(),
             hintText: hintText,
             filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            fillColor: AppColors.inputForeground,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 8,
+            ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimens.radius),
-              borderSide: BorderSide(color: theme.primaryColor.withValues(alpha: 0.5), width: 1),
+              borderSide: BorderSide(
+                color: theme.primaryColor.withValues(alpha: 0.5),
+                width: 1,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppDimens.radius),

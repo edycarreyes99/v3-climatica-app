@@ -63,9 +63,9 @@ class MainProvider extends ChangeNotifier {
       userLivestock = await livestockService.loadUserLivestock(userId);
       userPasture = await pastureService.loadUserPasture(userId);
       serviceList = await serviceService.loadCountryService();
+      
       farms = await farmService.loadFarm(userId);
-      farmLivestockProductivity = await farmLivestockProductivityService
-          .loadLivestockProductivity();
+      farmLivestockProductivity = await farmLivestockProductivityService.loadLivestockProductivity();
       farmPasturePerformances = await farmPasturePerformanceService.loadFarmPasturePerformance();
       farmLivestockHealths = await farmLivestockHealthService.loadFarmLivestockHealths();
 

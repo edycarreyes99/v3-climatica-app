@@ -9,6 +9,7 @@
 
   "accept" : "Ok",
   "btnContinue" : "Continue",
+  "btnEdit" : "Editar",
   "btnCancel" : "Cancel",
   "close": "Close",
   "acceptText": "Accept",
@@ -58,7 +59,7 @@
   "splashScreenAllSynced": "All catalogs synchronized successfully!",
   "splashScreenValidatingSession": "Validating session...",
 
-  "phoneRegistrationTitle": "Log in with your mobile number",
+  "phoneRegistrationTitle": "Sign in or create an account with your mobile number",
   "phoneRegistrationNoCountries": "No countries available",
   "phoneRegistrationCountryLabel": "Country",
   "phoneRegistrationCountryPlaceholder": "Please select a country",
@@ -76,8 +77,8 @@
   "phoneRegistrationTermsEnd": "of use and legal policies",
   "phoneRegistrationPhoneErrorVerificationTitle": "Notification",
   "phoneRegistrationPhoneErrorVerification": "Error generating the code. Please try again.",
-  "phoneRegistrationOtpSentTitle": "Message sent",
-  "phoneRegistrationOtpSentMessage": "Your code was generated successfully. Check your WhatsApp.",
+  "phoneRegistrationPhoneTitleConfirmNumber": "Is this the correct number?",
+
 
   "codeVerificationTitle": "Verify your phone number",
   "codeVerificationSubtitle": "We sent a verification code to the phone number you registered. Please check your messages.",
@@ -153,6 +154,7 @@
   "farmScreenTenureLabel": "Land tenure",
   "farmScreenlocation": "location",
   "farmScreenSelectlocation": "Select location",
+  "farmScreenLocationAreYouInYourPlotTitle": "¿Estás ubicado en tu parcela?",
 
   "searchDepartmentHintInputText": "Search department...",
 

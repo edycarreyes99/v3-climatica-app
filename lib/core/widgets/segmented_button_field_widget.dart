@@ -60,7 +60,7 @@ class SegmentedButtonFieldWidget<T> extends StatelessWidget {
 
                       final bgColor = isSelected
                           ? theme.primaryColor
-                          : const Color(0xFFE6EEF0);
+                          : AppColors.inputForeground;
 
                       final textColor = isSelected
                           ? Colors.white
