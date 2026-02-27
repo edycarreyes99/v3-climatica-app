@@ -15,6 +15,9 @@ class AuthPreferences {
   static const String _keyUserId = 'userId';
   static const String _keylocale = 'locale';
   static const String _keyCountryId = 'countryId';
+  static const String _firstLaunch = 'firstLaunch';
+  static const String _deviceUUID = 'deviceUUID';
+  static const String _adId = 'adId';
 
   final SharedPreferences _prefs;
 
@@ -123,5 +126,29 @@ class AuthPreferences {
 
   Future<void> clearLocale() async {
     await _prefs.remove(_keylocale);
+  }
+
+  bool getIsFirstLaunch() {
+    return _prefs.getBool(_firstLaunch) == null;
+  }
+
+  Future<void> setIsFirstLaunch(bool value) async {
+    await _prefs.setBool(_firstLaunch, value);
+  }
+
+  String? getDeviceUUID() {
+    return _prefs.getString(_deviceUUID);
+  }
+
+  Future<void> setDeviceUUID(String uuid) async {
+    await _prefs.setString(_deviceUUID, uuid);
+  }
+
+  String? getAdId() {
+    return _prefs.getString(_adId);
+  }
+
+  Future<void> setAdId(String adId) async {
+    await _prefs.setString(_adId, adId);
   }
 }

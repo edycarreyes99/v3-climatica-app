@@ -65,6 +65,8 @@ dependencies:
   photo_view: ^0.15.0
   collection: ^1.19.1
   flutter_widget_from_html: ^0.17.1
+  unique_device_identifier: ^2.0.4
+  advertising_id: ^2.7.1
 
 
 dev_dependencies:

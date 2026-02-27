@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/services/tiktok_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/favorite_controller.dart';
@@ -918,6 +919,8 @@ Future<void> setupLocator() async {
         diseaseLivestockRepository: locator(),
       )
   );
+
+  locator.registerLazySingleton(() => TikTokService());
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************
