@@ -17,6 +17,7 @@ class CountryService {
 
     return entities.map((e) {
       return CountryModel(
+        countryId: e.countryId,
         name: e.name,
         isoAlpha2Code: e.isoAlpha2Code,
         entryNumber: e.entryNumber,

@@ -57,4 +57,5 @@ class AppSvg {
   static const soil = 'assets/svg/soil.svg';
   static const farm = 'assets/svg/farm.svg';
   static const efficiency = 'assets/svg/efficiency.svg';
+  static const updateUserPhoneNumber = 'assets/svg/update_user_phone_number.svg';
 }

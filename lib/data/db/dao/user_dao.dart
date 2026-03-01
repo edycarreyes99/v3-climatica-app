@@ -21,6 +21,9 @@ abstract class UserDao {
   @Update(onConflict: OnConflictStrategy.replace)
   Future<void> updateProfile(UserEntity user);
 
+  @Query("UPDATE User SET phoneNumber = :phoneNumber WHERE userId = :userId")
+  Future<void> updatePhoneNumber(int userId, String phoneNumber);
+
   @Query("SELECT userOnboardingState FROM User WHERE userId = :id")
   Future<int?> getUserOboardingState(int id);
 }

@@ -6,6 +6,8 @@ import 'package:v3_climatica_app/data/api/dtos/user/update_user_information_resp
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_interest_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/update_user_profile_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/user/upload_image_to_cdn_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_to_new_phone_number_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_for_new_phone_number_response.dart';
 
 class UserController {
   final Dio dio;
@@ -98,8 +100,9 @@ class UserController {
         '$cdnBaseUrl/$cdnImagesController',
         data: formData,
         options: Options(
-            responseType: ResponseType.plain,
-            headers: {'Accept': 'application/json'}),
+          responseType: ResponseType.plain,
+          headers: {'Accept': 'application/json'},
+        ),
       );
 
       return UploadImageToCdnResponse.fromJson(jsonDecode(response.data));
@@ -146,6 +149,66 @@ class UserController {
       final status = error.response?.statusCode;
       throw Exception(
         "Failed to update profile (HTTP $status): ${error.message}",
+      );
+    } catch (error) {
+      throw Exception("Parsing failed: $error");
+    }
+  }
+
+  Future<SendOtpToNewPhoneNumberResponse> sendOtpToNewPhoneNumber({
+    required String newPhoneNumber,
+  }) async {
+    try {
+      final data = {'newPhoneNumber': newPhoneNumber};
+
+      final response = await dio.post(
+        '/user/sendOtpToNewPhoneNumber',
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      return SendOtpToNewPhoneNumberResponse.fromJson(response.data);
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      throw Exception(
+        "Failed to send OTP (HTTP $status): ${error.message}",
+      );
+    } catch (error) {
+      throw Exception("Parsing failed: $error");
+    }
+  }
+
+  Future<VerifyOtpForNewPhoneNumberResponse> verifyOtpForNewPhoneNumber({
+    required String newPhoneNumber,
+    required String codeOtp,
+  }) async {
+    try {
+      final data = {
+        'newPhoneNumber': newPhoneNumber,
+        'codeOtp': codeOtp,
+      };
+
+      final response = await dio.post(
+        '/user/verifyOtpForNewPhoneNumber',
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      return VerifyOtpForNewPhoneNumberResponse.fromJson(response.data);
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      throw Exception(
+        "Failed to verify OTP (HTTP $status): ${error.message}",
       );
     } catch (error) {
       throw Exception("Parsing failed: $error");

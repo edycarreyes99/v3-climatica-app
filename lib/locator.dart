@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/services/tiktok_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/favorite_controller.dart';
@@ -246,6 +247,8 @@ import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart'
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
+import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_provider.dart';
+import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_verify_otp_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
@@ -908,6 +911,8 @@ Future<void> setupLocator() async {
       )
   );
 
+  locator.registerLazySingleton(() => TikTokService());
+
   // ******************************************************************
   // ************************** PROVIDERS *****************************
   // ******************************************************************
@@ -943,6 +948,13 @@ Future<void> setupLocator() async {
   );
 
   locator.registerLazySingleton<ProfileProvider>(() => ProfileProvider());
+
+  locator.registerLazySingleton<UserUpdatePhoneNumberProvider>(
+    () => UserUpdatePhoneNumberProvider(),
+  );
+  locator.registerLazySingleton<UserUpdatePhoneNumberVerifyOtpProvider>(
+    () => UserUpdatePhoneNumberVerifyOtpProvider(),
+  );
 
   locator.registerLazySingleton<FavoriteProvider>(() => FavoriteProvider());
 
