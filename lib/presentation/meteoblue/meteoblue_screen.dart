@@ -4,10 +4,11 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
-import 'package:v3_climatica_app/presentation/farm-selector/farm_selector_screen.dart';
 import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_slider_selector_widget.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -109,16 +110,6 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
     provider.initializeWithCoords(lat: lat, lng: lng);
   }
 
-  Future<void> _openFarmSelector() async {
-    final selectedId = await Navigator.of(
-      context,
-    ).push<int>(MaterialPageRoute(builder: (_) => FarmSelectorScreen()));
-
-    if (selectedId == null) return;
-
-    farmProvider.setSelectedFarmId(selectedId);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -131,19 +122,34 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
     return AnimatedBuilder(
       animation: Listenable.merge([provider, farmProvider]),
       builder: (context, _) {
+        final hasFarm = farmProvider.selectedFarm != null;
+
         return AppPageWidget(
           showAppBar: true,
           appBarTitle: farmName,
           padding: EdgeInsets.zero,
           scroll: false,
-          appBarActions: [
-            IconButton(
-              onPressed: _openFarmSelector,
-              icon: const Icon(Icons.place_outlined),
-              tooltip: l10n.farmScreenSelectorTitle,
-            ),
-          ],
-          child: _buildBody(provider.status),
+          appBarActions: [],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (hasFarm) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimens.paddingBody,
+                  ),
+                  child: FarmSliderSelectorWidget(
+                    onSelected: (_) async {
+                      await _loadFromSelectedFarm();
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                ),
+              ],
+
+              Expanded(child: _buildBody(provider.status)),
+            ],
+          ),
         );
       },
     );
@@ -178,7 +184,10 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
               SizedBox(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 12,
+                    ),
                   ),
                   onPressed: () => _goToFarmScreen(context),
                   child: Text(l10n.forecastScreenAddFarmButton),
@@ -193,9 +202,11 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
     if (status == MeteoblueStatus.loading) {
       return const Center(child: CircularProgressIndicator());
     }
+
     if (status == MeteoblueStatus.loaded) {
       return WebViewWidget(controller: _controller);
     }
+
     return const SizedBox();
   }
 

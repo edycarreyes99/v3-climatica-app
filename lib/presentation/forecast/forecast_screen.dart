@@ -10,6 +10,7 @@ import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/main/navigation_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_slider_selector_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
@@ -101,7 +102,6 @@ class ForecastScreenState extends State<ForecastScreen>
     ).push(MaterialPageRoute(builder: (_) => FarmFormScreen()));
 
     if (updated != null && updated) {
-      // refresca farms/data
       await locator<AppBootstrapper>().refreshMainData();
 
       final farm = farmProvider.selectedFarm;
@@ -140,6 +140,24 @@ class ForecastScreenState extends State<ForecastScreen>
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimens.paddingBody,
               ),
+              child: FarmSliderSelectorWidget(
+                onSelected: (_) {
+                  final selected = farmProvider.selectedFarm;
+                  if (selected == null) return;
+
+                  forecastProvider.enterFarm(selected, force: true);
+
+                  if (mounted) setState(() {});
+                },
+              ),
+            ),
+
+            const SizedBox(height: AppSpacing.sm),
+            
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimens.paddingBody,
+              ),
               child: TabGroupWidget<int>(
                 showLabel: false,
                 labelSpacing: 0,
@@ -165,7 +183,9 @@ class ForecastScreenState extends State<ForecastScreen>
                 ],
               ),
             ),
+
             const SizedBox(height: AppSpacing.sm),
+
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _onGlobalRefresh,
