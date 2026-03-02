@@ -108,7 +108,7 @@ class _FarmSliderSelectorWidgetState extends State<FarmSliderSelectorWidget> {
         itemCount: widget.farms.length,
         onPageChanged: (index) {
           setState(() => _currentIndex = index);
-          _notifyChanged(index); // ✅ callback en swipe
+          _notifyChanged(index);
         },
         itemBuilder: (context, index) {
           final farm = widget.farms[index];

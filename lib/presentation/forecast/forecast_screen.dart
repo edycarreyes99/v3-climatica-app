@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
+import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/main/navigation_provider.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
 
 import 'today_screen.dart';
 import 'ten_days_screen.dart';
@@ -25,7 +26,8 @@ class ForecastScreen extends StatefulWidget {
 
 class ForecastScreenState extends State<ForecastScreen>
     with SingleTickerProviderStateMixin {
-  final mainProvider = locator<MainProvider>();
+  final navProvider = locator<NavigationProvider>();
+  final farmProvider = locator<FarmProvider>();
   final forecastProvider = locator<ForecastProvider>();
 
   late final TabController _tabController;
@@ -36,8 +38,10 @@ class ForecastScreenState extends State<ForecastScreen>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
 
+    // listeners
     forecastProvider.addListener(_providerListener);
-    mainProvider.addListener(_maybeEnterForecast);
+    navProvider.addListener(_maybeEnterForecast);
+    farmProvider.addListener(_maybeEnterForecast);
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeEnterForecast());
   }
@@ -65,23 +69,24 @@ class ForecastScreenState extends State<ForecastScreen>
 
   @override
   void dispose() {
-    mainProvider.removeListener(_maybeEnterForecast);
+    navProvider.removeListener(_maybeEnterForecast);
+    farmProvider.removeListener(_maybeEnterForecast);
     forecastProvider.removeListener(_providerListener);
     _tabController.dispose();
     super.dispose();
   }
 
   void _maybeEnterForecast() {
-    if (!mainProvider.isForecastVisible) return;
+    if (!navProvider.isForecastVisible) return;
 
-    final farmId = mainProvider.selectedFarm;
-    if (farmId == null) return;
+    final farm = farmProvider.selectedFarm;
+    if (farm == null) return;
 
-    if (_lastFarmId == farmId.farmId) return;
-    _lastFarmId = farmId.farmId;
+    if (_lastFarmId == farm.farmId) return;
+    _lastFarmId = farm.farmId;
 
     _tabController.index = 0;
-    forecastProvider.enterFarm(farmId);
+    forecastProvider.enterFarm(farm);
     if (mounted) setState(() {});
   }
 
@@ -91,16 +96,18 @@ class ForecastScreenState extends State<ForecastScreen>
   }
 
   Future<void> _goToFarmScreen() async {
-    final updated = await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => FarmScreen()),
-    );
+    final updated = await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => FarmFormScreen()));
 
     if (updated != null && updated) {
+      // refresca farms/data
       await locator<AppBootstrapper>().refreshMainData();
-      final farmId = mainProvider.selectedFarm;
-      if (farmId != null) {
+
+      final farm = farmProvider.selectedFarm;
+      if (farm != null) {
         _tabController.index = 0;
-        forecastProvider.enterFarm(farmId, force: true);
+        forecastProvider.enterFarm(farm, force: true);
         if (mounted) setState(() {});
       }
     }
@@ -111,11 +118,15 @@ class ForecastScreenState extends State<ForecastScreen>
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
-      animation: Listenable.merge([mainProvider, forecastProvider]),
+      animation: Listenable.merge([
+        navProvider,
+        farmProvider,
+        forecastProvider,
+      ]),
       builder: (_, __) {
-        final farmId = mainProvider.selectedFarm;
+        final farm = farmProvider.selectedFarm;
 
-        if (farmId == null) {
+        if (farm == null) {
           return EmptyFarmsWidget(
             title: l10n.forecastScreenNoFarmTitle,
             description: l10n.forecastScreenNoFarmMessage,

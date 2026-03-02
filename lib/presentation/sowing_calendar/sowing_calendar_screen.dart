@@ -8,7 +8,7 @@ import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/presentation/farm-selector/farm_selector_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
@@ -72,7 +72,7 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
 
   Future<void> _goToFarmScreen() async {
     final updated = await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => FarmScreen()),
+      MaterialPageRoute(builder: (_) => FarmFormScreen()),
     );
 
     if (updated != null && updated) {

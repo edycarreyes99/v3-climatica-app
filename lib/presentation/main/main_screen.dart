@@ -5,12 +5,14 @@ import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/domain/enum/loading_status_enum.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
+import 'package:v3_climatica_app/presentation/main/navigation_provider.dart';
 import 'package:v3_climatica_app/presentation/main/widgets/main_app_bar_widget.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/home/home_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
+
   @override
   MainScreenState createState() => MainScreenState();
 }
@@ -18,7 +20,9 @@ class MainScreen extends StatefulWidget {
 class MainScreenState extends State<MainScreen> {
   final GlobalKey<HomeScreenState> _homeScreenKey =
       GlobalKey<HomeScreenState>();
-  final mainProvider = locator<MainProvider>();
+
+  final mainProvider = locator<MainProvider>(); // loading/data general
+  final navProvider = locator<NavigationProvider>(); // bottom nav
 
   static const MethodChannel _platform = MethodChannel('android_app_retain');
 
@@ -31,8 +35,9 @@ class MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+
     locator<AppBootstrapper>().refreshMainData();
-    mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.home);
+    navProvider.setSelection(BottomNavigationEnum.home);
   }
 
   Future<void> _handleBack() async {
@@ -40,9 +45,8 @@ class MainScreenState extends State<MainScreen> {
       Navigator.of(context).pop();
       return;
     }
-
-    if (mainProvider.bottomNavigationSelection != BottomNavigationEnum.home) {
-      mainProvider.updateBottomNavigationSelection(BottomNavigationEnum.home);
+    if (navProvider.selection != BottomNavigationEnum.home) {
+      navProvider.setSelection(BottomNavigationEnum.home);
       return;
     }
 

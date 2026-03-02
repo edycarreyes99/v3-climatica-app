@@ -14,7 +14,7 @@ import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_provider.dart';
+import 'package:v3_climatica_app/presentation/farm_form/farm_form_provider.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_screen.dart';
 import 'package:v3_climatica_app/presentation/location/location_screen.dart';
 import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
@@ -27,12 +27,12 @@ import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
-class FarmScreen extends StatefulWidget {
+class FarmFormScreen extends StatefulWidget {
   final int? farmId;
   final bool lockScreen;
   final bool showContinueWithoutSavingModal;
 
-  const FarmScreen({
+  const FarmFormScreen({
     super.key,
     this.farmId,
     this.lockScreen = false,
@@ -40,11 +40,11 @@ class FarmScreen extends StatefulWidget {
   });
 
   @override
-  State<FarmScreen> createState() => _FarmScreenState();
+  State<FarmFormScreen> createState() => _FarmFormScreenState();
 }
 
-class _FarmScreenState extends State<FarmScreen> {
-  late final FarmProvider provider;
+class _FarmFormScreenState extends State<FarmFormScreen> {
+  late final FarmFormProvider provider;
 
   final uuid = const Uuid();
   late final String farmUUID;
@@ -70,7 +70,7 @@ class _FarmScreenState extends State<FarmScreen> {
   void initState() {
     super.initState();
 
-    provider = locator<FarmProvider>();
+    provider = locator<FarmFormProvider>();
     farmUUID = uuid.v4();
 
     if (!isEditMode) {

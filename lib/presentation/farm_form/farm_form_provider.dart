@@ -33,8 +33,8 @@ enum FarmScreenStateEnum {
   error,
 }
 
-class FarmProvider extends ChangeNotifier {
-  FarmProvider() {
+class FarmFormProvider extends ChangeNotifier {
+  FarmFormProvider() {
     farmNameValidator = TextFieldValidator(
       emptyMessage: '',
       minLength: 1,

@@ -110,19 +110,15 @@ class _UserUpdatePhoneNumberScreenState
 
       case UserUpdatePhoneNumberStateEnum.otpSent:
         notif.hideLoading();
-        notif.showSuccess(
-          title: l10n.notification,
-          message: l10n.phoneRegistrationOtpSentMessage,
-          onConfirm: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => UserUpdatePhoneNumberVerifyOtpScreen(
-                  newPhone: provider.newPhoneValidator.controller.text.trim(),
-                ),
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => UserUpdatePhoneNumberVerifyOtpScreen(
+                newPhone: provider.newPhoneValidator.controller.text.trim(),
               ),
-            );
-          },
-        );
+            ),
+          );
+        });
         break;
 
       case UserUpdatePhoneNumberStateEnum.error:

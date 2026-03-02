@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_screen.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
-
-import 'package:v3_climatica_app/presentation/start/start_screen.dart';
+import 'package:v3_climatica_app/presentation/main/navigation_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_screen.dart';
+import 'package:v3_climatica_app/presentation/start/start_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(int)? onTabChanged;
@@ -21,21 +19,21 @@ class HomeScreen extends StatefulWidget {
 }
 
 class HomeScreenState extends State<HomeScreen> {
-  final mainProvider = locator<MainProvider>();
+  final navProvider = locator<NavigationProvider>();
 
   @override
   Widget build(BuildContext context) {
     final navItems = _buildNavItems(context);
 
     return AnimatedBuilder(
-      animation: mainProvider,
+      animation: navProvider,
       builder: (context, _) {
-        final currentIndex = mainProvider.bottomNavigationSelection.index;
+        final currentIndex = navProvider.currentIndex;
 
         return Scaffold(
           body: IndexedStack(
-            index: mainProvider.currentIndex,
-            children: [
+            index: currentIndex,
+            children: const [
               StartScreen(),
               ForecastScreen(),
               LibraryScreen(),
@@ -47,9 +45,7 @@ class HomeScreenState extends State<HomeScreen> {
             items: navItems,
             currentIndex: currentIndex,
             onTap: (index) {
-              mainProvider.updateBottomNavigationSelection(
-                BottomNavigationEnum.values[index],
-              );
+              navProvider.setIndex(index);
               widget.onTabChanged?.call(index);
             },
             selectedItemColor: Theme.of(context).colorScheme.primary,
