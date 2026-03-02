@@ -8,6 +8,11 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
   ).copyWith(color: color ?? AppColors.text);
 
+  static TextStyle displayLargeBold({Color? color}) => const TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+  ).copyWith(color: color ?? AppColors.text);
+
   static TextStyle displayMedium({Color? color}) => const TextStyle(
     fontSize: 21,
     fontWeight: FontWeight.w400,
@@ -59,12 +64,12 @@ class AppTextStyles {
   static TextStyle listMedium({Color? color}) => const TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
-    height: 1.2
+    height: 1.2,
   ).copyWith(color: color ?? AppColors.text);
 
   static TextStyle listMediumBold({Color? color}) => const TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w700,
-    height: 1.2
+    height: 1.2,
   ).copyWith(color: color ?? AppColors.text);
 }

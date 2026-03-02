@@ -85,11 +85,18 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                      enableFilter: true,
                      requestFocusOnTap: true,
                      menuHeight: menuHeight,
-                     trailingIcon: const Icon(Icons.keyboard_arrow_down),
-                     selectedTrailingIcon: const Icon(Icons.keyboard_arrow_up),
-                     hintText: hintText ?? l10n.selectAnOption,
                      textStyle: AppTextStyles.bodyMedium(color: enabled ? AppColors.text : AppColors.gray),
+                     trailingIcon: Icon(
+                       Icons.keyboard_arrow_down,
+                       color: theme.primaryColor.withValues(alpha: 0.5),
+                     ),
+                     selectedTrailingIcon: Icon(
+                       Icons.keyboard_arrow_up,
+                       color: theme.primaryColor.withValues(alpha: 0.5),
+                     ),
+                     hintText: hintText ?? l10n.selectAnOption,
                      inputDecorationTheme: InputDecorationTheme(
+                       hintStyle: AppTextStyles.bodyMedium(),
                        filled: true,
                        fillColor: enabled ? fillColor : AppColors.cardColor,
                        constraints: BoxConstraints.tightFor(

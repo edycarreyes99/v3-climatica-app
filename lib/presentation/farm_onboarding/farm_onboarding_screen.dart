@@ -330,6 +330,7 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
                           controller: _searchController,
                           focusNode: _searchFocus,
                           showIconSearch: true,
+                          showCloseButton: false,
                           onChanged: (value) {
                             provider.filterDepartments(value);
                           },

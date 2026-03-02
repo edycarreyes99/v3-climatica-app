@@ -6,6 +6,7 @@
   "authenticationErrorCodeUserPasswordIncorrect": "El nombre de usuario o la contraseña son incorrectos.",
   "confirmLogout": "¿Estás seguro de que quieres cerrar sesión?",
   "titlelogout": "Confirmar",
+  "verifiedWelcomeClimatica": "Hemos verificado tu número.\n¡Bienvenido a Climatica!",
 
   "accept" : "Ok",
   "btnContinue" : "Continuar",
@@ -77,7 +78,7 @@
   "phoneRegistrationTermsEnd": "de uso y las políticas legales",
   "phoneRegistrationPhoneErrorVerificationTitle": "Notificación",
   "phoneRegistrationPhoneErrorVerification": "Error al generar el código. Inténtalo nuevamente.",
-  "phoneRegistrationPhoneTitleConfirmNumber": "¿Es este el número correcto?",
+  "phoneRegistrationPhoneTitleConfirmNumber": "¿Este es el número correcto?",
 
   "codeVerificationTitle": "Verifica tu número de celular",
   "codeVerificationSubtitle": "Te enviamos un código de verificación al número de celular que registraste. Revisa tus mensajes.",

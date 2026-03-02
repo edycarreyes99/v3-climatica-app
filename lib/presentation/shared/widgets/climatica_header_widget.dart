@@ -28,13 +28,6 @@ class ClimaticaHeaderWidget extends StatelessWidget {
         borderRadius: BorderRadius.vertical(
           bottom: Radius.circular(bottomRadius),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.gray,
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Center(
         child: SvgPicture.asset(

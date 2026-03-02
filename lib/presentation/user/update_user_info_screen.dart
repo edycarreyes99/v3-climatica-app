@@ -12,9 +12,10 @@ import 'package:v3_climatica_app/core/widgets/text_field_date_picker_widget.dart
 import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_widget.dart';
-import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
@@ -37,10 +38,9 @@ class _UpdateUserInfoScreenState extends State<UpdateUserInfoScreen> {
     provider.addListener(_providerListener);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted) {
-        await provider.loadInitialData(context);
-        if (mounted) setState(() {});
-      }
+      if (!mounted) return;
+      await provider.loadInitialData(context);
+      if (mounted) setState(() {});
     });
   }
 
@@ -138,9 +138,7 @@ class _UpdateUserInfoScreenState extends State<UpdateUserInfoScreen> {
 
   Future<void> _onWillPop() async {
     final leave = await _confirmExit();
-    if (leave && mounted) {
-      Navigator.of(context).pop();
-    }
+    if (leave && mounted) Navigator.of(context).pop();
   }
 
   Future<bool> _confirmExit() async {
@@ -223,225 +221,218 @@ class _UpdateUserInfoScreenState extends State<UpdateUserInfoScreen> {
 
     return PopScope(
       canPop: false,
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        appBar: AppBarWidget(
-          title: l10n.manageUserInfoAppBarTitle,
-          onBackAction: _onWillPop,
-          iconColor: theme.primaryColor,
-          titleColor: theme.primaryColor,
+      child: AppPageWidget(
+        appBarTitle: l10n.manageUserInfoAppBarTitle,
+        showBackButton: true,
+        onBackAction: _onWillPop,
+        scroll: false,
+        padding: EdgeInsets.zero,
+        footerHeight: AppDimens.footerHeight,
+        footerPadding: AppDimens.footerPadding,
+        footer: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _attemptSave,
+            child: Text(l10n.manageUserInfoUpdateBtnText),
+          ),
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child: Form(
-                key: _updateUserFormKey,
-                autovalidateMode: AutovalidateMode.disabled,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 30, bottom: 8),
-                      child: Center(
-                        child: GestureDetector(
-                          onTap: _showImageSourceDialog,
-                          child: SizedBox(
-                            width: 100,
-                            height: 100,
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                CircleAvatar(
-                                  radius: 50,
-                                  backgroundColor: AppColors.cardColor,
-                                  backgroundImage: provider.profileImage != null
-                                      ? FileImage(provider.profileImage!)
-                                      : (provider
-                                                        .currentUser
-                                                        ?.profileImageUrl !=
-                                                    null &&
-                                                provider
-                                                    .currentUser!
-                                                    .profileImageUrl!
-                                                    .startsWith('http')
-                                            ? CachedNetworkImageProvider(
-                                                provider
-                                                        .currentUser
-                                                        ?.profileImageUrl ??
-                                                    '',
-                                              )
-                                            : null),
-                                  child:
-                                      provider.profileImage == null &&
-                                          provider
-                                                  .currentUser
-                                                  ?.profileImageUrl ==
-                                              null
-                                      ? const Icon(
-                                          Icons.person,
-                                          color: AppColors.gray,
-                                          size: 70,
-                                        )
-                                      : null,
-                                ),
-                                Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: Container(
-                                    height: 32,
-                                    width: 32,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.cardColor,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: theme.scaffoldBackgroundColor,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      Icons.camera_alt_outlined,
-                                      color: theme.colorScheme.primary,
-                                      size: 18,
-                                    ),
+
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: Form(
+            key: _updateUserFormKey,
+            autovalidateMode: AutovalidateMode.disabled,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 30, bottom: 8),
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: _showImageSourceDialog,
+                      child: SizedBox(
+                        width: 100,
+                        height: 100,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            CircleAvatar(
+                              radius: 50,
+                              backgroundColor: AppColors.cardColor,
+                              backgroundImage: provider.profileImage != null
+                                  ? FileImage(provider.profileImage!)
+                                  : (provider.currentUser?.profileImageUrl !=
+                                                null &&
+                                            provider
+                                                .currentUser!
+                                                .profileImageUrl!
+                                                .startsWith('http')
+                                        ? CachedNetworkImageProvider(
+                                            provider
+                                                    .currentUser
+                                                    ?.profileImageUrl ??
+                                                '',
+                                          )
+                                        : null),
+                              child:
+                                  provider.profileImage == null &&
+                                      provider.currentUser?.profileImageUrl ==
+                                          null
+                                  ? const Icon(
+                                      Icons.person,
+                                      color: AppColors.gray,
+                                      size: 70,
+                                    )
+                                  : null,
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: Container(
+                                height: 32,
+                                width: 32,
+                                decoration: BoxDecoration(
+                                  color: AppColors.cardColor,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: theme.scaffoldBackgroundColor,
+                                    width: 2,
                                   ),
                                 ),
-                              ],
+                                child: Icon(
+                                  Icons.camera_alt_outlined,
+                                  color: theme.colorScheme.primary,
+                                  size: 18,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
+                  ),
+                ),
 
-                    Text(
-                      textAlign: TextAlign.center,
-                      provider.currentUser?.firstName == '' &&
-                              provider.currentUser?.lastName == ''
-                          ? '-'
-                          : '${provider.currentUser?.firstName ?? ''} ${provider.currentUser?.lastName ?? ''}',
-                      style: AppTextStyles.titleLarge(color: AppColors.primary),
-                    ),
+                Text(
+                  textAlign: TextAlign.center,
+                  provider.currentUser?.firstName == '' &&
+                          provider.currentUser?.lastName == ''
+                      ? '-'
+                      : '${provider.currentUser?.firstName ?? ''} ${provider.currentUser?.lastName ?? ''}',
+                  style: AppTextStyles.titleLarge(color: AppColors.primary),
+                ),
 
-                    Text(
-                      textAlign: TextAlign.center,
-                      provider.phoneNumber,
-                      style: AppTextStyles.bodyMedium(color: AppColors.muted),
-                    ),
+                Text(
+                  textAlign: TextAlign.center,
+                  provider.phoneNumber,
+                  style: AppTextStyles.bodyMedium(color: AppColors.muted),
+                ),
 
-                    const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.sm),
 
-                    TextFieldWidget(
-                      fieldValidator: provider.firstNameValidator,
-                      enabled: true,
-                      labelText: l10n.manageUserInfoNameLabel,
-                      hintText: l10n.manageUserInfoNameHintText,
-                      maxLength: provider.firstNameValidator.maxLength,
-                    ),
+                TextFieldWidget(
+                  fieldValidator: provider.firstNameValidator,
+                  enabled: true,
+                  labelText: l10n.manageUserInfoNameLabel,
+                  hintText: l10n.manageUserInfoNameHintText,
+                  maxLength: provider.firstNameValidator.maxLength,
+                ),
 
-                    const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.sm),
 
-                    TextFieldWidget(
-                      fieldValidator: provider.lastNameValidator,
-                      labelText: l10n.manageUserInfoLastNameLabel,
-                      hintText: l10n.manageUserInfoLastNameHintText,
-                      maxLength: provider.lastNameValidator.maxLength,
-                    ),
+                TextFieldWidget(
+                  fieldValidator: provider.lastNameValidator,
+                  labelText: l10n.manageUserInfoLastNameLabel,
+                  hintText: l10n.manageUserInfoLastNameHintText,
+                  maxLength: provider.lastNameValidator.maxLength,
+                ),
 
-                    const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.sm),
 
-                    TextFieldWidget(
-                      fieldValidator: provider.emailValidator,
-                      labelText: l10n.manageUserInfoEmailLabel,
-                      hintText: l10n.manageUserInfoEmailHintText,
-                      keyboardType: TextInputType.emailAddress,
-                      maxLength: provider.emailValidator.maxLength,
-                    ),
+                TextFieldWidget(
+                  fieldValidator: provider.emailValidator,
+                  labelText: l10n.manageUserInfoEmailLabel,
+                  hintText: l10n.manageUserInfoEmailHintText,
+                  keyboardType: TextInputType.emailAddress,
+                  maxLength: provider.emailValidator.maxLength,
+                ),
 
-                    if (!provider.isGlobalUser) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      TextFieldWidget(
-                        fieldValidator: provider.dpiValidator,
-                        labelText: l10n.manageUserInfoDpiLabel,
-                        hintText: l10n.manageUserInfoDpiHintText,
-                        keyboardType: TextInputType.text,
-                        maxLength: provider.dpiValidator.maxLength,
-                        inputFormatters: [
-                          TextInputFormatter.withFunction((oldValue, newValue) {
-                            final text = newValue.text;
-                            if (text.isEmpty) return newValue;
-                            if (RegExp(r'^[a-zA-Z0-9]+$').hasMatch(text)) {
-                              return newValue;
-                            }
-                            return oldValue;
-                          }),
-                        ],
-                      ),
-                    ],
-
-                    const SizedBox(height: AppSpacing.sm),
-
-                    SegmentedButtonFieldWidget<GenderEnum>(
-                      labelText: l10n.manageUserInfoGenderLabel,
-                      initialValue: provider.selectedGender,
-                      items: [
-                        DropdownMenuItem<GenderEnum>(
-                          value: GenderEnum.male,
-                          child: Text(l10n.manageUserInfoMaleGender),
-                        ),
-                        DropdownMenuItem<GenderEnum>(
-                          value: GenderEnum.female,
-                          child: Text(l10n.manageUserInfoFemaleGender),
-                        ),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          provider.setGender(value, context);
+                if (!provider.isGlobalUser) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  TextFieldWidget(
+                    fieldValidator: provider.dpiValidator,
+                    labelText: l10n.manageUserInfoDpiLabel,
+                    hintText: l10n.manageUserInfoDpiHintText,
+                    keyboardType: TextInputType.text,
+                    maxLength: provider.dpiValidator.maxLength,
+                    inputFormatters: [
+                      TextInputFormatter.withFunction((oldValue, newValue) {
+                        final text = newValue.text;
+                        if (text.isEmpty) return newValue;
+                        if (RegExp(r'^[a-zA-Z0-9]+$').hasMatch(text)) {
+                          return newValue;
                         }
-                      },
+                        return oldValue;
+                      }),
+                    ],
+                  ),
+                ],
+
+                const SizedBox(height: AppSpacing.sm),
+
+                SegmentedButtonFieldWidget<GenderEnum>(
+                  labelText: l10n.manageUserInfoGenderLabel,
+                  initialValue: provider.selectedGender,
+                  items: [
+                    DropdownMenuItem<GenderEnum>(
+                      value: GenderEnum.male,
+                      child: Text(l10n.manageUserInfoMaleGender),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-
-                    TextFieldDatePickerWidget(
-                      fieldValidator: provider.birthDayValidator,
-                      labelText: l10n.manageUserInfoBirthdateLabel,
-                      hintText: l10n.manageUserInfoBirthdateHintText,
+                    DropdownMenuItem<GenderEnum>(
+                      value: GenderEnum.female,
+                      child: Text(l10n.manageUserInfoFemaleGender),
                     ),
-
-                    const SizedBox(height: AppSpacing.sm),
-
-                    SearchableDropdownFieldWidget<int>(
-                      fieldValidator: provider.departmentValidator,
-                      initialValue: provider.selectedDepartment,
-                      label: l10n.manageUserInfoDepartmentLabel,
-                      hintText: l10n.manageUserInfoDepartmentHintText,
-                      entries: [
-                        for (var department in provider.departments) ...{
-                          DropdownMenuEntry<int>(
-                            value: department.departmentId,
-                            label: department.name,
-                          ),
-                        },
-                      ],
-                      onSelected: (value) {
-                        if (value != null) provider.setDepartment(value);
-                      },
-                    ),
-
-                    const SizedBox(height: AppSpacing.sm),
                   ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      provider.setGender(value, context);
+                    }
+                  },
                 ),
-              ),
-            ),
-            SafeArea(
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(15),
-                child: ElevatedButton(
-                  onPressed: _attemptSave,
-                  child: Text(l10n.manageUserInfoUpdateBtnText),
+
+                const SizedBox(height: AppSpacing.sm),
+
+                TextFieldDatePickerWidget(
+                  fieldValidator: provider.birthDayValidator,
+                  labelText: l10n.manageUserInfoBirthdateLabel,
+                  hintText: l10n.manageUserInfoBirthdateHintText,
                 ),
-              ),
+
+                const SizedBox(height: AppSpacing.sm),
+
+                SearchableDropdownFieldWidget<int>(
+                  fieldValidator: provider.departmentValidator,
+                  initialValue: provider.selectedDepartment,
+                  label: l10n.manageUserInfoDepartmentLabel,
+                  hintText: l10n.manageUserInfoDepartmentHintText,
+                  entries: [
+                    for (var department in provider.departments) ...{
+                      DropdownMenuEntry<int>(
+                        value: department.departmentId,
+                        label: department.name,
+                      ),
+                    },
+                  ],
+                  onSelected: (value) {
+                    if (value != null) provider.setDepartment(value);
+                  },
+                ),
+
+                const SizedBox(height: AppSpacing.sm),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

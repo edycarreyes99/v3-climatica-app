@@ -52,9 +52,7 @@ class UserService {
       userOnboardingState: userEntity.userOnboardingState,
       phoneNumber: userEntity.phoneNumber,
       userTypeId: userEntity.userTypeId,
-      gender:
-          GenderEnum.fromValue(userEntity.gender)?.value ??
-          GenderEnum.male.value,
+      gender: userEntity.gender,
       birthDate: userEntity.birthDate,
       departmentId: userEntity.departmentId,
       email: userEntity.email,

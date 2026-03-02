@@ -67,11 +67,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
         final soilCards = _buildSoilCards(l10n);
         final humidityCards = _buildHumidityCards(l10n);
 
-        final String location = fp.departmentModel != null
-            ? fp.departmentModel!.name
-            : "";
-        final String nameFarm = fp.farm?.name ?? "";
-
         return CustomScrollView(
           slivers: [
             // Info card
@@ -89,16 +84,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _infoRow(
-                          label: '${l10n.forecastScreenNameFarm}:',
-                          value: nameFarm,
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        _infoRow(
-                          label: '${l10n.forecastScreenLocation}:',
-                          value: location,
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenStartDate}:',
                           value: startDate,

@@ -26,7 +26,7 @@ class FarmLivestockHealthCarouselWidget extends StatelessWidget {
       items: items,
       height: height,
       autoPlay: true,
-      showDots: true,
+      showDots: false,
       itemBuilder: (context, item, index) {
         return _FarmLivestockHealthCard(item: item, actionText: actionText, onTap: onTap);
       },

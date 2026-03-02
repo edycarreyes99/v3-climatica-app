@@ -145,8 +145,8 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
                     },
                   ),
                 ),
+                const SizedBox(height: AppSpacing.sm),
               ],
-
               Expanded(child: _buildBody(provider.status)),
             ],
           ),

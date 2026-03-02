@@ -1,5 +1,3 @@
-import 'package:v3_climatica_app/core/enums/gender_enum.dart';
-
 class UserModel {
   final int userId;
   final String firstName;
@@ -38,7 +36,7 @@ class UserModel {
       userTypeId: json['userTypeId'] ?? 0,
       userOnboardingState: json['userOnboardingState'] ?? 0,
       phoneNumber: json['phoneNumber'] ?? '',
-      gender: GenderEnum.fromValue(json['gender'])?.value ?? GenderEnum.male.value,
+      gender: json['gender'],
       birthDate: json['birthDate'],
       departmentId: json['departmentId'],
       email: json['email'],

@@ -67,7 +67,6 @@ class _SowingCalendarScreenState extends State<SowingCalendarScreen> {
 
     if (_lastFarmIdLoaded == farmId) return;
 
-    // Fire and forget para evitar “tirones” (la lista se actualiza sola vía provider)
     _loadFromSelectedFarm();
   }
 

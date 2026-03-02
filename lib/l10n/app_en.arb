@@ -6,6 +6,7 @@
   "authenticationErrorCodeUserPasswordIncorrect": "Username or password are incorrect.",
   "confirmLogout": "Are you sure you want to logout?",
   "titlelogout": "Confirm",
+  "verifiedWelcomeClimatica": "We have verified your number.\nWelcome to Climatica!",
 
   "accept" : "Ok",
   "btnContinue" : "Continue",

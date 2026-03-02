@@ -147,7 +147,6 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
           model.charts.soilMoisture.categories,
         );
 
-        final String nameFarm = fp.farm?.name ?? "";
         return CustomScrollView(
           slivers: [
             // Info Card
@@ -165,11 +164,6 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _infoRow(
-                          label: '${l10n.forecastScreenNameFarm}:',
-                          value: nameFarm,
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenAnalyzedPeriod}:',
                           value: analyzedPeriod,

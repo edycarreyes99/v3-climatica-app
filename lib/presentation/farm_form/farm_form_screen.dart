@@ -363,7 +363,6 @@ class _FarmFormScreenState extends State<FarmFormScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
 
               LocationFieldWidget(
                 key: ValueKey(

@@ -177,7 +177,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                 children: [
                   Text(
                     fullPhoneNumber,
-                    style: AppTextStyles.titleLargeBold(),
+                    style: AppTextStyles.displayLargeBold(),
                     textAlign: TextAlign.center,
                   ),
 

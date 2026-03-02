@@ -946,7 +946,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<StartProvider>(() => StartProvider());
   locator.registerLazySingleton<ForecastProvider>(() => ForecastProvider());
 
-  locator.registerLazySingleton<UpdateUserInfoProvider>(
+  locator.registerFactory<UpdateUserInfoProvider>(
     () => UpdateUserInfoProvider(),
   );
 

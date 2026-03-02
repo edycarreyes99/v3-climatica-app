@@ -10,6 +10,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/climatica_header_widget.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
+import 'package:v3_climatica_app/presentation/verified_thank/verified_thank_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -61,9 +62,23 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
       case CodeVerificationStatus.verifysuccess:
         provider.reset();
         locator<LocaleProvider>().setLocale(provider.codeUserLanguage);
+
         Navigator.pushAndRemoveUntil(
           notif.navigatorKey.currentContext!,
-          MaterialPageRoute(builder: (_) => SyncScreen(forceSync: true)),
+          MaterialPageRoute(
+            builder: (_) => VerifiedThankScreen(
+              title: l10n.verifiedWelcomeClimatica,
+              onDone: () {
+                Navigator.pushAndRemoveUntil(
+                  notif.navigatorKey.currentContext!,
+                  MaterialPageRoute(
+                    builder: (_) => SyncScreen(forceSync: true),
+                  ),
+                  (_) => false,
+                );
+              },
+            ),
+          ),
           (_) => false,
         );
         break;

@@ -41,7 +41,7 @@ class DropdownFieldWidget<T> extends StatelessWidget {
           onChanged: enabled ? onChanged : null,
           validator: validator,
           autovalidateMode: autovalidateMode,
-          icon: const Icon(Icons.keyboard_arrow_down),
+          icon: const Icon(Icons.keyboard_arrow_down,color: AppColors.grayIconText),
           style: AppTextStyles.bodyMedium(),
           decoration: InputDecoration(
             hintStyle: AppTextStyles.bodyMedium(),

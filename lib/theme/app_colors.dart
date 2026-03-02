@@ -14,7 +14,9 @@ class AppColors {
   // input foreground color
   static const Color inputForeground = Color(0xFFDBE6E9);
   //header
-  static const Color grayHeader = Color.fromARGB(255, 232, 231, 231);
+  static const Color grayHeader = Color(0xFFF7F9F9);
+  //header
+  static const Color grayIconText = Color(0xFF878C96);
 
   // Generic
   static const Color success = Color(0xFF4CAF50);
