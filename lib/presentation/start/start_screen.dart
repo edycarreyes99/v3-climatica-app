@@ -109,8 +109,6 @@ class StartScreenState extends State<StartScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: AppSpacing.sm),
-
             // ====== Intereses(mainProvider) ======
             Padding(
               padding: const EdgeInsets.symmetric(

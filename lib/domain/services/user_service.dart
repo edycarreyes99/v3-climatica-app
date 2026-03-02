@@ -3,7 +3,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:v3_climatica_app/core/enums/gender_enum.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
@@ -121,7 +120,7 @@ class UserService {
       userId: currentUserEntity.userId,
       firstName: userModel.firstName,
       lastName: userModel.lastName,
-      gender: userModel.gender ?? GenderEnum.male.value,
+      gender: userModel.gender,
       birthDate: userModel.birthDate.toString(),
       departmentId: userModel.departmentId,
       email: userModel.email,
@@ -168,7 +167,7 @@ class UserService {
       final response = await userController.updateUserProfile(
         firstName: userModel.firstName,
         lastName: userModel.lastName,
-        gender: userModel.gender ?? GenderEnum.male.value,
+        gender: userModel.gender,
         birthDate: userModel.birthDate,
         departmentId: userModel.departmentId,
         email: userModel.email,

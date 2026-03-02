@@ -242,8 +242,8 @@
   
   "forecastScreenTenScreenSoil": "Soil",
   "forecastScreenTeenScreenAvgDewPoint": "Dew Point",
-  "forecastScreenTeenScreenAvgSoilTemperature": "Soil Temperature",
-  "forecastScreenTeenScreenAvgSoilHumidity": "Soil Humidity",
+  "forecastScreenTeenScreenAvgSoilTemperature": "Average temperature",
+  "forecastScreenTeenScreenAvgSoilHumidity": "Average humidity",
 
   "forecastScreenTenScreenHumidity": "Relative Humidity",
   "forecastScreenTeenScreenRelativeHumidityAvg": "Average",

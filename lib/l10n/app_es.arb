@@ -239,8 +239,8 @@
   
   "forecastScreenTenScreenSoil": "Suelo",
   "forecastScreenTeenScreenAvgDewPoint": "Punto de rocío",
-  "forecastScreenTeenScreenAvgSoilTemperature": "Temperatura del suelo",
-  "forecastScreenTeenScreenAvgSoilHumidity": "Humedad del suelo",
+  "forecastScreenTeenScreenAvgSoilTemperature": "Temperatura promedio",
+  "forecastScreenTeenScreenAvgSoilHumidity": "Humedad promedio",
   
   "forecastScreenTenScreenHumidity": "Humead relativa",
   "forecastScreenTeenScreenRelativeHumidityAvg": "Promedio",

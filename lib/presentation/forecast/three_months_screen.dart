@@ -240,9 +240,6 @@ class _ThreeMonthsScreenState extends State<ThreeMonthsScreen> {
                 child: _responsiveCardsGrid(humidityCards),
               ),
             ),
-
-            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-
             // --- SOIL ---
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:intl/intl.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
@@ -19,11 +18,6 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize => const Size.fromHeight(60);
-
-  String _formattedDate(BuildContext context) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return DateFormat.yMMMMEEEEd(locale).format(DateTime.now());
-  }
 
   String _titleForTab(AppLocalizations l10n, BottomNavigationEnum tab) {
     switch (tab) {
@@ -71,8 +65,7 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
               ? _buildHomeTitle(
                   theme,
                   l10n,
-                  userProvider.userName,
-                  _formattedDate(context),
+                  userProvider.userName
                 )
               : Text(resolvedTitle, style: AppTextStyles.titleLarge()),
           actions: _buildActions(context, isHome, isForecast),
@@ -85,7 +78,6 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     ThemeData theme,
     AppLocalizations l10n,
     String userName,
-    String formattedDate,
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
@@ -96,15 +88,8 @@ class MainAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
               l10n.welcomeWidgetText(userName),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.bodyMedium(),
+              style: AppTextStyles.bodyLargeBold(),
             ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            formattedDate,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.bodyMedium(),
           ),
         ],
       ),
