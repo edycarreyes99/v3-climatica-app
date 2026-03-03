@@ -142,7 +142,7 @@ class LibraryLivestockProvider extends ChangeNotifier {
         _managementTypeService.loadManagementTypes(), // 1
         _technologyLevelService.loadTechnologyLevels(), // 2
         _purposeService.loadPurposes(), // 3
-        _measurementUnitService.loadMeasurementUnits(), // 4
+        _measurementUnitService.loadMeasurementUnitsWeight(), // 4
         _genderService.loadGenders(), // 5
         _livestockCharacteristicTypeService
             .loadLivestockCharacteristicTypes(), // 6

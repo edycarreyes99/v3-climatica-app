@@ -6,10 +6,16 @@ class MeasurementUnitRepository {
 
   MeasurementUnitRepository(this._dao);
 
-  Future<List<MeasurementUnitEntity>> getAll() {
-    final data = _dao.getAll();
+  Future<List<MeasurementUnitEntity>> getAllArea() {
+    final data = _dao.getAllArea();
     return data;
   }
+
+  Future<List<MeasurementUnitEntity>> getAllWeight() {
+    final data = _dao.getAllWeight();
+    return data;
+  }
+
 
   Future<void> syncMeasurementUnit(
     List<MeasurementUnitEntity> measurementUnitsEntities,

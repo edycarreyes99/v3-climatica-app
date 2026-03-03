@@ -1,3 +1,5 @@
+import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
+import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
@@ -5,11 +7,13 @@ import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 class AppBootstrapper {
   final UserProvider userProvider;
   final MainProvider mainProvider;
+  final FarmProvider farmProvider;
   final FavoriteProvider favoriteProvider;
 
   AppBootstrapper({
     required this.userProvider,
     required this.mainProvider,
+    required this.farmProvider,
     required this.favoriteProvider,
   });
 
@@ -18,15 +22,25 @@ class AppBootstrapper {
 
     final uid = userProvider.userId;
     if (uid != null) {
-      await mainProvider.loadInitialData(userId: uid);
-      await favoriteProvider.loadAllFavorites();
+      await Future.wait([
+        mainProvider.loadInitialData(userId: uid),
+        farmProvider.loadFarms(userId: uid),
+        favoriteProvider.loadAllFavorites(),
+      ]);
+
+      if (mainProvider.hasService(AppServiceKey.forecast)) {
+        await farmProvider.loadWeatherForFarms();
+      }
     } else {
       mainProvider.reset();
+      farmProvider.reset();
+      favoriteProvider.clear();
     }
   }
 
   Future<void> logout() async {
     mainProvider.reset();
+    farmProvider.reset();
     favoriteProvider.clear();
     userProvider.clear();
   }
@@ -35,8 +49,17 @@ class AppBootstrapper {
     final uid = userProvider.userId;
     if (uid == null) {
       mainProvider.reset();
+      farmProvider.reset();
       return;
     }
-    await mainProvider.loadInitialData(userId: uid);
+
+    await Future.wait([
+      mainProvider.loadInitialData(userId: uid),
+      farmProvider.loadFarms(userId: uid),
+    ]);
+
+    if (mainProvider.hasService(AppServiceKey.forecast)) {
+      await farmProvider.loadWeatherForFarms();
+    }
   }
 }

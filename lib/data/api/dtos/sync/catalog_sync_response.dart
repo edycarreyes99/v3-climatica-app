@@ -15,7 +15,6 @@ import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_sync_item_
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_transmission_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_treatment_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/gender_sync_item_response.dart';
-import 'package:v3_climatica_app/data/api/dtos/sync/land_tenure_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_birth_weight_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_characteristic_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_characteristic_type_sync_item_response.dart';
@@ -75,7 +74,6 @@ class CatalogsSyncData {
   final UserTypesDataResponse userType;
   final List<DepartmentSyncItemResponse> departments;
   final MeasurementUnitDataResponse measurementUnit;
-  final LandTenureDataResponse landTenure;
   final List<PurposeSyncItemResponse> purposes;
   final List<PestSyncItemResponse> pests;
   final List<PestCropSyncItemResponse> pestCrops;
@@ -128,7 +126,6 @@ class CatalogsSyncData {
     required this.userType,
     required this.departments,
     required this.measurementUnit,
-    required this.landTenure,
     required this.purposes,
     required this.pests,
     required this.pestCrops,
@@ -194,7 +191,6 @@ class CatalogsSyncData {
       measurementUnit: MeasurementUnitDataResponse.fromJson(
         json['measurementUnit'] ?? {},
       ),
-      landTenure: LandTenureDataResponse.fromJson(json['landTenure'] ?? {}),
       purposes: (json['purposes'] as List? ?? [])
           .map((e) => PurposeSyncItemResponse.fromJson(e))
           .toList(),

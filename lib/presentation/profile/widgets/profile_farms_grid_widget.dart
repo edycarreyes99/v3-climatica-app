@@ -5,7 +5,7 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -72,7 +72,7 @@ class ProfileFarmsGrid extends StatelessWidget {
   Future<void> _goToFarmScreen(BuildContext context, int? farmId) async {
     final updated = await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (_) => FarmScreen(farmId: farmId)));
+    ).push(MaterialPageRoute(builder: (_) => FarmFormScreen(farmId: farmId)));
 
     if (updated != null) {
       await locator<AppBootstrapper>().refreshMainData();

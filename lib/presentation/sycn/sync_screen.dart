@@ -4,7 +4,7 @@ import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_onboarding/farm_onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
@@ -61,7 +61,7 @@ class _SyncScreenState extends State<SyncScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => FarmScreen(showContinueWithoutSavingModal: true),
+          builder: (_) => FarmOnboardingScreen(),
         ),
       );
       return;

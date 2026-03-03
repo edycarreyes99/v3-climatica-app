@@ -70,8 +70,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
       await provider.fetchInitialData();
 
       if (!mounted) return;
-
-      // ✅ IMPORTANTE: fuerza rebuild ya con el tab real
       setState(() {});
     });
   }
@@ -108,9 +106,6 @@ class _LibraryLivestockScreenState extends State<LibraryLivestockScreen>
   void _onTabChanged() {
     if (_tabController.indexIsChanging) return;
     if (!mounted) return;
-
-    // ✅ Ya NO dependemos de provider.showInfoTypeTabs
-    // Solo forzamos rebuild para refrescar lo que depende del index.
     setState(() {});
   }
 

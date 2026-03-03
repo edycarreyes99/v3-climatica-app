@@ -9,6 +9,7 @@ class SearchBarFloatingWidget extends StatefulWidget {
   final FocusNode? focusNode;
   final TextEditingController? controller;
   final bool showIconSearch;
+  final bool showCloseButton;
 
   const SearchBarFloatingWidget({
     super.key,
@@ -17,7 +18,8 @@ class SearchBarFloatingWidget extends StatefulWidget {
     required this.onClose,
     this.focusNode,
     this.controller,
-    this.showIconSearch = true
+    this.showIconSearch = true,
+    this.showCloseButton = true,
   });
 
   @override
@@ -65,8 +67,8 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            if(widget.showIconSearch)
-            const Icon(Icons.search, color: Colors.black54, size: 20),
+            if (widget.showIconSearch)
+              const Icon(Icons.search, color: Colors.black54, size: 20),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: TextField(
@@ -85,19 +87,19 @@ class _SearchBarFloatingWidgetState extends State<SearchBarFloatingWidget> {
                 ),
               ),
             ),
-
-            InkWell(
-              onTap: () {
-                _internalController.clear();
-                widget.onChanged('');
-                widget.onClose();
-              },
-              borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.all(4),
-                child: Icon(Icons.close, size: 20, color: Colors.black54),
+            if (widget.showCloseButton)
+              InkWell(
+                onTap: () {
+                  _internalController.clear();
+                  widget.onChanged('');
+                  widget.onClose();
+                },
+                borderRadius: BorderRadius.circular(20),
+                child: const Padding(
+                  padding: EdgeInsets.all(4),
+                  child: Icon(Icons.close, size: 20, color: Colors.black54),
+                ),
               ),
-            ),
           ],
         ),
       ),

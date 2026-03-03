@@ -11,6 +11,11 @@ class AppColors {
   static const Color text = Color(0xFF21535E);         // black for light theme
   static const Color muted = Color(0xFF6E7684);
 
+  // input foreground color
+  static const Color inputForeground = Color(0xFFDBE6E9);
+  //header
+  static const Color grayHeader = Color(0xFFF7F9F9);
+
   // Generic
   static const Color success = Color(0xFF4CAF50);
   static const Color error = Color(0xFFB00020);

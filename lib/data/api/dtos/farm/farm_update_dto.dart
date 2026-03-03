@@ -5,7 +5,6 @@ class FarmUpdateDto {
   final String name;
   final double plantingArea;
   final int measurementUnitId;
-  final int landTenureId;
   final int? departmentId;
   final String? departamentName;
   final String uuid;
@@ -20,7 +19,6 @@ class FarmUpdateDto {
     required this.name,
     required this.plantingArea,
     required this.measurementUnitId,
-    required this.landTenureId,
     this.departmentId,
     this.departamentName,
     required this.uuid,
@@ -36,7 +34,6 @@ class FarmUpdateDto {
     "name": name,
     "plantingArea": plantingArea,
     "measurementUnitId": measurementUnitId,
-    "landTenureId": landTenureId,
     "departmentId": departmentId,
     "departamentName": departamentName,
     "uuid": uuid,

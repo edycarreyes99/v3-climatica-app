@@ -156,7 +156,7 @@ class _FarmSelectorCard extends StatelessWidget {
 
     final locationText = department.isNotEmpty ? department : latlng;
 
-    final landTenureText = latlng;
+    final latlngText = latlng;
 
     final hasDepartment = department.isNotEmpty;
 
@@ -226,7 +226,7 @@ class _FarmSelectorCard extends StatelessWidget {
                         const SizedBox(width: AppSpacing.xxs),
                         Expanded(
                           child: Text(
-                            landTenureText,
+                            latlngText,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodyMedium(),

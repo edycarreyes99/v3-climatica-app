@@ -3,7 +3,6 @@ import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/country/country_sync_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/catalog_sync_response.dart';
-import 'package:v3_climatica_app/data/api/dtos/sync/land_tenure_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/measurement_unit_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_information_sync_response.dart';
@@ -29,7 +28,6 @@ import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/gender_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_birth_weight_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_characteristic_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_characteristic_type_entity.dart';
@@ -95,7 +93,6 @@ import 'package:v3_climatica_app/data/db/repositories/farm_pasture_repository.da
 import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/gender_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/land_tenure_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_birth_weight_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_characteristic_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_characteristic_type_repository.dart';
@@ -172,8 +169,6 @@ class SyncService {
   final DepartmentRepository departmentRepository;
 
   final FarmRepository farmRepository;
-
-  final LandTenureRepository landTenureRepository;
 
   final MeasurementUnitRepository measurementUnitRepository;
 
@@ -262,7 +257,6 @@ class SyncService {
     required this.userPastureRepository,
     required this.departmentRepository,
     required this.farmRepository,
-    required this.landTenureRepository,
     required this.measurementUnitRepository,
     required this.purposeRepository,
     required this.userLivestockFavoriteRepository,
@@ -615,38 +609,6 @@ class SyncService {
 
     // Persist
     await departmentRepository.syncDepartment(departmentsEntities);
-
-    // -------------------- LAND TENURE --------------------
-    final landTenures = response.data.landTenure.landTenures;
-    final landTenuresTranslations = response.data.landTenure.translations;
-
-    // Convert to JSON
-    final landTenuresRawJson = landTenures.map((e) => e.toJson()).toList();
-
-    // Apply translation
-    final landTenuresTranslatedJson = applyTranslationToData(
-      tableId: TableInfoEnum.landTenure.value,
-      primaryKey: 'landTenureId',
-      data: landTenuresRawJson,
-      translations: landTenuresTranslations,
-    );
-
-    // Back to DTO
-    final landTenureTranslatedDto = landTenuresTranslatedJson
-        .map((e) => LandTenureItemResponse.fromJson(e))
-        .toList();
-
-    // DTO → Entity
-    final landTenuresEntities = landTenureTranslatedDto.map((dto) {
-      return LandTenureEntity(
-        landTenureId: dto.landTenureId,
-        name: dto.name,
-        description: dto.description,
-      );
-    }).toList();
-
-    // Persist
-    await landTenureRepository.syncLandTenure(landTenuresEntities);
 
     // -------------------- MEASUREMENT UNIT --------------------
     final measurementUnits = response.data.measurementUnit.measurementUnits;
@@ -1192,7 +1154,6 @@ class SyncService {
             name: e.name,
             plantingArea: e.plantingArea,
             measurementUnitId: e.measurementUnitId,
-            landTenureId: e.landTenureId,
             departmentId: e.departmentId,
             departmentName: e.departamentName,
             userId: e.userId,

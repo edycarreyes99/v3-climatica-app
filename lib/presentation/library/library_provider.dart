@@ -15,7 +15,6 @@ import 'package:v3_climatica_app/domain/models/disease_livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/gender_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_characteristic_type_model.dart';
 import 'package:v3_climatica_app/domain/models/livestock_model.dart';
-import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_classification_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_control_type_model.dart';
 import 'package:v3_climatica_app/domain/models/parasite_livestock_model.dart';
@@ -36,7 +35,6 @@ import 'package:v3_climatica_app/domain/services/disease_livestock_service.dart'
 import 'package:v3_climatica_app/domain/services/gender_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_characteristic_type_service.dart';
 import 'package:v3_climatica_app/domain/services/livestock_service.dart';
-import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_classification_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_control_type_service.dart';
 import 'package:v3_climatica_app/domain/services/parasite_livestock_service.dart';
@@ -113,7 +111,6 @@ class LibraryProvider extends ChangeNotifier {
   final _diseaseCropFileService = locator<DiseaseCropFileService>();
   final _cropDiseaseCropService = locator<CropDiseaseCropService>();
   final favoriteProvider = locator<FavoriteProvider>();
-  final _measurementUnitsService = locator<MeasurementUnitService>();
   final _genderService = locator<GenderService>();
   final _parasiteLivestockService = locator<ParasiteLivestockService>();
   final _diseaseLivestockService = locator<DiseaseLivestockService>();
@@ -148,7 +145,6 @@ class LibraryProvider extends ChangeNotifier {
   // Data Lists
   // ─────────────────────────────
   List<PurposeModel> _purposes = [];
-  List<MeasurementUnitModel> _measurementUnits = [];
   List<GenderModel> _genders = [];
 
   List<LivestockModel> _allLivestock = [];
@@ -198,7 +194,6 @@ class LibraryProvider extends ChangeNotifier {
   LibraryStateEnum get status => _status;
 
   List<PurposeModel> get purposes => _purposes;
-  List<MeasurementUnitModel> get measurementUnits => _measurementUnits;
   List<LivestockCharacteristicTypeModel> get livestockCharacteristicTypes =>
       _livestockCharacteristicTypes;
   List<GenderModel> get genders => _genders;
@@ -242,7 +237,6 @@ class LibraryProvider extends ChangeNotifier {
       await Future.wait([
         _loadStages(),
         _loadPurposes(),
-        _loadMeasurementUnits(),
         _loadGenders(),
         _loadLivestockCharacteristicTypes(),
         _loadLivestock(),
@@ -282,8 +276,6 @@ class LibraryProvider extends ChangeNotifier {
       _stages = await _stageService.loadStages();
   Future<void> _loadPurposes() async =>
       _purposes = await _purposeService.loadPurposes();
-  Future<void> _loadMeasurementUnits() async =>
-      _measurementUnits = await _measurementUnitsService.loadMeasurementUnits();
   Future<void> _loadGenders() async =>
       _genders = await _genderService.loadGenders();
   Future<void> _loadLivestock() async =>

@@ -64,13 +64,9 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
 
         final rainCards = _buildRainCards(l10n);
         final tempCards = _buildTempCards(l10n);
+        final soilCards = _buildSoilCards(l10n);
         final humidityCards = _buildHumidityCards(l10n);
 
-        final String location = fp.departmentModel != null
-            ? fp.departmentModel!.name
-            : "";
-        final String nameFarm = fp.farm?.name ?? "";
-        
         return CustomScrollView(
           slivers: [
             // Info card
@@ -88,16 +84,6 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _infoRow(
-                          label: '${l10n.forecastScreenNameFarm}:',
-                          value: nameFarm,
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        _infoRow(
-                          label: '${l10n.forecastScreenLocation}:',
-                          value: location,
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
                         _infoRow(
                           label: '${l10n.forecastScreenStartDate}:',
                           value: startDate,
@@ -149,6 +135,24 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
               padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
               sliver: SliverToBoxAdapter(
                 child: _responsiveCardsGrid(tempCards),
+              ),
+            ),
+
+            // --- SOIL ---
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
+              sliver: SliverToBoxAdapter(
+                child: _sectionHeader(
+                  context,
+                  iconPath: AppSvg.soil,
+                  title: l10n.forecastScreenTenScreenSoil,
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.all(AppSpacing.listViewVerticalPadding),
+              sliver: SliverToBoxAdapter(
+                child: _responsiveCardsGrid(soilCards),
               ),
             ),
 
@@ -230,7 +234,7 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
 
         final tileWidth = (width - (spacing * (columns - 1))) / columns;
 
-        return Wrap(
+        return  Wrap(
           spacing: spacing,
           runSpacing: spacing,
           children: [
@@ -248,20 +252,17 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   List<ClimateCardModel> _buildRainCards(AppLocalizations l10n) {
     return [
       ClimateCardModel(
-        title: l10n.forecastScreenAccumulatedPrecipitation,
+        title: l10n.forecastScreenTeenScreenRainAccumulated,
         value:
             '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.rain.accumulated)} mm',
-        subTitle: l10n.forecastScreenMillimeters,
       ),
       ClimateCardModel(
-        title: l10n.forecastScreenMinPrecipitation,
+        title: l10n.forecastScreenTeenScreenRainMin,
         value: '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.rain.min)} mm',
-        subTitle: l10n.forecastScreenMillimeters,
       ),
       ClimateCardModel(
-        title: l10n.forecastScreenMaxPrecipitation,
+        title: l10n.forecastScreenTeenScreenRainMax,
         value: '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.rain.max)} mm',
-        subTitle: l10n.forecastScreenMillimeters,
       ),
     ];
   }
@@ -270,34 +271,40 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
   List<ClimateCardModel> _buildTempCards(AppLocalizations l10n) {
     return [
       ClimateCardModel(
-        title: l10n.forecastScreenAverageTemperature,
+        title: l10n.forecastScreenTeenScreenTemperatureAverage,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.mean)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.mean)} °C',
       ),
       ClimateCardModel(
-        title: l10n.forecastScreenMinTemperature,
+        title: l10n.forecastScreenTeenScreenTemperatureMin,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.min)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.min)} °C',
       ),
       ClimateCardModel(
-        title: l10n.forecastScreenMaxTemperature,
+        title: l10n.forecastScreenTeenScreenTemperatureMax,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.max)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.max)} °C',
+      ),
+    ];
+  }
+
+  //build  soil cards
+  List<ClimateCardModel> _buildSoilCards(AppLocalizations l10n) {
+    return [
+      ClimateCardModel(
+        title: l10n.forecastScreenTeenScreenAvgDewPoint,
+        value:
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.dewPoint)} °C',
       ),
       ClimateCardModel(
-        title: l10n.forecastScreenAvgDewPoint,
+        title: l10n.forecastScreenTeenScreenAvgSoilTemperature,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.dewPoint)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.soil)} °C',
       ),
       ClimateCardModel(
-        title: l10n.forecastScreenAvgSoilTemperature,
+        title: l10n.forecastScreenTeenScreenAvgSoilHumidity,
         value:
-            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.soil)}°C',
-        subTitle: l10n.forecastScreenDegreesCentigrade,
+            '${toTwoDecimalsNoRound(fp.forecastTenDayModel!.temperature.soil)} %',
       ),
     ];
   }
@@ -308,24 +315,16 @@ class _TenDaysScreenState extends State<TenDaysScreen> {
 
     return [
       ClimateCardModel(
-        title: l10n.forecastScreenAvgRelativeHumidity,
+        title: l10n.forecastScreenTeenScreenRelativeHumidityAvg,
         value: '${toTwoDecimalsNoRound(humidity.mean)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
       ClimateCardModel(
-        title: l10n.forecastScreenMinRelativeHumidity,
+        title: l10n.forecastScreenTeenScreenRelativeHumidityMin,
         value: '${toTwoDecimalsNoRound(humidity.min)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
       ClimateCardModel(
-        title: l10n.forecastScreenMaxRelativeHumidity,
+        title: l10n.forecastScreenTeenScreenRelativeHumidityMax,
         value: '${toTwoDecimalsNoRound(humidity.max)} %',
-        subTitle: l10n.forecastScreenPercentage,
-      ),
-      ClimateCardModel(
-        title: l10n.forecastScreenAvgSoilHumidity,
-        value: '${toTwoDecimalsNoRound(humidity.soil)} %',
-        subTitle: l10n.forecastScreenPercentage,
       ),
     ];
   }

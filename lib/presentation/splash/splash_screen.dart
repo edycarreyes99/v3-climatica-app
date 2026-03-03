@@ -7,7 +7,7 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_onboarding/farm_onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
@@ -95,8 +95,7 @@ class _SplashScreenState extends State<SplashScreen> {
       if (!provider.isSessionValid) return;
       if (!provider.initialSyncCompleted) return;
       await locator<AppBootstrapper>().init();
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
   void _handleNavigation() {
@@ -154,10 +153,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => FarmScreen(
-            lockScreen: true,
-            showContinueWithoutSavingModal: true,
-          ),
+          builder: (_) => FarmOnboardingScreen(lockScreen: true),
         ),
       );
       return;
