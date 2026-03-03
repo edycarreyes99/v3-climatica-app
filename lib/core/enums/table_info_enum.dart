@@ -1,7 +1,6 @@
 enum TableInfoEnum {
   onboarding(1),
   userType(2),
-  landTenure(3),
   measurementUnit(4);
 
 

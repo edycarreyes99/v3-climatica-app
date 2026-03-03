@@ -10,7 +10,7 @@ import 'package:v3_climatica_app/presentation/database_viewer/database_viewer_sc
 
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/market_price/market_price_screen.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_screen.dart';
@@ -77,7 +77,7 @@ class _MyAppState extends State<MyApp> {
             '/main': (context) => MainScreen(),
             '/databaseviewer': (context) => const DatabaseViewerScreen(),
             '/interest': (context) => const InterestScreen(),
-            '/farm': (context) => FarmScreen(),
+            '/farm': (context) => FarmFormScreen(),
             '/marketprice': (context) => MarketPriceScreen(),
           },
         );

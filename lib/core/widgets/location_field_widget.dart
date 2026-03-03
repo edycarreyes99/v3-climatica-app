@@ -52,7 +52,7 @@ class LocationFieldWidget extends FormField<LatLng> {
                      errorText: state.errorText,
                      counterText: '',
                      filled: true,
-                     fillColor: Colors.white,
+                     fillColor: AppColors.inputForeground,
                      contentPadding: const EdgeInsets.symmetric(
                        horizontal: 12,
                        vertical: 12,

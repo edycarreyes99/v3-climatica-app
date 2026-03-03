@@ -138,7 +138,6 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                   farmName: _addSowingCalendarProvider.selectedFarm?.name ?? '',
                   farmLocation:
                       _addSowingCalendarProvider.departmentModel?.name ?? '',
-                  showDate: false,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(

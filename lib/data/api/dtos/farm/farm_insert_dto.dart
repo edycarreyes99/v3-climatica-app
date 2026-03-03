@@ -4,7 +4,6 @@ class FarmInsertDto {
   final String name;
   final double plantingArea;
   final int measurementUnitId;
-  final int landTenureId;
   final int? departmentId;
   final String uuid;
   final List<int> farmCrops;
@@ -17,7 +16,6 @@ class FarmInsertDto {
     required this.name,
     required this.plantingArea,
     required this.measurementUnitId,
-    required this.landTenureId,
     this.departmentId,
     required this.uuid,
     required this.farmCrops,
@@ -31,7 +29,6 @@ class FarmInsertDto {
     "name": name,
     "plantingArea": plantingArea,
     "measurementUnitId": measurementUnitId,
-    "landTenureId": landTenureId,
     "departmentId": departmentId,
     "uuid": uuid,
     "farmCrops": farmCrops,

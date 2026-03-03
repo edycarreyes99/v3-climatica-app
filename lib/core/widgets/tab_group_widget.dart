@@ -12,13 +12,7 @@ class TabGroupWidget<T> extends StatefulWidget {
   final ValueChanged<T> onSelectionChange;
   final T? initialSelectedValue;
   final bool showLabel;
-
-  /// true = siempre scroll
-  /// false = nunca scroll (Expanded)
-  /// null = AUTO (si no cabe -> scroll)
   final bool? scrollable;
-
-  /// ✅ si true, en modo scroll todos los botones tendrán el mismo ancho
   final bool equalWidthWhenScrollable;
 
   const TabGroupWidget({

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
+import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock/library_livestock_screen.dart';
@@ -33,179 +34,217 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final userProvider = locator<UserProvider>();
-  final mainProvider = locator<MainProvider>();
+  final mainProvider = locator<MainProvider>(); // crops/livestock/pasture
+  final farmProvider = locator<FarmProvider>(); // farms
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return AnimatedBuilder(
-      animation: Listenable.merge([userProvider, mainProvider]),
-      builder: (_, __) {
-        final crops = _cropItems(mainProvider);
-        final livestock = _livestockItems(mainProvider);
-        final pastures = _pastureItems(mainProvider);
-
-        return Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.paddingBody,
-                  ),
-                  child: ProfileHeaderCard(userProvider: userProvider),
-                ),
-              ),
-
-              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
-
-              // farm
-              SliverToBoxAdapter(
-                child: ProfileSectionHeader(
-                  title: l10n.profileScreenSectionFarms,
-                  count: mainProvider.farms.length,
-                  actionText: l10n.profileScreenActionAddNew,
-                  onAction: () => _goToFarmScreen(context),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimens.paddingBody,
-                ),
-                sliver: ProfileFarmsGrid(farms: mainProvider.farms),
-              ),
-
-              // crops
-              SliverToBoxAdapter(
-                child: ProfileSectionHeader(
-                  title: l10n.profileScreenSectionCrops,
-                  count: crops.length,
-                  actionText: l10n.profileScreenActionAddNew,
-                  onAction: () {
-                    _goToInterestScreen(
-                      context: context,
-                      tab: InterestTab.crops,
-                    );
-                  },
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: crops.isEmpty
-                    ? Center(
-                        child: Text(
-                          l10n.profileScreenEmptyCrops,
-                          style: AppTextStyles.bodyMedium(),
-                        ),
-                      )
-                    : ListHorizontalWidget(
-                        items: crops,
-                        onTap: (item) => _onHorizontalItemTap(context, item),
-                      ),
-              ),
-
-              // Livestock
-              SliverToBoxAdapter(
-                child: ProfileSectionHeader(
-                  title: l10n.profileScreenSectionLivestock,
-                  count: livestock.length,
-                  actionText: l10n.profileScreenActionAddNew,
-                  onAction: () {
-                    _goToInterestScreen(
-                      context: context,
-                      tab: InterestTab.livestock,
-                    );
-                  },
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: livestock.isEmpty
-                    ? Center(
-                        child: Text(
-                          l10n.profileScreenEmptyLivestock,
-                          style: AppTextStyles.bodyMedium(),
-                        ),
-                      )
-                    : ListHorizontalWidget(
-                        items: livestock,
-                        onTap: (item) => _onHorizontalItemTap(context, item),
-                      ),
-              ),
-
-              // Pasture
-              SliverToBoxAdapter(
-                child: ProfileSectionHeader(
-                  title: l10n.profileScreenSectionPastures,
-                  count: pastures.length,
-                  actionText: l10n.profileScreenActionAddNew,
-                  onAction: () {
-                    _goToInterestScreen(
-                      context: context,
-                      tab: InterestTab.pastures,
-                    );
-                  },
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: pastures.isEmpty
-                    ? Center(
-                        child: Text(
-                          l10n.profileScreenEmptyPastures,
-                          style: AppTextStyles.bodyMedium(),
-                        ),
-                      )
-                    : ListHorizontalWidget(
-                        items: pastures,
-                        onTap: (item) => _onHorizontalItemTap(context, item),
-                      ),
-              ),
-
-              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
-
-              // Settings
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.paddingBody,
-                  ),
-                  child: ProfileSettingsList(
-                    onNotifications: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const NotificationSettingsScreen(),
-                        ),
-                      );
-                    },
-                    onPrivacy: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const PrivacyPolicyScreen(),
-                        ),
-                      );
-                    },
-                    onTerms: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const TermAndConditionScreen(),
-                        ),
-                      );
-                    },
-                    onUpdatePhone: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const UserUpdatePhoneNumberScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-
-              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
-            ],
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimens.paddingBody,
+            ),
+            child: AnimatedBuilder(
+              animation: userProvider,
+              builder: (_, __) {
+                return ProfileHeaderCard(userProvider: userProvider);
+              },
+            ),
           ),
-        );
-      },
+        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
+
+        // FARMS
+        SliverToBoxAdapter(
+          child: AnimatedBuilder(
+            animation: farmProvider,
+            builder: (_, __) {
+              return ProfileSectionHeader(
+                title: l10n.profileScreenSectionFarms,
+                count: farmProvider.farms.length,
+                actionText: l10n.profileScreenActionAddNew,
+                onAction: () => _goToFarmScreen(context),
+              );
+            },
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.paddingBody,
+          ),
+          sliver: AnimatedBuilder(
+            animation: farmProvider,
+            builder: (_, __) {
+              return ProfileFarmsGrid(farms: farmProvider.farms);
+            },
+          ),
+        ),
+
+        // CROPS/LIVESTOCK/PASTURES
+        SliverToBoxAdapter(
+          child: AnimatedBuilder(
+            animation: mainProvider,
+            builder: (_, __) {
+              final crops = _cropItems(mainProvider);
+              return ProfileSectionHeader(
+                title: l10n.profileScreenSectionCrops,
+                count: crops.length,
+                actionText: l10n.profileScreenActionAddNew,
+                onAction: () {
+                  _goToInterestScreen(context: context, tab: InterestTab.crops);
+                },
+              );
+            },
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: AnimatedBuilder(
+            animation: mainProvider,
+            builder: (_, __) {
+              final crops = _cropItems(mainProvider);
+              return crops.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n.profileScreenEmptyCrops,
+                        style: AppTextStyles.bodyMedium(),
+                      ),
+                    )
+                  : ListHorizontalWidget(
+                      items: crops,
+                      onTap: (item) => _onHorizontalItemTap(context, item),
+                    );
+            },
+          ),
+        ),
+
+        // Livestock
+        SliverToBoxAdapter(
+          child: AnimatedBuilder(
+            animation: mainProvider,
+            builder: (_, __) {
+              final livestock = _livestockItems(mainProvider);
+              return ProfileSectionHeader(
+                title: l10n.profileScreenSectionLivestock,
+                count: livestock.length,
+                actionText: l10n.profileScreenActionAddNew,
+                onAction: () {
+                  _goToInterestScreen(
+                    context: context,
+                    tab: InterestTab.livestock,
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: AnimatedBuilder(
+            animation: mainProvider,
+            builder: (_, __) {
+              final livestock = _livestockItems(mainProvider);
+              return livestock.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n.profileScreenEmptyLivestock,
+                        style: AppTextStyles.bodyMedium(),
+                      ),
+                    )
+                  : ListHorizontalWidget(
+                      items: livestock,
+                      onTap: (item) => _onHorizontalItemTap(context, item),
+                    );
+            },
+          ),
+        ),
+
+        // Pasture
+        SliverToBoxAdapter(
+          child: AnimatedBuilder(
+            animation: mainProvider,
+            builder: (_, __) {
+              final pastures = _pastureItems(mainProvider);
+              return ProfileSectionHeader(
+                title: l10n.profileScreenSectionPastures,
+                count: pastures.length,
+                actionText: l10n.profileScreenActionAddNew,
+                onAction: () {
+                  _goToInterestScreen(
+                    context: context,
+                    tab: InterestTab.pastures,
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: AnimatedBuilder(
+            animation: mainProvider,
+            builder: (_, __) {
+              final pastures = _pastureItems(mainProvider);
+              return pastures.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n.profileScreenEmptyPastures,
+                        style: AppTextStyles.bodyMedium(),
+                      ),
+                    )
+                  : ListHorizontalWidget(
+                      items: pastures,
+                      onTap: (item) => _onHorizontalItemTap(context, item),
+                    );
+            },
+          ),
+        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
+
+        // Settings
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimens.paddingBody,
+            ),
+            child: ProfileSettingsList(
+              onNotifications: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const NotificationSettingsScreen(),
+                  ),
+                );
+              },
+              onPrivacy: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const PrivacyPolicyScreen(),
+                  ),
+                );
+              },
+              onTerms: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const TermAndConditionScreen(),
+                  ),
+                );
+              },
+              onUpdatePhone: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const UserUpdatePhoneNumberScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
+      ],
     );
   }
 
@@ -274,10 +313,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _goToFarmScreen(BuildContext context) async {
     final updated = await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (_) => FarmScreen()));
+    ).push<bool>(MaterialPageRoute(builder: (_) => FarmFormScreen()));
 
-    if (updated != null) {
-      await locator<AppBootstrapper>().refreshMainData();
+    if (updated == true) {
+      await farmProvider.reloadFarms();
     }
   }
 

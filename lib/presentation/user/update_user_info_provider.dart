@@ -103,12 +103,12 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     _status = UpdateUserInfoState.loading;
     notifyListeners();
     isGlobalUser = prefs.getIsGlobalAPP();
-
     try {
       final l10n = AppLocalizations.of(context)!;
       departments = await _departmentService.loadDepartments();
       currentUser = await _userService.getUser();
-
+      selectedGender = null;
+      
       if (currentUser != null) {
         firstNameValidator.controller.text = currentUser!.firstName;
         lastNameValidator.controller.text = currentUser!.lastName;
@@ -138,6 +138,9 @@ class UpdateUserInfoProvider extends ChangeNotifier {
           } else if (selectedGender == GenderEnum.female) {
             genreValidator.controller.text = l10n.manageUserInfoFemaleGender;
           }
+        } else {
+          selectedGender = null;
+          genreValidator.controller.text = '';
         }
 
         selectedDepartment = currentUser!.departmentId;
@@ -221,7 +224,7 @@ class UpdateUserInfoProvider extends ChangeNotifier {
     if (!isValid) {
       _status = UpdateUserInfoState.validateError;
       notifyListeners();
-      
+
       return false;
     }
 
@@ -255,10 +258,12 @@ class UpdateUserInfoProvider extends ChangeNotifier {
         lastName: lastNameValidator.controller.text,
         userTypeId: currentUser!.userTypeId,
         userOnboardingState: currentUser!.userOnboardingState,
-        gender: selectedGender?.value ?? GenderEnum.male.value,
+        gender: selectedGender?.value,
         birthDate: birthDateString,
         departmentId: selectedDepartment,
-        email: emailValidator.controller.text.isNotEmpty ? emailValidator.controller.text : null,
+        email: emailValidator.controller.text.isNotEmpty
+            ? emailValidator.controller.text
+            : null,
         dpi: (!isGlobalUser) ? dpiValidator.controller.text : null,
         profileImageUrl: currentUser!.profileImageUrl,
       );

@@ -21,7 +21,7 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
     String? hintText,
     Widget? leadingIcon,
     TextStyle? labelTextStyle,
-    Color fillColor = Colors.white,
+    Color fillColor = AppColors.inputForeground,
     double spacing = AppSpacing.textFieldLabelSpacing,
     double menuHeight = 250.0,
     bool enabled = true,
@@ -85,10 +85,18 @@ class SearchableDropdownFieldWidget<T> extends FormField<T> {
                      enableFilter: true,
                      requestFocusOnTap: true,
                      menuHeight: menuHeight,
-                     //leadingIcon: leadingIcon,
-                     hintText: hintText ?? l10n.selectAnOption,
                      textStyle: AppTextStyles.bodyMedium(color: enabled ? AppColors.text : AppColors.gray),
+                     trailingIcon: Icon(
+                       Icons.keyboard_arrow_down,
+                       color: theme.primaryColor.withValues(alpha: 0.5),
+                     ),
+                     selectedTrailingIcon: Icon(
+                       Icons.keyboard_arrow_up,
+                       color: theme.primaryColor.withValues(alpha: 0.5),
+                     ),
+                     hintText: hintText ?? l10n.selectAnOption,
                      inputDecorationTheme: InputDecorationTheme(
+                       hintStyle: AppTextStyles.bodyMedium(),
                        filled: true,
                        fillColor: enabled ? fillColor : AppColors.cardColor,
                        constraints: BoxConstraints.tightFor(

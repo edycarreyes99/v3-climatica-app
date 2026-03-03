@@ -1,11 +1,12 @@
 // ========================= today_screen.dart =========================
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/utils/date_util.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/climatica_card_info_widget.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/selected_farm_info_widget.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -46,7 +47,6 @@ class _TodayScreenState extends State<TodayScreen>
   Widget build(BuildContext context) {
     super.build(context);
 
-
     final l10n = AppLocalizations.of(context)!;
 
     final cards = _buildCards(l10n);
@@ -55,10 +55,6 @@ class _TodayScreenState extends State<TodayScreen>
       animation: fp,
       builder: (_, __) {
         final currentFarmId = fp.farm?.farmId;
-        final String nameFarm = fp.farm?.name ?? "";
-        final String location = fp.departmentModel != null
-            ? fp.departmentModel!.name
-            : "";
 
         if (_lastFarmIdSeen != currentFarmId) {
           _lastFarmIdSeen = currentFarmId;
@@ -83,6 +79,8 @@ class _TodayScreenState extends State<TodayScreen>
           });
         }
 
+        final String startDate = DateUtil.formatDate(DateTime.now());
+
         return CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -90,9 +88,25 @@ class _TodayScreenState extends State<TodayScreen>
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
               sliver: SliverToBoxAdapter(
-                child: SelectedFarmInfoWidget(
-                  farmName: nameFarm,
-                  farmLocation: location,
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardColor,
+                    borderRadius: BorderRadius.circular(AppDimens.radius),
+                  ),
+                  child: DefaultTextStyle(
+                    style: AppTextStyles.bodyMedium(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: AppSpacing.xxs),
+                        _infoRow(
+                          label: '${l10n.forecastScreenToday}:',
+                          value: startDate,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -169,7 +183,6 @@ class _TodayScreenState extends State<TodayScreen>
       },
     );
   }
-
 
   void _clearWebView() {
     _webController.loadHtmlString(
@@ -250,5 +263,15 @@ class _TodayScreenState extends State<TodayScreen>
         subTitle: l10n.forecastScreenPercentage,
       ),
     ];
+  }
+
+  static Widget _infoRow({required String label, required String value}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('$label ', style: AppTextStyles.bodyMediumBold()),
+        Expanded(child: Text(value, style: AppTextStyles.bodyMedium())),
+      ],
+    );
   }
 }

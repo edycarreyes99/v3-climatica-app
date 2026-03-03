@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
-import 'package:v3_climatica_app/presentation/farm-selector/farm_selector_screen.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_slider_selector_widget.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 
 class MeteoblueScreen extends StatefulWidget {
   const MeteoblueScreen({super.key});
@@ -24,7 +25,7 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
   late WebViewController _controller;
 
   final provider = locator<MeteoblueProvider>();
-  final mainProvider = locator<MainProvider>();
+  final farmProvider = locator<FarmProvider>();
   final notif = locator<NotificationService>();
 
   int? _lastFarmIdLoaded;
@@ -37,7 +38,7 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted);
 
     provider.addListener(_providerListener);
-    mainProvider.addListener(_mainProviderListener);
+    farmProvider.addListener(_farmProviderListener);
 
     _loadFromSelectedFarm();
   }
@@ -46,7 +47,7 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
   void dispose() {
     provider.reset();
     provider.removeListener(_providerListener);
-    mainProvider.removeListener(_mainProviderListener);
+    farmProvider.removeListener(_farmProviderListener);
     super.dispose();
   }
 
@@ -87,8 +88,8 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
     }
   }
 
-  void _mainProviderListener() {
-    final currentId = mainProvider.selectedFarm?.farmId;
+  void _farmProviderListener() {
+    final currentId = farmProvider.selectedFarm?.farmId;
     if (currentId == null) return;
 
     if (_lastFarmIdLoaded != currentId) {
@@ -98,11 +99,8 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
   }
 
   Future<void> _loadFromSelectedFarm() async {
-    final farm = mainProvider.selectedFarm;
-
-    if (farm == null) {
-      return;
-    }
+    final farm = farmProvider.selectedFarm;
+    if (farm == null) return;
 
     _lastFarmIdLoaded = farm.farmId;
 
@@ -112,48 +110,53 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
     provider.initializeWithCoords(lat: lat, lng: lng);
   }
 
-  Future<void> _openFarmSelector() async {
-    final selectedId = await Navigator.of(
-      context,
-    ).push<int>(MaterialPageRoute(builder: (_) => FarmSelectorScreen()));
-
-    if (selectedId == null) return;
-
-    mainProvider.setSelectedFarmId(selectedId);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    final farmName =
-        (mainProvider.selectedFarm?.name.trim().isNotEmpty ?? false)
-        ? mainProvider.selectedFarm!.name
+    final selected = farmProvider.selectedFarm;
+    final farmName = (selected?.name.trim().isNotEmpty ?? false)
+        ? selected!.name
         : l10n.meteoblueScreenTitle;
 
     return AnimatedBuilder(
-      animation: Listenable.merge([provider, mainProvider]),
+      animation: Listenable.merge([provider, farmProvider]),
       builder: (context, _) {
+        final hasFarm = farmProvider.selectedFarm != null;
+
         return AppPageWidget(
           showAppBar: true,
           appBarTitle: farmName,
           padding: EdgeInsets.zero,
           scroll: false,
-          appBarActions: [
-            IconButton(
-              onPressed: _openFarmSelector,
-              icon: const Icon(Icons.place_outlined),
-              tooltip: l10n.farmScreenSelectorTitle,
-            ),
-          ],
-          child: _buildBody(provider.status),
+          appBarActions: [],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (hasFarm) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimens.paddingBody,
+                  ),
+                  child: FarmSliderSelectorWidget(
+                    onSelected: (_) async {
+                      await _loadFromSelectedFarm();
+                      if (mounted) setState(() {});
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              Expanded(child: _buildBody(provider.status)),
+            ],
+          ),
         );
       },
     );
   }
 
   Widget _buildBody(MeteoblueStatus status) {
-    final farm = mainProvider.selectedFarm;
+    final farm = farmProvider.selectedFarm;
 
     if (farm == null) {
       final l10n = AppLocalizations.of(context)!;
@@ -181,7 +184,10 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
               SizedBox(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 12,
+                    ),
                   ),
                   onPressed: () => _goToFarmScreen(context),
                   child: Text(l10n.forecastScreenAddFarmButton),
@@ -196,19 +202,21 @@ class _MeteoblueScreenState extends State<MeteoblueScreen> {
     if (status == MeteoblueStatus.loading) {
       return const Center(child: CircularProgressIndicator());
     }
+
     if (status == MeteoblueStatus.loaded) {
       return WebViewWidget(controller: _controller);
     }
+
     return const SizedBox();
   }
 
   Future<void> _goToFarmScreen(BuildContext context) async {
     final updated = await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (_) => FarmScreen()));
+    ).push<bool>(MaterialPageRoute(builder: (_) => FarmFormScreen()));
 
-    if (updated != null && updated) {
-      await mainProvider.reloadFarms();
+    if (updated == true) {
+      await farmProvider.reloadFarms();
       await _loadFromSelectedFarm();
     }
   }

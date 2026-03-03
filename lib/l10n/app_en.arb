@@ -6,9 +6,11 @@
   "authenticationErrorCodeUserPasswordIncorrect": "Username or password are incorrect.",
   "confirmLogout": "Are you sure you want to logout?",
   "titlelogout": "Confirm",
+  "verifiedWelcomeClimatica": "We have verified your number.\nWelcome to Climatica!",
 
   "accept" : "Ok",
   "btnContinue" : "Continue",
+  "btnEdit" : "Editar",
   "btnCancel" : "Cancel",
   "close": "Close",
   "acceptText": "Accept",
@@ -58,7 +60,7 @@
   "splashScreenAllSynced": "All catalogs synchronized successfully!",
   "splashScreenValidatingSession": "Validating session...",
 
-  "phoneRegistrationTitle": "Log in with your mobile number",
+  "phoneRegistrationTitle": "Sign in or create an account with your mobile number",
   "phoneRegistrationNoCountries": "No countries available",
   "phoneRegistrationCountryLabel": "Country",
   "phoneRegistrationCountryPlaceholder": "Please select a country",
@@ -76,8 +78,8 @@
   "phoneRegistrationTermsEnd": "of use and legal policies",
   "phoneRegistrationPhoneErrorVerificationTitle": "Notification",
   "phoneRegistrationPhoneErrorVerification": "Error generating the code. Please try again.",
-  "phoneRegistrationOtpSentTitle": "Message sent",
-  "phoneRegistrationOtpSentMessage": "Your code was generated successfully. Check your WhatsApp.",
+  "phoneRegistrationPhoneTitleConfirmNumber": "Is this the correct number?",
+
 
   "codeVerificationTitle": "Verify your phone number",
   "codeVerificationSubtitle": "We sent a verification code to the phone number you registered. Please check your messages.",
@@ -146,10 +148,6 @@
   "chooseFarmUnitOfMeasurementLabel": "Unit of Measure",
   "chooseFarmHectareTypeLabel": "Hectare",
   "chooseFarmBlockTypeLabel": "Block",
-  "chooseFarmLandTenure": "Land Tenure",
-  "chooseFarmLandTenureOwned": "Owned",
-  "chooseFarmLandTenureRented": "Rented",
-  "chooseFarmLandTenureBorrowed": "Borrowed",
   "chooseFarmSelectedLocation": "Selected Location:",
   "farmInfo": "Farm Information",
   "newFarmTitle": "New farm",
@@ -157,6 +155,7 @@
   "farmScreenTenureLabel": "Land tenure",
   "farmScreenlocation": "location",
   "farmScreenSelectlocation": "Select location",
+  "farmScreenLocationAreYouInYourPlotTitle": "¿Estás ubicado en tu parcela?",
 
   "searchDepartmentHintInputText": "Search department...",
 
@@ -218,6 +217,7 @@
   "forecastScreenCelsius": "Celsius",
   "forecastScreenKilometersPerHour": "Kilometers per hour",
   "forecastScreenMillimeters": "Millimeters",
+  "forecastScreenDegreesCentigrade": "Degrees Celsius",
 
   "forecastScreenNoFarmTitle": "No plots added",
   "forecastScreenNoFarmMessage": "Add a plot to view the weather forecast.",
@@ -230,45 +230,65 @@
   "forecastScreenStartDate": "Start date",
   "forecastScreenEndDate": "End date",
 
-  "forecastScreenRain": "Rain",
-  "forecastScreenAccumulatedPrecipitation": "Accumulated precipitation",
-  "forecastScreenMinPrecipitation": "Minimum precipitation",
-  "forecastScreenMaxPrecipitation": "Maximum precipitation",
-
-  "forecastScreenTemperature": "Temperature",
-  "forecastScreenAverageTemperature": "Average temperature",
-  "forecastScreenAvgDewPoint": "Average dew point temperature",
-  "forecastScreenAvgSoilTemperature": "Average soil temperature",
-  "forecastScreenMinSoilTemperature": "Minimum soil temperature",
-  "forecastScreenMaxSoilTemperature": "Maximum soil temperature",
-  "forecastScreenDegreesCentigrade": "Degrees centigrade",
-
   "forecastScreenTenScreenRain": "Rain",
+  "forecastScreenTeenScreenRainAccumulated": "Accumulated",
+  "forecastScreenTeenScreenRainMin": "Minimum",
+  "forecastScreenTeenScreenRainMax": "Maximum",
+  
   "forecastScreenTenScreenTemperature": "Temperature",
-  "forecastScreenTenScreenHumidity": "Humidity",
+  "forecastScreenTeenScreenTemperatureAverage": "Average",
+  "forecastScreenTeenScreenTemperatureMin": "Minimum",
+  "forecastScreenTeenScreenTemperatureMax": "Maximum",
+  
+  "forecastScreenTenScreenSoil": "Soil",
+  "forecastScreenTeenScreenAvgDewPoint": "Dew Point",
+  "forecastScreenTeenScreenAvgSoilTemperature": "Average temperature",
+  "forecastScreenTeenScreenAvgSoilHumidity": "Average humidity",
+
+  "forecastScreenTenScreenHumidity": "Relative Humidity",
+  "forecastScreenTeenScreenRelativeHumidityAvg": "Average",
+  "forecastScreenTeenScreenRelativeHumidityMin": "Minimum",
+  "forecastScreenTeenScreenRelativeHumidityMax": "Maximum",
+
+  "forecastScreenThreeMonthsRain": "Rain",
+  "forecastScreenThreeMonthsRainAccumulated": "Accumulated",
+  "forecastScreenThreeMonthsRainMin": "Minimum",
+  "forecastScreenThreeMonthsRainMax": "Maximum",
+
+  "forecastScreenThreeMonthsTemperature": "Temperature",
+  "forecastScreenThreeMonthsTemperatureAverage": "Average",
+  "forecastScreenThreeMonthsTemperatureMin": "Minimum",
+  "forecastScreenThreeMonthsTemperatureMax": "Maximum",
+
+  "forecastScreenThreeMonthsRelativeHumidity": "Relative Humidity",
+  "forecastScreenThreeMonthsRelativeHumidityAvg": "Average",
+  "forecastScreenThreeMonthsRelativeHumidityMin": "Minimum",
+  "forecastScreenThreeMonthsRelativeHumidityMax": "Maximum",
+
+  "forecastScreenThreeMonthsSoil": "Soil",
+  "forecastScreenThreeMonthsSoilTemperatureAvg": "Average Temperature",
+  "forecastScreenThreeMonthsSoilTemperatureMin": "Minimum Temperature",
+  "forecastScreenThreeMonthsSoilTemperatureMax": "Maximum Temperature",
+
+  "forecastScreenThreeMonthsSoilHumidityAvg": "Average Soil Humidity",
+  "forecastScreenThreeMonthsSoilHumidityMin": "Minimum Soil Humidity",
+  "forecastScreenThreeMonthsSoilHumidityMax": "Maximum Soil Humidity",
 
   "forecastScreenSeriesMean": "Mean",
   "forecastScreenSeriesMin": "Min",
   "forecastScreenSeriesMax": "Max",
   "forecastScreenSeriesProbability": "Probability",
 
-  "forecastScreenAvgRelativeHumidity": "Average relative humidity",
-  "forecastScreenMinRelativeHumidity": "Minimum relative humidity",
-  "forecastScreenMaxRelativeHumidity": "Maximum relative humidity",
-  "forecastScreenAvgSoilHumidity": "Average soil humidity",
-  "forecastScreenMinSoilHumidity": "Minimum soil humidity",
-  "forecastScreenMaxSoilHumidity": "Maximum soil humidity",
-
-  "forecastScreenPrecipitationProbability": "Precipitation probability",
+  "forecastScreenPrecipitationProbability": "Rain probability",
   "forecastScreenRelativeHumidity": "Relative humidity",
   "forecastScreenSoilTemperature": "Soil temperature",
 
-  "forecastScreenCharPrecipitationTitle": "Precipitation",
+  "forecastScreenCharPrecipitationTitle": "Rain",
   "forecastScreenCharPrecipitationLegend": "Accumulated",
   "forecastScreenCharPrecipitationLabel": "Decennial dates",
   "forecastScreenCharPrecipitationUnit": "Millimeters (mm)",
 
-  "forecastScreenCharPrecipitationProbabilityTitle": "Precipitation probability",
+  "forecastScreenCharPrecipitationProbabilityTitle": "Rain probability",
   "forecastScreenCharPrecipitationProbabilityLegend": "Probability",
   "forecastScreenCharPrecipitationProbabilityLabel": "Decennial dates",
   "forecastScreenCharPrecipitationProbabilityUnit": "Percentage (%)",

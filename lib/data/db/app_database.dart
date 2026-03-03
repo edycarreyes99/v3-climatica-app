@@ -24,7 +24,6 @@ import 'package:v3_climatica_app/data/db/dao/farm_highlight_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_livestock_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/gender_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/land_tenure_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_birth_weight_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_characteristic_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/livestock_characteristic_type_dao.dart';
@@ -93,7 +92,6 @@ import 'package:v3_climatica_app/data/db/entities/farm_highlight_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/gender_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/land_tenure_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_birth_weight_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_characteristic_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/livestock_characteristic_type_entity.dart';
@@ -174,7 +172,6 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     CountryServiceEntity,
     DepartmentEntity,
     FarmEntity,
-    LandTenureEntity,
     MeasurementUnitEntity,
     FarmHighlightEntity,
     PurposeEntity,
@@ -252,7 +249,6 @@ abstract class AppDatabase extends FloorDatabase {
   UserPastureDao get userPastureDao;
   CountryServiceDao get countryServiceDao;
   FarmDao get farmDao;
-  LandTenureDao get landTenureDao;
   MeasurementUnitDao get measurementUnitDao;
   FarmHighlightDao get farmHighlightDao;
   PurposeDao get purposeDao;

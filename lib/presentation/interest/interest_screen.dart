@@ -4,6 +4,7 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
@@ -11,7 +12,7 @@ import 'package:v3_climatica_app/domain/models/livestock_model.dart';
 import 'package:v3_climatica_app/domain/models/pasture_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/farm/farm_screen.dart';
+import 'package:v3_climatica_app/presentation/farm_onboarding/farm_onboarding_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
@@ -179,7 +180,7 @@ class _InterestScreenState extends State<InterestScreen>
         MaterialPageRoute(
           builder: (_) => hasFarmData
               ? const MainScreen()
-              : const FarmScreen(lockScreen: true),
+              : const FarmOnboardingScreen(lockScreen: true),
         ),
         (_) => false,
       );
@@ -198,28 +199,44 @@ class _InterestScreenState extends State<InterestScreen>
           padding: EdgeInsets.zero,
           showBackButton: widget.flow == InterestFlow.editProfile,
           appBarTitle: l10n.interestScreenTitle,
-          enableSearch: true,
-          searchHintText: _hintText(l10n),
-          searchController: _searchController,
-          searchFocusNode: _searchFocusNode,
-          onSearchChanged: (value) => setState(() => query = value),
-          onSearchClosed: () {
-            setState(() => query = '');
-            _searchController.clear();
-            FocusScope.of(context).unfocus();
-          },
-          footerHeight: AppDimens.footerHeight,
-          footerPadding: AppDimens.footerPadding,
-          footer: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _onContinuePressed,
-              child: Text(
-                widget.flow == InterestFlow.editProfile
-                    ? l10n.acceptText
-                    : l10n.btnContinue,
+          enableSearch: false,
+          footerHeight: null,
+          footer: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: AppDimens.footerPadding,
+                child: SearchBarFloatingWidget(
+                  hintText: _hintText(l10n),
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  onChanged: (value) => setState(() => query = value),
+                  showCloseButton: false,
+                  onClose: () {
+                    setState(() => query = '');
+                    _searchController.clear();
+                    FocusScope.of(context).unfocus();
+                  },
+                ),
               ),
-            ),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimens.paddingBody,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _onContinuePressed,
+                    child: Text(
+                      widget.flow == InterestFlow.editProfile
+                          ? l10n.acceptText
+                          : l10n.btnContinue,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           child: Column(
             children: [

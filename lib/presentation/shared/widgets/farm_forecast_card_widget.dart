@@ -103,81 +103,102 @@ class _ClimateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).cardColor,
-      borderRadius: BorderRadius.circular(AppDimens.radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 170, maxWidth: 170),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
-              vertical: AppSpacing.xs,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  farmName,
-                  softWrap: true,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodyMediumBold(),
-                ),
+    final cardColor = Theme.of(context).cardColor;
 
-                if (location != null && location!.trim().isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xxs),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppDimens.radius),
+        border: Border.all(color: Colors.black.withAlpha(5), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(1),
+            blurRadius: 22,
+            spreadRadius: 2,
+            offset: const Offset(0, 10),
+          ),
+          BoxShadow(
+            color: Colors.black.withAlpha(4),
+            blurRadius: 10,
+            spreadRadius: 0,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(AppDimens.radius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 170, maxWidth: 170),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs,
+                vertical: AppSpacing.xs,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    location!,
+                    farmName,
                     softWrap: true,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodyMedium().copyWith(
-                      color: AppColors.muted,
-                    ),
+                    style: AppTextStyles.bodyMediumBold(),
                   ),
-                ],
 
-                const SizedBox(height: AppSpacing.xs),
-
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _WeatherIconOrSpace(iconUrl: iconUrl),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: Text(
-                          valueText,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.displayLarge(),
-                        ),
+                  if (location != null && location!.trim().isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      location!,
+                      softWrap: true,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodyMedium().copyWith(
+                        color: AppColors.muted,
                       ),
                     ),
                   ],
-                ),
 
-                const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.xs),
 
-                Align(
-                  alignment: Alignment.centerRight, // “end”
-                  child: Text(
-                    accionText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodyMedium(color: AppColors.orange)
-                        .copyWith(
-                          decorationColor: AppColors.orange,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _WeatherIconOrSpace(iconUrl: iconUrl),
+                      const SizedBox(width: AppSpacing.xxs),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: Text(
+                            valueText,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.displayLarge(),
+                          ),
                         ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+
+                  const SizedBox(height: AppSpacing.xs),
+
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      accionText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodyMedium(
+                        color: AppColors.orange,
+                      ).copyWith(decorationColor: AppColors.orange),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

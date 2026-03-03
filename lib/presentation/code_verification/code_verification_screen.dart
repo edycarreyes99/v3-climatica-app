@@ -8,7 +8,9 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/core/providers/locale_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/climatica_header_widget.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_screen.dart';
+import 'package:v3_climatica_app/presentation/verified_thank/verified_thank_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -34,7 +36,7 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
     (_) => TextEditingController(),
   );
   final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
-  String? _errorText; // Only for UI-level validation (not from provider)
+  String? _errorText;
 
   @override
   void initState() {
@@ -58,19 +60,26 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
 
     switch (provider.status) {
       case CodeVerificationStatus.verifysuccess:
-        await notif.showSuccess(
-          title: l10n.codeVerificationDialogSuccessTitle,
-          message: l10n.codeVerificationDialogSuccessMessage,
-          onConfirm: () async {
-            provider.reset();
-            locator<LocaleProvider>().setLocale(provider.codeUserLanguage);
-            Navigator.pushAndRemoveUntil(
-              notif.navigatorKey.currentContext!,
-              MaterialPageRoute(builder: (_) => SyncScreen(forceSync: true)),
-              (_) => false,
-            );
-          },
-          dismissible: false,
+        provider.reset();
+        locator<LocaleProvider>().setLocale(provider.codeUserLanguage);
+
+        Navigator.pushAndRemoveUntil(
+          notif.navigatorKey.currentContext!,
+          MaterialPageRoute(
+            builder: (_) => VerifiedThankScreen(
+              title: l10n.verifiedWelcomeClimatica,
+              onDone: () {
+                Navigator.pushAndRemoveUntil(
+                  notif.navigatorKey.currentContext!,
+                  MaterialPageRoute(
+                    builder: (_) => SyncScreen(forceSync: true),
+                  ),
+                  (_) => false,
+                );
+              },
+            ),
+          ),
+          (_) => false,
         );
         break;
 
@@ -168,162 +177,209 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
     final provider = locator<CodeVerificationProvider>();
 
     return AppPageWidget(
-      scroll: true,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const SizedBox(height: AppSpacing.sm),
-          SvgPicture.asset(
-            AppSvg.bannerApp,
-            width: MediaQuery.of(context).size.width * 0.6,
-          ),
-          const SizedBox(height: AppSpacing.xl),
+      scroll: false,
+      showAppBar: false,
+      showBackButton: false,
+      padding: EdgeInsets.zero,
+      systemUiOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light, // iOS
+      ),
+      child: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const ClimaticaHeaderWidget(),
 
-          SvgPicture.asset(AppSvg.smsCodeVerification, width: 80),
-          const SizedBox(height: AppSpacing.md),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 32, 16, 12),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SvgPicture.asset(
+                            AppSvg.smsCodeVerification,
+                            width: 80,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
 
-          Text(
-            l10n.codeVerificationTitle,
-            style: AppTextStyles.bodyLargeBold(),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            l10n.codeVerificationTitle,
+                            style: AppTextStyles.bodyLargeBold(),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
 
-          Text(
-            l10n.codeVerificationSubtitle,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMedium(color: AppColors.muted),
-          ),
-          const SizedBox(height: AppSpacing.lg),
+                          Text(
+                            l10n.codeVerificationSubtitle,
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.bodyMedium(
+                              color: AppColors.muted,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: List.generate(
-              4,
-              (index) => SizedBox(
-                width: 55,
-                height: 60,
-                child: TextField(
-                  controller: _controllers[index],
-                  focusNode: _focusNodes[index],
-                  textAlign: TextAlign.center,
-                  keyboardType: TextInputType.number,
-                  maxLength: 1,
-                  autofillHints: const [AutofillHints.oneTimeCode],
-                  enableInteractiveSelection: true,
-                  style: AppTextStyles.displayMedium(),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9]')),
-                  ],
-                  decoration: InputDecoration(
-                    counterText: '',
-                    filled: true,
-                    fillColor: theme.inputDecorationTheme.fillColor,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(
-                        color: AppColors.muted.withValues(alpha: 0.3),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: List.generate(
+                              4,
+                              (index) => SizedBox(
+                                width: 55,
+                                height: 60,
+                                child: TextField(
+                                  controller: _controllers[index],
+                                  focusNode: _focusNodes[index],
+                                  textAlign: TextAlign.center,
+                                  keyboardType: TextInputType.number,
+                                  maxLength: 1,
+                                  autofillHints: const [
+                                    AutofillHints.oneTimeCode,
+                                  ],
+                                  enableInteractiveSelection: true,
+                                  style: AppTextStyles.displayMedium(),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'[0-9]'),
+                                    ),
+                                  ],
+                                  decoration: InputDecoration(
+                                    counterText: '',
+                                    filled: true,
+                                    fillColor:
+                                        theme.inputDecorationTheme.fillColor,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                      borderSide: BorderSide(
+                                        color: AppColors.muted.withValues(
+                                          alpha: 0.3,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  onChanged: (value) =>
+                                      _onChanged(value, index, provider),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: AppSpacing.sm),
+
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xxs,
+                            ),
+                            child: ValueListenableBuilder<int>(
+                              valueListenable: provider.resendCountdown,
+                              builder: (_, secondsLeft, __) {
+                                final canResend = secondsLeft == 0;
+
+                                String mmss(int t) {
+                                  final m = (t ~/ 60).toString().padLeft(
+                                    2,
+                                    '0',
+                                  );
+                                  final s = (t % 60).toString().padLeft(2, '0');
+                                  return '$m:$s';
+                                }
+
+                                return Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      l10n.codeVerificationNoCode,
+                                      style: AppTextStyles.bodyMedium(),
+                                    ),
+                                    GestureDetector(
+                                      onTap: canResend
+                                          ? () async {
+                                              await provider.resendCode(
+                                                widget.entryNumber,
+                                                widget.phone,
+                                              );
+                                            }
+                                          : null,
+                                      child: Text(
+                                        canResend
+                                            ? l10n.codeVerificationResend
+                                            : mmss(secondsLeft),
+                                        style: AppTextStyles.bodySmallBold()
+                                            .copyWith(
+                                              color: canResend
+                                                  ? AppColors.primary
+                                                  : AppColors.muted,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+
+                          if (_errorText != null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.xxs,
+                              ),
+                              child: Text(
+                                _errorText!,
+                                style: AppTextStyles.bodySmall(),
+                              ),
+                            ),
+
+                          const SizedBox(height: AppSpacing.xl),
+
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: provider.isLoading
+                                  ? null
+                                  : () async => await _submitCode(provider),
+                              child: provider.isLoading
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Text(l10n.btnContinue),
+                            ),
+                          ),
+
+                          const SizedBox(height: AppSpacing.md),
+
+                          GestureDetector(
+                            onTap: () => Navigator.pop(context),
+                            child: Text(
+                              l10n.btnCancel,
+                              style: AppTextStyles.bodyMedium(
+                                color: AppColors.error,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: AppSpacing.xxl),
+                          const PrivacyPolicyWidget(),
+                        ],
                       ),
                     ),
-                  ),
-                  onChanged: (value) => _onChanged(value, index, provider),
+                  ],
                 ),
               ),
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.sm),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-            child: ValueListenableBuilder<int>(
-              valueListenable: provider.resendCountdown,
-              builder: (_, secondsLeft, __) {
-                final canResend = secondsLeft == 0;
-
-                String mmss(int t) {
-                  final m = (t ~/ 60).toString().padLeft(2, '0');
-                  final s = (t % 60).toString().padLeft(2, '0');
-                  return '$m:$s';
-                }
-
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      l10n.codeVerificationNoCode,
-                      style: AppTextStyles.bodyMedium()
-                    ),
-                    GestureDetector(
-                      onTap: canResend
-                          ? () async {
-                              await provider.resendCode(
-                                widget.entryNumber,
-                                widget.phone,
-                              );
-                            }
-                          : null,
-                      child: Text(
-                        canResend
-                            ? l10n.codeVerificationResend
-                            : mmss(secondsLeft),
-                        style: AppTextStyles.bodySmallBold().copyWith(
-                          color: canResend
-                              ? AppColors.primary
-                              : AppColors.muted,
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-
-          if (_errorText != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xxs),
-              child: Text(
-                _errorText!,
-                style: AppTextStyles.bodySmall()
-              ),
-            ),
-
-          const SizedBox(height: AppSpacing.xl),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: provider.isLoading
-                  ? null
-                  : () async => await _submitCode(provider),
-              child: provider.isLoading
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(l10n.btnContinue),
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.md),
-
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Text(
-              l10n.btnCancel,
-              style: AppTextStyles.bodyMedium(color: AppColors.error)
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.xxl),
-
-          const PrivacyPolicyWidget(),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
