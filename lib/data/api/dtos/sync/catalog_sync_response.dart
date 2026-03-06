@@ -1,3 +1,4 @@
+import 'package:v3_climatica_app/data/api/dtos/sync/achievement_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_disease_crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_practice_sync_item_response.dart';
@@ -117,6 +118,7 @@ class CatalogsSyncData {
   final List<PastureUseSyncItemResponse> pastureUses;
   final List<CultivationFrequencySyncItemResponse> cultivationFrequencies;
   final List<SowingCalendarSyncItemResponse> sowingCalendar;
+  final List<AchievementSyncItemResponse> achievements;
 
   CatalogsSyncData({
     required this.cropList,
@@ -169,7 +171,7 @@ class CatalogsSyncData {
     required this.pastureUses,
     required this.cultivationFrequencies,
     required this.sowingCalendar,
-
+    required this.achievements
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -319,6 +321,9 @@ class CatalogsSyncData {
           .toList(),
       sowingCalendar: (json['sowingCalendar'] as List? ?? [])
           .map((e) => SowingCalendarSyncItemResponse.fromJson(e))
+          .toList(),
+      achievements: (json['achievements'] as List? ?? [])
+          .map((e) => AchievementSyncItemResponse.fromJson(e))
           .toList(),
     );
   }

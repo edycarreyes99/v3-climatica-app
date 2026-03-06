@@ -391,8 +391,10 @@
   "profileScreenSectionCrops": "Mis cultivos",
   "profileScreenSectionLivestock": "Mi ganado",
   "profileScreenSectionPastures": "Mis pastos y forrajes",
+  "profileScreenSectionAchievements": "Mis logros",
 
   "profileScreenActionAddNew": "Agregar nuevo",
+  "profileScreenActionSeeAchievements": "Ver logros",
 
   "profileScreenEmptyCrops": "Aún no tienes cultivos",
   "profileScreenEmptyLivestock": "Aún no tienes ganado",
@@ -609,5 +611,7 @@
   "profilePhoneAlreadyExistsMessage": "El número de teléfono ingresado ya se encuentra registrado. Por favor, intenta con otro diferente.",
   "profilePhoneUpdateSuccessTitle": "Confirmación",
   "profilePhoneUpdateSuccessMessage": "Su número ha sido actualizado correctamente.",
-  "profilePhoneUpdateNoInternetMessage": "Para poder realizar un cambio de número de teléfono es necesario estar conectado a internet"
+  "profilePhoneUpdateNoInternetMessage": "Para poder realizar un cambio de número de teléfono es necesario estar conectado a internet",
+
+  "achievementScreenTitle": "Mis logros"
 }

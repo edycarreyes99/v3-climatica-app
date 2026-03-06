@@ -7,6 +7,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/measurement_unit_data_respon
 import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_information_sync_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
+import 'package:v3_climatica_app/data/db/entities/achievement_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
@@ -60,6 +61,7 @@ import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/stage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_achievement_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_livestock_favorite_entity.dart';
@@ -73,6 +75,7 @@ import 'package:v3_climatica_app/data/db/entities/sowing_calendar_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
+import 'package:v3_climatica_app/data/db/repositories/achievement_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
@@ -125,6 +128,7 @@ import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/stage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/technology_level_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_achievement_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_livestock_favorite_repository.dart';
@@ -232,6 +236,8 @@ class SyncService {
   final CropFileRepository cropFileRepository;
   final CropPracticeRepository cropPracticeRepository;
   final CropVarietyRepository cropVarietyRepository;
+  final AchievementRepository achievementRepository;
+  final UserAchievementRepository userAchievementRepository;
 
   SyncService({
     required this.syncController,
@@ -301,6 +307,8 @@ class SyncService {
     required this.cropVarietyRepository,
     required this.userPastureFavoriteRepository,
     required this.userCropFavoriteRepository,
+    required this.userAchievementRepository,
+    required this.achievementRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -1107,6 +1115,20 @@ class SyncService {
       );
     }).toList();
     await stageRepository.syncStage(stageEntities);
+
+    // -------------------- Achievement --------------------
+    final achievements = response.data.achievements
+        .map(
+          (e) => AchievementEntity(
+            achievementId: e.achievementId,
+            name: e.name,
+            achievementTypeId: e.achievementTypeId,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await achievementRepository.syncAchievement(achievements);
   }
 
   Future<void> syncUserInformation() async {
@@ -1283,5 +1305,19 @@ class SyncService {
     // Persist
     await userDiseaseLivestockFavoriteRepository
         .syncUserDiseaseLivestockFavorite(userDiseaseLivestockFavorites);
+
+    // -------------------- User Achievement --------------------
+    final userAchievements = response.data.userAchievements
+        .map(
+          (e) => UserAchievementEntity(
+            userId: e.userId,
+            achievementId: e.achievementId,
+            earnedAt: e.earnedAt.toIso8601String(),
+          ),
+        )
+        .toList();
+
+    // Persist
+    await userAchievementRepository.syncUserAchievement(userAchievements);
   }
 }

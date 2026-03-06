@@ -13,6 +13,7 @@ class AppIcons {
   static const disease = 'assets/icons/disease.svg';
   static const list = 'assets/icons/list.svg';
   static const clock = 'assets/icons/clock.svg';
+  static const achievements = 'assets/icons/achievements.svg';
 }
 
 class AppImages {

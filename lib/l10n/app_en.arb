@@ -396,8 +396,10 @@
   "profileScreenSectionCrops": "My crops",
   "profileScreenSectionLivestock": "My livestock",
   "profileScreenSectionPastures": "My pastures",
+  "profileScreenSectionAchievements": "My achievements",
 
   "profileScreenActionAddNew": "Add new",
+  "profileScreenActionSeeAchievements": "See achievements",
 
   "profileScreenEmptyCrops": "You don't have any crops yet",
   "profileScreenEmptyLivestock": "You don't have any livestock yet",
@@ -613,5 +615,7 @@
   "profilePhoneAlreadyExistsMessage": "The phone number you entered is already registered. Please try a different one.",
   "profilePhoneUpdateSuccessTitle": "Confirmation",
   "profilePhoneUpdateSuccessMessage": "Your number has been updated successfully.",
-  "profilePhoneUpdateNoInternetMessage": "To change your phone number, you must be connected to the internet."
+  "profilePhoneUpdateNoInternetMessage": "To change your phone number, you must be connected to the internet.",
+
+  "achievementScreenTitle": "My Achievement"
 }

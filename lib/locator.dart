@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
+import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
@@ -18,6 +19,7 @@ import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
+import 'package:v3_climatica_app/data/db/dao/achievement_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
 import 'package:v3_climatica_app/data/api/controllers/auth_controller.dart';
 import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
@@ -74,6 +76,7 @@ import 'package:v3_climatica_app/data/db/dao/purpose_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/sowing_calendar_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/stage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/technology_level_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_achievement_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_favorite_dao.dart';
@@ -87,6 +90,7 @@ import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
+import 'package:v3_climatica_app/data/db/repositories/achievement_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_disease_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
@@ -141,6 +145,7 @@ import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/stage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/technology_level_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_achievement_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
@@ -154,6 +159,7 @@ import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pest_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_type_repository.dart';
+import 'package:v3_climatica_app/domain/services/achievement_service.dart';
 import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_disease_crop_service.dart';
@@ -437,6 +443,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<SowingCalendarDao>(() => database.sowingCalendarDao);
 
   locator.registerLazySingleton<CultivationFrequencyDao>(() => database.cultivationFrequencyDao);
+  locator.registerLazySingleton<AchievementDao>(() => database.achievementDao);
+  locator.registerLazySingleton<UserAchievementDao>(() => database.userAchievementDao);
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -549,6 +557,10 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => StageRepository(locator()));
   locator.registerLazySingleton(() => SowingCalendarRepository(locator()));
   locator.registerLazySingleton(() => CultivationFrequencyRepository(locator()));
+  locator.registerLazySingleton(() => AchievementRepository(locator()));
+  locator.registerLazySingleton(() => UserAchievementRepository(locator()));
+
+  
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -637,6 +649,8 @@ Future<void> setupLocator() async {
       userCropFavoriteRepository: locator(),
       sowingCalendarRepository: locator(),
       cultivationFrequencyRepository: locator(),
+      achievementRepository: locator(),
+      userAchievementRepository: locator()
     ),
   );
   locator.registerLazySingleton(
@@ -914,6 +928,9 @@ Future<void> setupLocator() async {
   );
 
   locator.registerLazySingleton(() => TikTokService());
+  locator.registerLazySingleton(() => AchievementService(achievementRepository: locator(), authPreferences: locator()));
+
+  
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************
@@ -935,6 +952,8 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<MainProvider>(() => MainProvider());
   locator.registerLazySingleton<MeteoblueProvider>(() => MeteoblueProvider());
   locator.registerLazySingleton<FarmProvider>(() => FarmProvider());
+  locator.registerLazySingleton<AchievementProvider>(() => AchievementProvider());
+  
 
   locator.registerFactory<LocationProvider>(() => LocationProvider());
   locator.registerFactory<FarmFormProvider>(() => FarmFormProvider());
@@ -993,6 +1012,7 @@ Future<void> setupLocator() async {
     mainProvider: locator<MainProvider>(), 
     favoriteProvider: locator<FavoriteProvider>(), 
     farmProvider: locator<FarmProvider>(),
+    achievementProvider: locator<AchievementProvider>(),
   ));
 
   locator.registerLazySingleton<LibraryPastureProvider>(() => LibraryPastureProvider());

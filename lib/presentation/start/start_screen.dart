@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/farm_livestock_health_type.dart';
 import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/type_highlight_enum.dart';
+import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -19,6 +21,9 @@ import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/main/navigation_provider.dart';
 import 'package:v3_climatica_app/presentation/market_price/market_price_screen.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/achievement_screen.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/widgets/achievement_horizontal_list_widget.dart';
+import 'package:v3_climatica_app/presentation/profile/widgets/profile_section_header_widget.dart';
 import 'package:v3_climatica_app/presentation/risk_score/risk_score_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_forecast_card_widget.dart';
@@ -47,6 +52,7 @@ class StartScreenState extends State<StartScreen> {
   late final FarmProvider farmProvider; // farms + selectedFarm + weather
   late final NavigationProvider navProvider; // bottom nav
   late final StartProvider startProvider;
+  late final AchievementProvider achievementProvider;
 
   @override
   void initState() {
@@ -55,6 +61,7 @@ class StartScreenState extends State<StartScreen> {
     farmProvider = locator<FarmProvider>();
     navProvider = locator<NavigationProvider>();
     startProvider = locator<StartProvider>();
+    achievementProvider = locator<AchievementProvider>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       startProvider.fetchHighlights();
@@ -197,6 +204,52 @@ class StartScreenState extends State<StartScreen> {
                 );
               },
             ),
+
+            AnimatedBuilder(
+              animation: achievementProvider,
+              builder: (_, __) {
+                final achievements = achievementProvider.userAchievements.map((
+                  c,
+                ) {
+                  return ItemHorizontalModel(
+                    id: c.achievementId,
+                    name: c.name,
+                    imageUrl: AppIcons.achievements,
+                    typeId: 0,
+                  );
+                }).toList();
+
+                if (achievements.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ProfileSectionHeader(
+                      title: l10n.profileScreenSectionAchievements,
+                      count: achievementProvider.userAchievements.length,
+                      actionText: l10n.profileScreenActionSeeAchievements,
+                      onAction: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AchievementScreen(),
+                          ),
+                        );
+                        return;
+                      },
+                    ),
+                    AchievementHorizontalListWidget(
+                      items: achievements,
+                      onTap: (item) {},
+                    ),
+                  ],
+                );
+              },
+            ),
+
+            const SizedBox(height: AppSpacing.sm),
 
             AnimatedBuilder(
               animation: startProvider,
