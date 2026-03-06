@@ -1122,6 +1122,9 @@ class SyncService {
           (e) => AchievementEntity(
             achievementId: e.achievementId,
             name: e.name,
+            description: e.description,
+            iconUrl: e.iconUrl,
+            firstAchievement: e.firstAchievement,
             achievementTypeId: e.achievementTypeId,
           ),
         )

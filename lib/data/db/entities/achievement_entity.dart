@@ -4,13 +4,18 @@ import 'package:floor/floor.dart';
 class AchievementEntity {
   @primaryKey
   final int achievementId;
-
   final String name;
+  final String description;
+  final String iconUrl;
+  final bool firstAchievement;
   final int achievementTypeId;
 
   AchievementEntity({
     required this.achievementId,
     required this.name,
+    required this.description,
+    required this.iconUrl,
+    required this.firstAchievement,
     required this.achievementTypeId,
   });
 }
