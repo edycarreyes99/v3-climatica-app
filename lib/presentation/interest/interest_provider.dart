@@ -149,6 +149,8 @@ class InterestProvider extends ChangeNotifier {
         hasFarmData
             ? UserOnboardingStateEnum.completed.value
             : UserOnboardingStateEnum.addFirstFarm.value,
+        resilienceLevelId: userModel.resilienceLevelId,
+        resilienceScore: userModel.resilienceScore,
       );
 
       if (!result) {

@@ -36,8 +36,16 @@ class UserRepository {
     int userId,
     int userTypeId,
     int userOnboardingState,
+    int resilienceLevelId,
+    int resilienceScore,
   ) {
-    return _dao.updateUserInformation(userTypeId, userOnboardingState, userId);
+    return _dao.updateUserInformation(
+      userTypeId,
+      userOnboardingState,
+      resilienceLevelId,
+      resilienceScore,
+      userId,
+    );
   }
 
   Future<void> updatePhoneNumber(int userId, String phoneNumber) {

@@ -60,6 +60,11 @@ class ToolsGridWidget extends StatelessWidget {
       iconPath: AppSvg.marketPrice,
       disabled: false,
     ),
+    _ToolConfig(
+      key: AppServiceKey.resilience,
+      iconPath: AppSvg.resilience,
+      disabled: false,
+    ),
   ];
 
   Text _fallbackTitle(
@@ -105,7 +110,11 @@ class ToolsGridWidget extends StatelessWidget {
           l10n.toolsMarketPriceWidget,
           style: AppTextStyles.bodyMedium(),
         );
-      
+      case AppServiceKey.resilience:
+        return Text(
+          l10n.toolsResilienceWidget,
+          style: AppTextStyles.bodyMedium(),
+        );
     }
   }
 

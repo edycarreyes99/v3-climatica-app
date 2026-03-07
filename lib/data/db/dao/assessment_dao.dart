@@ -1,0 +1,23 @@
+import 'package:floor/floor.dart';
+import 'package:v3_climatica_app/data/db/entities/assessment_entity.dart';
+
+@dao
+abstract class AssessmentDao {
+  @Insert(onConflict: OnConflictStrategy.replace)
+  Future<void> insertAll(List<AssessmentEntity> list);
+
+  @Query('DELETE FROM Assessment')
+  Future<void> clear();
+
+  @transaction
+  Future<void> syncAssessment(List<AssessmentEntity> list) async {
+    await clear();
+    await insertAll(list);
+  }
+
+  @Query('SELECT * FROM Assessment WHERE assessmentId = :id')
+  Future<AssessmentEntity?> getById(int id);
+
+  @Query('SELECT * FROM Assessment ORDER BY assessmentId ASC')
+  Future<List<AssessmentEntity>> getAll();
+}

@@ -12,6 +12,8 @@ class UserModel {
   final String? email;
   final String? dpi;
   final String? profileImageUrl;
+  final int resilienceLevelId;
+  final int resilienceScore;
 
   UserModel({
     required this.userId,
@@ -26,6 +28,8 @@ class UserModel {
     this.email,
     this.dpi,
     this.profileImageUrl,
+    this.resilienceLevelId = 1,
+    this.resilienceScore = 0,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -42,6 +46,8 @@ class UserModel {
       email: json['email'],
       dpi: json['dpi'],
       profileImageUrl: json['profileImageUrl'],
+      resilienceLevelId: json['resilienceLevelId'] ?? 1,
+      resilienceScore: json['resilienceScore'] ?? 0,
     );
   }
 
@@ -59,6 +65,8 @@ class UserModel {
       'email': email,
       'dpi': dpi,
       'profileImageUrl': profileImageUrl,
+      'resilienceLevelId': resilienceLevelId,
+      'resilienceScore': resilienceScore,
     };
   }
 }

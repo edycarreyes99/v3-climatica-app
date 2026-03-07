@@ -371,6 +371,7 @@
   "toolsClimateMapWidget": "Mapa de clima",
   "toolsRiskScoreWidget": "Score de riesgo",
   "toolsMarketPriceWidget": "Precio del mercado",
+  "toolsResilienceWidget": "Resiliencia",
   "toolsDefaultWidget": "Herramienta",
 
   "meteoblueScreenTitle": "Mapa de clima",
@@ -609,5 +610,11 @@
   "profilePhoneAlreadyExistsMessage": "El número de teléfono ingresado ya se encuentra registrado. Por favor, intenta con otro diferente.",
   "profilePhoneUpdateSuccessTitle": "Confirmación",
   "profilePhoneUpdateSuccessMessage": "Su número ha sido actualizado correctamente.",
-  "profilePhoneUpdateNoInternetMessage": "Para poder realizar un cambio de número de teléfono es necesario estar conectado a internet"
+  "profilePhoneUpdateNoInternetMessage": "Para poder realizar un cambio de número de teléfono es necesario estar conectado a internet",
+
+  "resilienceScreenTitle": "Módulo de resiliencia",
+  "resilienceScreenDescription": "Fortalece tu perfil de resiliencia completando las encuestas y subiendo de nivel. Con el tiempo y la adopción de mejores prácticas, podrás actualizar tus respuestas y mejorar tu puntaje.",
+  "resilienceHowMuchResilient": "¿Qué tan resiliente soy?",
+  "resilienceLearnMoreButtonText": "Conocer más sobre mi perfil de resiliencia",
+  "resilienceCompleteAssessmentButtonText": "Completar encuesta"
 }

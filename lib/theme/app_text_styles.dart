@@ -45,6 +45,13 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
   ).copyWith(color: color ?? AppColors.text);
 
+  static TextStyle bodyMediumUnderline({Color? color}) => TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    decoration: TextDecoration.underline,
+    decorationColor: color ?? AppColors.text,
+  ).copyWith(color: color ?? AppColors.text);
+
   static TextStyle bodyMediumBold({Color? color}) => const TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w700,

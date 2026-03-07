@@ -57,6 +57,8 @@ class UserService {
       email: userEntity.email,
       dpi: userEntity.dpi,
       profileImageUrl: userEntity.profileImageUrl,
+      resilienceLevelId: userEntity.resilienceLevelId,
+      resilienceScore: userEntity.resilienceScore,
     );
   }
 
@@ -134,6 +136,8 @@ class UserService {
       languageId: currentUserEntity.languageId,
       languageCode: currentUserEntity.languageCode,
       status: currentUserEntity.status,
+      resilienceLevelId: userModel.resilienceLevelId,
+      resilienceScore: userModel.resilienceScore,
     );
 
     await userRepository.updateProfile(updatedEntity);
@@ -187,8 +191,10 @@ class UserService {
 
   Future<bool> updateUserInformation(
     int userTypeId,
-    int userOnboardingState,
-  ) async {
+    int userOnboardingState, {
+    int? resilienceLevelId,
+    int? resilienceScore,
+  }) async {
     final userId = authPreferences.getUserId();
     if (userId == null) return false;
 
@@ -197,19 +203,23 @@ class UserService {
 
     // Only sync if user is marked as modified
     if (await NetworkUtil.hasConnection()) {
+      final currentUser = await getUser();
+
       final response = await userController.updateUserInformation(
         userTypeId: userTypeId,
         userOnboardingState: userOnboardingState,
+        resilienceLevelId: resilienceLevelId ?? currentUser.resilienceLevelId,
+        resilienceScore: resilienceScore ?? currentUser.resilienceScore,
       );
 
       if (!response.success) return false;
-      if (response.data == null) return false;
-      if (response.errorCode != null) return false;
 
       await userRepository.updateUserInformation(
         userId,
         userTypeId,
         userOnboardingState,
+        resilienceLevelId ?? currentUser.resilienceLevelId,
+        resilienceScore ?? currentUser.resilienceScore,
       );
     } else {
       return false;

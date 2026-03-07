@@ -347,6 +347,8 @@ class FarmOnboardingProvider extends ChangeNotifier {
         await usersService.updateUserInformation(
           userModel.userTypeId,
           UserOnboardingStateEnum.completed.value,
+          resilienceLevelId: userModel.resilienceLevelId,
+          resilienceScore: userModel.resilienceScore,
         );
       }
 
@@ -364,6 +366,8 @@ class FarmOnboardingProvider extends ChangeNotifier {
       return await usersService.updateUserInformation(
         userModel.userTypeId,
         UserOnboardingStateEnum.completed.value,
+        resilienceLevelId: userModel.resilienceLevelId,
+        resilienceScore: userModel.resilienceScore,
       );
     } catch (_) {
       return false;

@@ -19,6 +19,7 @@ import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/main/navigation_provider.dart';
 import 'package:v3_climatica_app/presentation/market_price/market_price_screen.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
+import 'package:v3_climatica_app/presentation/resilience/resilience_screen.dart';
 import 'package:v3_climatica_app/presentation/risk_score/risk_score_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_forecast_card_widget.dart';
@@ -332,6 +333,14 @@ class StartScreenState extends State<StartScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const AlertScreen()),
+                      );
+                      return;
+                    }
+
+                    if (service.nameKey == AppServiceKey.resilience.value) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ResilienceScreen()),
                       );
                       return;
                     }
