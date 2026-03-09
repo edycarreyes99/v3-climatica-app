@@ -21,6 +21,9 @@ class AchievementService extends ChangeNotifier {
           (e) => AchievementModel(
             achievementId: e.achievementId,
             name: e.name,
+            description: e.description,
+            iconUrl: e.iconUrl,
+            firstAchievement: e.firstAchievement,
             achievementTypeId: e.achievementTypeId,
           ),
         )
@@ -35,9 +38,28 @@ class AchievementService extends ChangeNotifier {
           (e) => AchievementModel(
             achievementId: e.achievementId,
             name: e.name,
+            description: e.description,
+            iconUrl: e.iconUrl,
+            firstAchievement: e.firstAchievement,
             achievementTypeId: e.achievementTypeId,
           ),
         )
         .toList();
   }
+
+  Future<AchievementModel> loadAchievementById(int id) async {
+    final achievementEntities = await achievementRepository.getById(id);
+
+    return AchievementModel(
+      achievementId: achievementEntities!.achievementId,
+      name: achievementEntities.name,
+      description: achievementEntities.description,
+      iconUrl: achievementEntities.iconUrl,
+      firstAchievement: achievementEntities.firstAchievement,
+      achievementTypeId: achievementEntities.achievementTypeId,
+    );
+  }
+
+  
+  
 }

@@ -17,4 +17,8 @@ class AchievementRepository {
   Future<List<AchievementEntity>> getAll() async {
     return await _dao.getAll();
   }
+
+  Future<AchievementEntity?> getById(int id) async {
+    return await _dao.getById(id);
+  }
 }

@@ -22,6 +22,7 @@ import 'package:v3_climatica_app/presentation/main/navigation_provider.dart';
 import 'package:v3_climatica_app/presentation/market_price/market_price_screen.dart';
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_screen.dart';
 import 'package:v3_climatica_app/presentation/profile/achievement/achievement_screen.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_modal_route.dart';
 import 'package:v3_climatica_app/presentation/profile/achievement/widgets/achievement_horizontal_list_widget.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_section_header_widget.dart';
 import 'package:v3_climatica_app/presentation/risk_score/risk_score_screen.dart';
@@ -214,7 +215,7 @@ class StartScreenState extends State<StartScreen> {
                   return ItemHorizontalModel(
                     id: c.achievementId,
                     name: c.name,
-                    imageUrl: AppIcons.achievements,
+                    imageUrl: c.iconUrl,
                     typeId: 0,
                   );
                 }).toList();
@@ -242,7 +243,11 @@ class StartScreenState extends State<StartScreen> {
                     ),
                     AchievementHorizontalListWidget(
                       items: achievements,
-                      onTap: (item) {},
+                      onTap: (item) {
+                        Navigator.of(
+                          context,
+                        ).push(AchievementModalRoute(achievementId: item.id!));
+                      },
                     ),
                   ],
                 );

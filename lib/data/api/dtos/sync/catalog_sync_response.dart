@@ -1,3 +1,4 @@
+import 'package:v3_climatica_app/data/api/dtos/sync/achievement_event_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/achievement_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_disease_crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_file_sync_item_response.dart';
@@ -15,6 +16,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_symptom_sy
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_transmission_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_livestock_treatment_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/event_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/gender_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_birth_weight_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/livestock_characteristic_sync_item_response.dart';
@@ -119,6 +121,8 @@ class CatalogsSyncData {
   final List<CultivationFrequencySyncItemResponse> cultivationFrequencies;
   final List<SowingCalendarSyncItemResponse> sowingCalendar;
   final List<AchievementSyncItemResponse> achievements;
+  final List<EventSyncItemResponse> events;
+  final List<AchievementEventSyncItemResponse> achievementEvents;
 
   CatalogsSyncData({
     required this.cropList,
@@ -171,7 +175,9 @@ class CatalogsSyncData {
     required this.pastureUses,
     required this.cultivationFrequencies,
     required this.sowingCalendar,
-    required this.achievements
+    required this.achievements,
+    required this.events,
+    required this.achievementEvents,
   });
 
   factory CatalogsSyncData.fromJson(Map<String, dynamic> json) {
@@ -324,6 +330,12 @@ class CatalogsSyncData {
           .toList(),
       achievements: (json['achievements'] as List? ?? [])
           .map((e) => AchievementSyncItemResponse.fromJson(e))
+          .toList(),
+      events: (json['events'] as List? ?? [])
+          .map((e) => EventSyncItemResponse.fromJson(e))
+          .toList(),
+      achievementEvents: (json['achievementEvents'] as List? ?? [])
+          .map((e) => AchievementEventSyncItemResponse.fromJson(e))
           .toList(),
     );
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:floor/floor.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:v3_climatica_app/data/db/dao/achievement_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/achievement_event_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_file_dao.dart';
@@ -10,6 +11,7 @@ import 'package:v3_climatica_app/data/db/dao/crop_variety_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/cultivation_frequency_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/event_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/sowing_calendar_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_file_dao.dart';
@@ -72,10 +74,12 @@ import 'package:v3_climatica_app/data/db/dao/user_pasture_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/achievement_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/achievement_event_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_disease_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_practice_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_variety_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/event_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/sowing_calendar_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
@@ -228,6 +232,8 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     FarmLivestockHealthParasiteQuery,
     AchievementEntity,
     UserAchievementEntity,
+    EventEntity,
+    AchievementEventEntity,
   ],
   views: [],
 )
@@ -302,4 +308,7 @@ abstract class AppDatabase extends FloorDatabase {
   StageDao get stageDao;
   AchievementDao get achievementDao;
   UserAchievementDao get userAchievementDao;
+  EventDao get eventDao;
+  AchievementEventDao get achievementEventDao;
+  
 }

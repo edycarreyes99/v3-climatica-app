@@ -5,6 +5,7 @@ import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_modal_route.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -96,7 +97,6 @@ class _AchievementScreenState extends State<AchievementScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-
               ListView.separated(
                 itemCount: achievements.length,
                 shrinkWrap: true,
@@ -104,7 +104,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppDimens.paddingBody,
                 ),
-                separatorBuilder: (_, __) => const SizedBox(height: 28),
+                separatorBuilder: (_, __) => const SizedBox(height: 24),
                 itemBuilder: (_, index) {
                   final achievement = achievements[index];
                   final isUnlocked = _isUnlocked(achievement);
@@ -125,85 +125,103 @@ class _AchievementScreenState extends State<AchievementScreen> {
 }
 
 class AchievementItemWidget extends StatelessWidget {
-  final AchievementModel achievement;
-  final bool isUnlocked;
-
   const AchievementItemWidget({
     super.key,
     required this.achievement,
     required this.isUnlocked,
   });
 
+  final AchievementModel achievement;
+  final bool isUnlocked;
+
+  void _openAchievementModal(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(AchievementModalRoute(achievementId: achievement.achievementId));
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _AchievementStatusIcon(isUnlocked: isUnlocked),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      achievement.name,
-                      style: AppTextStyles.bodyMedium().copyWith(
-                        color: isUnlocked
-                            ? AppColors.text
-                            : AppColors.cardColor,
-                        fontWeight: FontWeight.w700,
+    final titleColor = isUnlocked ? AppColors.text : AppColors.cardColor;
+
+    return InkWell(
+      onTap: () => _openAchievementModal(context),
+      borderRadius: BorderRadius.circular(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _AchievementStatusIcon(isUnlocked: isUnlocked),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          achievement.name,
+                          style: AppTextStyles.bodyMedium().copyWith(
+                            color: titleColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Padding(
+                    padding: const EdgeInsets.only(left: AppSpacing.sm),
+                    child: Text(
+                      achievement.description,
+                      style: AppTextStyles.bodyMedium(),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      achievement.name ?? '',
-                      style: AppTextStyles.bodyMedium().copyWith(
-                        color: AppColors.text,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        SizedBox(
-          width: 96,
-          height: 96,
-          child: CachedImageWidget(
-            path: AppIcons.achievements,
-            fit: BoxFit.contain,
+          const SizedBox(width: AppSpacing.md),
+          SizedBox(
+            width: 92,
+            height: 92,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: CachedImageWidget(
+                path: achievement.iconUrl.isNotEmpty
+                    ? achievement.iconUrl
+                    : AppIcons.achievements,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
 class _AchievementStatusIcon extends StatelessWidget {
-  final bool isUnlocked;
-
   const _AchievementStatusIcon({required this.isUnlocked});
+
+  final bool isUnlocked;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 42,
-      height: 42,
+      width: 28,
+      height: 28,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isUnlocked ? const Color(0xFF4CAF50) : const Color(0xFF9E9E9E),
+        color: isUnlocked ? const Color(0xFF57B947) : const Color(0xFF9E9E9E),
       ),
       alignment: Alignment.center,
       child: const Icon(
         Icons.emoji_events_outlined,
         color: Colors.white,
-        size: 22,
+        size: 16,
       ),
     );
   }

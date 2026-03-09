@@ -8,6 +8,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/onboarding_data_response.dar
 import 'package:v3_climatica_app/data/api/dtos/sync/user_information_sync_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_types_data_response.dart';
 import 'package:v3_climatica_app/data/db/entities/achievement_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/achievement_event_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
 
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
@@ -25,6 +26,7 @@ import 'package:v3_climatica_app/data/db/entities/disease_livestock_prevention_e
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_symptom_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_transmission_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_livestock_treatment_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/event_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
@@ -75,6 +77,7 @@ import 'package:v3_climatica_app/data/db/entities/sowing_calendar_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
+import 'package:v3_climatica_app/data/db/repositories/achievement_event_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/achievement_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
@@ -92,6 +95,7 @@ import 'package:v3_climatica_app/data/db/repositories/disease_livestock_reposito
 import 'package:v3_climatica_app/data/db/repositories/disease_livestock_symptom_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_livestock_transmission_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/disease_livestock_treatment_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/event_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_livestock_repository.dart';
@@ -238,6 +242,8 @@ class SyncService {
   final CropVarietyRepository cropVarietyRepository;
   final AchievementRepository achievementRepository;
   final UserAchievementRepository userAchievementRepository;
+  final EventRepository eventRepository;
+  final AchievementEventRepository achievementEventRepository;
 
   SyncService({
     required this.syncController,
@@ -309,6 +315,8 @@ class SyncService {
     required this.userCropFavoriteRepository,
     required this.userAchievementRepository,
     required this.achievementRepository,
+    required this.eventRepository,
+    required this.achievementEventRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -1116,7 +1124,7 @@ class SyncService {
     }).toList();
     await stageRepository.syncStage(stageEntities);
 
-    // -------------------- Achievement --------------------
+    // -------------------- ACHIEVEMENT--------------------
     final achievements = response.data.achievements
         .map(
           (e) => AchievementEntity(
@@ -1132,6 +1140,35 @@ class SyncService {
 
     // Persist
     await achievementRepository.syncAchievement(achievements);
+
+    // -------------------- ACHIEVEMENT EVENT --------------------
+    final achievementEvents = response.data.achievementEvents
+        .map(
+          (e) => AchievementEventEntity(
+            achievementId: e.achievementId,
+            eventId: e.eventId,
+            ruleTypeId: e.ruleTypeId,
+            targetCount: e.targetCount,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await achievementEventRepository.syncAchievementEvent(achievementEvents);
+
+    // -------------------- EVENT --------------------
+    final events = response.data.events
+        .map(
+          (e) => EventEntity(
+            eventId: e.eventId,
+            name: e.name,
+            description: e.description,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await eventRepository.syncEvent(events);
   }
 
   Future<void> syncUserInformation() async {
