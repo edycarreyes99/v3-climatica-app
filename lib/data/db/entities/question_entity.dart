@@ -11,6 +11,7 @@ class QuestionEntity {
   final String negativeMessage;
   final int positiveScore;
   final int negativeScore;
+  final String imageUrl;
 
   QuestionEntity({
     required this.questionId,
@@ -21,5 +22,6 @@ class QuestionEntity {
     required this.negativeMessage,
     required this.positiveScore,
     required this.negativeScore,
+    required this.imageUrl,
   });
 }

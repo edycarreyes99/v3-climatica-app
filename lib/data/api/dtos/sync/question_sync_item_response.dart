@@ -8,6 +8,8 @@ class QuestionSyncItemResponse {
   final int positiveScore;
   final int negativeScore;
 
+  final String imageUrl;
+  
   QuestionSyncItemResponse({
     required this.questionId,
     required this.assessmentId,
@@ -17,6 +19,7 @@ class QuestionSyncItemResponse {
     required this.negativeMessage,
     required this.positiveScore,
     required this.negativeScore,
+    required this.imageUrl,
   });
 
   factory QuestionSyncItemResponse.fromJson(Map<String, dynamic> json) {
@@ -29,6 +32,7 @@ class QuestionSyncItemResponse {
       negativeMessage: json['negativeMessage'] ?? '',
       positiveScore: json['positiveScore'] ?? 0,
       negativeScore: json['negativeScore'] ?? 0,
+      imageUrl: json['imageUrl'] ?? '',
     );
   }
 
@@ -42,6 +46,7 @@ class QuestionSyncItemResponse {
       'negativeMessage': negativeMessage,
       'positiveScore': positiveScore,
       'negativeScore': negativeScore,
+      'imageUrl': imageUrl,
     };
   }
 }

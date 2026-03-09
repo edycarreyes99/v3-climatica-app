@@ -1166,6 +1166,7 @@ class SyncService {
         negativeMessage: dto.negativeMessage,
         positiveScore: dto.positiveScore,
         negativeScore: dto.negativeScore,
+        imageUrl: dto.imageUrl,
       );
     }).toList();
     await questionRepository.syncQuestion(questionEntities);
