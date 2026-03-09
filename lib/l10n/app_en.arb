@@ -620,5 +620,9 @@
   "resilienceScreenDescription": "Strengthen your resilience profile by completing surveys and leveling up. Over time and by adopting best practices, you'll be able to update your answers and improve your score.",
   "resilienceHowMuchResilient": "How much resilient am I?",
   "resilienceLearnMoreButtonText": "Learn more about my resilience profile",
-  "resilienceCompleteAssessmentButtonText": "Complete assessment"
+  "resilienceCompleteAssessmentButtonText": "Complete assessment",
+  "skipQuestionButtonText": "Skip question",
+  "resilienceNextQuestionButtonText": "Next question",
+  "resilienceYesAnswerButtonText": "Yes",
+  "resilienceNoAnswerButtonText": "No"
 }

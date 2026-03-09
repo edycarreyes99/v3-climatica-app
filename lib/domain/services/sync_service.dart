@@ -78,7 +78,6 @@ import 'package:v3_climatica_app/data/db/entities/question_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/question_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/resilience_level_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/submission_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/answer_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
@@ -149,7 +148,6 @@ import 'package:v3_climatica_app/data/db/repositories/question_type_repository.d
 import 'package:v3_climatica_app/data/db/repositories/question_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/resilience_level_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/submission_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/answer_repository.dart';
 import 'package:v3_climatica_app/domain/helpers/translation_helper.dart';
 
 class SyncService {
@@ -250,7 +248,6 @@ class SyncService {
   final QuestionRepository questionRepository;
   final ResilienceLevelRepository resilienceLevelRepository;
   final SubmissionRepository submissionRepository;
-  final AnswerRepository answerRepository;
 
   SyncService({
     required this.syncController,
@@ -323,7 +320,6 @@ class SyncService {
     required this.questionRepository,
     required this.resilienceLevelRepository,
     required this.submissionRepository,
-    required this.answerRepository,
     required this.userPastureFavoriteRepository,
     required this.userCropFavoriteRepository,
   });
@@ -1167,6 +1163,10 @@ class SyncService {
         positiveScore: dto.positiveScore,
         negativeScore: dto.negativeScore,
         imageUrl: dto.imageUrl,
+        positiveImageUrl: dto.positiveImageUrl,
+        negativeImageUrl: dto.negativeImageUrl,
+        positiveTitle: dto.positiveTitle,
+        negativeTitle: dto.negativeTitle,
       );
     }).toList();
     await questionRepository.syncQuestion(questionEntities);
@@ -1373,15 +1373,6 @@ class SyncService {
     }).toList();
     await submissionRepository.syncSubmission(submissionEntities);
 
-    // -------------------- ANSWERS --------------------
-    final answerEntities = response.data.answers.map((dto) {
-      return AnswerEntity(
-        answerId: dto.answerId,
-        submissionId: dto.submissionId,
-        questionId: dto.questionId,
-        answerBoolean: dto.answerBoolean,
-      );
-    }).toList();
-    await answerRepository.syncAnswer(answerEntities);
+    await submissionRepository.syncSubmission(submissionEntities);
   }
 }

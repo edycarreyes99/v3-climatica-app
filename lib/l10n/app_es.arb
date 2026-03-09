@@ -616,5 +616,9 @@
   "resilienceScreenDescription": "Fortalece tu perfil de resiliencia completando las encuestas y subiendo de nivel. Con el tiempo y la adopción de mejores prácticas, podrás actualizar tus respuestas y mejorar tu puntaje.",
   "resilienceHowMuchResilient": "¿Qué tan resiliente soy?",
   "resilienceLearnMoreButtonText": "Conocer más sobre mi perfil de resiliencia",
-  "resilienceCompleteAssessmentButtonText": "Completar encuesta"
+  "resilienceCompleteAssessmentButtonText": "Completar encuesta",
+  "skipQuestionButtonText": "Saltar pregunta",
+  "resilienceNextQuestionButtonText": "Siguiente pregunta",
+  "resilienceYesAnswerButtonText": "Sí",
+  "resilienceNoAnswerButtonText": "No"
 }

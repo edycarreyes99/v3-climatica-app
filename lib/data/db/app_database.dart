@@ -13,7 +13,6 @@ import 'package:v3_climatica_app/data/db/dao/question_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/question_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/resilience_level_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/submission_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/answer_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/cultivation_frequency_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/sowing_calendar_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
@@ -87,7 +86,6 @@ import 'package:v3_climatica_app/data/db/entities/question_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/question_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/resilience_level_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/submission_entity.dart';
-import 'package:v3_climatica_app/data/db/entities/answer_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/cultivation_frequency_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_entity.dart';
@@ -181,7 +179,6 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     QuestionEntity,
     ResilienceLevelEntity,
     SubmissionEntity,
-    AnswerEntity,
     UserEntity,
     UserTypeEntity,
     UserCropEntity,
@@ -263,7 +260,6 @@ abstract class AppDatabase extends FloorDatabase {
   QuestionDao get questionDao;
   ResilienceLevelDao get resilienceLevelDao;
   SubmissionDao get submissionDao;
-  AnswerDao get answerDao;
   UserTypeDao get userTypeDao;
   UserDao get userDao;
   DepartmentDao get departmentDao;

@@ -92,7 +92,6 @@ import 'package:v3_climatica_app/data/db/dao/question_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/question_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/resilience_level_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/submission_dao.dart';
-import 'package:v3_climatica_app/data/db/dao/answer_dao.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_disease_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
@@ -165,7 +164,6 @@ import 'package:v3_climatica_app/data/db/repositories/question_type_repository.d
 import 'package:v3_climatica_app/data/db/repositories/question_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/resilience_level_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/submission_repository.dart';
-import 'package:v3_climatica_app/data/db/repositories/answer_repository.dart';
 import 'package:v3_climatica_app/domain/services/auth_service.dart';
 import 'package:v3_climatica_app/domain/services/country_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_disease_crop_service.dart';
@@ -238,7 +236,6 @@ import 'package:v3_climatica_app/domain/services/question_type_service.dart';
 import 'package:v3_climatica_app/domain/services/question_service.dart';
 import 'package:v3_climatica_app/domain/services/resilience_level_service.dart';
 import 'package:v3_climatica_app/domain/services/submission_service.dart';
-import 'package:v3_climatica_app/domain/services/answer_service.dart';
 import 'package:v3_climatica_app/core/providers/locale_provider.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_provider.dart';
 import 'package:v3_climatica_app/presentation/code_verification/code_verification_provider.dart';
@@ -274,6 +271,7 @@ import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calenda
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
 import 'package:v3_climatica_app/presentation/resilience/resilience_provider.dart';
+import 'package:v3_climatica_app/presentation/resilience/assessment/assessment_provider.dart';
 import 'package:v3_climatica_app/presentation/forecast/forecast_provider.dart';
 import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
@@ -457,7 +455,6 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<QuestionDao>(() => database.questionDao);
   locator.registerLazySingleton<ResilienceLevelDao>(() => database.resilienceLevelDao);
   locator.registerLazySingleton<SubmissionDao>(() => database.submissionDao);
-  locator.registerLazySingleton<AnswerDao>(() => database.answerDao);
 
   locator.registerLazySingleton<SowingCalendarDao>(() => database.sowingCalendarDao);
 
@@ -577,7 +574,6 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => QuestionRepository(locator()));
   locator.registerLazySingleton(() => ResilienceLevelRepository(locator()));
   locator.registerLazySingleton(() => SubmissionRepository(locator()));
-  locator.registerLazySingleton(() => AnswerRepository(locator()));
 
   locator.registerLazySingleton(() => SowingCalendarRepository(locator()));
   locator.registerLazySingleton(() => CultivationFrequencyRepository(locator()));
@@ -674,7 +670,6 @@ Future<void> setupLocator() async {
       questionRepository: locator(),
       resilienceLevelRepository: locator(),
       submissionRepository: locator(),
-      answerRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -939,7 +934,6 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => QuestionService(questionRepository: locator()));
   locator.registerLazySingleton(() => ResilienceLevelService(resilienceLevelRepository: locator()));
   locator.registerLazySingleton(() => SubmissionService(submissionRepository: locator()));
-  locator.registerLazySingleton(() => AnswerService(answerRepository: locator()));
 
   locator.registerLazySingleton(() => ParasiteLivestockClassificationService(parasiteLivestockClassificationRepository: locator()));
 
@@ -1062,6 +1056,9 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<ResilienceProvider>(
     () => ResilienceProvider(),
+  );
+  locator.registerLazySingleton<AssessmentProvider>(
+    () => AssessmentProvider(),
   );
 
   // Wait for all async singletons to be ready

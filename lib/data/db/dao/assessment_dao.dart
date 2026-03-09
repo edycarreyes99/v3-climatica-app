@@ -1,5 +1,6 @@
 import 'package:floor/floor.dart';
 import 'package:v3_climatica_app/data/db/entities/assessment_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/question_entity.dart';
 
 @dao
 abstract class AssessmentDao {
@@ -20,4 +21,7 @@ abstract class AssessmentDao {
 
   @Query('SELECT * FROM Assessment ORDER BY assessmentId ASC')
   Future<List<AssessmentEntity>> getAll();
+
+  @Query('SELECT * FROM Question WHERE assessmentId = :assessmentId ORDER BY questionId ASC')
+  Future<List<QuestionEntity>> getAllQuestionsByAssessmentId(int assessmentId);
 }

@@ -17,6 +17,11 @@ class QuestionService {
       negativeMessage: e.negativeMessage,
       positiveScore: e.positiveScore,
       negativeScore: e.negativeScore,
+      imageUrl: e.imageUrl,
+      positiveImageUrl: e.positiveImageUrl,
+      negativeImageUrl: e.negativeImageUrl,
+      positiveTitle: e.positiveTitle,
+      negativeTitle: e.negativeTitle,
     )).toList();
   }
 }

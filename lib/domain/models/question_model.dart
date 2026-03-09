@@ -5,8 +5,13 @@ class QuestionModel {
   final String name;
   final String positiveMessage;
   final String negativeMessage;
+  final String positiveTitle;
+  final String negativeTitle;
   final int positiveScore;
   final int negativeScore;
+  final String imageUrl;
+  final String positiveImageUrl;
+  final String negativeImageUrl;
 
   QuestionModel({
     required this.questionId,
@@ -15,8 +20,13 @@ class QuestionModel {
     required this.name,
     required this.positiveMessage,
     required this.negativeMessage,
+    required this.positiveTitle,
+    required this.negativeTitle,
     required this.positiveScore,
     required this.negativeScore,
+    required this.imageUrl,
+    required this.positiveImageUrl,
+    required this.negativeImageUrl,
   });
 
   factory QuestionModel.fromJson(Map<String, dynamic> json) {
@@ -27,8 +37,13 @@ class QuestionModel {
       name: json['name'] ?? '',
       positiveMessage: json['positiveMessage'] ?? '',
       negativeMessage: json['negativeMessage'] ?? '',
+      positiveTitle: json['positiveTitle'] ?? '',
+      negativeTitle: json['negativeTitle'] ?? '',
       positiveScore: json['positiveScore'] ?? 0,
       negativeScore: json['negativeScore'] ?? 0,
+      imageUrl: json['imageUrl'] ?? '',
+      positiveImageUrl: json['positiveImageUrl'] ?? '',
+      negativeImageUrl: json['negativeImageUrl'] ?? '',
     );
   }
 
@@ -40,8 +55,13 @@ class QuestionModel {
       'name': name,
       'positiveMessage': positiveMessage,
       'negativeMessage': negativeMessage,
+      'positiveTitle': positiveTitle,
+      'negativeTitle': negativeTitle,
       'positiveScore': positiveScore,
       'negativeScore': negativeScore,
+      'imageUrl': imageUrl,
+      'positiveImageUrl': positiveImageUrl,
+      'negativeImageUrl': negativeImageUrl,
     };
   }
 }

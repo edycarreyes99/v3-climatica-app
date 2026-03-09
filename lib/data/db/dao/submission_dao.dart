@@ -23,4 +23,7 @@ abstract class SubmissionDao {
 
   @Query('SELECT * FROM Submission ORDER BY submittedAt DESC')
   Future<List<SubmissionEntity>> getAll();
+
+  @Query('SELECT * FROM Submission WHERE assessmentId = :assessmentId ORDER BY submittedAt DESC LIMIT 1')
+  Future<SubmissionEntity?> getLastByAssessmentId(int assessmentId);
 }
