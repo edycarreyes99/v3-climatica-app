@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/enums/farm_livestock_health_type.dart';
@@ -66,6 +65,7 @@ class StartScreenState extends State<StartScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       startProvider.fetchHighlights();
+      _tryShowAutomaticAchievementModal();
     });
   }
 
@@ -106,6 +106,24 @@ class StartScreenState extends State<StartScreen> {
     );
 
     return items;
+  }
+
+  void _tryShowAutomaticAchievementModal() {
+    if (!mounted) return;
+
+    final achievementId = achievementProvider.automaticFirstAchievementId;
+
+    if (achievementId == null) return;
+
+    achievementProvider.markAutomaticModalAsShown();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      Navigator.of(
+        context,
+      ).push(AchievementModalRoute(achievementId: achievementId));
+    });
   }
 
   @override

@@ -9,23 +9,22 @@ class AchievementModalContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
-      child: Container(
-        width: 310,
-        constraints: const BoxConstraints(
-          maxWidth: 310,
-          maxHeight: 540,
-        ),
-        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: AppColors.primary,
-            width: 1,
+      child: Center(
+        child: IntrinsicWidth(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 340, minWidth: 260),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.primary, width: 1),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: const AchievementFlowScreen(),
+            ),
           ),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: const AchievementFlowScreen(),
       ),
     );
   }

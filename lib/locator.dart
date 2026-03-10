@@ -79,6 +79,7 @@ import 'package:v3_climatica_app/data/db/dao/sowing_calendar_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/stage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/technology_level_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_achievement_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_achievement_event_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_favorite_dao.dart';
@@ -149,6 +150,7 @@ import 'package:v3_climatica_app/data/db/repositories/pest_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/stage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/technology_level_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_achievement_event_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_achievement_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
@@ -220,6 +222,7 @@ import 'package:v3_climatica_app/domain/services/stage_service.dart';
 import 'package:v3_climatica_app/domain/services/sowing_calendar_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
+import 'package:v3_climatica_app/domain/services/user_achievement_event_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
@@ -475,6 +478,9 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<AchievementEventDao>(
     () => database.achievementEventDao,
   );
+  locator.registerLazySingleton<UserAchievementEventDao>(
+    () => database.userAchievementEventDao,
+  );
 
   // ******************************************************************
   // ************************** REPOSITORY ****************************
@@ -593,6 +599,9 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => UserAchievementRepository(locator()));
   locator.registerLazySingleton(() => EventRepository(locator()));
   locator.registerLazySingleton(() => AchievementEventRepository(locator()));
+  locator.registerLazySingleton(
+    () => UserAchievementEventRepository(locator()),
+  );
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -685,6 +694,7 @@ Future<void> setupLocator() async {
       userAchievementRepository: locator(),
       eventRepository: locator(),
       achievementEventRepository: locator(),
+      userAchievementEventRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -1026,6 +1036,12 @@ Future<void> setupLocator() async {
     ),
   );
   locator.registerLazySingleton(() => EventService(eventRepository: locator()));
+  locator.registerLazySingleton(
+    () => UserAchievementEventService(
+      userAchievementEventRepository: locator(),
+      authPreferences: locator(),
+    ),
+  );
 
   // ******************************************************************
   // ************************** PROVIDERS *****************************

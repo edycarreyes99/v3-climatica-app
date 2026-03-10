@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -21,25 +22,12 @@ class AchievementBaseContent extends StatelessWidget {
         if (achievement.iconUrl.isNotEmpty)
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
-            child: Image.network(
-              achievement.iconUrl,
+            child: CachedImageWidget(
+              path: achievement.iconUrl,
               height: 120,
               width: 120,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                height: 120,
-                width: 120,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.emoji_events_outlined,
-                  size: 46,
-                  color: AppColors.primary,
-                ),
-              ),
+              fit: BoxFit.contain,
+              svgScale: 1,
             ),
           ),
         const SizedBox(height: AppSpacing.sm),
@@ -49,16 +37,11 @@ class AchievementBaseContent extends StatelessWidget {
             style: AppTextStyles.bodySmall(color: AppColors.text),
             textAlign: TextAlign.center,
           ),
-        if (achievement.firstAchievement) const SizedBox(height: AppSpacing.xxs),
+        if (achievement.firstAchievement)
+          const SizedBox(height: AppSpacing.xxs),
         Text(
           achievement.name,
           style: AppTextStyles.titleLargeBold(),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          achievement.description,
-          style: AppTextStyles.bodyMedium(),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.md),

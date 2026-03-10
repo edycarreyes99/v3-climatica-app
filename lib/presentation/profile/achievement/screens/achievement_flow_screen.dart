@@ -14,9 +14,7 @@ class AchievementFlowScreen extends StatelessWidget {
     return Consumer<AchievementFlowProvider>(
       builder: (context, provider, child) {
         if (provider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         final achievement = provider.achievement;
@@ -27,6 +25,7 @@ class AchievementFlowScreen extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.all(AppSpacing.sm),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Align(
                 alignment: Alignment.topRight,
@@ -35,29 +34,18 @@ class AchievementFlowScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(30),
                   child: const Padding(
                     padding: EdgeInsets.all(4),
-                    child: Icon(
-                      Icons.close,
-                      size: 18,
-                      color: AppColors.text,
-                    ),
+                    child: Icon(Icons.close, size: 18, color: AppColors.text),
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Expanded(
-                child: AchievementTypeRenderer(
-                  achievement: achievement,
-                  events: provider.events,
-                ),
-              ),
+              AchievementTypeRenderer(achievement: achievement),
               const SizedBox(height: AppSpacing.xs),
               GestureDetector(
                 onTap: () => Navigator.of(context).pop(),
                 child: Text(
                   'Cerrar',
-                  style: AppTextStyles.bodySmall(
-                    color: AppColors.orange,
-                  ),
+                  style: AppTextStyles.bodySmall(color: AppColors.orange),
                 ),
               ),
             ],

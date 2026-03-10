@@ -1,6 +1,7 @@
 import 'package:v3_climatica_app/data/api/dtos/sync/farm_crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/farm_livestock_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/farm_pasture_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/user_achievement_event_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_achievement_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_crop_favorite_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_crop_sync_item_response.dart';
@@ -45,6 +46,7 @@ class UserSyncData {
   final List<UserPastureFavoriteSyncItemResponse> userPastureFavorites;
   final List<UserCropFavoriteSyncItemResponse> userCropFavorites;
   final List<UserAchievementSyncItemResponse> userAchievements;
+  final List<UserAchievementEventSyncItemResponse> userAchievementEvents;
 
   UserSyncData({
     required this.userCropList,
@@ -61,7 +63,8 @@ class UserSyncData {
     required this.userDiseaseLivestockFavorites,
     required this.userPastureFavorites,
     required this.userCropFavorites,
-    required this.userAchievements
+    required this.userAchievements,
+    required this.userAchievementEvents,
   });
 
   factory UserSyncData.fromJson(Map<String, dynamic> json) {
@@ -111,6 +114,9 @@ class UserSyncData {
       userAchievements: (json['userAchievements'] as List? ?? [])
           .map((e) => UserAchievementSyncItemResponse.fromJson(e))
           .toList(),
+      userAchievementEvents: (json['userAchievementEvents'] as List? ?? [])
+          .map((e) => UserAchievementEventSyncItemResponse.fromJson(e))
+          .toList(),       
     );
   }
 }

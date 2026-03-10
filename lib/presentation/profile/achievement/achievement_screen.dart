@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
@@ -28,7 +29,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
     achievementProvider = locator<AchievementProvider>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      achievementProvider.reloadFarms();
+      achievementProvider.reloadAchievements();
     });
   }
 
@@ -142,7 +143,7 @@ class AchievementItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = isUnlocked ? AppColors.text : AppColors.cardColor;
+    final titleColor = isUnlocked ? AppColors.lightGray : AppColors.text;
 
     return InkWell(
       onTap: () => _openAchievementModal(context),
@@ -172,11 +173,11 @@ class AchievementItemWidget extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Padding(
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
-                    child: Text(
-                      achievement.description,
-                      style: AppTextStyles.bodyMedium(),
+                  Text(
+                    achievement.description,
+                    style: AppTextStyles.bodyMedium().copyWith(
+                      color: titleColor,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -189,12 +190,30 @@ class AchievementItemWidget extends StatelessWidget {
             height: 92,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: CachedImageWidget(
-                path: achievement.iconUrl.isNotEmpty
-                    ? achievement.iconUrl
-                    : AppIcons.achievements,
-                fit: BoxFit.contain,
-              ),
+              child: isUnlocked
+                  ? ColorFiltered(
+                      colorFilter: const ColorFilter.matrix(<double>[
+                        0.2126, 0.7152, 0.0722, 0, 0,
+                        0.2126, 0.7152, 0.0722, 0, 0,
+                        0.2126, 0.7152, 0.0722, 0, 0,
+                        0,      0,      0,      1, 0,
+                      ]),
+                      child: Opacity(
+                        opacity: 0.55,
+                        child: CachedImageWidget(
+                          path: achievement.iconUrl.isNotEmpty
+                              ? achievement.iconUrl
+                              : AppIcons.achievements,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    )
+                  : CachedImageWidget(
+                      path: achievement.iconUrl.isNotEmpty
+                          ? achievement.iconUrl
+                          : AppIcons.achievements,
+                      fit: BoxFit.contain,
+                    ),
             ),
           ),
         ],
@@ -215,13 +234,14 @@ class _AchievementStatusIcon extends StatelessWidget {
       height: 28,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isUnlocked ? const Color(0xFF57B947) : const Color(0xFF9E9E9E),
+        color: isUnlocked ? const Color(0xFF9E9E9E) : const Color(0xFF57B947),
       ),
       alignment: Alignment.center,
-      child: const Icon(
-        Icons.emoji_events_outlined,
-        color: Colors.white,
-        size: 16,
+      child: SvgPicture.asset(
+        AppSvg.trophy,
+        width: 16,
+        height: 16,
+        colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
       ),
     );
   }

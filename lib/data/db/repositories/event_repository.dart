@@ -1,5 +1,6 @@
 import 'package:v3_climatica_app/data/db/dao/event_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/event_entity.dart';
+import 'package:v3_climatica_app/data/db/queries/achievement_event_query.dart';
 
 class EventRepository {
   final EventDao _dao;
@@ -10,7 +11,7 @@ class EventRepository {
     await _dao.syncEvent(list);
   }
 
-  Future<List<EventEntity>> getAllByAchievementId(int achievementId) async {
+  Future<List<AchievementEventQuery>> getAllByAchievementId(int achievementId) async {
     return await _dao.getAllByAchievementId(achievementId);
   }
 }

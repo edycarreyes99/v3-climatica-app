@@ -10,8 +10,44 @@ class AchievementProvider extends ChangeNotifier {
 
   List<AchievementModel> userAchievements = [];
   List<AchievementModel> achievements = [];
+
   bool _loading = false;
   bool get isLoading => _loading;
+
+  bool _autoModalWasShown = false;
+
+  bool get hasUserAchievements => userAchievements.isNotEmpty;
+
+  AchievementModel? get firstAchievementToShow {
+    try {
+      return achievements.firstWhere((a) => a.firstAchievement);
+    } catch (_) {
+      if (achievements.isNotEmpty) {
+        return achievements.first;
+      }
+      return null;
+    }
+  }
+
+  bool get shouldShowAutomaticFirstAchievementModal {
+    if (_autoModalWasShown) return false;
+    if (hasUserAchievements) return false;
+    if (firstAchievementToShow == null) return false;
+    return true;
+  }
+
+  int? get automaticFirstAchievementId {
+    if (!shouldShowAutomaticFirstAchievementModal) return null;
+    return firstAchievementToShow?.achievementId;
+  }
+
+  void markAutomaticModalAsShown() {
+    _autoModalWasShown = true;
+  }
+
+  void resetAutomaticModalFlag() {
+    _autoModalWasShown = false;
+  }
 
   Future<void> loadAchievement({required int userId}) async {
     _loading = true;
@@ -21,13 +57,15 @@ class AchievementProvider extends ChangeNotifier {
       userAchievements = await achievementService.loadUserAchievement(userId);
       achievements = await achievementService.loadAchievement();
     } catch (e) {
-      _loading = false;
+      userAchievements = [];
+      achievements = [];
     } finally {
+      _loading = false;
       notifyListeners();
     }
   }
 
-  Future<void> reloadFarms() async {
+  Future<void> reloadAchievements() async {
     final userId = authPreferences.getUserId();
     if (userId == null) return;
     await loadAchievement(userId: userId);
@@ -37,6 +75,7 @@ class AchievementProvider extends ChangeNotifier {
     userAchievements = [];
     achievements = [];
     _loading = false;
+    _autoModalWasShown = false;
     notifyListeners();
   }
 }

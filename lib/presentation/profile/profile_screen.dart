@@ -77,10 +77,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               );
             }).toList();
 
-            if (achievements.isEmpty) {
-              return const SliverToBoxAdapter(child: SizedBox.shrink());
-            }
-
             return SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

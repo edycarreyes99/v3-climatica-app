@@ -64,6 +64,7 @@ import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/stage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_achievement_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_achievement_event_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_livestock_favorite_entity.dart';
@@ -132,6 +133,7 @@ import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/purpose_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/stage_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/technology_level_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/user_achievement_event_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_achievement_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_favorite_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_disease_crop_favorite_repository.dart';
@@ -244,6 +246,8 @@ class SyncService {
   final UserAchievementRepository userAchievementRepository;
   final EventRepository eventRepository;
   final AchievementEventRepository achievementEventRepository;
+  final UserAchievementEventRepository userAchievementEventRepository;
+  
 
   SyncService({
     required this.syncController,
@@ -317,6 +321,7 @@ class SyncService {
     required this.achievementRepository,
     required this.eventRepository,
     required this.achievementEventRepository,
+    required this.userAchievementEventRepository
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -1359,5 +1364,21 @@ class SyncService {
 
     // Persist
     await userAchievementRepository.syncUserAchievement(userAchievements);
+
+    // -------------------- User Achievement Event --------------------
+    final userAchievementEvents = response.data.userAchievementEvents
+        .map(
+          (e) => UserAchievementEventEntity(
+            userId: e.userId,
+            achievementId: e.achievementId,
+            eventId: e.eventId,
+            quantity: e.quantity,
+            status: e.status,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await userAchievementEventRepository.syncUserAchievementEvent(userAchievementEvents);
   }
 }
