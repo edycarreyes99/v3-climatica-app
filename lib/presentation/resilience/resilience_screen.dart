@@ -6,7 +6,6 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/resilience/assessment/assessment_screen.dart';
 import 'package:v3_climatica_app/presentation/resilience/resilience_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/library_grid_view_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -62,11 +61,6 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
           final level = provider.currentResilienceLevel;
           final assessments = provider.assessments;
 
-          final bool isOdd = assessments.length % 2 != 0;
-          final int gridCount = isOdd
-              ? assessments.length - 1
-              : assessments.length;
-
           return CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
@@ -113,7 +107,7 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
                                       Text(
                                         level.message,
                                         style: AppTextStyles.bodyMedium(),
-                                        maxLines: 3,
+                                        maxLines: 4,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ],
@@ -122,16 +116,6 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
                               ],
                             ),
                           const SizedBox(height: AppSpacing.xs),
-                          TextButton(
-                            onPressed: () {},
-                            child: Text(
-                              l10n.resilienceLearnMoreButtonText,
-                              style: AppTextStyles.bodyMediumUnderline(
-                                color: AppColors.orange,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -145,22 +129,15 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
                   ],
                 ),
               ),
-              if (gridCount > 0)
-                LibraryGridViewWidget(
-                  itemCount: gridCount,
-                  mainAxisSpacing: AppDimens.paddingBody,
-                  crossAxisSpacing: AppDimens.paddingBody,
+              if (assessments.isNotEmpty)
+                SliverList.separated(
+                  itemCount: assessments.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: AppSpacing.md),
                   itemBuilder: (context, index) {
                     final item = assessments[index];
-                    return _buildAssessmentCard(item, useSpacer: true);
+                    return _buildAssessmentCard(item);
                   },
-                ),
-              if (isOdd)
-                SliverToBoxAdapter(
-                  child: _buildAssessmentCard(
-                    assessments.last,
-                    useSpacer: false,
-                  ),
                 ),
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
             ],
@@ -170,46 +147,65 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
     );
   }
 
-  Widget _buildAssessmentCard(AssessmentModel item, {required bool useSpacer}) {
+  Widget _buildAssessmentCard(AssessmentModel item) {
     final l10n = AppLocalizations.of(context)!;
+    final score =
+        provider.latestSubmissions[item.assessmentId]?.totalScore ?? 0;
 
     return OutlinedCardWidget(
       child: Column(
-        mainAxisSize: useSpacer ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          SizedBox(
-            height: AppSpacing.xxl,
-            child: Center(
-              child: Text(
-                item.name,
-                style: AppTextStyles.bodyMedium(),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              CachedImageWidget(
+                width: 100,
+                height: 100,
+                path: item.imageUrl,
+                fit: BoxFit.cover,
               ),
-            ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      style: AppTextStyles.bodyMediumBold(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      "$score/100",
+                      style: AppTextStyles.bodyMediumBold(
+                        color: AppColors.orange,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppSpacing.xxs),
+                      child: LinearProgressIndicator(
+                        value: score / 100,
+                        backgroundColor: AppColors.cardColor,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.success,
+                        ),
+                        minHeight: 8,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      item.description,
+                      style: AppTextStyles.bodyMedium(),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          CachedImageWidget(
-            height: 100,
-            path: item.imageUrl,
-            fit: BoxFit.cover,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            "${provider.latestSubmissions[item.assessmentId]?.totalScore ?? 0}/100",
-            style: AppTextStyles.bodyLargeBold(color: AppColors.orange),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            item.description,
-            style: AppTextStyles.bodySmall(),
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-          ),
-          if (useSpacer) const Spacer(),
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
             width: double.infinity,

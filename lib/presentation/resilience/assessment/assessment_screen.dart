@@ -141,20 +141,26 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     if (shouldContinue == true) {
       if (provider.isLastQuestion) {
         if (!mounted) return;
-        final navigator = Navigator.of(context);
-        navigator.pop();
 
+        final assessmentName = widget.assessmentName;
         final notification = locator<NotificationService>();
-        await notification.showLoading(message: l10n.saving);
-        final submission = await provider.finalizeAssessment();
-        await notification.hideLoading();
+        final rootContext = notification.navigatorKey.currentContext!;
 
-        if (submission != null) {
-          _showSubmittedModal(
-            submission,
-            l10n,
-            notification.navigatorKey.currentContext!,
-          );
+        Navigator.of(context).pop();
+
+        await notification.showLoading(message: l10n.saving);
+
+        try {
+          final submission = await provider.finalizeAssessment();
+
+          await notification.hideLoading();
+
+          if (submission != null) {
+            _showSubmittedModal(submission, l10n, rootContext, assessmentName);
+          }
+        } catch (e) {
+          await notification.hideLoading();
+          notification.showSystemError();
         }
       } else {
         provider.nextQuestion();
@@ -166,6 +172,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     SubmissionModel submission,
     AppLocalizations l10n,
     BuildContext context,
+    String assessmentName,
   ) async {
     await showDialog(
       context: context,
@@ -182,7 +189,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  widget.assessmentName,
+                  assessmentName,
                   style: AppTextStyles.bodyMediumBold(),
                   textAlign: TextAlign.center,
                 ),
@@ -218,19 +225,6 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                     Navigator.of(context).pop();
                   },
                   child: Text(l10n.resilienceFillAnotherAssessmentButtonText),
-                ),
-                SizedBox(height: AppSpacing.xs),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(
-                    l10n.resilienceLearnMoreButtonText,
-                    style: AppTextStyles.bodyMediumUnderline(
-                      color: AppColors.orange,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
                 ),
               ],
             ),

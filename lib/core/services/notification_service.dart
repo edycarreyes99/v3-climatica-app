@@ -118,49 +118,45 @@ class NotificationService {
     if (_loadingVisible) return;
     _loadingVisible = true;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showDialog(
-        context: _context,
-        barrierDismissible: false,
-        barrierColor: Colors.black45,
-        builder: (_) => PopScope(
-          canPop: false,
-          child: Dialog(
-            backgroundColor: _colors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircularProgressIndicator(color: _colors.primary),
-                  const SizedBox(width: 20),
-                  Flexible(
-                    child: Text(
-                      message ?? l10n.loadingMessage,
-                      style: AppTextStyles.bodyMedium().copyWith(
-                        color: _colors.onSurface,
-                      ),
+    showDialog(
+      context: _context,
+      barrierDismissible: false,
+      barrierColor: Colors.black45,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: Dialog(
+          backgroundColor: _colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(color: _colors.primary),
+                const SizedBox(width: 20),
+                Flexible(
+                  child: Text(
+                    message ?? l10n.loadingMessage,
+                    style: AppTextStyles.bodyMedium().copyWith(
+                      color: _colors.onSurface,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-      );
-    });
+      ),
+    );
   }
 
   Future<void> hideLoading() async {
     if (!_loadingVisible) return;
     _loadingVisible = false;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Navigator.of(_context, rootNavigator: true).pop();
-    });
+    Navigator.of(_context, rootNavigator: true).pop();
   }
 
   Future<bool?> showConfirmDialog({
