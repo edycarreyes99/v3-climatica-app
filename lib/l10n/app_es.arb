@@ -620,5 +620,10 @@
   "skipQuestionButtonText": "Saltar pregunta",
   "resilienceNextQuestionButtonText": "Siguiente pregunta",
   "resilienceYesAnswerButtonText": "Sí",
-  "resilienceNoAnswerButtonText": "No"
+  "resilienceNoAnswerButtonText": "No",
+  "resilienceConfirmExitAssessment": "¿Estás seguro de que deseas salir de la encuesta?",
+  "resilienceFinalizeAssessmentButtonText": "Finalizar encuesta",
+  "resilienceAssessmentCompletedTitle": "¡Has completado la encuesta!",
+  "resilienceAssessmentScoreLabel": "Tu puntaje en esta categoría es:",
+  "resilienceFillAnotherAssessmentButtonText": "Llenar otra encuesta"
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:v3_climatica_app/core/enums/boolean_question_answer_enum.dart';
+import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/answer_model.dart';
 import 'package:v3_climatica_app/domain/models/question_model.dart';
 import 'package:v3_climatica_app/presentation/resilience/question/question_type/boolean_question_widget.dart';
@@ -22,8 +22,8 @@ class QuestionWidget extends StatelessWidget {
     return Column(
       children: [
         if (question.imageUrl.isNotEmpty)
-          CachedNetworkImage(
-            imageUrl: question.imageUrl,
+          CachedImageWidget(
+            path: question.imageUrl,
             height: 200,
             fit: BoxFit.contain,
           ),

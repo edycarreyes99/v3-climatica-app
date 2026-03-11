@@ -1371,8 +1371,6 @@ class SyncService {
         totalScore: dto.totalScore,
       );
     }).toList();
-    await submissionRepository.syncSubmission(submissionEntities);
-
-    await submissionRepository.syncSubmission(submissionEntities);
+    await submissionRepository.syncSubmissions(submissionEntities);
   }
 }

@@ -18,8 +18,8 @@ class SubmissionRepository {
     return _dao.getAll();
   }
 
-  Future<void> syncSubmission(List<SubmissionEntity> list) async {
-    return _dao.syncSubmission(list);
+  Future<void> syncSubmissions(List<SubmissionEntity> list) async {
+    return _dao.syncSubmissions(list);
   }
 
   Future<SubmissionEntity?> getLastSubmission(int assessmentId) {

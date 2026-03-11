@@ -20,6 +20,15 @@ abstract class UserDao {
     int userId,
   );
 
+  @Query(
+    "UPDATE User SET resilienceLevelId = :resilienceLevelId, resilienceScore = :resilienceScore WHERE userId = :userId"
+  )
+  Future<void> updateUserResilience(
+    int resilienceLevelId,
+    int resilienceScore,
+    int userId,
+  );
+
   @Update(onConflict: OnConflictStrategy.replace)
   Future<void> updateProfile(UserEntity user);
 

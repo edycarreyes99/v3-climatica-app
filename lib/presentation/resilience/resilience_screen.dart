@@ -217,7 +217,7 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
               onPressed: () async {
                 await showGeneralDialog(
                   context: context,
-                  barrierDismissible: true,
+                  barrierDismissible: false,
                   barrierLabel: '',
                   pageBuilder: (_, __, ___) {
                     return Dialog(
@@ -232,6 +232,7 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
                     );
                   },
                 );
+                provider.fetchInitialData();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.orange,

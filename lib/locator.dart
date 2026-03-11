@@ -14,6 +14,7 @@ import 'package:v3_climatica_app/data/api/controllers/market_price_controller.da
 import 'package:v3_climatica_app/data/api/controllers/meteoblue_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sowing_calendar_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/submission_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
@@ -592,6 +593,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => MarketPriceController(dio: locator()));
   locator.registerLazySingleton(() => ForecastController(dio: locator()));
   locator.registerLazySingleton(() => SowingCalendarController(dio: locator()));
+  locator.registerLazySingleton(() => SubmissionController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -933,7 +935,11 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => QuestionTypeService(questionTypeRepository: locator()));
   locator.registerLazySingleton(() => QuestionService(questionRepository: locator()));
   locator.registerLazySingleton(() => ResilienceLevelService(resilienceLevelRepository: locator()));
-  locator.registerLazySingleton(() => SubmissionService(submissionRepository: locator()));
+  locator.registerLazySingleton(() => SubmissionService(
+    submissionRepository: locator(),
+    submissionController: locator(),
+    userRepository: locator(),
+  ));
 
   locator.registerLazySingleton(() => ParasiteLivestockClassificationService(parasiteLivestockClassificationRepository: locator()));
 

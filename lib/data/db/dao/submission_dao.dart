@@ -10,7 +10,7 @@ abstract class SubmissionDao {
   Future<void> clear();
 
   @transaction
-  Future<void> syncSubmission(List<SubmissionEntity> list) async {
+  Future<void> syncSubmissions(List<SubmissionEntity> list) async {
     await clear();
     await insertAll(list);
   }

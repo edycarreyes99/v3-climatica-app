@@ -1,6 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/answer_model.dart';
+import 'package:v3_climatica_app/domain/models/submission_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/resilience/assessment/assessment_provider.dart';
@@ -53,7 +56,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         ? question.positiveImageUrl
         : question.negativeImageUrl;
 
-    await showGeneralDialog(
+    final bool? shouldContinue = await showGeneralDialog<bool>(
       context: context,
       barrierDismissible: false,
       barrierLabel: '',
@@ -89,7 +92,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                 ),
                 SizedBox(height: AppSpacing.sm),
                 if (feedbackImageUrl.isNotEmpty)
-                  CachedNetworkImage(imageUrl: feedbackImageUrl, height: 150),
+                  CachedImageWidget(path: feedbackImageUrl, height: 150, fit: BoxFit.contain,),
                 SizedBox(height: AppSpacing.sm),
                 Text(
                   feedbackMessage,
@@ -100,16 +103,20 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(l10n.resilienceNextQuestionButtonText),
+                    onPressed: () => Navigator.pop(context, true),
+                    child: Text(
+                      provider.isLastQuestion
+                          ? l10n.resilienceFinalizeAssessmentButtonText
+                          : l10n.resilienceNextQuestionButtonText,
+                    ),
                   ),
                 ),
                 SizedBox(
                   width: double.infinity,
                   child: TextButton(
                     onPressed: () {
-                      provider.previousQuestion();
-                      Navigator.of(context).pop();
+                      provider.removeCurrentAnswer();
+                      Navigator.of(context).pop(false);
                     },
                     child: Text(
                       l10n.back,
@@ -127,11 +134,106 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       },
     );
 
-    if (provider.isLastQuestion) {
-      if (mounted) Navigator.of(context).pop();
-    } else {
-      provider.nextQuestion();
+    if (shouldContinue == true) {
+      if (provider.isLastQuestion) {
+        if (!mounted) return;
+        final navigator = Navigator.of(context);
+        navigator.pop();
+
+        final notification = locator<NotificationService>();
+        await notification.showLoading(message: l10n.saving);
+        final submission = await provider.finalizeAssessment();
+        await notification.hideLoading();
+
+        if (submission != null) {
+          _showSubmittedModal(
+            submission,
+            l10n,
+            notification.navigatorKey.currentContext!,
+          );
+        }
+      } else {
+        provider.nextQuestion();
+      }
     }
+  }
+
+  void _showSubmittedModal(
+    SubmissionModel submission,
+    AppLocalizations l10n,
+    BuildContext context,
+  ) async {
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(AppDimens.radius)),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  widget.assessmentName,
+                  style: AppTextStyles.bodyMediumBold(),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.resilienceAssessmentCompletedTitle,
+                  style: AppTextStyles.bodyLargeBold(),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: AppSpacing.sm),
+                if (provider.questions.isNotEmpty)
+                  CachedImageWidget(
+                    path: AppImages.assessmentSubmitted,
+                    height: 150,
+                    width: 150,
+                    fit: BoxFit.contain,
+                  ),
+                SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.resilienceAssessmentScoreLabel,
+                  style: AppTextStyles.bodyMedium(),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: AppSpacing.sm),
+                Text(
+                  '${(submission.totalScore).toStringAsFixed(0)}/100',
+                  style: AppTextStyles.titleLargeBold(color: AppColors.orange),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: AppSpacing.sm),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text(l10n.resilienceFillAnotherAssessmentButtonText),
+                ),
+                SizedBox(height: AppSpacing.xs),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text(
+                    l10n.resilienceLearnMoreButtonText,
+                    style: AppTextStyles.bodyMediumUnderline(
+                      color: AppColors.orange,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -195,22 +297,17 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                       onAnswer: (answer) => _onAnswer(answer, l10n),
                     ),
                     SizedBox(height: AppSpacing.xs),
-                    TextButton(
-                      onPressed: () {
-                        if (provider.isLastQuestion) {
-                          Navigator.of(context).pop();
-                        } else {
-                          provider.nextQuestion();
-                        }
-                      },
-                      child: Text(
-                        l10n.skipQuestionButtonText,
-                        style: AppTextStyles.bodyMediumUnderline(
-                          color: AppColors.orange,
+                    if (!provider.isLastQuestion)
+                      TextButton(
+                        onPressed: () => provider.nextQuestion(),
+                        child: Text(
+                          l10n.skipQuestionButtonText,
+                          style: AppTextStyles.bodyMediumUnderline(
+                            color: AppColors.orange,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                    ),
                     SizedBox(height: AppSpacing.sm),
                   ],
                 ),
@@ -219,8 +316,16 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                 right: 0,
                 top: 0,
                 child: IconButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    final bool? confirm = await locator<NotificationService>()
+                        .showConfirmDialog(
+                          title: l10n.confirm,
+                          message: l10n.resilienceConfirmExitAssessment,
+                        );
+                    if (confirm == true && mounted) {
+                      navigator.pop();
+                    }
                   },
                   icon: Icon(Icons.close),
                 ),

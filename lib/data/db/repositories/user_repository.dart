@@ -48,6 +48,18 @@ class UserRepository {
     );
   }
 
+  Future<void> updateUserResilience(
+    int userId,
+    int resilienceLevelId,
+    int resilienceScore,
+  ) {
+    return _dao.updateUserResilience(
+      resilienceLevelId,
+      resilienceScore,
+      userId,
+    );
+  }
+
   Future<void> updatePhoneNumber(int userId, String phoneNumber) {
     return _dao.updatePhoneNumber(userId, phoneNumber);
   }

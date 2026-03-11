@@ -96,6 +96,7 @@ flutter:
   
   assets:
     - assets/images/
+    - assets/images/resilience/
     - assets/svg/
     - assets/fonts/
     - assets/flags/
