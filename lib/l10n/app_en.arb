@@ -397,6 +397,8 @@
   "profileScreenSectionLivestock": "My livestock",
   "profileScreenSectionPastures": "My pastures",
   "profileScreenSectionAchievements": "My achievements",
+  "profileScreenEmptyAchievements": "You don't have any achievements yet.",
+
 
   "profileScreenActionAddNew": "Add new",
   "profileScreenActionSeeAchievements": "See achievements",

@@ -78,4 +78,12 @@ class AchievementProvider extends ChangeNotifier {
     _autoModalWasShown = false;
     notifyListeners();
   }
+
+  Future<bool> registerEvent(
+    UserCropFavoriteUpsert userCropFavoriteInsert,
+  ) async {
+    return await userCropFavoriteService.upsertUserCropFavorite(
+      userCropFavoriteInsert,
+    );
+  }
 }

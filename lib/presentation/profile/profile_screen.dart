@@ -95,14 +95,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       return;
                     },
                   ),
-                  AchievementHorizontalListWidget(
-                    items: achievements,
-                    onTap: (item) {
-                      Navigator.of(
-                        context,
-                      ).push(AchievementModalRoute(achievementId: item.id!));
-                    },
-                  ),
+                  achievements.isEmpty
+                      ? Center(
+                          child: Text(
+                            l10n.profileScreenEmptyAchievements,
+                            style: AppTextStyles.bodyMedium(),
+                          ),
+                        )
+                      : AchievementHorizontalListWidget(
+                          items: achievements,
+                          onTap: (item) {
+                            Navigator.of(context).push(
+                              AchievementModalRoute(achievementId: item.id!),
+                            );
+                          },
+                        ),
                 ],
               ),
             );

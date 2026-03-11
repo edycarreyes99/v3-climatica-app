@@ -392,6 +392,7 @@
   "profileScreenSectionLivestock": "Mi ganado",
   "profileScreenSectionPastures": "Mis pastos y forrajes",
   "profileScreenSectionAchievements": "Mis logros",
+  "profileScreenEmptyAchievements": "Aún no tienes logros",
 
   "profileScreenActionAddNew": "Agregar nuevo",
   "profileScreenActionSeeAchievements": "Ver logros",

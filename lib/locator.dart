@@ -7,6 +7,7 @@ import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/services/tiktok_service.dart';
+import 'package:v3_climatica_app/data/api/controllers/achievement_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/country_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/farm_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/favorite_controller.dart';
@@ -617,6 +618,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => MarketPriceController(dio: locator()));
   locator.registerLazySingleton(() => ForecastController(dio: locator()));
   locator.registerLazySingleton(() => SowingCalendarController(dio: locator()));
+  locator.registerLazySingleton(() => AchievementController(dio: locator()));
 
   // ******************************************************************
   // *************************** SERVICE ******************************
@@ -1032,6 +1034,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => AchievementService(
       achievementRepository: locator(),
+      achievementController: locator(),
       authPreferences: locator(),
     ),
   );

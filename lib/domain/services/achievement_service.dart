@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/utils/network_util.dart';
+import 'package:v3_climatica_app/data/api/controllers/achievement_controller.dart';
 import 'package:v3_climatica_app/data/db/repositories/achievement_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/domain/enum/event_enum.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
 
 class AchievementService extends ChangeNotifier {
   final AchievementRepository achievementRepository;
+  final AchievementController achievementController;
   final AuthPreferences authPreferences;
 
   AchievementService({
     required this.achievementRepository,
+    required this.achievementController,
     required this.authPreferences,
   });
 
@@ -60,6 +65,22 @@ class AchievementService extends ChangeNotifier {
     );
   }
 
-  
-  
+  Future<bool> registerEvent(EventEnum event) async {
+    try {
+      if (await NetworkUtil.hasConnection()) {
+        final remoteSaveResponse = await achievementController.registerEvent(
+          event.value,
+        );
+        if (!remoteSaveResponse.success) return false;
+        if (remoteSaveResponse.data == null) return false;
+        if (remoteSaveResponse.errorCode != null) return false;
+
+        return true;
+      } else {
+        return false;
+      }
+    } catch (e) {
+      return false;
+    }
+  }
 }

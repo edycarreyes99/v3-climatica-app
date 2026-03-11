@@ -165,8 +165,7 @@ class AchievementItemWidget extends StatelessWidget {
                         child: Text(
                           achievement.name,
                           style: AppTextStyles.bodyMedium().copyWith(
-                            color: titleColor,
-                            fontWeight: FontWeight.w700,
+                            color: titleColor
                           ),
                         ),
                       ),
