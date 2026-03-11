@@ -222,7 +222,9 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
                   pageBuilder: (_, __, ___) {
                     return Dialog(
                       shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(AppDimens.radius)),
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(AppDimens.radius),
+                        ),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: AssessmentScreen(

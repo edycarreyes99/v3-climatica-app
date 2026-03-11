@@ -158,7 +158,9 @@ class NotificationService {
     if (!_loadingVisible) return;
     _loadingVisible = false;
 
-    Navigator.of(_context, rootNavigator: true).pop();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Navigator.of(_context, rootNavigator: true).pop();
+    });
   }
 
   Future<bool?> showConfirmDialog({

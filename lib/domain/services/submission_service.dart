@@ -19,13 +19,17 @@ class SubmissionService {
 
   Future<List<SubmissionModel>> loadUserSubmissions(int userId) async {
     final entities = await submissionRepository.getAllByUserId(userId);
-    return entities.map((e) => SubmissionModel(
-      submissionId: e.submissionId,
-      assessmentId: e.assessmentId,
-      userId: e.userId,
-      submittedAt: DateTime.parse(e.submittedAt),
-      totalScore: e.totalScore,
-    )).toList();
+    return entities
+        .map(
+          (e) => SubmissionModel(
+            submissionId: e.submissionId,
+            assessmentId: e.assessmentId,
+            userId: e.userId,
+            submittedAt: DateTime.parse(e.submittedAt),
+            totalScore: e.totalScore,
+          ),
+        )
+        .toList();
   }
 
   Future<SubmissionModel> insertSubmission({

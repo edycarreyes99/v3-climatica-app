@@ -92,7 +92,11 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                 ),
                 SizedBox(height: AppSpacing.sm),
                 if (feedbackImageUrl.isNotEmpty)
-                  CachedImageWidget(path: feedbackImageUrl, height: 150, fit: BoxFit.contain,),
+                  CachedImageWidget(
+                    path: feedbackImageUrl,
+                    height: 150,
+                    fit: BoxFit.contain,
+                  ),
                 SizedBox(height: AppSpacing.sm),
                 Text(
                   feedbackMessage,
@@ -264,10 +268,11 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
           }
 
           final question = provider.currentQuestion;
+
           if (question == null) {
             return SizedBox(
               height: 200,
-              child: Center(child: Text("No questions found")),
+              child: Center(child: Text(l10n.itemsNotFound)),
             );
           }
 

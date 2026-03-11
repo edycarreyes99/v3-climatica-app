@@ -8,9 +8,11 @@ class QuestionTypeService {
 
   Future<List<QuestionTypeModel>> loadQuestionTypes() async {
     final entities = await questionTypeRepository.getAll();
-    return entities.map((e) => QuestionTypeModel(
-      questionTypeId: e.questionTypeId,
-      name: e.name,
-    )).toList();
+    return entities
+        .map(
+          (e) =>
+              QuestionTypeModel(questionTypeId: e.questionTypeId, name: e.name),
+        )
+        .toList();
   }
 }

@@ -9,12 +9,16 @@ class AssessmentService {
 
   Future<List<AssessmentModel>> loadAssessments() async {
     final entities = await assessmentRepository.getAll();
-    return entities.map((e) => AssessmentModel(
-      assessmentId: e.assessmentId,
-      name: e.name,
-      description: e.description,
-      imageUrl: e.imageUrl,
-    )).toList();
+    return entities
+        .map(
+          (e) => AssessmentModel(
+            assessmentId: e.assessmentId,
+            name: e.name,
+            description: e.description,
+            imageUrl: e.imageUrl,
+          ),
+        )
+        .toList();
   }
 
   Future<List<QuestionModel>> loadQuestionsByAssessmentId(

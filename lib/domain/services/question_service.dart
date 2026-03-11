@@ -6,22 +6,30 @@ class QuestionService {
 
   QuestionService({required this.questionRepository});
 
-  Future<List<QuestionModel>> loadQuestionsByAssessmentId(int assessmentId) async {
-    final entities = await questionRepository.getAllByAssessmentId(assessmentId);
-    return entities.map((e) => QuestionModel(
-      questionId: e.questionId,
-      assessmentId: e.assessmentId,
-      questionTypeId: e.questionTypeId,
-      name: e.name,
-      positiveMessage: e.positiveMessage,
-      negativeMessage: e.negativeMessage,
-      positiveScore: e.positiveScore,
-      negativeScore: e.negativeScore,
-      imageUrl: e.imageUrl,
-      positiveImageUrl: e.positiveImageUrl,
-      negativeImageUrl: e.negativeImageUrl,
-      positiveTitle: e.positiveTitle,
-      negativeTitle: e.negativeTitle,
-    )).toList();
+  Future<List<QuestionModel>> loadQuestionsByAssessmentId(
+    int assessmentId,
+  ) async {
+    final entities = await questionRepository.getAllByAssessmentId(
+      assessmentId,
+    );
+    return entities
+        .map(
+          (e) => QuestionModel(
+            questionId: e.questionId,
+            assessmentId: e.assessmentId,
+            questionTypeId: e.questionTypeId,
+            name: e.name,
+            positiveMessage: e.positiveMessage,
+            negativeMessage: e.negativeMessage,
+            positiveScore: e.positiveScore,
+            negativeScore: e.negativeScore,
+            imageUrl: e.imageUrl,
+            positiveImageUrl: e.positiveImageUrl,
+            negativeImageUrl: e.negativeImageUrl,
+            positiveTitle: e.positiveTitle,
+            negativeTitle: e.negativeTitle,
+          ),
+        )
+        .toList();
   }
 }

@@ -9,12 +9,7 @@ import 'package:v3_climatica_app/domain/services/resilience_level_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum ResilienceStateEnum {
-  idle,
-  loading,
-  loaded,
-  error,
-}
+enum ResilienceStateEnum { idle, loading, loaded, error }
 
 class ResilienceProvider extends ChangeNotifier {
   final _userService = locator<UserService>();
@@ -54,12 +49,13 @@ class ResilienceProvider extends ChangeNotifier {
       for (var assessment in _assessments) {
         _latestSubmissions[assessment.assessmentId] =
             await _submissionRepository.getLastSubmission(
-          assessment.assessmentId,
-        );
+              assessment.assessmentId,
+            );
       }
-      
+
       if (_currentUser != null) {
-        _currentResilienceLevel = await _resilienceLevelService.getResilienceLevelById(_currentUser!.resilienceLevelId);
+        _currentResilienceLevel = await _resilienceLevelService
+            .getResilienceLevelById(_currentUser!.resilienceLevelId);
       } else {
         _currentResilienceLevel = null;
       }
