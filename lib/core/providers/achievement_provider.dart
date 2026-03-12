@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/domain/enum/event_enum.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
 import 'package:v3_climatica_app/domain/services/achievement_service.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -80,10 +81,10 @@ class AchievementProvider extends ChangeNotifier {
   }
 
   Future<bool> registerEvent(
-    UserCropFavoriteUpsert userCropFavoriteInsert,
+    EventEnum eventEnum,
   ) async {
-    return await userCropFavoriteService.upsertUserCropFavorite(
-      userCropFavoriteInsert,
+    return await achievementService.registerEvent(
+      eventEnum,
     );
   }
 }
