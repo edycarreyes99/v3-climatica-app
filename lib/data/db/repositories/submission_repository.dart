@@ -10,6 +10,10 @@ class SubmissionRepository {
     return _dao.getById(id);
   }
 
+  Future<void> insert(SubmissionEntity entity) {
+    return _dao.insert(entity);
+  }
+
   Future<List<SubmissionEntity>> getAllByUserId(int userId) {
     return _dao.getAllByUserId(userId);
   }

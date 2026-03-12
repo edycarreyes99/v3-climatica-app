@@ -16,6 +16,9 @@ class QuestionEntity {
   final String imageUrl;
   final String positiveImageUrl;
   final String negativeImageUrl;
+  final int? dependencyQuestionId;
+  final bool? dependencyAnswer;
+  final bool? autoAnswer;
 
   QuestionEntity({
     required this.questionId,
@@ -31,5 +34,8 @@ class QuestionEntity {
     required this.imageUrl,
     required this.positiveImageUrl,
     required this.negativeImageUrl,
+    this.dependencyQuestionId,
+    this.dependencyAnswer,
+    this.autoAnswer,
   });
 }

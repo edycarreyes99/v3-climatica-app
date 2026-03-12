@@ -12,6 +12,9 @@ class QuestionModel {
   final String imageUrl;
   final String positiveImageUrl;
   final String negativeImageUrl;
+  final int? dependencyQuestionId;
+  final bool? dependencyAnswer;
+  final bool? autoAnswer;
 
   QuestionModel({
     required this.questionId,
@@ -27,6 +30,9 @@ class QuestionModel {
     required this.imageUrl,
     required this.positiveImageUrl,
     required this.negativeImageUrl,
+    this.dependencyQuestionId,
+    this.dependencyAnswer,
+    this.autoAnswer,
   });
 
   factory QuestionModel.fromJson(Map<String, dynamic> json) {
@@ -44,6 +50,9 @@ class QuestionModel {
       imageUrl: json['imageUrl'] ?? '',
       positiveImageUrl: json['positiveImageUrl'] ?? '',
       negativeImageUrl: json['negativeImageUrl'] ?? '',
+      dependencyQuestionId: json['dependencyQuestionId'],
+      dependencyAnswer: json['dependencyAnswer'],
+      autoAnswer: json['autoAnswer'],
     );
   }
 
@@ -62,6 +71,9 @@ class QuestionModel {
       'imageUrl': imageUrl,
       'positiveImageUrl': positiveImageUrl,
       'negativeImageUrl': negativeImageUrl,
+      'dependencyQuestionId': dependencyQuestionId,
+      'dependencyAnswer': dependencyAnswer,
+      'autoAnswer': autoAnswer,
     };
   }
 }

@@ -20,6 +20,7 @@ class SyncController {
       final status = e.response?.statusCode;
       throw Exception('Catalog sync failed (HTTP $status): ${e.message}');
     } catch (e) {
+      print(e); 
       throw Exception('Catalog parsing failed: $e');
     }
   }

@@ -22,6 +22,6 @@ abstract class AssessmentDao {
   @Query('SELECT * FROM Assessment ORDER BY assessmentId ASC')
   Future<List<AssessmentEntity>> getAll();
 
-  @Query('SELECT * FROM Question WHERE assessmentId = :assessmentId ORDER BY questionId ASC')
+  @Query('SELECT * FROM Question WHERE assessmentId = :assessmentId AND (dependencyQuestionId IS NULL OR dependencyQuestionId = 0) ORDER BY questionId ASC')
   Future<List<QuestionEntity>> getAllQuestionsByAssessmentId(int assessmentId);
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/assessment_model.dart';
@@ -6,6 +7,7 @@ import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/resilience/assessment/assessment_screen.dart';
 import 'package:v3_climatica_app/presentation/resilience/resilience_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/library_grid_view_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/outline_card_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -21,6 +23,7 @@ class ResilienceScreen extends StatefulWidget {
 
 class _ResilienceScreenState extends State<ResilienceScreen> {
   late final ResilienceProvider provider;
+  bool _isLevelMessageExpanded = false;
 
   @override
   void initState() {
@@ -60,6 +63,11 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
           final user = provider.currentUser;
           final level = provider.currentResilienceLevel;
           final assessments = provider.assessments;
+
+          final bool isOdd = assessments.length % 2 != 0;
+          final int gridCount = isOdd
+              ? assessments.length - 1
+              : assessments.length;
 
           return CustomScrollView(
             slivers: [
@@ -104,11 +112,9 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
                                         level.name,
                                         style: AppTextStyles.bodyMediumBold(),
                                       ),
-                                      Text(
+                                      _buildExpandableMessage(
                                         level.message,
-                                        style: AppTextStyles.bodyMedium(),
-                                        maxLines: 4,
-                                        overflow: TextOverflow.ellipsis,
+                                        l10n,
                                       ),
                                     ],
                                   ),
@@ -129,16 +135,30 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
                   ],
                 ),
               ),
-              if (assessments.isNotEmpty)
-                SliverList.separated(
-                  itemCount: assessments.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    final item = assessments[index];
-                    return _buildAssessmentCard(item);
-                  },
-                ),
+              if (assessments.isNotEmpty) ...[
+                if (gridCount > 0)
+                  LibraryGridViewWidget(
+                    itemCount: gridCount,
+                    mainAxisSpacing: AppDimens.paddingBody,
+                    crossAxisSpacing: AppDimens.paddingBody,
+                    itemBuilder: (context, index) {
+                      final item = assessments[index];
+                      return _buildAssessmentCard(item, useSpacer: true);
+                    },
+                  ),
+                if (isOdd)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDimens.paddingBody,
+                      ),
+                      child: _buildAssessmentCard(
+                        assessments.last,
+                        useSpacer: false,
+                      ),
+                    ),
+                  ),
+              ],
               const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
             ],
           );
@@ -147,71 +167,54 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
     );
   }
 
-  Widget _buildAssessmentCard(AssessmentModel item) {
+  Widget _buildAssessmentCard(AssessmentModel item, {required bool useSpacer}) {
     final l10n = AppLocalizations.of(context)!;
     final score =
         provider.latestSubmissions[item.assessmentId]?.totalScore ?? 0;
 
     return OutlinedCardWidget(
       child: Column(
+        mainAxisSize: useSpacer ? MainAxisSize.max : MainAxisSize.min,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              CachedImageWidget(
-                width: 100,
-                height: 100,
-                path: item.imageUrl,
-                fit: BoxFit.cover,
+          SizedBox(
+            height: AppSpacing.xxl,
+            child: Center(
+              child: Text(
+                item.name,
+                style: AppTextStyles.bodyMediumBold(),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.name,
-                      style: AppTextStyles.bodyMediumBold(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      "$score/100",
-                      style: AppTextStyles.bodyMediumBold(
-                        color: AppColors.orange,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppSpacing.xxs),
-                      child: LinearProgressIndicator(
-                        value: score / 100,
-                        backgroundColor: AppColors.cardColor,
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppColors.success,
-                        ),
-                        minHeight: 8,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      item.description,
-                      style: AppTextStyles.bodyMedium(),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
+          const SizedBox(height: AppSpacing.xs),
+          CachedImageWidget(
+            height: 100,
+            path: item.imageUrl,
+            fit: BoxFit.cover,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            "$score/100",
+            style: AppTextStyles.bodyLargeBold(color: AppColors.orange),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            item.description,
+            style: AppTextStyles.bodySmall(),
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+          if (useSpacer) const Spacer(),
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () async {
-                await showGeneralDialog(
+                await showGeneralDialog<Object?>(
                   context: context,
                   barrierDismissible: false,
                   barrierLabel: '',
@@ -230,6 +233,7 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
                     );
                   },
                 );
+
                 provider.fetchInitialData();
               },
               style: ElevatedButton.styleFrom(
@@ -245,6 +249,89 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildExpandableMessage(String message, AppLocalizations l10n) {
+    const int maxLines = 2;
+    final textStyle = AppTextStyles.bodyMedium();
+    final linkStyle = textStyle.copyWith(
+      color: AppColors.orange,
+      decoration: TextDecoration.underline,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final seeMore = " ... ${l10n.resilienceLevelMessageSeeMore}";
+        final seeLess = " ${l10n.resilienceLevelMessageSeeLess}";
+
+        final textPainter = TextPainter(
+          text: TextSpan(text: message, style: textStyle),
+          maxLines: maxLines,
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: constraints.maxWidth);
+
+        if (!textPainter.didExceedMaxLines) {
+          return Text(message, style: textStyle);
+        }
+
+        if (_isLevelMessageExpanded) {
+          return RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(text: message, style: textStyle),
+                TextSpan(
+                  text: seeLess,
+                  style: linkStyle,
+                  recognizer: TapGestureRecognizer()
+                    ..onTap = () => setState(() {
+                      _isLevelMessageExpanded = false;
+                    }),
+                ),
+              ],
+            ),
+          );
+        }
+
+        int start = 0;
+        int end = message.length;
+        int middle = 0;
+
+        while (start < end) {
+          middle = (start + end) ~/ 2;
+          final truncatedText = "${message.substring(0, middle)}$seeMore";
+          final painter = TextPainter(
+            text: TextSpan(text: truncatedText, style: textStyle),
+            maxLines: maxLines,
+            textDirection: TextDirection.ltr,
+          )..layout(maxWidth: constraints.maxWidth);
+
+          if (painter.didExceedMaxLines) {
+            end = middle;
+          } else {
+            start = middle + 1;
+          }
+        }
+
+        return RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: "${message.substring(0, start - 1)} ... ",
+                style: textStyle,
+              ),
+              TextSpan(
+                text: l10n.resilienceLevelMessageSeeMore,
+                style: linkStyle,
+                recognizer: TapGestureRecognizer()
+                  ..onTap = () => setState(() {
+                    _isLevelMessageExpanded = true;
+                  }),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -1167,6 +1167,9 @@ class SyncService {
         negativeImageUrl: dto.negativeImageUrl,
         positiveTitle: dto.positiveTitle,
         negativeTitle: dto.negativeTitle,
+        dependencyQuestionId: dto.dependencyQuestionId,
+        dependencyAnswer: dto.dependencyAnswer,
+        autoAnswer: dto.autoAnswer,
       );
     }).toList();
     await questionRepository.syncQuestion(questionEntities);

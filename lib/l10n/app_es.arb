@@ -625,5 +625,7 @@
   "resilienceFinalizeAssessmentButtonText": "Finalizar encuesta",
   "resilienceAssessmentCompletedTitle": "¡Has completado la encuesta!",
   "resilienceAssessmentScoreLabel": "Tu puntaje en esta categoría es:",
-  "resilienceFillAnotherAssessmentButtonText": "Llenar otra encuesta"
+  "resilienceFillAnotherAssessmentButtonText": "Llenar otra encuesta",
+  "resilienceLevelMessageSeeMore": "Ver más",
+  "resilienceLevelMessageSeeLess": "Ver menos"
 }

@@ -629,5 +629,7 @@
   "resilienceFinalizeAssessmentButtonText": "Finalize assessment",
   "resilienceAssessmentCompletedTitle": "You have completed the assessment!",
   "resilienceAssessmentScoreLabel": "Your score in this category is:",
-  "resilienceFillAnotherAssessmentButtonText": "Fill another assessment"
+  "resilienceFillAnotherAssessmentButtonText": "Fill another assessment",
+  "resilienceLevelMessageSeeMore": "See more",
+  "resilienceLevelMessageSeeLess": "See less"
 }

@@ -13,6 +13,9 @@ class QuestionSyncItemResponse {
   final String negativeImageUrl;
   final String positiveTitle;
   final String negativeTitle;
+  final int? dependencyQuestionId;
+  final bool? dependencyAnswer;
+  final bool? autoAnswer;
 
   QuestionSyncItemResponse({
     required this.questionId,
@@ -28,6 +31,9 @@ class QuestionSyncItemResponse {
     required this.negativeImageUrl,
     required this.positiveTitle,
     required this.negativeTitle,
+    this.dependencyQuestionId,
+    this.dependencyAnswer,
+    this.autoAnswer,
   });
 
   factory QuestionSyncItemResponse.fromJson(Map<String, dynamic> json) {
@@ -45,6 +51,9 @@ class QuestionSyncItemResponse {
       negativeImageUrl: json['negativeImageUrl'] ?? '',
       positiveTitle: json['positiveTitle'] ?? '',
       negativeTitle: json['negativeTitle'] ?? '',
+      dependencyQuestionId: json['dependencyQuestionId'],
+      dependencyAnswer: json['dependencyAnswer'],
+      autoAnswer: json['autoAnswer'],
     );
   }
 
@@ -63,6 +72,9 @@ class QuestionSyncItemResponse {
       'negativeImageUrl': negativeImageUrl,
       'positiveTitle': positiveTitle,
       'negativeTitle': negativeTitle,
+      'dependencyQuestionId': dependencyQuestionId,
+      'dependencyAnswer': dependencyAnswer,
+      'autoAnswer': autoAnswer,
     };
   }
 }

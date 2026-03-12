@@ -28,6 +28,9 @@ class QuestionService {
             negativeImageUrl: e.negativeImageUrl,
             positiveTitle: e.positiveTitle,
             negativeTitle: e.negativeTitle,
+            dependencyQuestionId: e.dependencyQuestionId,
+            dependencyAnswer: e.dependencyAnswer,
+            autoAnswer: e.autoAnswer,
           ),
         )
         .toList();

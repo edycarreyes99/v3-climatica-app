@@ -11,6 +11,7 @@ import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:v3_climatica_app/presentation/resilience/question/question_widget.dart';
+import 'package:v3_climatica_app/presentation/resilience/resilience_provider.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 
 class AssessmentScreen extends StatefulWidget {
@@ -23,6 +24,72 @@ class AssessmentScreen extends StatefulWidget {
     required this.assessmentName,
   });
 
+  static Future<void> showResultModal({
+    required BuildContext context,
+    required SubmissionModel submission,
+    required String assessmentName,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(AppDimens.radius)),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  assessmentName,
+                  style: AppTextStyles.bodyMediumBold(),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.resilienceAssessmentCompletedTitle,
+                  style: AppTextStyles.bodyLargeBold(),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: AppSpacing.sm),
+                CachedImageWidget(
+                  path: AppImages.assessmentSubmitted,
+                  height: 150,
+                  width: 150,
+                  fit: BoxFit.contain,
+                ),
+                SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.resilienceAssessmentScoreLabel,
+                  style: AppTextStyles.bodyMedium(),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: AppSpacing.sm),
+                Text(
+                  '${(submission.totalScore).toStringAsFixed(0)}/100',
+                  style: AppTextStyles.titleLargeBold(color: AppColors.orange),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: AppSpacing.sm),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text(l10n.resilienceFillAnotherAssessmentButtonText),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   State<AssessmentScreen> createState() => _AssessmentScreenState();
 }
@@ -34,9 +101,49 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   void initState() {
     super.initState();
     provider = locator<AssessmentProvider>();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       provider.loadQuestions(widget.assessmentId);
     });
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  Future<void> _finalizeProcess() async {
+    final notification = locator<NotificationService>();
+    final l10n = AppLocalizations.of(context)!;
+
+    Navigator.of(context).pop();
+
+    await notification.showLoading(message: l10n.saving);
+
+    try {
+      final result = await provider.finalizeAssessment();
+
+      await notification.hideLoading();
+
+      locator<ResilienceProvider>().fetchInitialData();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (result != null) {
+          await AssessmentScreen.showResultModal(
+            context: notification.navigatorKey.currentContext!,
+            submission: result,
+            assessmentName: widget.assessmentName,
+          );
+        } else {
+          notification.showSystemError();
+        }
+      });
+    } catch (e) {
+      await notification.hideLoading();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        notification.showSystemError();
+      });
+    }
   }
 
   void _onAnswer(AnswerModel answer, AppLocalizations l10n) async {
@@ -141,97 +248,11 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     if (shouldContinue == true) {
       if (provider.isLastQuestion) {
         if (!mounted) return;
-
-        final assessmentName = widget.assessmentName;
-        final notification = locator<NotificationService>();
-        final rootContext = notification.navigatorKey.currentContext!;
-
-        Navigator.of(context).pop();
-
-        await notification.showLoading(message: l10n.saving);
-
-        try {
-          final submission = await provider.finalizeAssessment();
-
-          await notification.hideLoading();
-
-          if (submission != null) {
-            _showSubmittedModal(submission, l10n, rootContext, assessmentName);
-          }
-        } catch (e) {
-          await notification.hideLoading();
-          notification.showSystemError();
-        }
+        _finalizeProcess();
       } else {
         provider.nextQuestion();
       }
     }
-  }
-
-  void _showSubmittedModal(
-    SubmissionModel submission,
-    AppLocalizations l10n,
-    BuildContext context,
-    String assessmentName,
-  ) async {
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(AppDimens.radius)),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  assessmentName,
-                  style: AppTextStyles.bodyMediumBold(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.resilienceAssessmentCompletedTitle,
-                  style: AppTextStyles.bodyLargeBold(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                if (provider.questions.isNotEmpty)
-                  CachedImageWidget(
-                    path: AppImages.assessmentSubmitted,
-                    height: 150,
-                    width: 150,
-                    fit: BoxFit.contain,
-                  ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.resilienceAssessmentScoreLabel,
-                  style: AppTextStyles.bodyMedium(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  '${(submission.totalScore).toStringAsFixed(0)}/100',
-                  style: AppTextStyles.titleLargeBold(color: AppColors.orange),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(l10n.resilienceFillAnotherAssessmentButtonText),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
   }
 
   @override

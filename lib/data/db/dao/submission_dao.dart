@@ -4,6 +4,9 @@ import 'package:v3_climatica_app/data/db/entities/submission_entity.dart';
 @dao
 abstract class SubmissionDao {
   @Insert(onConflict: OnConflictStrategy.replace)
+  Future<void> insert(SubmissionEntity submission);
+
+  @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertAll(List<SubmissionEntity> list);
 
   @Query('DELETE FROM Submission')

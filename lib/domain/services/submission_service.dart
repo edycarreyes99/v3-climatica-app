@@ -51,7 +51,7 @@ class SubmissionService {
       submittedAt: response.submission.submittedAt.toIso8601String(),
       totalScore: response.submission.totalScore,
     );
-    await submissionRepository.syncSubmissions([entity]);
+    await submissionRepository.insert(entity);
 
     // Update user resilience in local DB
     await userRepository.updateUserResilience(

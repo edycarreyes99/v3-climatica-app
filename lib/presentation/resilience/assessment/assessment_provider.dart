@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/models/answer_model.dart';
 import 'package:v3_climatica_app/domain/models/question_model.dart';
 import 'package:v3_climatica_app/domain/models/submission_model.dart';
@@ -7,7 +6,7 @@ import 'package:v3_climatica_app/domain/services/assessment_service.dart';
 import 'package:v3_climatica_app/domain/services/submission_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum AssessmentStatusEnum { idle, loading, loaded, error }
+enum AssessmentStatusEnum { idle, loading, loaded, error, submitting, success }
 
 class AssessmentProvider extends ChangeNotifier {
   final _assessmentService = locator<AssessmentService>();
@@ -16,13 +15,13 @@ class AssessmentProvider extends ChangeNotifier {
   AssessmentStatusEnum _status = AssessmentStatusEnum.idle;
   AssessmentStatusEnum get status => _status;
 
-  bool _isSubmitting = false;
-  bool get isSubmitting => _isSubmitting;
-
   int _assessmentId = 0;
 
   List<QuestionModel> _questions = [];
   List<QuestionModel> get questions => _questions;
+
+  SubmissionModel? _lastSubmission;
+  SubmissionModel? get lastSubmission => _lastSubmission;
 
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
@@ -86,7 +85,8 @@ class AssessmentProvider extends ChangeNotifier {
   }
 
   Future<SubmissionModel?> finalizeAssessment() async {
-    _isSubmitting = true;
+    _status = AssessmentStatusEnum.submitting;
+    _lastSubmission = null;
     notifyListeners();
 
     try {
@@ -94,12 +94,13 @@ class AssessmentProvider extends ChangeNotifier {
         assessmentId: _assessmentId,
         answers: answers,
       );
+      _lastSubmission = result;
+      _status = AssessmentStatusEnum.success;
       return result;
     } catch (e) {
-      locator<NotificationService>().showSystemError();
+      _status = AssessmentStatusEnum.error;
       return null;
     } finally {
-      _isSubmitting = false;
       notifyListeners();
     }
   }
