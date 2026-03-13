@@ -6,7 +6,15 @@ import 'package:v3_climatica_app/domain/services/assessment_service.dart';
 import 'package:v3_climatica_app/domain/services/submission_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum AssessmentStatusEnum { idle, loading, loaded, error, submitting, success }
+enum AssessmentStatusEnum {
+  idle,
+  loading,
+  loaded,
+  error,
+  submitting,
+  success,
+  feedback
+}
 
 class AssessmentProvider extends ChangeNotifier {
   final _assessmentService = locator<AssessmentService>();
@@ -26,15 +34,24 @@ class AssessmentProvider extends ChangeNotifier {
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
 
+  String _feedbackTitle = '';
+  String get feedbackTitle => _feedbackTitle;
+
+  String _feedbackMessage = '';
+  String get feedbackMessage => _feedbackMessage;
+
+  String _feedbackImageUrl = '';
+  String get feedbackImageUrl => _feedbackImageUrl;
+
   final Map<int, AnswerModel> _answersMap = {};
   List<AnswerModel> get answers => _answersMap.values.toList();
 
   QuestionModel? get currentQuestion =>
       _questions.isNotEmpty && _currentIndex < _questions.length
-      ? _questions[_currentIndex]
-      : null;
+          ? _questions[_currentIndex]
+          : null;
 
-  bool get isLastQuestion => _currentIndex == _questions.length - 1;
+  bool get isLastQuestion => _questions.isNotEmpty && _currentIndex == _questions.length - 1;
   bool get hasQuestions => _questions.isNotEmpty;
 
   Future<void> loadQuestions(int assessmentId) async {
@@ -61,6 +78,23 @@ class AssessmentProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setFeedback({
+    required String title,
+    required String message,
+    required String imageUrl,
+  }) {
+    _feedbackTitle = title;
+    _feedbackMessage = message;
+    _feedbackImageUrl = imageUrl;
+    _status = AssessmentStatusEnum.feedback;
+    notifyListeners();
+  }
+
+  void clearFeedback() {
+    _status = AssessmentStatusEnum.loaded;
+    notifyListeners();
+  }
+
   void removeCurrentAnswer() {
     if (_currentIndex < _questions.length) {
       _answersMap.remove(_questions[_currentIndex].questionId);
@@ -71,6 +105,7 @@ class AssessmentProvider extends ChangeNotifier {
   void nextQuestion() {
     if (_currentIndex < _questions.length - 1) {
       _currentIndex++;
+      _status = AssessmentStatusEnum.loaded;
       notifyListeners();
     }
   }
@@ -81,6 +116,7 @@ class AssessmentProvider extends ChangeNotifier {
     if (_currentIndex > 0) {
       _currentIndex--;
     }
+    _status = AssessmentStatusEnum.loaded;
     notifyListeners();
   }
 

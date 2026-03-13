@@ -3,11 +3,10 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/answer_model.dart';
-import 'package:v3_climatica_app/domain/models/submission_model.dart';
+import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/resilience/assessment/assessment_provider.dart';
-import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:v3_climatica_app/presentation/resilience/question/question_widget.dart';
@@ -24,72 +23,6 @@ class AssessmentScreen extends StatefulWidget {
     required this.assessmentName,
   });
 
-  static Future<void> showResultModal({
-    required BuildContext context,
-    required SubmissionModel submission,
-    required String assessmentName,
-  }) async {
-    final l10n = AppLocalizations.of(context)!;
-
-    await showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(AppDimens.radius)),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  assessmentName,
-                  style: AppTextStyles.bodyMediumBold(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.resilienceAssessmentCompletedTitle,
-                  style: AppTextStyles.bodyLargeBold(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                CachedImageWidget(
-                  path: AppImages.assessmentSubmitted,
-                  height: 150,
-                  width: 150,
-                  fit: BoxFit.contain,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.resilienceAssessmentScoreLabel,
-                  style: AppTextStyles.bodyMedium(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  '${(submission.totalScore).toStringAsFixed(0)}/100',
-                  style: AppTextStyles.titleLargeBold(color: AppColors.orange),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(l10n.resilienceFillAnotherAssessmentButtonText),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   State<AssessmentScreen> createState() => _AssessmentScreenState();
 }
@@ -100,49 +33,24 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   @override
   void initState() {
     super.initState();
-    provider = locator<AssessmentProvider>();
+    // Use the provider provided by AssessmentModalRoute
+    provider = context.read<AssessmentProvider>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      provider.loadQuestions(widget.assessmentId);
+      if (mounted) {
+        provider.loadQuestions(widget.assessmentId);
+      }
     });
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
   Future<void> _finalizeProcess() async {
-    final notification = locator<NotificationService>();
-    final l10n = AppLocalizations.of(context)!;
-
-    Navigator.of(context).pop();
-
-    await notification.showLoading(message: l10n.saving);
-
     try {
-      final result = await provider.finalizeAssessment();
-
-      await notification.hideLoading();
-
+      await provider.finalizeAssessment();
       locator<ResilienceProvider>().fetchInitialData(showLoading: false);
-
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (result != null) {
-          await AssessmentScreen.showResultModal(
-            context: notification.navigatorKey.currentContext!,
-            submission: result,
-            assessmentName: widget.assessmentName,
-          );
-        } else {
-          notification.showSystemError();
-        }
-      });
-    } catch (e) {
-      await notification.hideLoading();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        notification.showSystemError();
-      });
+    } catch (_) {
+      if (mounted) {
+        locator<NotificationService>().showSystemError();
+      }
     }
   }
 
@@ -153,106 +61,13 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     if (question == null) return;
 
     final bool isPositive = answer.answerBoolean;
-    final String feedbackTitle = isPositive
-        ? question.positiveTitle
-        : question.negativeTitle;
-    final String feedbackMessage = isPositive
-        ? question.positiveMessage
-        : question.negativeMessage;
-    final String feedbackImageUrl = isPositive
-        ? question.positiveImageUrl
-        : question.negativeImageUrl;
 
-    final bool? shouldContinue = await showGeneralDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      barrierLabel: '',
-      barrierColor: Colors.transparent,
-      pageBuilder: (context, _, __) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(AppDimens.radius)),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  widget.assessmentName,
-                  style: AppTextStyles.bodyMediumBold(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  "${provider.currentIndex + 1}/${provider.questions.length}",
-                  style: AppTextStyles.bodyMedium(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  feedbackTitle,
-                  style: AppTextStyles.bodyMediumBold(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                if (feedbackImageUrl.isNotEmpty)
-                  CachedImageWidget(
-                    path: feedbackImageUrl,
-                    height: 150,
-                    fit: BoxFit.contain,
-                  ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  feedbackMessage,
-                  style: AppTextStyles.bodyMedium(),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context, true),
-                    child: Text(
-                      provider.isLastQuestion
-                          ? l10n.resilienceFinalizeAssessmentButtonText
-                          : l10n.resilienceNextQuestionButtonText,
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: () {
-                      provider.removeCurrentAnswer();
-                      Navigator.of(context).pop(false);
-                    },
-                    child: Text(
-                      l10n.back,
-                      style: AppTextStyles.bodyMediumUnderline(
-                        color: AppColors.orange,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    provider.setFeedback(
+      title: isPositive ? question.positiveTitle : question.negativeTitle,
+      message: isPositive ? question.positiveMessage : question.negativeMessage,
+      imageUrl:
+          isPositive ? question.positiveImageUrl : question.negativeImageUrl,
     );
-
-    if (shouldContinue == true) {
-      if (provider.isLastQuestion) {
-        if (!mounted) return;
-        _finalizeProcess();
-      } else {
-        provider.nextQuestion();
-      }
-    }
   }
 
   @override
@@ -266,10 +81,139 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       child: AnimatedBuilder(
         animation: provider,
         builder: (context, _) {
-          if (provider.status == AssessmentStatusEnum.loading) {
-            return SizedBox(
-              height: 200,
+          if (provider.status == AssessmentStatusEnum.loading ||
+              provider.status == AssessmentStatusEnum.submitting) {
+            return const SizedBox(
+              height: 400,
               child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          if (provider.status == AssessmentStatusEnum.success) {
+            final submission = provider.lastSubmission;
+            if (submission == null) return const SizedBox.shrink();
+
+            return Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    widget.assessmentName,
+                    style: AppTextStyles.bodyMediumBold(),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.resilienceAssessmentCompletedTitle,
+                    style: AppTextStyles.bodyLargeBold(),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  const CachedImageWidget(
+                    path: AppImages.assessmentSubmitted,
+                    height: 150,
+                    width: 150,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.resilienceAssessmentScoreLabel,
+                    style: AppTextStyles.bodyMedium(),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    '${(submission.totalScore).toStringAsFixed(0)}/100',
+                    style: AppTextStyles.titleLargeBold(color: AppColors.orange),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(l10n.resilienceFillAnotherAssessmentButtonText),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          if (provider.status == AssessmentStatusEnum.feedback) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    widget.assessmentName,
+                    style: AppTextStyles.bodyMediumBold(),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    "${provider.currentIndex + 1}/${provider.questions.length}",
+                    style: AppTextStyles.bodyMedium(),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    provider.feedbackTitle,
+                    style: AppTextStyles.bodyMediumBold(),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (provider.feedbackImageUrl.isNotEmpty)
+                    CachedImageWidget(
+                      path: provider.feedbackImageUrl,
+                      height: 150,
+                      fit: BoxFit.contain,
+                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    provider.feedbackMessage,
+                    style: AppTextStyles.bodyMedium(),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (provider.isLastQuestion) {
+                          _finalizeProcess();
+                        } else {
+                          provider.nextQuestion();
+                        }
+                      },
+                      child: Text(
+                        provider.isLastQuestion
+                            ? l10n.resilienceFinalizeAssessmentButtonText
+                            : l10n.resilienceNextQuestionButtonText,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: () {
+                        provider.removeCurrentAnswer();
+                        provider.clearFeedback();
+                      },
+                      child: Text(
+                        l10n.back,
+                        style: AppTextStyles.bodyMediumUnderline(
+                          color: AppColors.orange,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             );
           }
 
@@ -294,29 +238,29 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
           return Stack(
             children: [
               SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.md),
                     Text(
                       widget.assessmentName,
                       style: AppTextStyles.bodyMediumBold(),
                       textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       "${provider.currentIndex + 1}/${provider.questions.length}",
                       style: AppTextStyles.bodyMedium(),
                       textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.sm),
                     QuestionWidget(
                       question: question,
                       onAnswer: (answer) => _onAnswer(answer, l10n),
                     ),
-                    SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: AppSpacing.xs),
                     if (!provider.isLastQuestion)
                       TextButton(
                         onPressed: () => provider.nextQuestion(),
@@ -328,7 +272,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                           textAlign: TextAlign.center,
                         ),
                       ),
-                    SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.sm),
                   ],
                 ),
               ),
@@ -340,14 +284,14 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                     final navigator = Navigator.of(context);
                     final bool? confirm = await locator<NotificationService>()
                         .showConfirmDialog(
-                          title: l10n.confirm,
-                          message: l10n.resilienceConfirmExitAssessment,
-                        );
+                      title: l10n.confirm,
+                      message: l10n.resilienceConfirmExitAssessment,
+                    );
                     if (confirm == true && mounted) {
                       navigator.pop();
                     }
                   },
-                  icon: Icon(Icons.close),
+                  icon: const Icon(Icons.close),
                 ),
               ),
             ],

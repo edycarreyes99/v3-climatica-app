@@ -4,7 +4,7 @@ import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/assessment_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/resilience/assessment/assessment_screen.dart';
+import 'package:v3_climatica_app/presentation/resilience/assessment/assessment_modal_route.dart';
 import 'package:v3_climatica_app/presentation/resilience/resilience_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/library_grid_view_widget.dart';
@@ -215,24 +215,11 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () async {
-                await showGeneralDialog<Object?>(
-                  context: context,
-                  barrierDismissible: false,
-                  barrierLabel: '',
-                  pageBuilder: (_, __, ___) {
-                    return Dialog(
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(AppDimens.radius),
-                        ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: AssessmentScreen(
-                        assessmentId: item.assessmentId,
-                        assessmentName: item.name,
-                      ),
-                    );
-                  },
+                await Navigator.of(context).push(
+                  AssessmentModalRoute(
+                    assessmentId: item.assessmentId,
+                    assessmentName: item.name,
+                  ),
                 );
 
                 provider.fetchInitialData(showLoading: false);

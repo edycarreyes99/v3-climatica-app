@@ -13,8 +13,6 @@ class SubmissionInsertResponse {
 
   factory SubmissionInsertResponse.fromJson(Map<String, dynamic> json) {
     final data = json['data'] != null ? json['data'] as Map<String, dynamic> : json;
-
-    print("Repsonse is: $data");
     
     return SubmissionInsertResponse(
       resilienceScore: data['resilienceScore'] ?? 0,
