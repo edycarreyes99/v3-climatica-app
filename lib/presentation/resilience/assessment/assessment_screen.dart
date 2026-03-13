@@ -125,7 +125,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
       await notification.hideLoading();
 
-      locator<ResilienceProvider>().fetchInitialData();
+      locator<ResilienceProvider>().fetchInitialData(showLoading: false);
 
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (result != null) {

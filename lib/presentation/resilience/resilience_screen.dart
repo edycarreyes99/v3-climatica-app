@@ -70,6 +70,7 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
               : assessments.length;
 
           return CustomScrollView(
+            key: const PageStorageKey('resilience_list'),
             slivers: [
               SliverToBoxAdapter(
                 child: Column(
@@ -234,7 +235,7 @@ class _ResilienceScreenState extends State<ResilienceScreen> {
                   },
                 );
 
-                provider.fetchInitialData();
+                provider.fetchInitialData(showLoading: false);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.orange,

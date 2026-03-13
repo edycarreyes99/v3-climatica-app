@@ -32,9 +32,16 @@ class ResilienceProvider extends ChangeNotifier {
   final Map<int, SubmissionEntity?> _latestSubmissions = {};
   Map<int, SubmissionEntity?> get latestSubmissions => _latestSubmissions;
 
-  Future<void> fetchInitialData() async {
-    _status = ResilienceStateEnum.loading;
-    notifyListeners();
+  bool _isFetching = false;
+
+  Future<void> fetchInitialData({bool showLoading = true}) async {
+    if (_isFetching) return;
+    _isFetching = true;
+
+    if (showLoading) {
+      _status = ResilienceStateEnum.loading;
+      notifyListeners();
+    }
 
     try {
       final results = await Future.wait([
@@ -45,12 +52,15 @@ class ResilienceProvider extends ChangeNotifier {
       _currentUser = results[0] as UserModel?;
       _assessments = results[1] as List<AssessmentModel>;
 
-      _latestSubmissions.clear();
-      for (var assessment in _assessments) {
-        _latestSubmissions[assessment.assessmentId] =
-            await _submissionRepository.getLastSubmission(
-              assessment.assessmentId,
-            );
+      // Fetch all latest submissions in parallel
+      final submissionResults = await Future.wait(
+        _assessments.map(
+          (a) => _submissionRepository.getLastSubmission(a.assessmentId),
+        ),
+      );
+
+      for (int i = 0; i < _assessments.length; i++) {
+        _latestSubmissions[_assessments[i].assessmentId] = submissionResults[i];
       }
 
       if (_currentUser != null) {
@@ -64,6 +74,7 @@ class ResilienceProvider extends ChangeNotifier {
     } catch (_) {
       _status = ResilienceStateEnum.error;
     } finally {
+      _isFetching = false;
       notifyListeners();
     }
   }
