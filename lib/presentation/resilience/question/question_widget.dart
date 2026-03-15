@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/enums/boolean_question_answer_enum.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/domain/enum/boolean_question_answer_enum.dart';
 import 'package:v3_climatica_app/domain/models/answer_model.dart';
 import 'package:v3_climatica_app/domain/models/question_model.dart';
 import 'package:v3_climatica_app/presentation/resilience/question/question_type/boolean_question_widget.dart';
