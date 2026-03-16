@@ -582,6 +582,9 @@
 
   "soilDescriptorScreenTitle": "Descriptor de suelo",
   "riskScoreScreenTitle": "Score de riesgo",
+  "riskScoreSearchCropLabel": "Busca tu cultivo",
+  "riskScoreSearchCropHint": "Buscar cultivos por su nombre",
+  "riskScoreSelectVarietyLabel": "Seleccione una variedad",
 
   "notificationSettingsTitle": "Configuración de notificaciones",
 

@@ -587,6 +587,9 @@
 
   "soilDescriptorScreenTitle": "Soil descriptor",
   "riskScoreScreenTitle": "Risk score",
+  "riskScoreSearchCropLabel": "Search your crop",
+  "riskScoreSearchCropHint": "Search crops by name",
+  "riskScoreSelectVarietyLabel": "Select a variety",
 
   "notificationSettingsTitle": "Notification settings",
 

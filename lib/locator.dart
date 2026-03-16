@@ -285,6 +285,7 @@ import 'package:v3_climatica_app/presentation/user-update-phone-number/user_upda
 import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_verify_otp_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_provider.dart';
+import 'package:v3_climatica_app/presentation/risk_score/providers/risk_score_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
 import 'package:v3_climatica_app/presentation/resilience/resilience_provider.dart';
@@ -862,6 +863,9 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => PurposeService(purposeRepository: locator()),
   );
+
+  locator.registerLazySingleton(() => RiskScoreProvider());
+
   locator.registerLazySingleton(
     () => UserLivestockFavoriteService(
       userLivestockFavoriteRepository: locator(),
