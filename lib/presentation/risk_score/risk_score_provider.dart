@@ -48,7 +48,14 @@ class RiskScoreProvider extends ChangeNotifier {
 
     try {
       _allCrops = await _cropService.loadCrop();
-      
+
+      if (_allCrops.isNotEmpty) {
+        _selectedCropId = _allCrops.first.cropId;
+        _cropVarieties = await _cropVarietyService.getByCropId(
+          _selectedCropId!,
+        );
+      }
+
       _status = RiskScoreStateEnum.loaded;
     } catch (e) {
       _status = RiskScoreStateEnum.error;

@@ -7,7 +7,8 @@ import 'package:v3_climatica_app/core/widgets/text_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
-import 'package:v3_climatica_app/presentation/risk_score/providers/risk_score_provider.dart';
+import 'package:v3_climatica_app/presentation/risk_score/choose_crop_technology_level/choose_crop_technology_level_screen.dart';
+import 'package:v3_climatica_app/presentation/risk_score/risk_score_provider.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
@@ -16,6 +17,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_wid
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class RiskScoreScreen extends StatefulWidget {
   const RiskScoreScreen({super.key});
@@ -27,8 +29,10 @@ class RiskScoreScreen extends StatefulWidget {
 class _RiskScoreScreenState extends State<RiskScoreScreen> {
   late final RiskScoreProvider provider;
   final farmProvider = locator<FarmProvider>();
+  final _formKey = GlobalKey<FormState>();
 
   int? _lastFarmIdLoaded;
+  bool _showCropError = false;
 
   @override
   void initState() {
@@ -90,20 +94,31 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
   }
 
   void _validateSelection() {
-    final l10n = AppLocalizations.of(context)!;
-    if (provider.selectedCropId == null) {
-      locator<NotificationService>().showSystemError(
-        l10n.sowingCalendarSelectCropLabel,
-      );
-      return;
-    }
+    setState(() {
+      _showCropError = provider.selectedCropId == null;
+    });
 
-    if (provider.selectedVarietyId == null) {
-      locator<NotificationService>().showSystemError(
-        l10n.riskScoreSelectVarietyLabel,
-      );
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+
+    if (_showCropError || !isFormValid) {
       return;
     }
+    
+    final selectedFarm = farmProvider.selectedFarm;
+    final selectedCrop = provider.allCrops.firstWhere((c) => c.cropId == provider.selectedCropId);
+    final selectedVariety = provider.cropVarieties.firstWhere((v) => v.cropVarietyId == provider.selectedVarietyId);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ChooseCropTechnologyLevelScreen(
+          farmName: selectedFarm?.name ?? '',
+          cropName: selectedCrop.name,
+          varietyName: selectedVariety.name,
+          cultivationFrequencyId: selectedCrop.cultivationFrequencyId,
+          cropIconUrl: selectedCrop.iconUrl,
+        ),
+      ),
+    );
   }
 
   @override
@@ -167,7 +182,8 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
             child: AnimatedBuilder(
               animation: Listenable.merge([provider, farmProvider]),
               builder: (context, _) {
-                if (farmProvider.farms.isEmpty || farmProvider.selectedFarm == null) {
+                if (farmProvider.farms.isEmpty ||
+                    farmProvider.selectedFarm == null) {
                   return const SizedBox.shrink();
                 }
 
@@ -175,64 +191,95 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                return ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
-                  children: [
-                    TextFieldWidget(
-                      labelText: l10n.riskScoreSearchCropLabel,
-                      hintText: l10n.riskScoreSearchCropHint,
-                      onChanged: (value) {
-                        provider.filterCrops(value);
-                      },
+                return Form(
+                  key: _formKey,
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimens.paddingBody,
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                    
-                    if (provider.filteredCrops.isNotEmpty)
-                      ListHorizontalWidget(
-                        items: provider.filteredCrops
-                            .map((c) => ItemHorizontalModel(
+                    children: [
+                      TextFieldWidget(
+                        labelText: l10n.riskScoreSearchCropLabel,
+                        hintText: l10n.riskScoreSearchCropHint,
+                        onChanged: (value) {
+                          provider.filterCrops(value);
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+
+                      if (provider.filteredCrops.isNotEmpty)
+                        ListHorizontalWidget(
+                          items: provider.filteredCrops
+                              .map(
+                                (c) => ItemHorizontalModel(
                                   id: c.cropId,
                                   typeId: 0,
                                   name: c.name,
                                   imageUrl: c.iconUrl,
-                                ))
-                            .toList(),
-                        selectedId: provider.selectedCropId,
-                        selectedColor: AppColors.primary,
-                        onTap: (item) {
-                          if (item.id != null) {
-                            provider.selectCrop(item.id!);
-                          }
-                        },
-                      )
-                    else 
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                        child: Center(child: Text(l10n.itemsNotFound)),
-                      ),
-
-                    const SizedBox(height: AppSpacing.md),
-                    
-                    if (provider.selectedCropId != null) ...[
-                      if (provider.status == RiskScoreStateEnum.loadingVarieties)
-                         const Center(child: CircularProgressIndicator())
+                                ),
+                              )
+                              .toList(),
+                          selectedId: provider.selectedCropId,
+                          selectedColor: AppColors.primary,
+                          onTap: (item) {
+                            if (item.id != null) {
+                              provider.selectCrop(item.id!);
+                              provider.selectVariety(null);
+                              setState(() {
+                                _showCropError = false;
+                              });
+                            }
+                          },
+                        )
                       else
-                        SearchableDropdownFieldWidget<int>(
-                          label: l10n.libraryCropInfoVarietiesLabel,
-                          hintText: l10n.selectAnOption,
-                          entries: provider.cropVarieties
-                              .map((variety) => DropdownMenuEntry<int>(
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.lg,
+                          ),
+                          child: Center(child: Text(l10n.itemsNotFound)),
+                        ),
+
+                      if (_showCropError && provider.selectedCropId == null)
+                        Text(
+                          l10n.requiredField,
+                          style: AppTextStyles.bodyMedium().copyWith(
+                            color: AppColors.error,
+                            fontSize: 12,
+                          ),
+                        ),
+
+                      const SizedBox(height: AppSpacing.md),
+
+                      if (provider.selectedCropId != null) ...[
+                        if (provider.status ==
+                            RiskScoreStateEnum.loadingVarieties)
+                          const Center(child: CircularProgressIndicator())
+                        else
+                          SearchableDropdownFieldWidget<int>(
+                            key: ValueKey(provider.selectedCropId),
+                            label: l10n.riskScoreSelectVarietyLabel,
+                            hintText: l10n.selectAnOption,
+                            validator: (value) {
+                              if (value == null) {
+                                return l10n.requiredField;
+                              }
+                              return null;
+                            },
+                            entries: provider.cropVarieties
+                                .map(
+                                  (variety) => DropdownMenuEntry<int>(
                                     value: variety.cropVarietyId,
                                     label: variety.name,
-                                  ))
-                              .toList(),
-                          onSelected: (value) {
-                            provider.selectVariety(value);
-                          },
-                        ),
-                      const SizedBox(height: AppSpacing.xxl),
+                                  ),
+                                )
+                                .toList(),
+                            onSelected: (value) {
+                              provider.selectVariety(value);
+                            },
+                          ),
+                      ],
                     ],
-                  ],
+                  ),
                 );
               },
             ),
