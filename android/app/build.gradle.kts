@@ -54,4 +54,5 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-process:2.3.1")
     implementation("androidx.lifecycle:lifecycle-common-java8:2.3.1")
     implementation("com.android.installreferrer:installreferrer:2.2")
+    implementation("com.android.billingclient:billing:8.3.0")
 }
