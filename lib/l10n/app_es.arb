@@ -8,6 +8,10 @@
   "titlelogout": "Confirmar",
   "verifiedWelcomeClimatica": "Hemos verificado tu número.\n¡Bienvenido a Climatica!",
 
+  "permissionsRequiredTitle": "Permisos requeridos",
+  "permissionsRequiredMessage": "Necesitamos permisos de cámara, ubicación y notificaciones para continuar.",
+  "permissionsPermanentlyDeniedMessage": "Algunos permisos fueron bloqueados permanentemente. Debes habilitarlos desde la configuración de la app.",
+
   "accept" : "Ok",
   "btnContinue" : "Continuar",
   "btnEdit" : "Editar", 

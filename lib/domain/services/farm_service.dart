@@ -7,19 +7,24 @@ import 'package:v3_climatica_app/data/db/entities/farm_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
+import 'package:v3_climatica_app/data/db/repositories/event_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/domain/helpers/register_event_helper.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
+import 'package:v3_climatica_app/domain/models/register_event_model.dart';
 
 class FarmService extends ChangeNotifier {
   final FarmRepository farmRepository;
   final FarmController farmController;
   final AuthPreferences authPreferences;
+  final EventRepository eventRepository;
 
   FarmService({
     required this.farmRepository,
     required this.authPreferences,
     required this.farmController,
+    required this.eventRepository,
   });
 
   Future<List<FarmModel>> loadFarm(int userId) async {
@@ -94,7 +99,7 @@ class FarmService extends ChangeNotifier {
       if (remoteSaveResponse.data == null) return false;
       if (remoteSaveResponse.errorCode != null) return false;
 
-      final remoteFarmId = remoteSaveResponse.data!;
+      final remoteFarmId = remoteSaveResponse.data!.farmId;
 
       final mapped = _mapToEntities(
         farmId: remoteFarmId,
@@ -110,6 +115,16 @@ class FarmService extends ChangeNotifier {
         farmcrops: mapped.crops,
         farmLivestock: mapped.livestock,
         farmPastures: mapped.pastures,
+      );
+
+      RegisterEventResult eventResult = RegisterEventHelper.mapToEntities(
+        remoteSaveResponse.data?.registerEvent,
+        userId,
+      );
+
+      await eventRepository.registerEvent(
+        eventResult.userAchievementEvents,
+        eventResult.userAchievements,
       );
 
       return true;

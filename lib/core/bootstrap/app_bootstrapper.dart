@@ -60,6 +60,7 @@ class AppBootstrapper {
     await Future.wait([
       mainProvider.loadInitialData(userId: uid),
       farmProvider.loadFarms(userId: uid),
+      achievementProvider.loadAchievement(userId: uid),
     ]);
 
     if (mainProvider.hasService(AppServiceKey.forecast)) {

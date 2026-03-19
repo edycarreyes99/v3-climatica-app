@@ -40,6 +40,11 @@
   "confirmNavigationMessage": "Are you sure you want to leave without saving changes?",
   "itemsNotFound": "No results found",
 
+  "permissionsRequiredTitle": "Permissions required",
+  "permissionsRequiredMessage": "We need camera, location, and notification permissions to continue.",
+  "permissionsPermanentlyDeniedMessage": "Some permissions were permanently denied. Please enable them in the app settings.",
+
+
   "workInProgressTitle": "We're working on this section",
   "workInProgressMessage": "New features will be available soon.",
 

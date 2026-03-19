@@ -80,11 +80,14 @@ class AchievementProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> registerEvent(
-    EventEnum eventEnum,
-  ) async {
-    return await achievementService.registerEvent(
-      eventEnum,
-    );
+  Future<bool> registerEvent(EventEnum eventEnum) async {
+    try {
+      await achievementService.registerEvent(eventEnum);
+      await reloadAchievements();
+      notifyListeners();
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 }

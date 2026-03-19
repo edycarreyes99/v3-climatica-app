@@ -725,6 +725,7 @@ Future<void> setupLocator() async {
       userLivestockRepository: locator(),
       userPastureRepository: locator(),
       authPreferences: authPrefs,
+      eventRepository: locator(),
     ),
   );
   locator.registerLazySingleton(
@@ -805,6 +806,7 @@ Future<void> setupLocator() async {
       farmRepository: locator(),
       authPreferences: locator(),
       farmController: locator(),
+      eventRepository: locator(),
     ),
   );
   locator.registerLazySingleton(() => DepartmentService(repository: locator()));
@@ -1036,6 +1038,7 @@ Future<void> setupLocator() async {
       achievementRepository: locator(),
       achievementController: locator(),
       authPreferences: locator(),
+      eventRepository: locator(),
     ),
   );
   locator.registerLazySingleton(() => EventService(eventRepository: locator()));

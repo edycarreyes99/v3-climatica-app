@@ -2,19 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/achievement_controller.dart';
 import 'package:v3_climatica_app/data/db/repositories/achievement_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/event_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/enum/event_enum.dart';
+import 'package:v3_climatica_app/domain/helpers/register_event_helper.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
+import 'package:v3_climatica_app/domain/models/register_event_model.dart';
 
 class AchievementService extends ChangeNotifier {
   final AchievementRepository achievementRepository;
   final AchievementController achievementController;
   final AuthPreferences authPreferences;
+  final EventRepository eventRepository;
 
   AchievementService({
     required this.achievementRepository,
     required this.achievementController,
     required this.authPreferences,
+    required this.eventRepository,
   });
 
   Future<List<AchievementModel>> loadUserAchievement(int userId) async {
@@ -67,6 +72,8 @@ class AchievementService extends ChangeNotifier {
 
   Future<bool> registerEvent(EventEnum event) async {
     try {
+      int? userId = authPreferences.getUserId();
+      if (userId == null) return false;
       if (await NetworkUtil.hasConnection()) {
         final remoteSaveResponse = await achievementController.registerEvent(
           event.value,
@@ -74,6 +81,16 @@ class AchievementService extends ChangeNotifier {
         if (!remoteSaveResponse.success) return false;
         if (remoteSaveResponse.data == null) return false;
         if (remoteSaveResponse.errorCode != null) return false;
+
+        RegisterEventResult eventResult = RegisterEventHelper.mapToEntities(
+          remoteSaveResponse.data,
+          userId,
+        );
+
+        await eventRepository.registerEvent(
+          eventResult.userAchievementEvents,
+          eventResult.userAchievements,
+        );
 
         return true;
       } else {

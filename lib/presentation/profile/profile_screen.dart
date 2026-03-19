@@ -56,7 +56,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: AnimatedBuilder(
               animation: userProvider,
               builder: (_, __) {
-                return ProfileHeaderCard(userProvider: userProvider);
+                return ProfileHeaderCard(
+                  userProvider: userProvider,
+                  achievementProvider: achievementProvider,
+                );
               },
             ),
           ),

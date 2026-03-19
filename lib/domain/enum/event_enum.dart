@@ -6,7 +6,8 @@ enum EventEnum {
   completeProfile(3),
   addPlot(4),
   viewForecast(5),
-  viewLibrary(6);
+  viewLibrary(6),
+  sharedApp(7);
 
   final int value;
 
