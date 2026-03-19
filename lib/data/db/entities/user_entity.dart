@@ -21,6 +21,8 @@ class UserEntity {
   final String? email;
   final String? dpi;
   final String? profileImageUrl;
+  final int resilienceLevelId;
+  final int resilienceScore;
   final bool needsSync;
 
   UserEntity({
@@ -40,6 +42,8 @@ class UserEntity {
     this.email,
     this.dpi,
     this.profileImageUrl,
+    this.resilienceLevelId = 1,
+    this.resilienceScore = 0,
     this.needsSync = false,
   });
 }

@@ -87,6 +87,8 @@ class AuthService {
       email: sessionModel.email,
       dpi: sessionModel.dpi,
       profileImageUrl: sessionModel.profileImageUrl,
+      resilienceLevelId: sessionModel.resilienceLevelId,
+      resilienceScore: sessionModel.resilienceScore,
       needsSync: false,
     );
 

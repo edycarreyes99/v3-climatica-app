@@ -37,4 +37,12 @@ class AppSpacing {
 
   // Cards
   static const double cardBorderRadius = 10.0;
+
+  // Modals
+  static const double modalWidth = 360.0;
+  static const double modalBorderRadius = 24.0;
+  static const double modalHorizontalPadding = 20.0;
+  static const double modalVerticalPadding = 24.0;
+  static const double modalMaxWidth = 420.0;
+  static const double modalMaxHeight = 620.0;
 }

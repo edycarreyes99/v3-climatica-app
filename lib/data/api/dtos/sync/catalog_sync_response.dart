@@ -1,8 +1,12 @@
+import 'package:v3_climatica_app/data/api/dtos/sync/assessment_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_disease_crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_practice_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_variety_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/question_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/question_type_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/resilience_level_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/cultivation_frequency_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/department_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/disease_crop_file_sync_item_response.dart';
@@ -117,6 +121,10 @@ class CatalogsSyncData {
   final List<PastureUseSyncItemResponse> pastureUses;
   final List<CultivationFrequencySyncItemResponse> cultivationFrequencies;
   final List<SowingCalendarSyncItemResponse> sowingCalendar;
+  final List<AssessmentSyncItemResponse> assessments;
+  final List<QuestionTypeSyncItemResponse> questionTypes;
+  final List<QuestionSyncItemResponse> questions;
+  final List<ResilienceLevelSyncItemResponse> resilienceLevels;
 
   CatalogsSyncData({
     required this.cropList,
@@ -169,6 +177,10 @@ class CatalogsSyncData {
     required this.pastureUses,
     required this.cultivationFrequencies,
     required this.sowingCalendar,
+    required this.assessments,
+    required this.questionTypes,
+    required this.questions,
+    required this.resilienceLevels,
 
   });
 
@@ -319,6 +331,18 @@ class CatalogsSyncData {
           .toList(),
       sowingCalendar: (json['sowingCalendar'] as List? ?? [])
           .map((e) => SowingCalendarSyncItemResponse.fromJson(e))
+          .toList(),
+      assessments: (json['assessments'] as List? ?? [])
+          .map((e) => AssessmentSyncItemResponse.fromJson(e))
+          .toList(),
+      questionTypes: (json['questionTypes'] as List? ?? [])
+          .map((e) => QuestionTypeSyncItemResponse.fromJson(e))
+          .toList(),
+      questions: (json['questions'] as List? ?? [])
+          .map((e) => QuestionSyncItemResponse.fromJson(e))
+          .toList(),
+      resilienceLevels: (json['resilienceLevels'] as List? ?? [])
+          .map((e) => ResilienceLevelSyncItemResponse.fromJson(e))
           .toList(),
     );
   }
