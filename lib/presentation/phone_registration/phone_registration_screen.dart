@@ -32,7 +32,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
   late PhoneRegistrationProvider provider;
   bool _initialized = false;
   final notif = locator<NotificationService>();
-s
+
   final TextEditingController _countryController = TextEditingController();
 
   @override
