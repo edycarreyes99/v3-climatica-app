@@ -3,17 +3,13 @@ import 'package:v3_climatica_app/domain/models/technology_level_model.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum ChooseCropTechnologyLevelStateEnum {
-  idle,
-  loading,
-  loaded,
-  error,
-}
+enum ChooseCropTechnologyLevelStateEnum { idle, loading, loaded, error }
 
 class ChooseCropTechnologyLevelProvider extends ChangeNotifier {
   final _technologyLevelService = locator<TechnologyLevelService>();
 
-  ChooseCropTechnologyLevelStateEnum _status = ChooseCropTechnologyLevelStateEnum.idle;
+  ChooseCropTechnologyLevelStateEnum _status =
+      ChooseCropTechnologyLevelStateEnum.idle;
   ChooseCropTechnologyLevelStateEnum get status => _status;
 
   List<TechnologyLevelModel> _technologyLevels = [];

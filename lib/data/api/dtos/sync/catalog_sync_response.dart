@@ -2,6 +2,9 @@ import 'package:v3_climatica_app/data/api/dtos/sync/achievement_event_sync_item_
 import 'package:v3_climatica_app/data/api/dtos/sync/achievement_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/assessment_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_disease_crop_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/producer_experience_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/seed_category_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/irrigation_water_source_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_file_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_practice_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/crop_sync_item_response.dart';
@@ -114,6 +117,9 @@ class CatalogsSyncData {
   final List<CropPracticeSyncItemResponse> cropPractices;
   final List<CropVarietySyncItemResponse> cropVarieties;
   final List<StageSyncItemResponse> stages;
+  final List<ProducerExperienceSyncItemResponse> producerExperiences;
+  final List<SeedCategorySyncItemResponse> seedCategories;
+  final List<IrrigationWaterSourceSyncItemResponse> irrigationWaterSources;
   final List<PastureClassificationSyncItemResponse> pastureClassifications;
   final List<PastureCycleSyncItemResponse> pastureCycles;
   final List<PastureFileSyncItemResponse> pastureFiles;
@@ -174,6 +180,9 @@ class CatalogsSyncData {
     required this.cropPractices,
     required this.cropVarieties,
     required this.stages,
+    required this.producerExperiences,
+    required this.seedCategories,
+    required this.irrigationWaterSources,
     required this.pastureClassifications,
     required this.pastureCycles,
     required this.pastureFiles,
@@ -310,6 +319,15 @@ class CatalogsSyncData {
           .toList(),
       stages: (json['stages'] as List? ?? [])
           .map((e) => StageSyncItemResponse.fromJson(e))
+          .toList(),
+      producerExperiences: (json['producerExperiences'] as List? ?? [])
+          .map((e) => ProducerExperienceSyncItemResponse.fromJson(e))
+          .toList(),
+      seedCategories: (json['seedCategories'] as List? ?? [])
+          .map((e) => SeedCategorySyncItemResponse.fromJson(e))
+          .toList(),
+      irrigationWaterSources: (json['irrigationWaterSources'] as List? ?? [])
+          .map((e) => IrrigationWaterSourceSyncItemResponse.fromJson(e))
           .toList(),
       pastureClassifications: (json['pastureClassifications'] as List? ?? [])
           .map((e) => PastureClassificationSyncItemResponse.fromJson(e))

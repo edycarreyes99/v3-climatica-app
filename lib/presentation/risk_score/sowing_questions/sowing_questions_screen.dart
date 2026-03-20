@@ -3,9 +3,11 @@ import 'package:v3_climatica_app/core/enums/cultivation_frecuency_enum.dart';
 import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/risk_score/sowing_questions/sowing_questions_provider.dart';
+import 'package:v3_climatica_app/presentation/risk_score/risk_score_result/risk_score_result_screen.dart';
 import 'package:v3_climatica_app/presentation/risk_score/widgets/selected_crop_info_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
@@ -44,6 +46,31 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
   void initState() {
     super.initState();
     provider = locator<SowingQuestionsProvider>();
+    provider.reset();
+    provider.addListener(_providerListener);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      provider.loadInitialData();
+    });
+  }
+
+  @override
+  void dispose() {
+    provider.removeListener(_providerListener);
+    super.dispose();
+  }
+
+  void _providerListener() {
+    if (!mounted) return;
+
+    final notif = locator<NotificationService>();
+    final l10n = AppLocalizations.of(context)!;
+
+    if (provider.status == SowingQuestionsStatusEnum.error) {
+      notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+    }
+
+    setState(() {});
   }
 
   bool get isPerennial =>
@@ -59,6 +86,27 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
     if (!isFormValid || !provider.isValid(isPerennial)) {
       return;
     }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RiskScoreResultScreen(
+          farmName: widget.farmName,
+          cropName: widget.cropName,
+          varietyName: widget.varietyName,
+          cropIconUrl: widget.cropIconUrl,
+          technologyLevelName: widget.technologyLevelName,
+          years: provider.selectedYears,
+          months: provider.selectedMonths,
+          cultivatedBefore: provider.cultivatedBefore,
+          previousExperienceName: provider.previousExperienceName,
+          seedOriginName: provider.seedOriginName,
+          hasIrrigationSystem: provider.hasIrrigationSystem,
+          irrigationSourceName: provider.irrigationSourceName,
+          appliesPestControl: provider.appliesPestControl,
+        ),
+      ),
+    );
   }
 
   @override
@@ -86,12 +134,20 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
       child: AnimatedBuilder(
         animation: provider,
         builder: (context, _) {
+          if (provider.status == SowingQuestionsStatusEnum.loadingInitialData) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(AppDimens.paddingBody),
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
           return Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.md),
                 SelectedCropInfoWidget(
                   cropName: widget.cropName,
                   varietyName: widget.varietyName,
@@ -99,8 +155,8 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                   technologyLevelName: widget.technologyLevelName,
                   showTechnologyLevelName: widget.technologyLevelName != null,
                 ),
-                const SizedBox(height: AppSpacing.md),
                 if (isPerennial) ...[
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     l10n.riskScoreCropAgeLabel,
                     style: AppTextStyles.bodyMediumBold(),
@@ -198,29 +254,14 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                       : AutovalidateMode.onUserInteraction,
                   validator: (value) =>
                       value == null ? l10n.requiredField : null,
-                  items: [
-                    DropdownMenuItem(
-                      value: 0,
-                      child: Text(
-                        l10n.riskScorePreviousExperienceHigh,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 1,
-                      child: Text(
-                        l10n.riskScorePreviousExperienceMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 2,
-                      child: Text(
-                        l10n.riskScorePreviousExperienceLow,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+                  items: provider.producerExperiences
+                      .map(
+                        (e) => DropdownMenuItem(
+                          value: e.producerExperienceId,
+                          child: Text(e.name, overflow: TextOverflow.ellipsis),
+                        ),
+                      )
+                      .toList(),
                   onChanged: (val) => provider.selectPreviousExperience(val),
                 ),
 
@@ -235,29 +276,14 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                       : AutovalidateMode.onUserInteraction,
                   validator: (value) =>
                       value == null ? l10n.requiredField : null,
-                  items: [
-                    DropdownMenuItem(
-                      value: 0,
-                      child: Text(
-                        l10n.riskScoreSeedOriginGovernment,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 1,
-                      child: Text(
-                        l10n.riskScoreSeedOriginCertified,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    DropdownMenuItem(
-                      value: 2,
-                      child: Text(
-                        l10n.riskScoreSeedOriginArtisanal,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+                  items: provider.seedCategories
+                      .map(
+                        (e) => DropdownMenuItem(
+                          value: e.seedCategoryId,
+                          child: Text(e.name, overflow: TextOverflow.ellipsis),
+                        ),
+                      )
+                      .toList(),
                   onChanged: (val) => provider.selectSeedOrigin(val),
                 ),
 
@@ -294,22 +320,17 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                         : AutovalidateMode.onUserInteraction,
                     validator: (value) =>
                         value == null ? l10n.requiredField : null,
-                    items: [
-                      DropdownMenuItem(
-                        value: 0,
-                        child: Text(
-                          l10n.riskScoreIrrigationSourcePermanent,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      DropdownMenuItem(
-                        value: 1,
-                        child: Text(
-                          l10n.riskScoreIrrigationSourceCollected,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                    items: provider.irrigationWaterSources
+                        .map(
+                          (e) => DropdownMenuItem(
+                            value: e.irrigationWaterSourceId,
+                            child: Text(
+                              e.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
+                        .toList(),
                     onChanged: (val) => provider.selectIrrigationSource(val),
                   ),
                 ],

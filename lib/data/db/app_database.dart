@@ -81,6 +81,9 @@ import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/achievement_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/achievement_event_entity.dart';
+import 'package:v3_climatica_app/data/db/dao/producer_experience_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/seed_category_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/irrigation_water_source_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_disease_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_practice_entity.dart';
@@ -157,6 +160,9 @@ import 'package:v3_climatica_app/data/db/entities/user_pasture_favorite_entity.d
 import 'package:v3_climatica_app/data/db/entities/user_pest_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
 import 'package:v3_climatica_app/data/db/queries/achievement_event_query.dart';
+import 'package:v3_climatica_app/data/db/entities/producer_experience_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/seed_category_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/irrigation_water_source_entity.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_disease_query.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_parasite_query.dart';
 
@@ -168,7 +174,7 @@ import 'queries/farm_pasture_performance_query.dart';
 part 'app_database.g.dart'; // It's not an import, it's a 'part'
 
 @Database(
-  version: 1,
+  version: 2,
   entities: [
     CountryEntity,
     OnboardingEntity,
@@ -243,6 +249,9 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     CropPracticeEntity,
     CropVarietyEntity,
     StageEntity,
+    ProducerExperienceEntity,
+    SeedCategoryEntity,
+    IrrigationWaterSourceEntity,
     FarmLivestockProductivityQuery,
     FarmPasturePerformanceQuery,
     FarmLivestockHealthDiseaseQuery,
@@ -335,6 +344,7 @@ abstract class AppDatabase extends FloorDatabase {
   EventDao get eventDao;
   AchievementEventDao get achievementEventDao;
   UserAchievementEventDao get userAchievementEventDao;
-  
-  
+  ProducerExperienceDao get producerExperienceDao;
+  SeedCategoryDao get seedCategoryDao;
+  IrrigationWaterSourceDao get irrigationWaterSourceDao;
 }

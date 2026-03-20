@@ -1,6 +1,45 @@
 import 'package:flutter/foundation.dart';
+import 'package:v3_climatica_app/data/db/entities/producer_experience_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/seed_category_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/irrigation_water_source_entity.dart';
+import 'package:v3_climatica_app/data/db/repositories/producer_experience_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/seed_category_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/irrigation_water_source_repository.dart';
+
+enum SowingQuestionsStatusEnum {
+  idle,
+  loadingInitialData,
+  loading,
+  loaded,
+  error,
+}
 
 class SowingQuestionsProvider extends ChangeNotifier {
+  final ProducerExperienceRepository _producerExperienceRepository;
+  final SeedCategoryRepository _seedCategoryRepository;
+  final IrrigationWaterSourceRepository _irrigationWaterSourceRepository;
+
+  SowingQuestionsProvider({
+    required ProducerExperienceRepository producerExperienceRepository,
+    required SeedCategoryRepository seedCategoryRepository,
+    required IrrigationWaterSourceRepository irrigationWaterSourceRepository,
+  }) : _producerExperienceRepository = producerExperienceRepository,
+       _seedCategoryRepository = seedCategoryRepository,
+       _irrigationWaterSourceRepository = irrigationWaterSourceRepository;
+
+  List<ProducerExperienceEntity> _producerExperiences = [];
+  List<ProducerExperienceEntity> get producerExperiences =>
+      _producerExperiences;
+
+  List<SeedCategoryEntity> _seedCategories = [];
+  List<SeedCategoryEntity> get seedCategories => _seedCategories;
+
+  List<IrrigationWaterSourceEntity> _irrigationWaterSources = [];
+  List<IrrigationWaterSourceEntity> get irrigationWaterSources =>
+      _irrigationWaterSources;
+
+  SowingQuestionsStatusEnum _status = SowingQuestionsStatusEnum.idle;
+  SowingQuestionsStatusEnum get status => _status;
   int? _selectedYears;
   int? get selectedYears => _selectedYears;
 
@@ -24,6 +63,21 @@ class SowingQuestionsProvider extends ChangeNotifier {
 
   bool? _appliesPestControl;
   bool? get appliesPestControl => _appliesPestControl;
+
+  String? get previousExperienceName => _producerExperiences
+      .where((e) => e.producerExperienceId == _previousExperience)
+      .firstOrNull
+      ?.name;
+
+  String? get seedOriginName => _seedCategories
+      .where((e) => e.seedCategoryId == _seedOrigin)
+      .firstOrNull
+      ?.name;
+
+  String? get irrigationSourceName => _irrigationWaterSources
+      .where((e) => e.irrigationWaterSourceId == _irrigationSource)
+      .firstOrNull
+      ?.name;
 
   void selectYears(int? years) {
     _selectedYears = years;
@@ -68,6 +122,18 @@ class SowingQuestionsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void reset() {
+    _selectedYears = null;
+    _selectedMonths = null;
+    _cultivatedBefore = null;
+    _previousExperience = null;
+    _seedOrigin = null;
+    _hasIrrigationSystem = null;
+    _irrigationSource = null;
+    _appliesPestControl = null;
+    notifyListeners();
+  }
+
   bool isValid(bool isPerennial) {
     bool hasValidIrrigation = false;
     if (_hasIrrigationSystem == true) {
@@ -85,5 +151,26 @@ class SowingQuestionsProvider extends ChangeNotifier {
 
     if (!isPerennial) return baseValid;
     return baseValid && _selectedYears != null && _selectedMonths != null;
+  }
+
+  Future<void> loadInitialData() async {
+    _status = SowingQuestionsStatusEnum.loadingInitialData;
+    notifyListeners();
+
+    try {
+      _producerExperiences = await _producerExperienceRepository.getAll();
+      _producerExperiences.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
+      _seedCategories = await _seedCategoryRepository.getAll();
+      _seedCategories.sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
+      _irrigationWaterSources = await _irrigationWaterSourceRepository.getAll();
+      _status = SowingQuestionsStatusEnum.loaded;
+    } catch (e) {
+      debugPrint('Error loading catalogs: $e');
+      _status = SowingQuestionsStatusEnum.error;
+    } finally {
+      notifyListeners();
+    }
   }
 }

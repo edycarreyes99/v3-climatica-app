@@ -40,17 +40,30 @@ class _ChooseCropTechnologyLevelScreenState
   void initState() {
     super.initState();
     provider = locator<ChooseCropTechnologyLevelProvider>();
+    provider.addListener(_providerListener);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await provider.fetchInitialData();
-      if (provider.status == ChooseCropTechnologyLevelStateEnum.error &&
-          mounted) {
-        final l10n = AppLocalizations.of(context)!;
-        locator<NotificationService>().showSystemError(
-          l10n.unexpectedErrorOccurredTryAgainLater,
-        );
-      }
     });
+  }
+
+  @override
+  void dispose() {
+    provider.removeListener(_providerListener);
+    super.dispose();
+  }
+
+  void _providerListener() {
+    if (!mounted) return;
+
+    if (provider.status == ChooseCropTechnologyLevelStateEnum.error) {
+      final l10n = AppLocalizations.of(context)!;
+      locator<NotificationService>().showSystemError(
+        l10n.unexpectedErrorOccurredTryAgainLater,
+      );
+    }
+
+    setState(() {});
   }
 
   void _onNextPressed() {
@@ -60,7 +73,9 @@ class _ChooseCropTechnologyLevelScreenState
       return;
     }
 
-    final selectedLevel = provider.technologyLevels.firstWhere((e) => e.technologyLevelId == provider.selectedTechnologyLevelId);
+    final selectedLevel = provider.technologyLevels.firstWhere(
+      (e) => e.technologyLevelId == provider.selectedTechnologyLevelId,
+    );
 
     Navigator.of(context).push(
       MaterialPageRoute(

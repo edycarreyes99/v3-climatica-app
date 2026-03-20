@@ -40,6 +40,7 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
 
     provider = locator<RiskScoreProvider>();
     farmProvider.addListener(_farmListener);
+    provider.addListener(_providerListener);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -51,7 +52,21 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
   @override
   void dispose() {
     farmProvider.removeListener(_farmListener);
+    provider.removeListener(_providerListener);
     super.dispose();
+  }
+
+  void _providerListener() {
+    if (!mounted) return;
+
+    if (provider.status == RiskScoreStateEnum.error) {
+      final l10n = AppLocalizations.of(context)!;
+      locator<NotificationService>().showSystemError(
+        l10n.unexpectedErrorOccurredTryAgainLater,
+      );
+    }
+
+    setState(() {});
   }
 
   void _farmListener() {
@@ -72,14 +87,6 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
     _lastFarmIdLoaded = farmId;
 
     await provider.fetchInitialData();
-
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    if (provider.status == RiskScoreStateEnum.error) {
-      locator<NotificationService>().showSystemError(
-        l10n.unexpectedErrorOccurredTryAgainLater,
-      );
-    }
   }
 
   Future<void> _goToFarmScreen() async {
@@ -103,10 +110,14 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
     if (_showCropError || !isFormValid) {
       return;
     }
-    
+
     final selectedFarm = farmProvider.selectedFarm;
-    final selectedCrop = provider.allCrops.firstWhere((c) => c.cropId == provider.selectedCropId);
-    final selectedVariety = provider.cropVarieties.firstWhere((v) => v.cropVarietyId == provider.selectedVarietyId);
+    final selectedCrop = provider.allCrops.firstWhere(
+      (c) => c.cropId == provider.selectedCropId,
+    );
+    final selectedVariety = provider.cropVarieties.firstWhere(
+      (v) => v.cropVarietyId == provider.selectedVarietyId,
+    );
 
     Navigator.of(context).push(
       MaterialPageRoute(
