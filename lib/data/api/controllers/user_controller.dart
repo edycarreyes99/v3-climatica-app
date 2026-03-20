@@ -18,11 +18,15 @@ class UserController {
   Future<UpdateInformationResponse> updateUserInformation({
     required int userTypeId,
     required int userOnboardingState,
+    required int resilienceLevelId,
+    required int resilienceScore,
   }) async {
     try {
       final data = {
         'userTypeId': userTypeId,
         'userOnboardingState': userOnboardingState,
+        'resilienceLevelId': resilienceLevelId,
+        'resilienceScore': resilienceScore,
       };
 
       final response = await dio.put(

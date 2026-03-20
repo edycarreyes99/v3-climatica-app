@@ -22,6 +22,7 @@ class AppImages {
   static const crop = 'assets/images/crop.png';
   static const diseaseCrop = 'assets/images/disease_crop.png';
   static const pest = 'assets/images/pest.png';
+  static const assessmentSubmitted = 'assets/images/resilience/assesment_submitted.png';
 }
 
 
@@ -60,4 +61,5 @@ class AppSvg {
   static const efficiency = 'assets/svg/efficiency.svg';
   static const updateUserPhoneNumber = 'assets/svg/update_user_phone_number.svg';
   static const trophy = 'assets/svg/trophy.svg';
+  static const resilience = 'assets/svg/resilience.svg';
 }

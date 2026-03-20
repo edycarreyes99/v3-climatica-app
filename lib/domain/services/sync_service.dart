@@ -80,6 +80,11 @@ import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/achievement_event_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/achievement_repository.dart';
+import 'package:v3_climatica_app/data/db/entities/assessment_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/question_type_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/question_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/resilience_level_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/submission_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
@@ -148,6 +153,11 @@ import 'package:v3_climatica_app/data/db/repositories/sowing_calendar_repository
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/assessment_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/question_type_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/question_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/resilience_level_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/submission_repository.dart';
 import 'package:v3_climatica_app/domain/helpers/translation_helper.dart';
 
 class SyncService {
@@ -249,6 +259,12 @@ class SyncService {
   final UserAchievementEventRepository userAchievementEventRepository;
   
 
+  final AssessmentRepository assessmentRepository;
+  final QuestionTypeRepository questionTypeRepository;
+  final QuestionRepository questionRepository;
+  final ResilienceLevelRepository resilienceLevelRepository;
+  final SubmissionRepository submissionRepository;
+
   SyncService({
     required this.syncController,
     required this.countryController,
@@ -315,6 +331,11 @@ class SyncService {
     required this.cropFileRepository,
     required this.cropPracticeRepository,
     required this.cropVarietyRepository,
+    required this.assessmentRepository,
+    required this.questionTypeRepository,
+    required this.questionRepository,
+    required this.resilienceLevelRepository,
+    required this.submissionRepository,
     required this.userPastureFavoriteRepository,
     required this.userCropFavoriteRepository,
     required this.userAchievementRepository,
@@ -1174,6 +1195,66 @@ class SyncService {
 
     // Persist
     await eventRepository.syncEvent(events);
+
+    // ---------------- ASSESSMENT ----------------
+    final assessmentList = response.data.assessments;
+    
+    final assessmentEntities = assessmentList.map((dto) {
+      return AssessmentEntity(
+        assessmentId: dto.assessmentId,
+        name: dto.name,
+        description: dto.description,
+        imageUrl: dto.imageUrl,
+      );
+    }).toList();
+    await assessmentRepository.syncAssessment(assessmentEntities);
+
+    // ---------------- QUESTION TYPE ----------------
+    final questionTypeEntities = response.data.questionTypes.map((dto) {
+      return QuestionTypeEntity(
+        questionTypeId: dto.questionTypeId,
+        name: dto.name,
+      );
+    }).toList();
+    await questionTypeRepository.syncQuestionType(questionTypeEntities);
+
+    // ---------------- QUESTION ----------------
+    final questionEntities = response.data.questions.map((dto) {
+      return QuestionEntity(
+        questionId: dto.questionId,
+        assessmentId: dto.assessmentId,
+        questionTypeId: dto.questionTypeId,
+        name: dto.name,
+        positiveMessage: dto.positiveMessage,
+        negativeMessage: dto.negativeMessage,
+        positiveScore: dto.positiveScore,
+        negativeScore: dto.negativeScore,
+        imageUrl: dto.imageUrl,
+        positiveImageUrl: dto.positiveImageUrl,
+        negativeImageUrl: dto.negativeImageUrl,
+        positiveTitle: dto.positiveTitle,
+        negativeTitle: dto.negativeTitle,
+        dependencyQuestionId: dto.dependencyQuestionId,
+        dependencyAnswer: dto.dependencyAnswer,
+        autoAnswer: dto.autoAnswer,
+      );
+    }).toList();
+    await questionRepository.syncQuestion(questionEntities);
+
+    // ---------------- RESILIENCE LEVEL ----------------
+    final resilienceLevelEntities = response.data.resilienceLevels.map((dto) {
+      return ResilienceLevelEntity(
+        resilienceLevelId: dto.resilienceLevelId,
+        name: dto.name,
+        message: dto.message,
+        criteria: dto.criteria,
+        scoreMin: dto.scoreMin,
+        scoreMax: dto.scoreMax,
+        imageUrl: dto.imageUrl,
+      );
+    }).toList();
+    await resilienceLevelRepository.syncResilienceLevel(resilienceLevelEntities);
+
   }
 
   Future<void> syncUserInformation() async {
@@ -1380,5 +1461,18 @@ class SyncService {
 
     // Persist
     await userAchievementEventRepository.syncUserAchievementEvent(userAchievementEvents);
+
+    // -------------------- SUBMISSIONS --------------------
+    final submissionEntities = response.data.submissions.map((dto) {
+      return SubmissionEntity(
+        submissionId: dto.submissionId,
+        assessmentId: dto.assessmentId,
+        userId: dto.userId,
+        submittedAt: dto.submittedAt.toIso8601String(),
+        totalScore: dto.totalScore,
+      );
+    }).toList();
+    await submissionRepository.syncSubmissions(submissionEntities);
+
   }
 }

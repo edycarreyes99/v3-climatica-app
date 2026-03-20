@@ -6,7 +6,8 @@ enum AppServiceKey {
   soilDescriptor("SOIL_DESCRIPTOR"),
   climateMap("CLIMATE_MAP"),
   riskScore("RISK_SCORE"),
-  marketPrice("MARKET_PRICE");
+  marketPrice("MARKET_PRICE"),
+  resilience("RESILIENCE");
 
   final String value;
   const AppServiceKey(this.value);

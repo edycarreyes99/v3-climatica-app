@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/domain/models/user_type_model.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/domain/services/user_type_service.dart';
+import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 class ChooseUserTypeProvider extends ChangeNotifier {
@@ -51,9 +52,13 @@ class ChooseUserTypeProvider extends ChangeNotifier {
         return false;
       }
 
+      UserModel user = await userService.getUser();
+
       bool result = await userService.updateUserInformation(
         userType,
         UserOnboardingStateEnum.interest.value,
+        resilienceLevelId: user.resilienceLevelId,
+        resilienceScore: user.resilienceScore,
       );
 
       _status = ChoseUserStatusEnum.loaded;

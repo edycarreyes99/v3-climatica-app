@@ -118,39 +118,39 @@ class NotificationService {
     if (_loadingVisible) return;
     _loadingVisible = true;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showDialog(
-        context: _context,
-        barrierDismissible: false,
-        barrierColor: Colors.black45,
-        builder: (_) => PopScope(
-          canPop: false,
-          child: Dialog(
-            backgroundColor: _colors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircularProgressIndicator(color: _colors.primary),
-                  const SizedBox(width: 20),
-                  Flexible(
-                    child: Text(
-                      message ?? l10n.loadingMessage,
-                      style: AppTextStyles.bodyMedium().copyWith(
-                        color: _colors.onSurface,
-                      ),
+WidgetsBinding.instance.addPostFrameCallback((_) {
+    showDialog(
+      context: _context,
+      barrierDismissible: false,
+      barrierColor: Colors.black45,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: Dialog(
+          backgroundColor: _colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(color: _colors.primary),
+                const SizedBox(width: 20),
+                Flexible(
+                  child: Text(
+                    message ?? l10n.loadingMessage,
+                    style: AppTextStyles.bodyMedium().copyWith(
+                      color: _colors.onSurface,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
     });
   }
 

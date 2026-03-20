@@ -379,6 +379,7 @@
   "toolsClimateMapWidget": "Climate map",
   "toolsRiskScoreWidget": "Risk score",
   "toolsMarketPriceWidget": "Market price",
+  "toolsResilienceWidget": "Resilience",
   "toolsDefaultWidget": "Tool",
 
   "meteoblueScreenTitle": "Climate map",
@@ -623,6 +624,21 @@
   "profilePhoneUpdateSuccessTitle": "Confirmation",
   "profilePhoneUpdateSuccessMessage": "Your number has been updated successfully.",
   "profilePhoneUpdateNoInternetMessage": "To change your phone number, you must be connected to the internet.",
-
-  "achievementScreenTitle": "My Achievement"
+  "achievementScreenTitle": "My Achievement",
+  "resilienceScreenTitle": "Resilience",
+  "resilienceScreenDescription": "Strengthen your resilience profile by completing surveys and leveling up. Over time and by adopting best practices, you'll be able to update your answers and improve your score.",
+  "resilienceHowMuchResilient": "How much resilient am I?",
+  "resilienceLearnMoreButtonText": "Learn more about my resilience profile",
+  "resilienceCompleteAssessmentButtonText": "Complete assessment",
+  "skipQuestionButtonText": "Skip question",
+  "resilienceNextQuestionButtonText": "Next question",
+  "resilienceYesAnswerButtonText": "Yes",
+  "resilienceNoAnswerButtonText": "No",
+  "resilienceConfirmExitAssessment": "Are you sure you want to exit the assessment?",
+  "resilienceFinalizeAssessmentButtonText": "Finalize assessment",
+  "resilienceAssessmentCompletedTitle": "You have completed the assessment!",
+  "resilienceAssessmentScoreLabel": "Your score in this category is:",
+  "resilienceFillAnotherAssessmentButtonText": "Fill another assessment",
+  "resilienceLevelMessageSeeMore": "See more",
+  "resilienceLevelMessageSeeLess": "See less"
 }

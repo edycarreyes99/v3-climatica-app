@@ -10,6 +10,11 @@ import 'package:v3_climatica_app/data/db/dao/crop_practice_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_variety_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/assessment_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/question_type_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/question_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/resilience_level_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/submission_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/cultivation_frequency_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/event_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/sowing_calendar_dao.dart';
@@ -84,6 +89,11 @@ import 'package:v3_climatica_app/data/db/entities/event_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/sowing_calendar_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/assessment_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/question_type_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/question_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/resilience_level_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/submission_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/cultivation_frequency_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_entity.dart';
@@ -175,6 +185,11 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     PastureNutritionEntity,
     PasturePastureUseEntity,
     PastureUseEntity,
+    AssessmentEntity,
+    QuestionTypeEntity,
+    QuestionEntity,
+    ResilienceLevelEntity,
+    SubmissionEntity,
     UserEntity,
     UserTypeEntity,
     UserCropEntity,
@@ -197,7 +212,6 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     CropDiseaseCropEntity,
     UserPestFavoriteEntity,
     UserDiseaseCropFavoriteEntity,
-    UserPastureEntity,
     UserPastureFavoriteEntity,
     PestFileEntity,
     DiseaseCropFileEntity,
@@ -258,6 +272,11 @@ abstract class AppDatabase extends FloorDatabase {
   PastureNutritionDao get pastureNutritionDao;
   PasturePastureUseDao get pasturePastureUseDao;
   PastureUseDao get pastureUseDao;
+  AssessmentDao get assessmentDao;
+  QuestionTypeDao get questionTypeDao;
+  QuestionDao get questionDao;
+  ResilienceLevelDao get resilienceLevelDao;
+  SubmissionDao get submissionDao;
   UserTypeDao get userTypeDao;
   UserDao get userDao;
   DepartmentDao get departmentDao;
