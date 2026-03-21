@@ -132,14 +132,6 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
               false) ||
           (statuses[Permission.notification]?.isPermanentlyDenied ?? false);
 
-      final l10n = AppLocalizations.of(context)!;
-
-      notif.showValidationError(
-        title: l10n.permissionsRequiredTitle,
-        message: somePermanentlyDenied
-            ? l10n.permissionsPermanentlyDeniedMessage
-            : l10n.permissionsRequiredMessage,
-      );
       if (somePermanentlyDenied) {
         await openAppSettings();
       }

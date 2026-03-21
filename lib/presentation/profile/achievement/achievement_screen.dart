@@ -59,7 +59,6 @@ class _AchievementScreenState extends State<AchievementScreen> {
           }
 
           final achievements = achievementProvider.achievements;
-          final unlockedCount = achievementProvider.userAchievements.length;
 
           if (achievements.isEmpty) {
             return Padding(
@@ -77,27 +76,6 @@ class _AchievementScreenState extends State<AchievementScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimens.paddingBody,
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      'Estás en el top 10% de productores en Guatemala',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.bodyMedium(),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      '+$unlockedCount logros desbloqueados',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.bodyMedium(),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
               ListView.separated(
                 itemCount: achievements.length,
                 shrinkWrap: true,

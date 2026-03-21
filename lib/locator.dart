@@ -1048,8 +1048,6 @@ Future<void> setupLocator() async {
     submissionController: locator(),
     userRepository: locator(),
   ));
-  locator.registerLazySingleton(() => ParasiteLivestockClassificationService(parasiteLivestockClassificationRepository: locator()));
-
   locator.registerLazySingleton(
     () => ParasiteLivestockControlTypeService(
       parasiteLivestockControlTypeRepository: locator(),

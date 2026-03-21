@@ -19,11 +19,11 @@ class AchievementBaseContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        if (achievement.iconUrl.isNotEmpty)
+        if (achievement.imagenUrl.isNotEmpty)
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: CachedImageWidget(
-              path: achievement.iconUrl,
+              path: achievement.imagenUrl,
               height: 120,
               width: 120,
               fit: BoxFit.contain,

@@ -1157,6 +1157,7 @@ class SyncService {
             achievementId: e.achievementId,
             name: e.name,
             description: e.description,
+            imagenUrl: e.imagenUrl,
             iconUrl: e.iconUrl,
             firstAchievement: e.firstAchievement,
             achievementTypeId: e.achievementTypeId,
