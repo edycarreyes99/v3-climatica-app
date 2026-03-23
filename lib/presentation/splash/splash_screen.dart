@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/user_onboarding_state_enum.dart';
+import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/domain/enum/event_enum.dart';
 import 'package:v3_climatica_app/domain/enum/sync_status_enum.dart';
+import 'package:v3_climatica_app/domain/helpers/notificacion_permission_helper.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
 import 'package:v3_climatica_app/presentation/farm_onboarding/farm_onboarding_screen.dart';
@@ -30,6 +33,8 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   late final SplashProvider provider;
+  late final AchievementProvider achievementProvider;
+
   bool showSponsor = false;
   bool _hasNavigated = false;
 
@@ -38,7 +43,15 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
 
     provider = locator<SplashProvider>();
+    achievementProvider = locator<AchievementProvider>();
     provider.addListener(_providerListener);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      if (await NotificationPermissionHelper.isGranted()) {
+        await achievementProvider.registerEvent(EventEnum.enableNotification);
+      }
+    });
 
     _loadSponsorVisibility();
     provider.init();

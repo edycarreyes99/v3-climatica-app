@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/data/api/dtos/achievement/register_event_response.dart';
@@ -58,6 +59,7 @@ class RegisterEventHelper {
   }
 
   static final NavigationProvider _navProvider = locator<NavigationProvider>();
+  static final AppBootstrapper _appBootstrapper = locator<AppBootstrapper>();
   static final AchievementProvider _achievementProvider =
       locator<AchievementProvider>();
 
@@ -71,11 +73,13 @@ class RegisterEventHelper {
     switch (event) {
       case EventEnum.viewForecast:
         await _closeAchievementFlow(context, source);
+        _achievementProvider.registerEvent(EventEnum.viewForecast);
         _navProvider.setSelection(BottomNavigationEnum.forecast);
         return;
 
       case EventEnum.viewLibrary:
         await _closeAchievementFlow(context, source);
+        _achievementProvider.registerEvent(EventEnum.viewLibrary);
         _navProvider.setSelection(BottomNavigationEnum.library);
         return;
 
@@ -84,6 +88,7 @@ class RegisterEventHelper {
           context: context,
           source: source,
           builder: (_) => const UpdateUserInfoScreen(),
+          refreshMainDataOnReturn: true,
         );
         return;
 
@@ -112,6 +117,7 @@ class RegisterEventHelper {
           context: context,
           source: source,
           builder: (_) => FarmFormScreen(),
+          refreshMainDataOnReturn: true,
         );
         return;
 
@@ -123,6 +129,7 @@ class RegisterEventHelper {
             flow: InterestFlow.editProfile,
             initialTab: InterestTab.crops,
           ),
+          refreshMainDataOnReturn: true,
         );
         return;
 
@@ -161,6 +168,7 @@ class RegisterEventHelper {
     required BuildContext context,
     required AchievementSourceEnum source,
     required WidgetBuilder builder,
+    bool refreshMainDataOnReturn = false,
   }) async {
     final rootNavigator = Navigator.of(context, rootNavigator: true);
 
@@ -168,7 +176,13 @@ class RegisterEventHelper {
 
     await Future.delayed(Duration.zero);
 
-    await rootNavigator.push(MaterialPageRoute(builder: builder));
+    final result = await rootNavigator.push(
+      MaterialPageRoute(builder: builder),
+    );
+
+    if (refreshMainDataOnReturn && result != null) {
+      await _appBootstrapper.refreshMainData();
+    }
   }
 
   static String? actionText(BuildContext context, EventEnum? event) {
