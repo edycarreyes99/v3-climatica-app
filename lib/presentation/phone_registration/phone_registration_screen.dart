@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/constants/app_flags.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
@@ -50,6 +51,11 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
 
       provider.addListener(_providerListener);
       _initialized = true;
+
+
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _requestRequiredPermissions();
+      });
     }
   }
 
@@ -102,6 +108,36 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
     } catch (_) {
       return null;
     }
+  }
+
+  Future<bool> _requestRequiredPermissions() async {
+    final statuses = await [
+      Permission.camera,
+      Permission.locationWhenInUse,
+      Permission.notification,
+    ].request();
+
+    final cameraGranted = statuses[Permission.camera]?.isGranted ?? false;
+    final locationGranted =
+        statuses[Permission.locationWhenInUse]?.isGranted ?? false;
+    final notificationGranted =
+        statuses[Permission.notification]?.isGranted ?? false;
+
+    final allGranted = cameraGranted && locationGranted && notificationGranted;
+
+    if (!allGranted && mounted) {
+      final somePermanentlyDenied =
+          (statuses[Permission.camera]?.isPermanentlyDenied ?? false) ||
+          (statuses[Permission.locationWhenInUse]?.isPermanentlyDenied ??
+              false) ||
+          (statuses[Permission.notification]?.isPermanentlyDenied ?? false);
+
+      if (somePermanentlyDenied) {
+        await openAppSettings();
+      }
+    }
+
+    return allGranted;
   }
 
   @override
@@ -180,7 +216,6 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                     style: AppTextStyles.displayLargeBold(),
                     textAlign: TextAlign.center,
                   ),
-
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.phoneRegistrationPhoneTitleConfirmNumber,
@@ -188,7 +223,6 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.sm),
-
                   TextButton(
                     onPressed: () async {
                       Navigator.pop(context);
@@ -202,9 +236,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                           ),
                     ),
                   ),
-
                   const SizedBox(height: AppSpacing.sm),
-
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -231,7 +263,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
       systemUiOverlayStyle: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light, // iOS
+        statusBarBrightness: Brightness.light,
       ),
       child: SafeArea(
         top: false,
@@ -245,7 +277,6 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const ClimaticaHeaderWidget(),
-
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 32, 16, 12),
                       child: Center(
@@ -266,7 +297,6 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: AppSpacing.sm),
-
                               SearchableDropdownFieldWidget<String>(
                                 label: l10n.phoneRegistrationCountryLabel,
                                 hintText:
@@ -304,9 +334,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                                     ? l10n.phoneRegistrationCountryErrorEmpty
                                     : null,
                               ),
-
                               const SizedBox(height: AppSpacing.sm),
-
                               TextFieldWidget(
                                 labelText: l10n.phoneRegistrationPhoneLabel,
                                 hintText:
@@ -322,9 +350,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                                   ),
                                 ],
                               ),
-
                               const SizedBox(height: AppSpacing.sm),
-
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
@@ -351,7 +377,7 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                                           showConfirmPhoneModal(
                                             context: context,
                                             fullPhoneNumber: fullPhone,
-                                            onConfirm: () {
+                                            onConfirm: () async {
                                               provider.submit();
                                             },
                                           );
@@ -368,7 +394,6 @@ class _PhoneRegistrationScreenState extends State<PhoneRegistrationScreen> {
                                       : Text(l10n.btnContinue),
                                 ),
                               ),
-
                               const SizedBox(height: AppSpacing.sm),
                               const PrivacyPolicyWidget(),
                             ],

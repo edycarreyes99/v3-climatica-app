@@ -40,6 +40,8 @@
   "confirmNavigationMessage": "Are you sure you want to leave without saving changes?",
   "itemsNotFound": "No results found",
 
+  "permissionsRequiredTitle": "Permissions required",
+
   "workInProgressTitle": "We're working on this section",
   "workInProgressMessage": "New features will be available soon.",
 
@@ -397,12 +399,26 @@
   "profileScreenSectionCrops": "My crops",
   "profileScreenSectionLivestock": "My livestock",
   "profileScreenSectionPastures": "My pastures",
+  "profileScreenSectionAchievements": "My achievements",
+  "profileScreenEmptyAchievements": "You don't have any achievements yet.",
+
+ 
 
   "profileScreenActionAddNew": "Add new",
+  "profileScreenActionSeeAchievements": "See achievements",
 
   "profileScreenEmptyCrops": "You don't have any crops yet",
   "profileScreenEmptyLivestock": "You don't have any livestock yet",
   "profileScreenEmptyPastures": "You don't have any pastures yet",
+
+  "completeFirstAchievement": "Complete your first achievement",
+  "eventAddCropLivestockAction": "Add crop or livestock",
+  "eventEnableNotificationAction": "Enable notifications",
+  "eventCompleteProfileAction": "Complete profile",
+  "eventAddPlotAction": "Add plot",
+  "eventViewForecastAction": "View forecast",
+  "eventViewLibraryAction": "View library",
+  "eventSharedAppAction": "Share app",
 
   "manageUserInfoAppBarTitle": "Update profile",
   "manageUserInfoNameLabel": "Name",
@@ -615,7 +631,7 @@
   "profilePhoneUpdateSuccessTitle": "Confirmation",
   "profilePhoneUpdateSuccessMessage": "Your number has been updated successfully.",
   "profilePhoneUpdateNoInternetMessage": "To change your phone number, you must be connected to the internet.",
-
+  "achievementScreenTitle": "My Achievement",
   "resilienceScreenTitle": "Resilience",
   "resilienceScreenDescription": "Strengthen your resilience profile by completing surveys and leveling up. Over time and by adopting best practices, you'll be able to update your answers and improve your score.",
   "resilienceHowMuchResilient": "How much resilient am I?",

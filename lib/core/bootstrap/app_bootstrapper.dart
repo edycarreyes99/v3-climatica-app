@@ -1,4 +1,5 @@
 import 'package:v3_climatica_app/core/enums/app_service_key_enum.dart';
+import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
@@ -9,12 +10,14 @@ class AppBootstrapper {
   final MainProvider mainProvider;
   final FarmProvider farmProvider;
   final FavoriteProvider favoriteProvider;
+  final AchievementProvider achievementProvider;
 
   AppBootstrapper({
     required this.userProvider,
     required this.mainProvider,
     required this.farmProvider,
     required this.favoriteProvider,
+    required this.achievementProvider,
   });
 
   Future<void> init() async {
@@ -25,6 +28,7 @@ class AppBootstrapper {
       await Future.wait([
         mainProvider.loadInitialData(userId: uid),
         farmProvider.loadFarms(userId: uid),
+        achievementProvider.loadAchievement(userId: uid),
         favoriteProvider.loadAllFavorites(),
       ]);
 
@@ -56,10 +60,21 @@ class AppBootstrapper {
     await Future.wait([
       mainProvider.loadInitialData(userId: uid),
       farmProvider.loadFarms(userId: uid),
+      achievementProvider.loadAchievement(userId: uid),
     ]);
 
     if (mainProvider.hasService(AppServiceKey.forecast)) {
       await farmProvider.loadWeatherForFarms();
     }
+  }
+
+  Future<void> refreshAchievement() async {
+
+    final uid = userProvider.userId;
+    if (uid == null) {
+      return;
+    }
+
+    await Future.wait([achievementProvider.loadAchievement(userId: uid)]);
   }
 }

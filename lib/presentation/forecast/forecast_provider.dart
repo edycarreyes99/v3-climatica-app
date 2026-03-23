@@ -17,7 +17,7 @@ class ForecastProvider extends ChangeNotifier {
   final meteoblueService = locator<MeteoblueService>();
   final departmentService = locator<DepartmentService>();
   final forecastService = locator<ForecastService>();
-
+  
   FarmModel? _farm;
   FarmModel? get farm => _farm;
   DepartmentModel? _departmentModel;
