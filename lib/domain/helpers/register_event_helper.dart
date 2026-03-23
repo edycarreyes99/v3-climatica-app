@@ -8,13 +8,13 @@ import 'package:v3_climatica_app/data/db/entities/user_achievement_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_achievement_event_entity.dart';
 import 'package:v3_climatica_app/domain/enum/achievement_source_enum.dart';
 import 'package:v3_climatica_app/domain/enum/event_enum.dart';
+import 'package:v3_climatica_app/domain/helpers/notificacion_permission_helper.dart';
 import 'package:v3_climatica_app/domain/models/register_event_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
 import 'package:v3_climatica_app/presentation/main/navigation_provider.dart';
-import 'package:v3_climatica_app/presentation/notification_settings/notification_settings_screen.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_screen.dart';
 
 class RegisterEventHelper {
@@ -88,11 +88,23 @@ class RegisterEventHelper {
         return;
 
       case EventEnum.enableNotification:
-        await _openAfterClosingFlow(
-          context: context,
-          source: source,
-          builder: (_) => const NotificationSettingsScreen(),
-        );
+        await _closeAchievementFlow(context, source);
+
+        final granted = await NotificationPermissionHelper.requestPermission();
+
+        if (granted) {
+          _achievementProvider.registerEvent(EventEnum.enableNotification);
+          return;
+        }
+
+        final permanentlyDenied =
+            await NotificationPermissionHelper.isPermanentlyDenied();
+
+        if (permanentlyDenied) {
+          await NotificationPermissionHelper.openSettings();
+          return;
+        }
+
         return;
 
       case EventEnum.addPlot:
@@ -115,10 +127,7 @@ class RegisterEventHelper {
         return;
 
       case EventEnum.sharedApp:
-      
-        final navigator = Navigator.of(context);
-
-        navigator.pop();
+        await _closeAchievementFlow(context, source);
 
         await dotenv.load(fileName: ".env");
         final url = dotenv.env['GOOGLE_PLAY_URL'] ?? '';
@@ -137,11 +146,9 @@ class RegisterEventHelper {
   ) async {
     final navigator = Navigator.of(context);
 
-    // cierra el modal
+    // close modal
     navigator.pop();
 
-    // si el modal venía desde la lista completa de logros,
-    // cierra también esa pantalla para volver al main
     if (source == AchievementSourceEnum.achievementsList) {
       await Future.delayed(Duration.zero);
       if (navigator.canPop()) {
