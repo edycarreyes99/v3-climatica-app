@@ -2,8 +2,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
+import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
+import 'package:v3_climatica_app/domain/enum/event_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_screen.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
@@ -12,8 +16,13 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class ProfileHeaderCard extends StatelessWidget {
   final UserProvider userProvider;
+  final AchievementProvider achievementProvider;
 
-  const ProfileHeaderCard({super.key, required this.userProvider});
+  const ProfileHeaderCard({
+    super.key,
+    required this.userProvider,
+    required this.achievementProvider,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +93,7 @@ class ProfileHeaderCard extends StatelessWidget {
                   );
                   if (result == true) {
                     await userProvider.refresh();
+                    await locator<AppBootstrapper>().refreshAchievement();
                   }
                 },
                 icon: const Icon(Icons.edit_outlined),
@@ -102,6 +112,7 @@ class ProfileHeaderCard extends StatelessWidget {
                   final url = dotenv.env['GOOGLE_PLAY_URL'] ?? '';
                   if (url.isEmpty) return;
 
+                  achievementProvider.registerEvent(EventEnum.sharedApp);
                   await SharePlus.instance.share(
                     ShareParams(uri: Uri.parse(url)),
                   );

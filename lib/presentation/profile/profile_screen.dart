@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
 import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
+import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
+import 'package:v3_climatica_app/domain/enum/achievement_source_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
@@ -13,6 +15,9 @@ import 'package:v3_climatica_app/presentation/library/library_pasture/library_pa
 import 'package:v3_climatica_app/presentation/main/main_provider.dart';
 import 'package:v3_climatica_app/presentation/notification_settings/notification_settings_screen.dart';
 import 'package:v3_climatica_app/presentation/privacy_policy/privacy_policy_screen.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/achievement_screen.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_modal_route.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/widgets/achievement_horizontal_list_widget.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_farms_grid_widget.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_header_card_widgets.dart';
 import 'package:v3_climatica_app/presentation/profile/widgets/profile_section_header_widget.dart';
@@ -36,6 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final userProvider = locator<UserProvider>();
   final mainProvider = locator<MainProvider>(); // crops/livestock/pasture
   final farmProvider = locator<FarmProvider>(); // farms
+  final achievementProvider = locator<AchievementProvider>(); // achievements
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +57,71 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: AnimatedBuilder(
               animation: userProvider,
               builder: (_, __) {
-                return ProfileHeaderCard(userProvider: userProvider);
+                return ProfileHeaderCard(
+                  userProvider: userProvider,
+                  achievementProvider: achievementProvider,
+                );
               },
             ),
           ),
         ),
 
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
+
+        // Achievements
+        AnimatedBuilder(
+          animation: achievementProvider,
+          builder: (_, __) {
+            final achievements = achievementProvider.userAchievements.map((c) {
+              return ItemHorizontalModel(
+                id: c.achievementId,
+                name: c.name,
+                imageUrl: c.iconUrl,
+                typeId: 0,
+              );
+            }).toList();
+
+            return SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ProfileSectionHeader(
+                    title: l10n.profileScreenSectionAchievements,
+                    count: achievementProvider.userAchievements.length,
+                    actionText: l10n.profileScreenActionSeeAchievements,
+                    onAction: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AchievementScreen(),
+                        ),
+                      );
+                      return;
+                    },
+                  ),
+                  achievements.isEmpty
+                      ? Center(
+                          child: Text(
+                            l10n.profileScreenEmptyAchievements,
+                            style: AppTextStyles.bodyMedium(),
+                          ),
+                        )
+                      : AchievementHorizontalListWidget(
+                          items: achievements,
+                          onTap: (item) {
+                            Navigator.of(context).push(
+                              AchievementModalRoute(
+                                achievementId: item.id!,
+                                source: AchievementSourceEnum.profile,
+                              ),
+                            );
+                          },
+                        ),
+                ],
+              ),
+            );
+          },
+        ),
 
         // FARMS
         SliverToBoxAdapter(

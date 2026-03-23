@@ -153,7 +153,7 @@ class ForecastScreenState extends State<ForecastScreen>
             ),
 
             const SizedBox(height: AppSpacing.sm),
-            
+
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimens.paddingBody,

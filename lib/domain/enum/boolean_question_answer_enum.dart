@@ -1,0 +1,1 @@
+enum BooleanQuestionAnswerEnum { positive, negative }

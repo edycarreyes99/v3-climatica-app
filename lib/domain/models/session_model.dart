@@ -20,6 +20,8 @@ class SessionModel {
   final String? email;
   final String? dpi;
   final String? profileImageUrl;
+  final int resilienceLevelId;
+  final int resilienceScore;
 
   SessionModel({
     required this.token,
@@ -40,6 +42,8 @@ class SessionModel {
     this.email,
     this.dpi,
     this.profileImageUrl,
+    this.resilienceLevelId = 1,
+    this.resilienceScore = 0,
   });
 
   factory SessionModel.fromJson(Map<String, dynamic> json) {
@@ -64,6 +68,8 @@ class SessionModel {
       dpi: json['dpi'],
       profileImageUrl: json['profileImageUrl'],
       isoAlpha2Code: json['isoAlpha2Code'] ?? '',
+      resilienceLevelId: json['resilienceLevelId'] ?? 1,
+      resilienceScore: json['resilienceScore'] ?? 0,
     );
   }
 
@@ -87,6 +93,8 @@ class SessionModel {
       'dpi': dpi,
       'profileImageUrl': profileImageUrl,
       'isoAlpha2Code': isoAlpha2Code,
+      'resilienceLevelId': resilienceLevelId,
+      'resilienceScore': resilienceScore,
     };
   }
 }

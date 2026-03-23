@@ -6,11 +6,14 @@ import 'package:path/path.dart' as p;
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/db/entities/user_entity.dart';
+import 'package:v3_climatica_app/data/db/repositories/event_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
+import 'package:v3_climatica_app/domain/helpers/register_event_helper.dart';
+import 'package:v3_climatica_app/domain/models/register_event_model.dart';
 import 'package:v3_climatica_app/domain/models/user_model.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/send_otp_to_new_phone_number_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/auth/verify_otp_for_new_phone_number_response.dart';
@@ -22,6 +25,7 @@ class UserService {
   final UserLivestockRepository userLivestockRepository;
   final UserPastureRepository userPastureRepository;
   final AuthPreferences authPreferences;
+  final EventRepository eventRepository;
 
   UserService({
     required this.userRepository,
@@ -30,6 +34,7 @@ class UserService {
     required this.userLivestockRepository,
     required this.userPastureRepository,
     required this.authPreferences,
+    required this.eventRepository,
   });
 
   /// Inserts a new user into the local database.
@@ -57,6 +62,8 @@ class UserService {
       email: userEntity.email,
       dpi: userEntity.dpi,
       profileImageUrl: userEntity.profileImageUrl,
+      resilienceLevelId: userEntity.resilienceLevelId,
+      resilienceScore: userEntity.resilienceScore,
     );
   }
 
@@ -134,6 +141,8 @@ class UserService {
       languageId: currentUserEntity.languageId,
       languageCode: currentUserEntity.languageCode,
       status: currentUserEntity.status,
+      resilienceLevelId: userModel.resilienceLevelId,
+      resilienceScore: userModel.resilienceScore,
     );
 
     await userRepository.updateProfile(updatedEntity);
@@ -146,6 +155,9 @@ class UserService {
       await saveUserLocally(userModel, imageFile: image, needsSync: true);
       return true;
     }
+
+    final userId = authPreferences.getUserId();
+    if (userId == null) return false;
 
     try {
       String? finalCdnUrl = userModel.profileImageUrl;
@@ -176,6 +188,15 @@ class UserService {
       );
 
       if (response.success) {
+        RegisterEventResult eventResult = RegisterEventHelper.mapToEntities(
+          response.data,
+          userId,
+        );
+        eventRepository.registerEvent(
+          eventResult.userAchievementEvents,
+          eventResult.userAchievements,
+        );
+
         await saveUserLocally(userModel, cdnUrl: finalCdnUrl, needsSync: false);
         return true;
       }
@@ -187,8 +208,10 @@ class UserService {
 
   Future<bool> updateUserInformation(
     int userTypeId,
-    int userOnboardingState,
-  ) async {
+    int userOnboardingState, {
+    int? resilienceLevelId,
+    int? resilienceScore,
+  }) async {
     final userId = authPreferences.getUserId();
     if (userId == null) return false;
 
@@ -197,19 +220,23 @@ class UserService {
 
     // Only sync if user is marked as modified
     if (await NetworkUtil.hasConnection()) {
+      final currentUser = await getUser();
+
       final response = await userController.updateUserInformation(
         userTypeId: userTypeId,
         userOnboardingState: userOnboardingState,
+        resilienceLevelId: resilienceLevelId ?? currentUser.resilienceLevelId,
+        resilienceScore: resilienceScore ?? currentUser.resilienceScore,
       );
 
       if (!response.success) return false;
-      if (response.data == null) return false;
-      if (response.errorCode != null) return false;
 
       await userRepository.updateUserInformation(
         userId,
         userTypeId,
         userOnboardingState,
+        resilienceLevelId ?? currentUser.resilienceLevelId,
+        resilienceScore ?? currentUser.resilienceScore,
       );
     } else {
       return false;
@@ -223,6 +250,9 @@ class UserService {
     if (!await NetworkUtil.hasConnection()) {
       return false;
     }
+
+    final userId = authPreferences.getUserId();
+    if (userId == null) return false;
 
     // Load selections from local DB
     final cropIds = await userCropRepository.getAll().then(
@@ -244,10 +274,18 @@ class UserService {
       pastureIds: pastureIds,
     );
 
-    if (updateFavorite) {
-      final userId = authPreferences.getUserId();
-      if (userId == null) return false;
+    if (response.success) {
+      RegisterEventResult eventResult = RegisterEventHelper.mapToEntities(
+        response.data,
+        userId,
+      );
+      eventRepository.registerEvent(
+        eventResult.userAchievementEvents,
+        eventResult.userAchievements,
+      );
+    }
 
+    if (updateFavorite) {
       await userRepository.updateUserFavorite(
         userId,
         cropIds,
@@ -256,7 +294,7 @@ class UserService {
       );
     }
 
-    return response.data ?? false;
+    return response.success;
   }
 
   Future<bool> updateUserPhoneNumber(String newPhone) async {
@@ -275,8 +313,8 @@ class UserService {
     required String newPhone,
   }) async {
     try {
-      final SendOtpToNewPhoneNumberResponse response =
-          await userController.sendOtpToNewPhoneNumber(newPhoneNumber: newPhone);
+      final SendOtpToNewPhoneNumberResponse response = await userController
+          .sendOtpToNewPhoneNumber(newPhoneNumber: newPhone);
       return response;
     } catch (_) {
       return null;
@@ -288,11 +326,8 @@ class UserService {
     required String code,
   }) async {
     try {
-      final VerifyOtpForNewPhoneNumberResponse response =
-          await userController.verifyOtpForNewPhoneNumber(
-        newPhoneNumber: newPhone,
-        codeOtp: code,
-      );
+      final VerifyOtpForNewPhoneNumberResponse response = await userController
+          .verifyOtpForNewPhoneNumber(newPhoneNumber: newPhone, codeOtp: code);
 
       if (!response.success || response.data == null) {
         return false;

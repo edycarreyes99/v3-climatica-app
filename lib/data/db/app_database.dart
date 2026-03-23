@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:floor/floor.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
+import 'package:v3_climatica_app/data/db/dao/achievement_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/achievement_event_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/country_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_file_dao.dart';
@@ -8,7 +10,13 @@ import 'package:v3_climatica_app/data/db/dao/crop_practice_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_variety_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/assessment_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/question_type_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/question_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/resilience_level_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/submission_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/cultivation_frequency_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/event_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/sowing_calendar_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/disease_crop_file_dao.dart';
@@ -56,6 +64,8 @@ import 'package:v3_climatica_app/data/db/dao/country_service_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/purpose_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/stage_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/technology_level_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_achievement_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/user_achievement_event_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/farm_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_crop_favorite_dao.dart';
@@ -69,13 +79,21 @@ import 'package:v3_climatica_app/data/db/dao/user_pasture_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pasture_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
+import 'package:v3_climatica_app/data/db/entities/achievement_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/achievement_event_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_disease_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_practice_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_variety_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/event_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/sowing_calendar_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/department_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/country_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/assessment_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/question_type_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/question_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/resilience_level_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/submission_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/cultivation_frequency_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/disease_crop_entity.dart';
@@ -124,6 +142,8 @@ import 'package:v3_climatica_app/data/db/entities/country_service_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/stage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_achievement_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/user_achievement_event_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_crop_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_disease_crop_favorite_entity.dart';
@@ -136,6 +156,7 @@ import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pest_favorite_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_type_entity.dart';
+import 'package:v3_climatica_app/data/db/queries/achievement_event_query.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_disease_query.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_parasite_query.dart';
 
@@ -164,6 +185,11 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     PastureNutritionEntity,
     PasturePastureUseEntity,
     PastureUseEntity,
+    AssessmentEntity,
+    QuestionTypeEntity,
+    QuestionEntity,
+    ResilienceLevelEntity,
+    SubmissionEntity,
     UserEntity,
     UserTypeEntity,
     UserCropEntity,
@@ -186,7 +212,6 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     CropDiseaseCropEntity,
     UserPestFavoriteEntity,
     UserDiseaseCropFavoriteEntity,
-    UserPastureEntity,
     UserPastureFavoriteEntity,
     PestFileEntity,
     DiseaseCropFileEntity,
@@ -222,6 +247,12 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     FarmPasturePerformanceQuery,
     FarmLivestockHealthDiseaseQuery,
     FarmLivestockHealthParasiteQuery,
+    AchievementEntity,
+    UserAchievementEntity,
+    EventEntity,
+    AchievementEventEntity,
+    UserAchievementEventEntity,
+    AchievementEventQuery,
   ],
   views: [],
 )
@@ -241,6 +272,11 @@ abstract class AppDatabase extends FloorDatabase {
   PastureNutritionDao get pastureNutritionDao;
   PasturePastureUseDao get pasturePastureUseDao;
   PastureUseDao get pastureUseDao;
+  AssessmentDao get assessmentDao;
+  QuestionTypeDao get questionTypeDao;
+  QuestionDao get questionDao;
+  ResilienceLevelDao get resilienceLevelDao;
+  SubmissionDao get submissionDao;
   UserTypeDao get userTypeDao;
   UserDao get userDao;
   DepartmentDao get departmentDao;
@@ -294,4 +330,11 @@ abstract class AppDatabase extends FloorDatabase {
   CropPracticeDao get cropPracticeDao;
   CropVarietyDao get cropVarietyDao;
   StageDao get stageDao;
+  AchievementDao get achievementDao;
+  UserAchievementDao get userAchievementDao;
+  EventDao get eventDao;
+  AchievementEventDao get achievementEventDao;
+  UserAchievementEventDao get userAchievementEventDao;
+  
+  
 }

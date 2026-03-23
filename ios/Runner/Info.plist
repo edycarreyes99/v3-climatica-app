@@ -66,7 +66,11 @@
 			<string>x2jnk7ly8j.skadnetwork</string>
 		</dict>
 	</array>
-<key>NSUserTrackingUsageDescription</key>
-<string>Esta identificación se utilizará para enviarte publicidad personalizada.</string>
+  <key>NSUserTrackingUsageDescription</key>
+  <string>Esta identificación se utilizará para enviarte publicidad personalizada.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>Necesitamos acceso a la cámara para continuar.</string>
+  <key>NSUserNotificationUsageDescription</key>
+  <string>Necesitamos permiso para enviarte notificaciones.</string>
 </dict>
 </plist>

@@ -8,6 +8,9 @@
   "titlelogout": "Confirmar",
   "verifiedWelcomeClimatica": "Hemos verificado tu número.\n¡Bienvenido a Climatica!",
 
+  "permissionsRequiredTitle": "Permisos requeridos",
+  
+  
   "accept" : "Ok",
   "btnContinue" : "Continuar",
   "btnEdit" : "Editar", 
@@ -371,6 +374,7 @@
   "toolsClimateMapWidget": "Mapa de clima",
   "toolsRiskScoreWidget": "Score de riesgo",
   "toolsMarketPriceWidget": "Precio del mercado",
+  "toolsResilienceWidget": "Resiliencia",
   "toolsDefaultWidget": "Herramienta",
 
   "meteoblueScreenTitle": "Mapa de clima",
@@ -391,12 +395,24 @@
   "profileScreenSectionCrops": "Mis cultivos",
   "profileScreenSectionLivestock": "Mi ganado",
   "profileScreenSectionPastures": "Mis pastos y forrajes",
+  "profileScreenSectionAchievements": "Mis logros",
+  "profileScreenEmptyAchievements": "Aún no tienes logros",
 
   "profileScreenActionAddNew": "Agregar nuevo",
+  "profileScreenActionSeeAchievements": "Ver logros",
 
   "profileScreenEmptyCrops": "Aún no tienes cultivos",
   "profileScreenEmptyLivestock": "Aún no tienes ganado",
   "profileScreenEmptyPastures": "Aún no tienes pastos",
+
+  "completeFirstAchievement": "Completa tu primer logro",
+  "eventAddCropLivestockAction": "Agregar cultivo o ganado",
+  "eventEnableNotificationAction": "Activar notificaciones",
+  "eventCompleteProfileAction": "Completar perfil",
+  "eventAddPlotAction": "Agregar parcela",
+  "eventViewForecastAction": "Ver pronóstico",
+  "eventViewLibraryAction": "Ver biblioteca",
+  "eventSharedAppAction": "Compartir app",
 
   "manageUserInfoAppBarTitle": "Editar perfil",
   "manageUserInfoNameLabel": "Nombre",
@@ -609,5 +625,22 @@
   "profilePhoneAlreadyExistsMessage": "El número de teléfono ingresado ya se encuentra registrado. Por favor, intenta con otro diferente.",
   "profilePhoneUpdateSuccessTitle": "Confirmación",
   "profilePhoneUpdateSuccessMessage": "Su número ha sido actualizado correctamente.",
-  "profilePhoneUpdateNoInternetMessage": "Para poder realizar un cambio de número de teléfono es necesario estar conectado a internet"
+  "profilePhoneUpdateNoInternetMessage": "Para poder realizar un cambio de número de teléfono es necesario estar conectado a internet",
+  "achievementScreenTitle": "Mis logros",
+  "resilienceScreenTitle": "Resiliencia",
+  "resilienceScreenDescription": "Fortalece tu perfil de resiliencia completando las encuestas y subiendo de nivel. Con el tiempo y la adopción de mejores prácticas, podrás actualizar tus respuestas y mejorar tu puntaje.",
+  "resilienceHowMuchResilient": "¿Qué tan resiliente soy?",
+  "resilienceLearnMoreButtonText": "Conocer más sobre mi perfil de resiliencia",
+  "resilienceCompleteAssessmentButtonText": "Completar encuesta",
+  "skipQuestionButtonText": "Saltar pregunta",
+  "resilienceNextQuestionButtonText": "Siguiente pregunta",
+  "resilienceYesAnswerButtonText": "Sí",
+  "resilienceNoAnswerButtonText": "No",
+  "resilienceConfirmExitAssessment": "¿Estás seguro de que deseas salir de la encuesta?",
+  "resilienceFinalizeAssessmentButtonText": "Finalizar encuesta",
+  "resilienceAssessmentCompletedTitle": "¡Has completado la encuesta!",
+  "resilienceAssessmentScoreLabel": "Tu puntaje en esta categoría es:",
+  "resilienceFillAnotherAssessmentButtonText": "Llenar otra encuesta",
+  "resilienceLevelMessageSeeMore": "Ver más",
+  "resilienceLevelMessageSeeLess": "Ver menos"
 }

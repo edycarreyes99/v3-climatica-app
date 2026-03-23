@@ -90,7 +90,8 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
       _crops = provider.crops;
       _livestock = provider.livestock;
       _pastures = provider.pastures;
-
+      
+      if (!mounted) return;
       _sheetController.jumpTo(0.25);
 
       if (mounted) setState(() {});
@@ -662,10 +663,7 @@ class _FarmOnboardingScreenState extends State<FarmOnboardingScreen> {
                   color: AppColors.orange,
                 ),
                 const SizedBox(width: 4),
-                Text(
-                  coordsText,
-                  style: AppTextStyles.bodyMedium()
-                ),
+                Text(coordsText, style: AppTextStyles.bodyMedium()),
               ],
             ),
           ],

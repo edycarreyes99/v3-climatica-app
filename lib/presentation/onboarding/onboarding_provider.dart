@@ -73,6 +73,8 @@ class OnboardingProvider extends ChangeNotifier {
       bool result = await userService.updateUserInformation(
         userModel.userTypeId,
         UserOnboardingStateEnum.chooseUserType.value,
+        resilienceLevelId: userModel.resilienceLevelId,
+        resilienceScore: userModel.resilienceScore,
       );
 
       if (!result) {
