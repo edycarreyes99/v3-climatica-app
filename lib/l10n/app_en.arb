@@ -402,6 +402,7 @@
   "profileScreenSectionAchievements": "My achievements",
   "profileScreenEmptyAchievements": "You don't have any achievements yet.",
 
+ 
 
   "profileScreenActionAddNew": "Add new",
   "profileScreenActionSeeAchievements": "See achievements",
@@ -410,6 +411,7 @@
   "profileScreenEmptyLivestock": "You don't have any livestock yet",
   "profileScreenEmptyPastures": "You don't have any pastures yet",
 
+  "completeFirstAchievement": "Complete your first achievement",
   "eventAddCropLivestockAction": "Add crop or livestock",
   "eventEnableNotificationAction": "Enable notifications",
   "eventCompleteProfileAction": "Complete profile",

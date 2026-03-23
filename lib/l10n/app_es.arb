@@ -405,6 +405,7 @@
   "profileScreenEmptyLivestock": "Aún no tienes ganado",
   "profileScreenEmptyPastures": "Aún no tienes pastos",
 
+  "completeFirstAchievement": "Completa tu primer logro",
   "eventAddCropLivestockAction": "Agregar cultivo o ganado",
   "eventEnableNotificationAction": "Activar notificaciones",
   "eventCompleteProfileAction": "Completar perfil",

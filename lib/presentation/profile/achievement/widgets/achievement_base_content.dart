@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
@@ -33,7 +35,7 @@ class AchievementBaseContent extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         if (achievement.firstAchievement)
           Text(
-            'Completa tu primer logro',
+            ln10.completeFirstAchievement,
             style: AppTextStyles.bodySmall(color: AppColors.text),
             textAlign: TextAlign.center,
           ),
