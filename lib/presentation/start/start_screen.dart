@@ -6,6 +6,7 @@ import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/type_highlight_enum.dart';
 import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
+import 'package:v3_climatica_app/domain/enum/achievement_source_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/alert/alert_screen.dart';
@@ -123,7 +124,7 @@ class StartScreenState extends State<StartScreen> {
 
       Navigator.of(
         context,
-      ).push(AchievementModalRoute(achievementId: achievementId));
+      ).push(AchievementModalRoute(achievementId: achievementId, source: AchievementSourceEnum.home,));
     });
   }
 
@@ -263,9 +264,12 @@ class StartScreenState extends State<StartScreen> {
                     AchievementHorizontalListWidget(
                       items: achievements,
                       onTap: (item) {
-                        Navigator.of(
-                          context,
-                        ).push(AchievementModalRoute(achievementId: item.id!));
+                        Navigator.of(context).push(
+                          AchievementModalRoute(
+                            achievementId: item.id!,
+                            source: AchievementSourceEnum.home,
+                          ),
+                        );
                       },
                     ),
                   ],
@@ -416,7 +420,9 @@ class StartScreenState extends State<StartScreen> {
                     if (service.nameKey == AppServiceKey.resilience.value) {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const ResilienceScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const ResilienceScreen(),
+                        ),
                       );
                       return;
                     }

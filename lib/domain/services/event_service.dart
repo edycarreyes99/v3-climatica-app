@@ -20,7 +20,6 @@ class EventService extends ChangeNotifier {
             eventId: e.eventId,
             name: e.name,
             description: e.description,
-            ruleTypeId: e.ruleTypeId,
             targetCount: e.targetCount ?? 0,
           ),
         )

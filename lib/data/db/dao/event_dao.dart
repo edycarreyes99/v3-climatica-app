@@ -21,7 +21,6 @@ abstract class EventDao {
   @Query('''
          SELECT 
           e.*,
-          ae.ruleTypeId,
           ae.targetCount
          FROM Event e
          INNER JOIN AchievementEvent ae ON ae.eventId = e.eventId

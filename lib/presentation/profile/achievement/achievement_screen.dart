@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
+import 'package:v3_climatica_app/domain/enum/achievement_source_enum.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -114,9 +115,12 @@ class AchievementItemWidget extends StatelessWidget {
   final bool isUnlocked;
 
   void _openAchievementModal(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(AchievementModalRoute(achievementId: achievement.achievementId));
+    Navigator.of(context).push(
+      AchievementModalRoute(
+        achievementId: achievement.achievementId,
+        source: AchievementSourceEnum.achievementsList,
+      ),
+    );
   }
 
   @override
@@ -143,7 +147,7 @@ class AchievementItemWidget extends StatelessWidget {
                         child: Text(
                           achievement.name,
                           style: AppTextStyles.bodyMedium().copyWith(
-                            color: titleColor
+                            color: titleColor,
                           ),
                         ),
                       ),
@@ -170,10 +174,26 @@ class AchievementItemWidget extends StatelessWidget {
               child: isUnlocked
                   ? ColorFiltered(
                       colorFilter: const ColorFilter.matrix(<double>[
-                        0.2126, 0.7152, 0.0722, 0, 0,
-                        0.2126, 0.7152, 0.0722, 0, 0,
-                        0.2126, 0.7152, 0.0722, 0, 0,
-                        0,      0,      0,      1, 0,
+                        0.2126,
+                        0.7152,
+                        0.0722,
+                        0,
+                        0,
+                        0.2126,
+                        0.7152,
+                        0.0722,
+                        0,
+                        0,
+                        0.2126,
+                        0.7152,
+                        0.0722,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        1,
+                        0,
                       ]),
                       child: Opacity(
                         opacity: 0.55,

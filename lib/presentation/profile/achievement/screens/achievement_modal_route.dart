@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_flow_provider.dart';
+import 'package:v3_climatica_app/domain/enum/achievement_source_enum.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_event_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_modal_container.dart';
 
 class AchievementModalRoute<T> extends PopupRoute<T> {
   AchievementModalRoute({
     required this.achievementId,
+    required this.source,
   });
 
   final int achievementId;
+  final AchievementSourceEnum source;
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 250);
@@ -30,11 +33,11 @@ class AchievementModalRoute<T> extends PopupRoute<T> {
   ) {
     return SafeArea(
       child: Center(
-        child: ChangeNotifierProvider<AchievementFlowProvider>(
-          create: (_) => AchievementFlowProvider(
+        child: ChangeNotifierProvider<AchievementEventProvider>(
+          create: (_) => AchievementEventProvider(
             achievementId: achievementId,
           )..init(),
-          child: const AchievementModalContainer(),
+          child: AchievementModalContainer(source: source),
         ),
       ),
     );

@@ -279,7 +279,7 @@ import 'package:v3_climatica_app/presentation/market_price_detail/market_price_d
 import 'package:v3_climatica_app/presentation/meteoblue/meteoblue_provider.dart';
 import 'package:v3_climatica_app/presentation/onboarding/onboarding_provider.dart';
 import 'package:v3_climatica_app/presentation/phone_registration/phone_registration_provider.dart';
-import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_flow_provider.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_event_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/profile_provider.dart';
 import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_provider.dart';
 import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_verify_otp_provider.dart';
@@ -1211,7 +1211,7 @@ Future<void> setupLocator() async {
 
   locator.registerFactory(() => SowingCalendarProvider());
   locator.registerFactory(() => AddSowingCalendarProvider());
-  locator.registerFactory(() => AchievementFlowProvider(achievementId: 0));
+  locator.registerFactory(() => AchievementEventProvider(achievementId: 0));
 
   locator.registerLazySingleton<ResilienceProvider>(
     () => ResilienceProvider(),

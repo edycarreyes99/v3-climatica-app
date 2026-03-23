@@ -67,4 +67,14 @@ class AppBootstrapper {
       await farmProvider.loadWeatherForFarms();
     }
   }
+
+  Future<void> refreshAchievement() async {
+
+    final uid = userProvider.userId;
+    if (uid == null) {
+      return;
+    }
+
+    await Future.wait([achievementProvider.loadAchievement(userId: uid)]);
+  }
 }

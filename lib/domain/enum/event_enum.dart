@@ -1,6 +1,4 @@
-/// Defines events.
 enum EventEnum {
-  
   addCropLivestock(1),
   enableNotification(2),
   completeProfile(3),
@@ -9,7 +7,13 @@ enum EventEnum {
   viewLibrary(6),
   sharedApp(7);
 
-  final int value;
+  final int id;
+  const EventEnum(this.id);
 
-  const EventEnum(this.value);
+  static EventEnum? fromValue(int id) {
+    for (final e in EventEnum.values) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
 }

@@ -4,6 +4,7 @@ import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
+import 'package:v3_climatica_app/domain/enum/achievement_source_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
@@ -109,7 +110,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           items: achievements,
                           onTap: (item) {
                             Navigator.of(context).push(
-                              AchievementModalRoute(achievementId: item.id!),
+                              AchievementModalRoute(
+                                achievementId: item.id!,
+                                source: AchievementSourceEnum.profile,
+                              ),
                             );
                           },
                         ),

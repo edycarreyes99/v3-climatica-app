@@ -410,6 +410,14 @@
   "profileScreenEmptyLivestock": "You don't have any livestock yet",
   "profileScreenEmptyPastures": "You don't have any pastures yet",
 
+  "eventAddCropLivestockAction": "Add crop or livestock",
+  "eventEnableNotificationAction": "Enable notifications",
+  "eventCompleteProfileAction": "Complete profile",
+  "eventAddPlotAction": "Add plot",
+  "eventViewForecastAction": "View forecast",
+  "eventViewLibraryAction": "View library",
+  "eventSharedAppAction": "Share app",
+
   "manageUserInfoAppBarTitle": "Update profile",
   "manageUserInfoNameLabel": "Name",
   "manageUserInfoNameHintText": "Enter your name",

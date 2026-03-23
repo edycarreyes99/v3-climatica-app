@@ -7,8 +7,8 @@ import 'package:v3_climatica_app/domain/services/event_service.dart';
 import 'package:v3_climatica_app/domain/services/user_achievement_event_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-class AchievementFlowProvider extends ChangeNotifier {
-  AchievementFlowProvider({required this.achievementId});
+class AchievementEventProvider extends ChangeNotifier {
+  AchievementEventProvider({required this.achievementId});
 
   final int achievementId;
 
@@ -70,7 +70,7 @@ class AchievementFlowProvider extends ChangeNotifier {
   }
 
   bool isSingleEvent(AchievementEventModel event) {
-    return event.ruleTypeId == 1;
+    return event.targetCount == 1;
   }
 
   bool isRepeatableEvent(AchievementEventModel event) {

@@ -79,7 +79,7 @@ class AchievementService extends ChangeNotifier {
       if (userId == null) return false;
       if (await NetworkUtil.hasConnection()) {
         final remoteSaveResponse = await achievementController.registerEvent(
-          event.value,
+          event.id,
         );
         if (!remoteSaveResponse.success) return false;
         if (remoteSaveResponse.data == null) return false;

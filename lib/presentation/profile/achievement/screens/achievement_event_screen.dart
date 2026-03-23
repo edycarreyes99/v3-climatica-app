@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_flow_provider.dart';
+import 'package:v3_climatica_app/domain/enum/achievement_source_enum.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_event_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_type_renderer.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
-class AchievementFlowScreen extends StatelessWidget {
-  const AchievementFlowScreen({super.key});
+class AchievementEventScreen extends StatelessWidget {
+  const AchievementEventScreen({super.key, required this.source});
+
+  final AchievementSourceEnum source;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AchievementFlowProvider>(
+    return Consumer<AchievementEventProvider>(
       builder: (context, provider, child) {
+
+        final l10n = AppLocalizations.of(context)!;
         if (provider.isLoading) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -31,21 +38,21 @@ class AchievementFlowScreen extends StatelessWidget {
                 alignment: Alignment.topRight,
                 child: InkWell(
                   onTap: () => Navigator.of(context).pop(),
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(AppSpacing.radius),
                   child: const Padding(
-                    padding: EdgeInsets.all(4),
+                    padding: AppDimens.paddingPage,
                     child: Icon(Icons.close, size: 18, color: AppColors.text),
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              AchievementTypeRenderer(achievement: achievement),
+              AchievementTypeRenderer(achievement: achievement, source: source),
               const SizedBox(height: AppSpacing.xs),
               GestureDetector(
                 onTap: () => Navigator.of(context).pop(),
                 child: Text(
-                  'Cerrar',
-                  style: AppTextStyles.bodySmall(color: AppColors.orange),
+                  l10n.close,
+                  style: AppTextStyles.bodyMedium(color: AppColors.orange),
                 ),
               ),
             ],

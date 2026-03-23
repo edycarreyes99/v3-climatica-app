@@ -21,7 +21,7 @@ class AchievementBaseContent extends StatelessWidget {
       children: [
         if (achievement.imagenUrl.isNotEmpty)
           ClipRRect(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppSpacing.radius),
             child: CachedImageWidget(
               path: achievement.imagenUrl,
               height: 120,

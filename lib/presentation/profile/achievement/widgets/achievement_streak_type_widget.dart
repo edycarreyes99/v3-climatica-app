@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
-import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_flow_provider.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_event_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/achievement/widgets/achievement_base_content.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -14,7 +14,7 @@ class AchievementStreakTypeWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AchievementFlowProvider>(
+    return Consumer<AchievementEventProvider>(
       builder: (context, provider, child) {
         if (provider.events.isEmpty) {
           return AchievementBaseContent(

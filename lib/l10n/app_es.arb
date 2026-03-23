@@ -10,6 +10,7 @@
 
   "permissionsRequiredTitle": "Permisos requeridos",
   
+  
   "accept" : "Ok",
   "btnContinue" : "Continuar",
   "btnEdit" : "Editar", 
@@ -403,6 +404,14 @@
   "profileScreenEmptyCrops": "Aún no tienes cultivos",
   "profileScreenEmptyLivestock": "Aún no tienes ganado",
   "profileScreenEmptyPastures": "Aún no tienes pastos",
+
+  "eventAddCropLivestockAction": "Agregar cultivo o ganado",
+  "eventEnableNotificationAction": "Activar notificaciones",
+  "eventCompleteProfileAction": "Completar perfil",
+  "eventAddPlotAction": "Agregar parcela",
+  "eventViewForecastAction": "Ver pronóstico",
+  "eventViewLibraryAction": "Ver biblioteca",
+  "eventSharedAppAction": "Compartir app",
 
   "manageUserInfoAppBarTitle": "Editar perfil",
   "manageUserInfoNameLabel": "Nombre",

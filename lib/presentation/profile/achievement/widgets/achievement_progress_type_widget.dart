@@ -1,20 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:v3_climatica_app/domain/enum/achievement_source_enum.dart';
+import 'package:v3_climatica_app/domain/enum/event_enum.dart';
+import 'package:v3_climatica_app/domain/helpers/register_event_helper.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
-import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_flow_provider.dart';
+import 'package:v3_climatica_app/presentation/profile/achievement/screens/achievement_event_provider.dart';
 import 'package:v3_climatica_app/presentation/profile/achievement/widgets/achievement_base_content.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class AchievementProgressTypeWidget extends StatelessWidget {
-  const AchievementProgressTypeWidget({super.key, required this.achievement});
+  const AchievementProgressTypeWidget({
+    super.key,
+    required this.achievement,
+    required this.source,
+  });
 
   final AchievementModel achievement;
+  final AchievementSourceEnum source;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AchievementFlowProvider>(
+    return Consumer<AchievementEventProvider>(
       builder: (context, provider, child) {
         return AchievementBaseContent(
           achievement: achievement,
@@ -23,6 +31,13 @@ class AchievementProgressTypeWidget extends StatelessWidget {
               final isCompleted = provider.isEventCompleted(event);
               final isRepeatable = provider.isRepeatableEvent(event);
               final progressLabel = provider.getEventProgressLabel(event);
+
+              final eventEnum = EventEnum.fromValue(event.eventId);
+              final hasAction = eventEnum != null;
+
+              final textColor = isCompleted
+                  ? AppColors.lightGray
+                  : AppColors.text;
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -38,24 +53,35 @@ class AchievementProgressTypeWidget extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
-                      child: Text(
-                        event.name,
-                        style: AppTextStyles.bodyMedium().copyWith(
-                          color: isCompleted
-                              ? AppColors.lightGray
-                              : AppColors.text,
-                          fontWeight: FontWeight.w600,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: hasAction
+                            ? () {
+                                if (!isCompleted) {
+                                  RegisterEventHelper.execute(
+                                    context: context,
+                                    event: eventEnum,
+                                    source: source,
+                                  );
+                                }
+                              }
+                            : null,
+                        child: Text(
+                          event.name,
+                          style: AppTextStyles.bodyMedium().copyWith(
+                            color: textColor,
+                            fontWeight: FontWeight.w600,
+                            decoration: hasAction && !isCompleted
+                                ? TextDecoration.underline
+                                : TextDecoration.none,
+                          ),
                         ),
                       ),
                     ),
                     if (isRepeatable)
                       Text(
                         progressLabel,
-                        style: AppTextStyles.bodySmall(
-                          color: isCompleted
-                              ? AppColors.lightGray
-                              : AppColors.text,
-                        ),
+                        style: AppTextStyles.bodySmall(color: textColor),
                       ),
                   ],
                 ),
