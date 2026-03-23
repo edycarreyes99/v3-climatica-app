@@ -1,8 +1,7 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/domain/models/achievement_model.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -19,6 +18,8 @@ class AchievementBaseContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         if (achievement.imagenUrl.isNotEmpty)
@@ -35,7 +36,7 @@ class AchievementBaseContent extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         if (achievement.firstAchievement)
           Text(
-            ln10.completeFirstAchievement,
+            l10n.completeFirstAchievement,
             style: AppTextStyles.bodySmall(color: AppColors.text),
             textAlign: TextAlign.center,
           ),
