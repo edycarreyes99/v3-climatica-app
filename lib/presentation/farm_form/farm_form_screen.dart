@@ -29,13 +29,11 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class FarmFormScreen extends StatefulWidget {
   final int? farmId;
-  final bool lockScreen;
   final bool showContinueWithoutSavingModal;
 
   const FarmFormScreen({
     super.key,
     this.farmId,
-    this.lockScreen = false,
     this.showContinueWithoutSavingModal = false,
   });
 
@@ -158,14 +156,7 @@ class _FarmFormScreenState extends State<FarmFormScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
 
-          if (widget.lockScreen) {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const MainScreen()),
-              (_) => false,
-            );
-          } else {
-            Navigator.of(context).pop<bool?>(provider.savedFarm);
-          }
+          Navigator.of(context).pop<bool?>(provider.savedFarm);
         });
         break;
 
@@ -212,11 +203,6 @@ class _FarmFormScreenState extends State<FarmFormScreen> {
   }
 
   void _handleBackAction() async {
-    if (widget.lockScreen) {
-      _showSuccessModal(isWarning: true);
-      return;
-    }
-
     if (!_isDirty()) {
       Navigator.of(context).pop();
       return;
@@ -279,7 +265,7 @@ class _FarmFormScreenState extends State<FarmFormScreen> {
       onBackAction: _handleBackAction,
       scroll: true,
       appBarActions: [
-        if (isEditMode && !widget.lockScreen)
+        if (isEditMode)
           IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: _deleteFarmAction,
@@ -293,7 +279,7 @@ class _FarmFormScreenState extends State<FarmFormScreen> {
           onPressed: () => provider.saveFarm(
             farmUUID,
             farmId: widget.farmId,
-            updateOnboardingState: widget.lockScreen,
+            updateOnboardingState: false,
           ),
           child: Text(l10n.save),
         ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/bottom_navigation_enum.dart';
 import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
@@ -26,40 +25,17 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final navProvider = locator<NavigationProvider>();
   final achievementProvider = locator<AchievementProvider>();
 
-  bool _notificationEventSent = false;
-
   @override
   void initState() {
     super.initState();
+    
     WidgetsBinding.instance.addObserver(this);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _checkNotificationPermissionAndRegisterEvent();
-    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _checkNotificationPermissionAndRegisterEvent();
-    }
-  }
-
-  Future<void> _checkNotificationPermissionAndRegisterEvent() async {
-    if (_notificationEventSent) return;
-
-    final status = await Permission.notification.status;
-
-    if (status.isGranted) {
-      achievementProvider.registerEvent(EventEnum.enableNotification);
-      _notificationEventSent = true;
-    }
   }
 
   @override
