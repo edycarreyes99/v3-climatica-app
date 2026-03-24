@@ -228,7 +228,7 @@ class _AchievementStatusIcon extends StatelessWidget {
       height: 28,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isUnlocked ? const Color(0xFF9E9E9E) : const Color(0xFF57B947),
+        color: isUnlocked ? AppColors.lightGray : AppColors.success,
       ),
       alignment: Alignment.center,
       child: SvgPicture.asset(
