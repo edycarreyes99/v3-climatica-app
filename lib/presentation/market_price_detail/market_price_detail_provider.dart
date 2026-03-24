@@ -16,7 +16,6 @@ class MarketPriceDetailProvider extends ChangeNotifier {
 
   Future<void> load(String homologation) async {
     _status = MarketPriceDetailStatus.loading;
-    items = [];
     notifyListeners();
 
     try {
@@ -27,8 +26,9 @@ class MarketPriceDetailProvider extends ChangeNotifier {
         return;
       }
 
-      final result =
-          await marketPriceService.getMarketPriceByHomologation(homologation);
+      final result = await marketPriceService.getMarketPriceByHomologation(
+        homologation,
+      );
 
       if (result == null || result.isEmpty) {
         items = [];

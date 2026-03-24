@@ -62,7 +62,9 @@ class AddSowingCalendarProvider extends ChangeNotifier {
 
   Future<void> _loadCrops() async {
     if (_selectedFarmId != null) {
-      _plantedCrops = await _cropService.loadPlantedCropsByFarm(_selectedFarmId!);
+      _plantedCrops = await _cropService.loadPlantedCropsByFarm(
+        _selectedFarmId!,
+      );
       notifyListeners();
     } else {
       _plantedCrops = [];
@@ -73,7 +75,9 @@ class AddSowingCalendarProvider extends ChangeNotifier {
   Future<void> _loadDepartment() async {
     final farm = selectedFarm;
     if (farm != null && farm.departmentId != null) {
-      _departmentModel = await _departmentService.getDepartmentById(farm.departmentId!);
+      _departmentModel = await _departmentService.getDepartmentById(
+        farm.departmentId!,
+      );
       notifyListeners();
     } else {
       _departmentModel = null;
@@ -92,9 +96,7 @@ class AddSowingCalendarProvider extends ChangeNotifier {
         return;
       }
 
-      final results = await Future.wait([
-        _farmService.loadFarm(userId),
-      ]);
+      final results = await Future.wait([_farmService.loadFarm(userId)]);
 
       _farms = results[0];
 
@@ -104,10 +106,7 @@ class AddSowingCalendarProvider extends ChangeNotifier {
         _selectedFarmId = _farms.first.farmId;
       }
 
-      await Future.wait([
-        _loadDepartment(),
-        _loadCrops(),
-      ]);
+      await Future.wait([_loadDepartment(), _loadCrops()]);
 
       _status = AddSowingCalendarStateEnum.idle;
     } catch (e) {
@@ -131,7 +130,7 @@ class AddSowingCalendarProvider extends ChangeNotifier {
         sowingCalendarId: 0,
         farmId: farmId,
         cropId: cropId,
-        sowingDate: date?.toIso8601String() ?? '',
+        sowingDate: date?.toUtc().toIso8601String() ?? '',
         registrationDate: DateTime.now(),
         cropAge: cropAge,
       );

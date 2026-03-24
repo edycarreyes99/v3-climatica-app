@@ -31,6 +31,10 @@ class ProfileSectionHeader extends StatelessWidget {
           ),
           TextButton(
             onPressed: onAction,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 0),
+              minimumSize: Size.zero, 
+            ),
             child: Text(
               actionText,
               style: AppTextStyles.bodyMedium(color: AppColors.orange),
