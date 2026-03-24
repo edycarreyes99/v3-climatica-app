@@ -20,10 +20,7 @@ import 'package:v3_climatica_app/theme/app_text_styles.dart';
 class AddSowingCalendarScreen extends StatefulWidget {
   final int? farmId;
 
-  const AddSowingCalendarScreen({
-    super.key,
-    this.farmId,
-  });
+  const AddSowingCalendarScreen({super.key, this.farmId});
 
   @override
   State<AddSowingCalendarScreen> createState() =>
@@ -50,9 +47,7 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
       _dateValidator.emptyMessage = l10n.requiredField;
-      _addSowingCalendarProvider.fetchInitialData(
-        initialFarmId: widget.farmId,
-      );
+      _addSowingCalendarProvider.fetchInitialData(initialFarmId: widget.farmId);
     });
   }
 
@@ -146,10 +141,13 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 if (cropItems.isEmpty)
-                  Text(
-                    l10n.itemsNotFound,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.bodyMedium(),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      l10n.itemsNotFound,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.bodyMedium(),
+                    ),
                   )
                 else
                   ListHorizontalWidget(
@@ -161,8 +159,12 @@ class _AddSowingCalendarScreenState extends State<AddSowingCalendarScreen> {
                       setState(() {
                         if (item.id != _selectedCropId) {
                           final crops = _addSowingCalendarProvider.plantedCrops;
-                          final previousCrop = crops.where((c) => c.cropId == _selectedCropId).firstOrNull;
-                          final newCrop = crops.firstWhere((c) => c.cropId == item.id);
+                          final previousCrop = crops
+                              .where((c) => c.cropId == _selectedCropId)
+                              .firstOrNull;
+                          final newCrop = crops.firstWhere(
+                            (c) => c.cropId == item.id,
+                          );
 
                           if (previousCrop?.cultivationFrequencyId !=
                               newCrop.cultivationFrequencyId) {

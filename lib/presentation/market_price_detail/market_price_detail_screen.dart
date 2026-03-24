@@ -10,6 +10,7 @@ import 'package:v3_climatica_app/presentation/market_price_detail/widgets/market
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/no_data_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
@@ -89,7 +90,6 @@ class _MarketPriceDetailScreenState extends State<MarketPriceDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
@@ -97,75 +97,78 @@ class _MarketPriceDetailScreenState extends State<MarketPriceDetailScreen> {
       builder: (_, __) {
         return AppPageWidget(
           scroll: false,
-          showAppBar: false,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          customAppBar: AppBar(
-            backgroundColor: theme.scaffoldBackgroundColor,
-            elevation: 0,
-            title: Text(l10n.marketPriceScreenTitle),
-          ),
+          showAppBar: true,
+          appBarTitle: l10n.marketPriceScreenTitle,
           footer: _buildFooter(),
-          footerPadding: const EdgeInsets.symmetric(
-            horizontal: 40,
-            vertical: 6,
-          ),
-          footerHeight: 80,
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              const SizedBox(height: 12),
-              if (provider.status == MarketPriceDetailStatus.noData)
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.60,
-                  child: NoDataWidget(
-                    title: l10n.marketPriceDetailScreenNoDataTitle,
-                    message: l10n.marketPriceDetailScreenNoDataMessage,
-                    messageRetry: l10n.retry,
-                    onRetry: () => provider.load(widget.homologation),
-                  ),
-                )
-              else if (provider.status == MarketPriceDetailStatus.error)
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.60,
-                  child: NoDataWidget(
-                    title: l10n.marketPriceDetailScreenErrorTitle,
-                    message: l10n.marketPriceDetailScreenErrorMessage,
-                    messageRetry: l10n.retry,
-                    onRetry: () => provider.load(widget.homologation),
-                  ),
-                )
-              else if (provider.status == MarketPriceDetailStatus.noInternet)
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.60,
-                  child: NoDataWidget(
-                    title: l10n.noInternet,
-                    message: l10n.noInternetMessage,
-                    messageRetry: l10n.retry,
-                    onRetry: () => provider.load(widget.homologation),
-                  ),
-                )
-              else
-                ...List.generate(provider.items.length, (i) {
-                  final item = provider.items[i];
-                  final isExpanded = expanded[i] ?? false;
-
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: _VariantCard(
-                      l10n: l10n,
-                      item: item,
-                      cropName: widget.cropName,
-                      cropIconUrl: widget.cropIconUrl,
-                      isExpanded: isExpanded,
-                      onToggle: () => setState(() => expanded[i] = !isExpanded),
-                    ),
-                  );
-                }),
-              const SizedBox(height: 12),
-            ],
-          ),
+          footerPadding: AppDimens.footerPadding,
+          footerHeight: AppDimens.footerHeight,
+          child: _buildBody(context, l10n),
         );
       },
+    );
+  }
+
+  Widget _buildBody(BuildContext context, AppLocalizations l10n) {
+    if (provider.status == MarketPriceDetailStatus.idle ||
+        provider.status == MarketPriceDetailStatus.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        const SizedBox(height: 12),
+
+        if (provider.status == MarketPriceDetailStatus.noData)
+          SizedBox(
+            height: MediaQuery.of(context).size.height * 0.60,
+            child: NoDataWidget(
+              title: l10n.marketPriceDetailScreenNoDataTitle,
+              message: l10n.marketPriceDetailScreenNoDataMessage,
+              messageRetry: l10n.retry,
+              onRetry: () => provider.load(widget.homologation),
+            ),
+          )
+        else if (provider.status == MarketPriceDetailStatus.error)
+          SizedBox(
+            height: MediaQuery.of(context).size.height * 0.60,
+            child: NoDataWidget(
+              title: l10n.marketPriceDetailScreenErrorTitle,
+              message: l10n.marketPriceDetailScreenErrorMessage,
+              messageRetry: l10n.retry,
+              onRetry: () => provider.load(widget.homologation),
+            ),
+          )
+        else if (provider.status == MarketPriceDetailStatus.noInternet)
+          SizedBox(
+            height: MediaQuery.of(context).size.height * 0.60,
+            child: NoDataWidget(
+              title: l10n.noInternet,
+              message: l10n.noInternetMessage,
+              messageRetry: l10n.retry,
+              onRetry: () => provider.load(widget.homologation),
+            ),
+          )
+        else
+          ...List.generate(provider.items.length, (i) {
+            final item = provider.items[i];
+            final isExpanded = expanded[i] ?? false;
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: _VariantCard(
+                l10n: l10n,
+                item: item,
+                cropName: widget.cropName,
+                cropIconUrl: widget.cropIconUrl,
+                isExpanded: isExpanded,
+                onToggle: () => setState(() => expanded[i] = !isExpanded),
+              ),
+            );
+          }),
+
+        const SizedBox(height: 12),
+      ],
     );
   }
 
@@ -213,7 +216,6 @@ class _VariantCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          // Header
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -240,10 +242,7 @@ class _VariantCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      cropName,
-                      style: AppTextStyles.bodyMedium(),
-                    ),
+                    Text(cropName, style: AppTextStyles.bodyMedium()),
                     const SizedBox(height: 2),
                     Text(item.presentation, style: AppTextStyles.bodyMedium()),
                   ],
@@ -266,7 +265,6 @@ class _VariantCard extends StatelessWidget {
 
           const SizedBox(height: AppSpacing.xs),
 
-          // Toggle
           InkWell(
             onTap: onToggle,
             child: Padding(
@@ -390,7 +388,6 @@ class _LatestPricesGrid extends StatelessWidget {
                       price: findPrice(latest, m),
                     ),
                   ),
-
                 if (chunks[r].length == 1) const Expanded(child: SizedBox()),
               ],
             ),

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/grouped_selector_widget.dart';
-import 'package:v3_climatica_app/core/widgets/search_bar_floating_widget.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/market_price_detail/market_price_detail_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/no_data_widget.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'market_price_provider.dart';
 
 class MarketPriceScreen extends StatefulWidget {
@@ -22,18 +22,21 @@ class MarketPriceScreen extends StatefulWidget {
 
 class _MarketPriceScreenState extends State<MarketPriceScreen> {
   late final MarketPriceProvider provider;
-
   late final FocusNode _searchFocus;
-  bool showSearch = false;
+  late final TextEditingController _searchController;
+
   String query = '';
 
   @override
   void initState() {
     super.initState();
+
+    _searchFocus = FocusNode();
+    _searchController = TextEditingController();
+
     provider = locator<MarketPriceProvider>();
     provider.addListener(_providerListener);
     provider.loadCrops();
-    _searchFocus = FocusNode();
   }
 
   void _providerListener() {
@@ -67,7 +70,7 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
         break;
 
-      default:
+      case MarketPriceStatus.idle:
         break;
     }
   }
@@ -75,65 +78,39 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
   @override
   void dispose() {
     provider.removeListener(_providerListener);
+    _searchFocus.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
     return AnimatedBuilder(
       animation: provider,
       builder: (_, __) {
         return AppPageWidget(
           scroll: false,
-          showAppBar: false,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          customAppBar: AppBar(
-            backgroundColor: theme.scaffoldBackgroundColor,
-            elevation: 0,
-            automaticallyImplyLeading: !showSearch,
-            leading: showSearch ? const SizedBox.shrink() : null,
-            leadingWidth: showSearch ? 0 : null,
-            title: showSearch
-                ? SizedBox(
-                    width: double.infinity,
-                    child: SearchBarFloatingWidget(
-                      focusNode: _searchFocus,
-                      hintText: l10n.marketPriceScreenSearchCrops,
-                      onChanged: (value) => setState(() => query = value),
-                      onClose: () => setState(() {
-                        showSearch = false;
-                        query = '';
-                      }),
-                    ),
-                  )
-                : Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Text(l10n.marketPriceScreenTitle),
-                  ),
-
-            actions: showSearch
-                ? []
-                : [
-                    IconButton(
-                      icon: const Icon(Icons.search),
-                      onPressed: () {
-                        setState(() => showSearch = true);
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          _searchFocus.requestFocus();
-                        });
-                      },
-                    ),
-                  ],
-          ),
+          showAppBar: true,
+          appBarTitle: l10n.marketPriceScreenTitle,
+          enableSearch: true,
+          searchHintText: l10n.marketPriceScreenSearchCrops,
+          searchFocusNode: _searchFocus,
+          searchController: _searchController,
+          onSearchChanged: (value) {
+            setState(() => query = value);
+          },
+          onSearchClosed: () {
+            setState(() {
+              query = '';
+              _searchController.clear();
+            });
+          },
           footer: _buildFooter(),
-          footerPadding: const EdgeInsets.symmetric(
-            horizontal: 40,
-            vertical: 6,
-          ),
-          footerHeight: 80,
+          footerPadding: AppDimens.footerPadding,
+          footerHeight: AppDimens.footerHeight,
           child: _buildBody(context, l10n, theme),
         );
       },
@@ -145,6 +122,11 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
     AppLocalizations l10n,
     ThemeData theme,
   ) {
+    if (provider.status == MarketPriceStatus.idle ||
+        provider.status == MarketPriceStatus.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     if (provider.status == MarketPriceStatus.noInternet) {
       return NoDataWidget(
         title: l10n.noInternet,
@@ -183,7 +165,8 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
       getName: (i) => i.name,
       getImage: (i) {
         final url = i.iconUrl;
-        final isSvg = url.toLowerCase().endsWith(".svg");
+        final isSvg = url.toLowerCase().endsWith('.svg');
+
         return CachedImageWidget(
           path: url,
           width: isSvg ? 32 : 50,
