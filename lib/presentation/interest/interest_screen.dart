@@ -221,9 +221,7 @@ class _InterestScreenState extends State<InterestScreen>
               ),
 
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimens.paddingBody,
-                ),
+                padding: AppDimens.footerPadding,
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(

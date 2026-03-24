@@ -47,16 +47,14 @@ class _AchievementScreenState extends State<AchievementScreen> {
     return AppPageWidget(
       showAppBar: true,
       appBarTitle: l10n.achievementScreenTitle,
-      scroll: true,
+      padding: EdgeInsets.symmetric(horizontal: 0),
+      scroll: false,
       child: AnimatedBuilder(
         animation: achievementProvider,
         builder: (_, __) {
           if (achievementProvider.isLoading &&
               achievementProvider.achievements.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(child: CircularProgressIndicator()),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final achievements = achievementProvider.achievements;
@@ -74,29 +72,18 @@ class _AchievementScreenState extends State<AchievementScreen> {
             );
           }
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ListView.separated(
-                itemCount: achievements.length,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimens.paddingBody,
-                ),
-                separatorBuilder: (_, __) => const SizedBox(height: 24),
-                itemBuilder: (_, index) {
-                  final achievement = achievements[index];
-                  final isUnlocked = _isUnlocked(achievement);
+          return ListView.separated(
+            itemCount: achievements.length,
+            separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.xxs),
+            itemBuilder: (context, index) {
+              final achievement = achievements[index];
+              final isUnlocked = _isUnlocked(achievement);
 
-                  return AchievementItemWidget(
-                    achievement: achievement,
-                    isUnlocked: isUnlocked,
-                  );
-                },
-              ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
+              return AchievementItemWidget(
+                achievement: achievement,
+                isUnlocked: isUnlocked,
+              );
+            },
           );
         },
       ),
@@ -127,93 +114,103 @@ class AchievementItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final titleColor = isUnlocked ? AppColors.lightGray : AppColors.text;
 
-    return InkWell(
-      onTap: () => _openAchievementModal(context),
-      borderRadius: BorderRadius.circular(12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _AchievementStatusIcon(isUnlocked: isUnlocked),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          achievement.name,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openAchievementModal(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimens.paddingBody,
+            vertical: AppSpacing.listViewVerticalPadding 
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            _AchievementStatusIcon(isUnlocked: isUnlocked),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                achievement.name,
+                                style: AppTextStyles.bodyMediumBold().copyWith(
+                                  color: titleColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          achievement.description,
                           style: AppTextStyles.bodyMedium().copyWith(
                             color: titleColor,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    achievement.description,
-                    style: AppTextStyles.bodyMedium().copyWith(
-                      color: titleColor,
-                      fontWeight: FontWeight.w700,
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                SizedBox(
+                  width: 92,
+                  height: 92,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: isUnlocked
+                        ? ColorFiltered(
+                            colorFilter: const ColorFilter.matrix(<double>[
+                              0.2126,
+                              0.7152,
+                              0.0722,
+                              0,
+                              0,
+                              0.2126,
+                              0.7152,
+                              0.0722,
+                              0,
+                              0,
+                              0.2126,
+                              0.7152,
+                              0.0722,
+                              0,
+                              0,
+                              0,
+                              0,
+                              0,
+                              1,
+                              0,
+                            ]),
+                            child: Opacity(
+                              opacity: 0.55,
+                              child: CachedImageWidget(
+                                path: achievement.iconUrl.isNotEmpty
+                                    ? achievement.iconUrl
+                                    : AppIcons.achievements,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          )
+                        : CachedImageWidget(
+                            path: achievement.iconUrl.isNotEmpty
+                                ? achievement.iconUrl
+                                : AppIcons.achievements,
+                            fit: BoxFit.contain,
+                          ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
-          SizedBox(
-            width: 92,
-            height: 92,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: isUnlocked
-                  ? ColorFiltered(
-                      colorFilter: const ColorFilter.matrix(<double>[
-                        0.2126,
-                        0.7152,
-                        0.0722,
-                        0,
-                        0,
-                        0.2126,
-                        0.7152,
-                        0.0722,
-                        0,
-                        0,
-                        0.2126,
-                        0.7152,
-                        0.0722,
-                        0,
-                        0,
-                        0,
-                        0,
-                        0,
-                        1,
-                        0,
-                      ]),
-                      child: Opacity(
-                        opacity: 0.55,
-                        child: CachedImageWidget(
-                          path: achievement.iconUrl.isNotEmpty
-                              ? achievement.iconUrl
-                              : AppIcons.achievements,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    )
-                  : CachedImageWidget(
-                      path: achievement.iconUrl.isNotEmpty
-                          ? achievement.iconUrl
-                          : AppIcons.achievements,
-                      fit: BoxFit.contain,
-                    ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
