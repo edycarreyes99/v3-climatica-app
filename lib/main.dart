@@ -39,8 +39,8 @@ void main() async {
     prefs.setAdId(adId);
   }
 
-  // TikTok initialization
-  await locator<TikTokService>().init();
+  // // TikTok initialization
+  // await locator<TikTokService>().init();
 
   runApp(const MyApp());
 }

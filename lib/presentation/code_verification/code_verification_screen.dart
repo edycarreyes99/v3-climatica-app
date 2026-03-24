@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/core/providers/achievement_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/privacy_policy_text_widget.dart';
+import 'package:v3_climatica_app/domain/enum/event_enum.dart';
+import 'package:v3_climatica_app/domain/helpers/notificacion_permission_helper.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/core/providers/locale_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -56,12 +59,18 @@ class _CodeVerificationScreenState extends State<CodeVerificationScreen> {
 
   Future<void> _handleAuthStatus(CodeVerificationProvider provider) async {
     final notif = locator<NotificationService>();
+    final achievementProvider = locator<AchievementProvider>();
     final l10n = notif.l10n;
 
     switch (provider.status) {
       case CodeVerificationStatus.verifysuccess:
         provider.reset();
         locator<LocaleProvider>().setLocale(provider.codeUserLanguage);
+
+        final granted = await NotificationPermissionHelper.requestPermission();
+        if (granted) {
+          achievementProvider.registerEvent(EventEnum.enableNotification);
+        }
 
         Navigator.pushAndRemoveUntil(
           notif.navigatorKey.currentContext!,
