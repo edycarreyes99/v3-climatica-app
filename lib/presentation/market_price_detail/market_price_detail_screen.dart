@@ -101,7 +101,7 @@ class _MarketPriceDetailScreenState extends State<MarketPriceDetailScreen> {
           appBarTitle: l10n.marketPriceScreenTitle,
           footer: _buildFooter(),
           footerPadding: AppDimens.footerPadding,
-          footerHeight: AppDimens.footerHeight,
+          footerHeight: AppDimens.footerImagenHeight,
           child: _buildBody(context, l10n),
         );
       },

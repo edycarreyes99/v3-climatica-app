@@ -110,7 +110,7 @@ class _MarketPriceScreenState extends State<MarketPriceScreen> {
           },
           footer: _buildFooter(),
           footerPadding: AppDimens.footerPadding,
-          footerHeight: AppDimens.footerHeight,
+          footerHeight: AppDimens.footerImagenHeight,
           child: _buildBody(context, l10n, theme),
         );
       },
