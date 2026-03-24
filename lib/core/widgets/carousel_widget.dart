@@ -127,6 +127,7 @@ class _CarouselWidgetState<T> extends State<CarouselWidget<T>> {
             ],
           ),
         ),
+        if (widget.showDots) const SizedBox(height: 10),
         if (widget.showDots)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

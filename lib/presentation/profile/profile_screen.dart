@@ -37,17 +37,33 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProfileScreenState extends State<ProfileScreen>
+    with AutomaticKeepAliveClientMixin {
   final userProvider = locator<UserProvider>();
-  final mainProvider = locator<MainProvider>(); // crops/livestock/pasture
-  final farmProvider = locator<FarmProvider>(); // farms
-  final achievementProvider = locator<AchievementProvider>(); // achievements
+  final mainProvider = locator<MainProvider>();
+  final farmProvider = locator<FarmProvider>();
+  final achievementProvider = locator<AchievementProvider>();
+
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+
     final l10n = AppLocalizations.of(context)!;
 
     return CustomScrollView(
+      key: const PageStorageKey<String>('profile_scroll'),
+      controller: _scrollController,
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
@@ -96,7 +112,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           builder: (_) => const AchievementScreen(),
                         ),
                       );
-                      return;
                     },
                   ),
                   achievements.isEmpty
@@ -149,7 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
 
-        // CROPS/LIVESTOCK/PASTURES
+        // CROPS
         SliverToBoxAdapter(
           child: AnimatedBuilder(
             animation: mainProvider,
@@ -186,7 +201,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
 
-        // Livestock
+        // LIVESTOCK
         SliverToBoxAdapter(
           child: AnimatedBuilder(
             animation: mainProvider,
@@ -226,7 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
 
-        // Pasture
+        // PASTURE
         SliverToBoxAdapter(
           child: AnimatedBuilder(
             animation: mainProvider,
@@ -268,7 +283,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
 
-        // Settings
+        // SETTINGS
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -375,12 +390,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _goToFarmScreen(BuildContext context) async {
+    final currentOffset = _scrollController.hasClients
+        ? _scrollController.offset
+        : 0.0;
+
     final updated = await Navigator.of(
       context,
     ).push<bool>(MaterialPageRoute(builder: (_) => FarmFormScreen()));
 
     if (updated == true) {
       await farmProvider.reloadFarms();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_scrollController.hasClients) return;
+
+        final maxScrollExtent = _scrollController.position.maxScrollExtent;
+        final safeOffset = currentOffset.clamp(0.0, maxScrollExtent);
+
+        _scrollController.jumpTo(safeOffset);
+      });
     }
   }
 
@@ -388,6 +416,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required BuildContext context,
     required InterestTab tab,
   }) async {
+    final currentOffset = _scrollController.hasClients
+        ? _scrollController.offset
+        : 0.0;
+
     final updated = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) =>
@@ -397,6 +429,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (updated == true) {
       await locator<AppBootstrapper>().refreshMainData();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_scrollController.hasClients) return;
+
+        final maxScrollExtent = _scrollController.position.maxScrollExtent;
+        final safeOffset = currentOffset.clamp(0.0, maxScrollExtent);
+
+        _scrollController.jumpTo(safeOffset);
+      });
     }
   }
 }
