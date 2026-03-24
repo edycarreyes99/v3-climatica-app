@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_bar_widget.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
 
 class AppPageWidget extends StatelessWidget {
   final Widget child;
@@ -36,7 +37,7 @@ class AppPageWidget extends StatelessWidget {
   const AppPageWidget({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(AppDimens.paddingBody),
     this.scroll = true,
     this.showAppBar = true,
     this.appBarTitle,
@@ -88,7 +89,12 @@ class AppPageWidget extends StatelessWidget {
     final bottomBar = showFooter
         ? SafeArea(
             top: false,
-            child: Padding(padding: footerPadding, child: footer!),
+            child: footerHeight != null
+                ? SizedBox(
+                    height: footerHeight,
+                    child: Padding(padding: footerPadding, child: footer!),
+                  )
+                : Padding(padding: footerPadding, child: footer!),
           )
         : null;
 
