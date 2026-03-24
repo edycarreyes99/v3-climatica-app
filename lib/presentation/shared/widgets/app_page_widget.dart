@@ -55,7 +55,7 @@ class AppPageWidget extends StatelessWidget {
     this.appBarActions,
     this.footer,
     this.footerPadding = EdgeInsets.zero,
-    this.footerHeight,
+    this.footerHeight = AppDimens.footerHeight,
   });
 
   @override
