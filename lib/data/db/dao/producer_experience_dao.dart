@@ -9,6 +9,9 @@ abstract class ProducerExperienceDao {
   @Query('SELECT * FROM ProducerExperience')
   Future<List<ProducerExperienceEntity>> getAll();
 
+  @Query('SELECT * FROM ProducerExperience WHERE producerExperienceId = :id')
+  Future<ProducerExperienceEntity?> getById(int id);
+
   @Query('DELETE FROM ProducerExperience')
   Future<void> clear();
 

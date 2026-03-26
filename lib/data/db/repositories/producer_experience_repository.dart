@@ -8,6 +8,8 @@ class ProducerExperienceRepository {
 
   Future<List<ProducerExperienceEntity>> getAll() => _dao.getAll();
 
+  Future<ProducerExperienceEntity?> getById(int id) => _dao.getById(id);
+
   Future<void> syncProducerExperience(List<ProducerExperienceEntity> items) =>
       _dao.syncProducerExperience(items);
 }

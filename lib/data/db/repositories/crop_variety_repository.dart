@@ -17,4 +17,8 @@ class CropVarietyRepository {
   Future<List<CropVarietyEntity>> getAllByCropId(int cropId) {
     return _dao.getAllByCropId(cropId);
   }
+
+  Future<CropVarietyEntity?> getById(int id) {
+    return _dao.getById(id);
+  }
 }

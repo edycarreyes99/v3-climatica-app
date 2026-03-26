@@ -8,6 +8,8 @@ class TechnologyLevelRepository {
 
   Future<List<TechnologyLevelEntity>> getAll() => _dao.getAll();
 
+  Future<TechnologyLevelEntity?> getById(int id) => _dao.getById(id);
+
   Future<void> syncTechnologyLevel(List<TechnologyLevelEntity> items) =>
       _dao.syncTechnologyLevel(items);
 }

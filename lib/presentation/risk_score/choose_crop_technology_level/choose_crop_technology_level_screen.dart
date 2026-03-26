@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/risk_score/choose_crop_technology_level/choose_crop_technology_level_provider.dart';
+import 'package:v3_climatica_app/presentation/risk_score/risk_score_provider.dart';
 import 'package:v3_climatica_app/presentation/risk_score/sowing_questions/sowing_questions_screen.dart';
 import 'package:v3_climatica_app/presentation/risk_score/widgets/selected_crop_info_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
@@ -11,19 +12,8 @@ import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
 class ChooseCropTechnologyLevelScreen extends StatefulWidget {
-  final String farmName;
-  final String cropName;
-  final String varietyName;
-  final String? cropIconUrl;
-  final int cultivationFrequencyId;
-
   const ChooseCropTechnologyLevelScreen({
     super.key,
-    required this.farmName,
-    required this.cropName,
-    required this.varietyName,
-    required this.cultivationFrequencyId,
-    this.cropIconUrl,
   });
 
   @override
@@ -33,30 +23,29 @@ class ChooseCropTechnologyLevelScreen extends StatefulWidget {
 
 class _ChooseCropTechnologyLevelScreenState
     extends State<ChooseCropTechnologyLevelScreen> {
-  late final ChooseCropTechnologyLevelProvider provider;
+  late final RiskScoreProvider riskProvider;
+  late final FarmProvider farmProvider;
   final _formKey = GlobalKey<FormState>();
+  bool _showError = false;
 
   @override
   void initState() {
     super.initState();
-    provider = locator<ChooseCropTechnologyLevelProvider>();
-    provider.addListener(_providerListener);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await provider.fetchInitialData();
-    });
+    riskProvider = locator<RiskScoreProvider>();
+    farmProvider = locator<FarmProvider>();
+    riskProvider.addListener(_providerListener);
   }
 
   @override
   void dispose() {
-    provider.removeListener(_providerListener);
+    riskProvider.removeListener(_providerListener);
     super.dispose();
   }
 
   void _providerListener() {
     if (!mounted) return;
 
-    if (provider.status == ChooseCropTechnologyLevelStateEnum.error) {
+    if (riskProvider.status == RiskScoreStateEnum.error) {
       final l10n = AppLocalizations.of(context)!;
       locator<NotificationService>().showSystemError(
         l10n.unexpectedErrorOccurredTryAgainLater,
@@ -69,24 +58,17 @@ class _ChooseCropTechnologyLevelScreenState
   void _onNextPressed() {
     final isFormValid = _formKey.currentState?.validate() ?? false;
 
-    if (!isFormValid) {
+    setState(() {
+      _showError = riskProvider.technologyLevelId == null;
+    });
+
+    if (_showError || !isFormValid) {
       return;
     }
 
-    final selectedLevel = provider.technologyLevels.firstWhere(
-      (e) => e.technologyLevelId == provider.selectedTechnologyLevelId,
-    );
-
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SowingQuestionsScreen(
-          farmName: widget.farmName,
-          cropName: widget.cropName,
-          varietyName: widget.varietyName,
-          cropIconUrl: widget.cropIconUrl,
-          technologyLevelName: selectedLevel.name,
-          cultivationFrequencyId: widget.cultivationFrequencyId,
-        ),
+        builder: (_) => const SowingQuestionsScreen(),
       ),
     );
   }
@@ -95,9 +77,24 @@ class _ChooseCropTechnologyLevelScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    final selectedCropId = riskProvider.selectedCropId;
+    final selectedVarietyId = riskProvider.selectedVarietyId;
+
+    if (selectedCropId == null || selectedVarietyId == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final selectedCrop = riskProvider.allCrops.firstWhere(
+      (c) => c.cropId == selectedCropId,
+    );
+    final selectedVariety = riskProvider.cropVarieties.firstWhere(
+      (v) => v.cropVarietyId == selectedVarietyId,
+    );
+    final selectedFarm = farmProvider.selectedFarm;
+
     return AppPageWidget(
       showAppBar: true,
-      appBarTitle: widget.farmName,
+      appBarTitle: selectedFarm?.name ?? '',
       padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
       scroll: true,
       footerHeight: AppDimens.footerHeight,
@@ -110,9 +107,9 @@ class _ChooseCropTechnologyLevelScreenState
         ),
       ),
       child: AnimatedBuilder(
-        animation: provider,
+        animation: riskProvider,
         builder: (context, _) {
-          if (provider.status == ChooseCropTechnologyLevelStateEnum.loading) {
+          if (riskProvider.status == RiskScoreStateEnum.loadingInitialData) {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.only(top: AppSpacing.xxl),
@@ -121,10 +118,9 @@ class _ChooseCropTechnologyLevelScreenState
             );
           }
 
-          final selectedTechnologyLevel = provider.technologyLevels
+          final selectedTechnologyLevel = riskProvider.technologyLevels
               .where(
-                (e) =>
-                    e.technologyLevelId == provider.selectedTechnologyLevelId,
+                (e) => e.technologyLevelId == riskProvider.technologyLevelId,
               )
               .firstOrNull;
 
@@ -135,9 +131,9 @@ class _ChooseCropTechnologyLevelScreenState
               children: [
                 const SizedBox(height: AppSpacing.sm),
                 SelectedCropInfoWidget(
-                  cropName: widget.cropName,
-                  varietyName: widget.varietyName,
-                  cropIconUrl: widget.cropIconUrl,
+                  cropName: selectedCrop.name,
+                  varietyName: selectedVariety.name,
+                  cropIconUrl: selectedCrop.iconUrl,
                   technologyLevelName: selectedTechnologyLevel?.name,
                   showTechnologyLevelName: true,
                 ),
@@ -151,7 +147,7 @@ class _ChooseCropTechnologyLevelScreenState
                     }
                     return null;
                   },
-                  items: provider.technologyLevels
+                  items: riskProvider.technologyLevels
                       .map(
                         (level) => DropdownMenuItem<int>(
                           value: level.technologyLevelId,
@@ -160,7 +156,7 @@ class _ChooseCropTechnologyLevelScreenState
                       )
                       .toList(),
                   onChanged: (val) {
-                    provider.selectTechnologyLevel(val);
+                    riskProvider.setTechnologyLevelId(val);
                   },
                 ),
                 const SizedBox(height: AppSpacing.xxl),

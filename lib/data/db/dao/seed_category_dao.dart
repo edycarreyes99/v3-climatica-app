@@ -9,6 +9,9 @@ abstract class SeedCategoryDao {
   @Query('SELECT * FROM SeedCategory')
   Future<List<SeedCategoryEntity>> getAll();
 
+  @Query('SELECT * FROM SeedCategory WHERE seedCategoryId = :id')
+  Future<SeedCategoryEntity?> getById(int id);
+
   @Query('DELETE FROM SeedCategory')
   Future<void> clear();
 

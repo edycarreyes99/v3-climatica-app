@@ -8,6 +8,8 @@ class IrrigationWaterSourceRepository {
 
   Future<List<IrrigationWaterSourceEntity>> getAll() => _dao.getAll();
 
+  Future<IrrigationWaterSourceEntity?> getById(int id) => _dao.getById(id);
+
   Future<void> syncIrrigationWaterSource(List<IrrigationWaterSourceEntity> items) =>
       _dao.syncIrrigationWaterSource(items);
 }

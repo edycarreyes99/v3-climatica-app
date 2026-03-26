@@ -18,6 +18,7 @@ import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dar
 import 'package:v3_climatica_app/data/api/controllers/sowing_calendar_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/submission_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/risk_score_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
@@ -238,9 +239,13 @@ import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/stage_service.dart';
 import 'package:v3_climatica_app/domain/services/sowing_calendar_service.dart';
+import 'package:v3_climatica_app/domain/services/risk_score_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
 import 'package:v3_climatica_app/domain/services/user_achievement_event_service.dart';
+import 'package:v3_climatica_app/domain/services/producer_experience_service.dart';
+import 'package:v3_climatica_app/domain/services/seed_category_service.dart';
+import 'package:v3_climatica_app/domain/services/irrigation_water_source_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
@@ -291,9 +296,7 @@ import 'package:v3_climatica_app/presentation/user-update-phone-number/user_upda
 import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_verify_otp_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_provider.dart';
-import 'package:v3_climatica_app/presentation/risk_score/choose_crop_technology_level/choose_crop_technology_level_provider.dart';
 import 'package:v3_climatica_app/presentation/risk_score/risk_score_provider.dart';
-import 'package:v3_climatica_app/presentation/risk_score/sowing_questions/sowing_questions_provider.dart';
 import 'package:v3_climatica_app/presentation/risk_score/risk_score_result/risk_score_result_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
@@ -668,6 +671,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => ForecastController(dio: locator()));
   locator.registerLazySingleton(() => SowingCalendarController(dio: locator()));
   locator.registerLazySingleton(() => AchievementController(dio: locator()));
+  locator.registerLazySingleton(() => RiskScoreController(authPreferences: locator()));
   locator.registerLazySingleton(() => SubmissionController(dio: locator()));
 
   // ******************************************************************
@@ -769,6 +773,9 @@ Future<void> setupLocator() async {
       userRepository: locator(),
       countryServiceRepository: locator(),
     ),
+  );
+  locator.registerLazySingleton(
+    () => RiskScoreService(riskScoreController: locator()),
   );
 
   locator.registerLazySingleton(
@@ -887,17 +894,6 @@ Future<void> setupLocator() async {
   );
 
   locator.registerLazySingleton(() => RiskScoreProvider());
-  locator.registerLazySingleton<ChooseCropTechnologyLevelProvider>(
-    () => ChooseCropTechnologyLevelProvider(),
-  );
-
-  locator.registerFactory<SowingQuestionsProvider>(
-    () => SowingQuestionsProvider(
-      producerExperienceRepository: locator(),
-      seedCategoryRepository: locator(),
-      irrigationWaterSourceRepository: locator(),
-    ),
-  );
 
   locator.registerFactory<RiskScoreResultProvider>(
     () => RiskScoreResultProvider(),
@@ -1032,6 +1028,15 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<TechnologyLevelService>(
     () => TechnologyLevelService(technologyLevelRepository: locator()),
+  );
+  locator.registerLazySingleton<ProducerExperienceService>(
+    () => ProducerExperienceService(repository: locator()),
+  );
+  locator.registerLazySingleton<SeedCategoryService>(
+    () => SeedCategoryService(repository: locator()),
+  );
+  locator.registerLazySingleton<IrrigationWaterSourceService>(
+    () => IrrigationWaterSourceService(repository: locator()),
   );
 
   locator.registerLazySingleton<ParasiteLivestockService>(

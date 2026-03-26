@@ -8,6 +8,8 @@ class SeedCategoryRepository {
 
   Future<List<SeedCategoryEntity>> getAll() => _dao.getAll();
 
+  Future<SeedCategoryEntity?> getById(int id) => _dao.getById(id);
+
   Future<void> syncSeedCategory(List<SeedCategoryEntity> items) =>
       _dao.syncSeedCategory(items);
 }

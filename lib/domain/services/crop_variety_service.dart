@@ -29,4 +29,15 @@ class CropVarietyService {
             ))
         .toList();
   }
+
+  Future<CropVarietyModel?> getCropVarietyById(int id) async {
+    final entity = await repository.getById(id);
+    if (entity == null) return null;
+    return CropVarietyModel(
+      cropVarietyId: entity.cropVarietyId,
+      cropId: entity.cropId,
+      name: entity.name,
+      status: entity.status,
+    );
+  }
 }

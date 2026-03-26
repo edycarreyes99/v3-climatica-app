@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/enums/cultivation_frecuency_enum.dart';
+import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/risk_score/sowing_questions/sowing_questions_provider.dart';
+import 'package:v3_climatica_app/presentation/risk_score/risk_score_provider.dart';
 import 'package:v3_climatica_app/presentation/risk_score/risk_score_result/risk_score_result_screen.dart';
 import 'package:v3_climatica_app/presentation/risk_score/widgets/selected_crop_info_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
@@ -16,47 +17,29 @@ import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class SowingQuestionsScreen extends StatefulWidget {
-  final String farmName;
-  final String cropName;
-  final String varietyName;
-  final String? technologyLevelName;
-  final String? cropIconUrl;
-  final int cultivationFrequencyId;
-
-  const SowingQuestionsScreen({
-    super.key,
-    required this.farmName,
-    required this.cropName,
-    required this.varietyName,
-    this.technologyLevelName,
-    this.cropIconUrl,
-    required this.cultivationFrequencyId,
-  });
+  const SowingQuestionsScreen({super.key});
 
   @override
   State<SowingQuestionsScreen> createState() => _SowingQuestionsScreenState();
 }
 
 class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
-  late final SowingQuestionsProvider provider;
+  late final RiskScoreProvider riskProvider;
+  late final FarmProvider farmProvider;
   final _formKey = GlobalKey<FormState>();
   bool _showErrors = false;
 
   @override
   void initState() {
     super.initState();
-    provider = locator<SowingQuestionsProvider>();
-    provider.reset();
-    provider.addListener(_providerListener);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      provider.loadInitialData();
-    });
+    riskProvider = locator<RiskScoreProvider>();
+    farmProvider = locator<FarmProvider>();
+    riskProvider.addListener(_providerListener);
   }
 
   @override
   void dispose() {
-    provider.removeListener(_providerListener);
+    riskProvider.removeListener(_providerListener);
     super.dispose();
   }
 
@@ -66,45 +49,36 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
     final notif = locator<NotificationService>();
     final l10n = AppLocalizations.of(context)!;
 
-    if (provider.status == SowingQuestionsStatusEnum.error) {
+    if (riskProvider.status == RiskScoreStateEnum.error) {
       notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
     }
 
     setState(() {});
   }
 
-  bool get isPerennial =>
-      widget.cultivationFrequencyId == CultivationFrequencyEnum.perennial.value;
+  bool get isPerennial {
+    final selectedCrop = riskProvider.allCrops.firstWhere(
+      (c) => c.cropId == riskProvider.selectedCropId,
+    );
+    return selectedCrop.cultivationFrequencyId ==
+        CultivationFrequencyEnum.perennial.value;
+  }
 
-  void _onNextPressed() {
+  void _getRiskScore() {
     setState(() {
       _showErrors = true;
     });
 
     final isFormValid = _formKey.currentState?.validate() ?? false;
 
-    if (!isFormValid || !provider.isValid(isPerennial)) {
+    if (!isFormValid || !riskProvider.isValid(isPerennial)) {
       return;
     }
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => RiskScoreResultScreen(
-          farmName: widget.farmName,
-          cropName: widget.cropName,
-          varietyName: widget.varietyName,
-          cropIconUrl: widget.cropIconUrl,
-          technologyLevelName: widget.technologyLevelName,
-          years: provider.selectedYears,
-          months: provider.selectedMonths,
-          cultivatedBefore: provider.cultivatedBefore,
-          previousExperienceName: provider.previousExperienceName,
-          seedOriginName: provider.seedOriginName,
-          hasIrrigationSystem: provider.hasIrrigationSystem,
-          irrigationSourceName: provider.irrigationSourceName,
-          appliesPestControl: provider.appliesPestControl,
-        ),
+        builder: (_) => const RiskScoreResultScreen(),
       ),
     );
   }
@@ -113,9 +87,27 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    final selectedCropId = riskProvider.selectedCropId;
+    final selectedVarietyId = riskProvider.selectedVarietyId;
+
+    if (selectedCropId == null || selectedVarietyId == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final selectedCrop = riskProvider.allCrops.firstWhere(
+      (c) => c.cropId == selectedCropId,
+    );
+    final selectedVariety = riskProvider.cropVarieties.firstWhere(
+      (v) => v.cropVarietyId == selectedVarietyId,
+    );
+    final selectedFarm = farmProvider.selectedFarm;
+    final selectedTechnologyLevel = riskProvider.technologyLevels
+        .where((e) => e.technologyLevelId == riskProvider.technologyLevelId)
+        .firstOrNull;
+
     return AppPageWidget(
       showAppBar: true,
-      appBarTitle: widget.farmName,
+      appBarTitle: selectedFarm?.name ?? '',
       padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingBody),
       scroll: true,
       footerHeight: AppDimens.footerHeight,
@@ -127,14 +119,14 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
             backgroundColor: AppColors.orange,
             foregroundColor: Colors.white,
           ),
-          onPressed: _onNextPressed,
+          onPressed: _getRiskScore,
           child: Text(l10n.riskScoreCalculateResultBtn),
         ),
       ),
       child: AnimatedBuilder(
-        animation: provider,
+        animation: riskProvider,
         builder: (context, _) {
-          if (provider.status == SowingQuestionsStatusEnum.loadingInitialData) {
+          if (riskProvider.status == RiskScoreStateEnum.loadingInitialData) {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(AppDimens.paddingBody),
@@ -149,11 +141,11 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
               children: [
                 const SizedBox(height: AppSpacing.md),
                 SelectedCropInfoWidget(
-                  cropName: widget.cropName,
-                  varietyName: widget.varietyName,
-                  cropIconUrl: widget.cropIconUrl,
-                  technologyLevelName: widget.technologyLevelName,
-                  showTechnologyLevelName: widget.technologyLevelName != null,
+                  cropName: selectedCrop.name,
+                  varietyName: selectedVariety.name,
+                  cropIconUrl: selectedCrop.iconUrl,
+                  technologyLevelName: selectedTechnologyLevel?.name,
+                  showTechnologyLevelName: selectedTechnologyLevel != null,
                 ),
                 if (isPerennial) ...[
                   const SizedBox(height: AppSpacing.md),
@@ -168,7 +160,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                         child: DropdownFieldWidget<int>(
                           labelText: l10n.riskScoreYearsLabel,
                           hintText: l10n.selectAnOption,
-                          initialValue: provider.selectedYears,
+                          initialValue: riskProvider.cropAgeYear,
                           isExpanded: true,
                           autovalidateMode: _showErrors
                               ? AutovalidateMode.always
@@ -187,7 +179,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                             ),
                           ),
                           onChanged: (val) {
-                            provider.selectYears(val);
+                            riskProvider.setCropAgeYear(val);
                           },
                         ),
                       ),
@@ -196,7 +188,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                         child: DropdownFieldWidget<int>(
                           labelText: l10n.riskScoreMonthsLabel,
                           hintText: l10n.selectAnOption,
-                          initialValue: provider.selectedMonths,
+                          initialValue: riskProvider.cropAgeMonth,
                           isExpanded: true,
                           autovalidateMode: _showErrors
                               ? AutovalidateMode.always
@@ -215,7 +207,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                             ),
                           ),
                           onChanged: (val) {
-                            provider.selectMonths(val);
+                            riskProvider.setCropAgeMonth(val);
                           },
                         ),
                       ),
@@ -225,14 +217,14 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                 const SizedBox(height: AppSpacing.md),
                 TabGroupWidget<bool>(
                   label: l10n.riskScoreCultivatedBeforeQuestion,
-                  initialSelectedValue: provider.cultivatedBefore,
-                  onSelectionChange: provider.selectCultivatedBefore,
+                  initialSelectedValue: riskProvider.hasPreviousExperience,
+                  onSelectionChange: riskProvider.setHasPreviousExperience,
                   children: [
                     TabGroupButtonWidget(label: l10n.riskScoreYes, value: true),
                     TabGroupButtonWidget(label: l10n.riskScoreNo, value: false),
                   ],
                 ),
-                if (_showErrors && provider.cultivatedBefore == null)
+                if (_showErrors && riskProvider.hasPreviousExperience == null)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: Text(
@@ -247,14 +239,14 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                 DropdownFieldWidget<int>(
                   labelText: l10n.riskScorePreviousExperienceLabel,
                   hintText: l10n.selectAnOption,
-                  initialValue: provider.previousExperience,
+                  initialValue: riskProvider.producerExperienceId,
                   isExpanded: true,
                   autovalidateMode: _showErrors
                       ? AutovalidateMode.always
                       : AutovalidateMode.onUserInteraction,
                   validator: (value) =>
                       value == null ? l10n.requiredField : null,
-                  items: provider.producerExperiences
+                  items: riskProvider.producerExperiences
                       .map(
                         (e) => DropdownMenuItem(
                           value: e.producerExperienceId,
@@ -262,21 +254,21 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                         ),
                       )
                       .toList(),
-                  onChanged: (val) => provider.selectPreviousExperience(val),
+                  onChanged: (val) => riskProvider.setProducerExperienceId(val),
                 ),
 
                 const SizedBox(height: AppSpacing.md),
                 DropdownFieldWidget<int>(
                   labelText: l10n.riskScoreSeedOriginLabel,
                   hintText: l10n.selectAnOption,
-                  initialValue: provider.seedOrigin,
+                  initialValue: riskProvider.seedCategoryId,
                   isExpanded: true,
                   autovalidateMode: _showErrors
                       ? AutovalidateMode.always
                       : AutovalidateMode.onUserInteraction,
                   validator: (value) =>
                       value == null ? l10n.requiredField : null,
-                  items: provider.seedCategories
+                  items: riskProvider.seedCategories
                       .map(
                         (e) => DropdownMenuItem(
                           value: e.seedCategoryId,
@@ -284,20 +276,20 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                         ),
                       )
                       .toList(),
-                  onChanged: (val) => provider.selectSeedOrigin(val),
+                  onChanged: (val) => riskProvider.setSeedCategoryId(val),
                 ),
 
                 const SizedBox(height: AppSpacing.md),
                 TabGroupWidget<bool>(
                   label: l10n.riskScoreHasIrrigationSystemQuestion,
-                  initialSelectedValue: provider.hasIrrigationSystem,
-                  onSelectionChange: provider.selectHasIrrigationSystem,
+                  initialSelectedValue: riskProvider.hasIrrigationSystem,
+                  onSelectionChange: riskProvider.setHasIrrigationSystem,
                   children: [
                     TabGroupButtonWidget(label: l10n.riskScoreYes, value: true),
                     TabGroupButtonWidget(label: l10n.riskScoreNo, value: false),
                   ],
                 ),
-                if (_showErrors && provider.hasIrrigationSystem == null)
+                if (_showErrors && riskProvider.hasIrrigationSystem == null)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: Text(
@@ -308,19 +300,19 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                     ),
                   ),
 
-                if (provider.hasIrrigationSystem == true) ...[
+                if (riskProvider.hasIrrigationSystem == true) ...[
                   const SizedBox(height: AppSpacing.md),
                   DropdownFieldWidget<int>(
                     labelText: l10n.riskScoreIrrigationSourceLabel,
                     hintText: l10n.selectAnOption,
-                    initialValue: provider.irrigationSource,
+                    initialValue: riskProvider.irrigationWaterSourceId,
                     isExpanded: true,
                     autovalidateMode: _showErrors
                         ? AutovalidateMode.always
                         : AutovalidateMode.onUserInteraction,
                     validator: (value) =>
                         value == null ? l10n.requiredField : null,
-                    items: provider.irrigationWaterSources
+                    items: riskProvider.irrigationWaterSources
                         .map(
                           (e) => DropdownMenuItem(
                             value: e.irrigationWaterSourceId,
@@ -331,21 +323,21 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                           ),
                         )
                         .toList(),
-                    onChanged: (val) => provider.selectIrrigationSource(val),
+                    onChanged: (val) => riskProvider.setIrrigationWaterSourceId(val),
                   ),
                 ],
 
                 const SizedBox(height: AppSpacing.md),
                 TabGroupWidget<bool>(
                   label: l10n.riskScoreAppliesPestControlQuestion,
-                  initialSelectedValue: provider.appliesPestControl,
-                  onSelectionChange: provider.selectAppliesPestControl,
+                  initialSelectedValue: riskProvider.hasPestControlManagementPlan,
+                  onSelectionChange: riskProvider.setHasPestControlManagementPlan,
                   children: [
                     TabGroupButtonWidget(label: l10n.riskScoreYes, value: true),
                     TabGroupButtonWidget(label: l10n.riskScoreNo, value: false),
                   ],
                 ),
-                if (_showErrors && provider.appliesPestControl == null)
+                if (_showErrors && riskProvider.hasPestControlManagementPlan == null)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: Text(

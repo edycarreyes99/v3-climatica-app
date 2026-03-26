@@ -9,6 +9,9 @@ abstract class IrrigationWaterSourceDao {
   @Query('SELECT * FROM IrrigationWaterSource')
   Future<List<IrrigationWaterSourceEntity>> getAll();
 
+  @Query('SELECT * FROM IrrigationWaterSource WHERE irrigationWaterSourceId = :id')
+  Future<IrrigationWaterSourceEntity?> getById(int id);
+
   @Query('DELETE FROM IrrigationWaterSource')
   Future<void> clear();
 

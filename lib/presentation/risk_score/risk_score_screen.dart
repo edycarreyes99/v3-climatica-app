@@ -85,6 +85,7 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
     if (!force && _lastFarmIdLoaded == farmId) return;
 
     _lastFarmIdLoaded = farmId;
+    provider.setFarmId(farmId);
 
     await provider.fetchInitialData();
   }
@@ -111,23 +112,9 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
       return;
     }
 
-    final selectedFarm = farmProvider.selectedFarm;
-    final selectedCrop = provider.allCrops.firstWhere(
-      (c) => c.cropId == provider.selectedCropId,
-    );
-    final selectedVariety = provider.cropVarieties.firstWhere(
-      (v) => v.cropVarietyId == provider.selectedVarietyId,
-    );
-
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ChooseCropTechnologyLevelScreen(
-          farmName: selectedFarm?.name ?? '',
-          cropName: selectedCrop.name,
-          varietyName: selectedVariety.name,
-          cultivationFrequencyId: selectedCrop.cultivationFrequencyId,
-          cropIconUrl: selectedCrop.iconUrl,
-        ),
+        builder: (_) => const ChooseCropTechnologyLevelScreen(),
       ),
     );
   }
@@ -183,6 +170,7 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
                 child: FarmSliderSelectorWidget(
                   onSelected: (farmId) {
                     _lastFarmIdLoaded = farmId;
+                    provider.setFarmId(farmId);
                   },
                 ),
               );

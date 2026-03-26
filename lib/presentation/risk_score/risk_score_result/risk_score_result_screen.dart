@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
+import 'package:v3_climatica_app/domain/enum/risk_score_risk_levels_enum.dart';
+import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
+import 'package:v3_climatica_app/core/utils/date_util.dart';
+import 'package:v3_climatica_app/core/widgets/cached_image_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
+import 'package:v3_climatica_app/data/api/dtos/risk_score/get_risk_score_item_response.dart';
+import 'package:v3_climatica_app/domain/enum/risk_socre_co2_classification_enum.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/risk_score/risk_score_provider.dart';
 import 'package:v3_climatica_app/presentation/risk_score/risk_score_result/risk_score_result_provider.dart';
-import 'package:v3_climatica_app/presentation/risk_score/widgets/selected_crop_info_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
 import 'package:v3_climatica_app/theme/app_colors.dart';
@@ -14,36 +22,7 @@ import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
 class RiskScoreResultScreen extends StatefulWidget {
-  final String farmName;
-  final String cropName;
-  final String varietyName;
-  final String? technologyLevelName;
-  final String? cropIconUrl;
-  final int? years;
-  final int? months;
-  final bool? cultivatedBefore;
-  final String? previousExperienceName;
-  final String? seedOriginName;
-  final bool? hasIrrigationSystem;
-  final String? irrigationSourceName;
-  final bool? appliesPestControl;
-
-  const RiskScoreResultScreen({
-    super.key,
-    required this.farmName,
-    required this.cropName,
-    required this.varietyName,
-    this.technologyLevelName,
-    this.cropIconUrl,
-    this.years,
-    this.months,
-    this.cultivatedBefore,
-    this.previousExperienceName,
-    this.seedOriginName,
-    this.hasIrrigationSystem,
-    this.irrigationSourceName,
-    this.appliesPestControl,
-  });
+  const RiskScoreResultScreen({super.key});
 
   @override
   State<RiskScoreResultScreen> createState() => _RiskScoreResultScreenState();
@@ -51,24 +30,22 @@ class RiskScoreResultScreen extends StatefulWidget {
 
 class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
   late final RiskScoreResultProvider provider;
+  late final RiskScoreProvider riskProvider;
+  late final FarmProvider farmProvider;
   final ScrollController _scrollController = ScrollController();
-
-  final GlobalKey _agroclimaticRiskKey = GlobalKey();
-  final GlobalKey _harvestProjectionKey = GlobalKey();
-  final GlobalKey _carbonFootprintKey = GlobalKey();
-  final GlobalKey _resilientCropKey = GlobalKey();
-
-  bool _isAutoScrolling = false;
 
   @override
   void initState() {
     super.initState();
     provider = locator<RiskScoreResultProvider>();
+    riskProvider = locator<RiskScoreProvider>();
+    farmProvider = locator<FarmProvider>();
+
     provider.reset();
     provider.addListener(_providerListener);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      provider.calculate();
+      provider.calculateRiskScore();
     });
   }
 
@@ -91,280 +68,556 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
     setState(() {});
   }
 
-  void _scrollToSection(int index) {
-    if (_isAutoScrolling) return;
-
-    GlobalKey? targetKey;
-    switch (index) {
-      case 0:
-        targetKey = _agroclimaticRiskKey;
-        break;
-      case 1:
-        targetKey = _harvestProjectionKey;
-        break;
-      case 2:
-        targetKey = _carbonFootprintKey;
-        break;
-      case 3:
-        targetKey = _resilientCropKey;
-        break;
-    }
-
-    if (targetKey != null && targetKey.currentContext != null) {
-      _isAutoScrolling = true;
-      Scrollable.ensureVisible(
-        targetKey.currentContext!,
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-      ).then((_) {
-        _isAutoScrolling = false;
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final selectedFarm = farmProvider.selectedFarm;
 
     return AppPageWidget(
       showAppBar: true,
-      appBarTitle: widget.farmName,
+      appBarTitle: selectedFarm?.name ?? '',
       padding: EdgeInsets.zero,
       scroll: false,
       child: AnimatedBuilder(
         animation: provider,
         builder: (context, _) {
           if (provider.status == RiskScoreResultStatusEnum.loading) {
-            return const Center(child: CircularProgressIndicator());
+            return _LoadingWidget(
+              onCancel: () {
+                provider.cancel();
+                Navigator.of(context).pop();
+              },
+            );
           }
 
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimens.paddingBody,
-                ),
-                child: TabGroupWidget<int>(
-                  showLabel: false,
-                  labelSpacing: 0,
-                  scrollable: true,
-                  initialSelectedValue: provider.selectedTabIndex,
-                  onSelectionChange: (value) {
-                    provider.selectTab(value);
-                    _scrollToSection(value);
-                  },
+          if (provider.status == RiskScoreResultStatusEnum.error) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    l10n.unexpectedErrorOccurredTryAgainLater,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodyLarge(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  ElevatedButton(
+                    onPressed: () {
+                      provider.calculateRiskScore();
+                    },
+                    child: Text(l10n.retry),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          if (provider.status == RiskScoreResultStatusEnum.idle) {
+            return const SizedBox.shrink();
+          }
+
+          return SingleChildScrollView(
+            controller: _scrollController,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimens.paddingBody,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    TabGroupButtonWidget(
-                      label: l10n.riskScoreResultAgroclimaticRiskTab,
-                      value: 0,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            style: AppTextStyles.bodyMedium(),
+                            '${l10n.riskScoreCropLabel}: ${riskProvider.selectedCropModel?.name ?? ''}',
+                          ),
+                          Text(
+                            style: AppTextStyles.bodyMedium(),
+                            '${l10n.riskScoreVarietyLabel}: ${riskProvider.selectedCropVarietyModel?.name ?? ''}',
+                          ),
+                        ],
+                      ),
                     ),
-                    TabGroupButtonWidget(
-                      label: l10n.riskScoreResultHarvestProjectionTab,
-                      value: 1,
-                    ),
-                    TabGroupButtonWidget(
-                      label: l10n.riskScoreResultCarbonFootprintTab,
-                      value: 2,
-                    ),
-                    TabGroupButtonWidget(
-                      label: l10n.riskScoreResultResilientCropTab,
-                      value: 3,
+                    SizedBox(
+                      width: AppSpacing.xxl,
+                      height: AppSpacing.xxl,
+                      child: CachedImageWidget(
+                        path: riskProvider.selectedCropModel?.iconUrl ?? '',
+                      ),
                     ),
                   ],
                 ),
-              ),
-              Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    if (_isAutoScrolling) return false;
 
-                    // Sync tab index based on scroll position
-                    final agroclimaticRect = _getRect(_agroclimaticRiskKey);
-                    final harvestRect = _getRect(_harvestProjectionKey);
-                    final carbonRect = _getRect(_carbonFootprintKey);
-                    final resilientRect = _getRect(_resilientCropKey);
+                SizedBox(height: AppSpacing.sm),
 
-                    // A simple way is to check which one is most visible or above a threshold
-                    if (resilientRect != null && resilientRect.top < 200) {
-                      provider.selectTab(3);
-                    } else if (carbonRect != null && carbonRect.top < 200) {
-                      provider.selectTab(2);
-                    } else if (harvestRect != null && harvestRect.top < 200) {
-                      provider.selectTab(1);
-                    } else if (agroclimaticRect != null && agroclimaticRiskRectTop < 200) {
-                      provider.selectTab(0);
-                    }
-
-                    return false;
-                  },
-                  child: SingleChildScrollView(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppDimens.paddingBody,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        style: AppTextStyles.bodyMedium(),
+                        textAlign: TextAlign.start,
+                        '${l10n.riskScoreResultBaseDateLabel}:\n${DateUtil.formatDate(DateTime.now())}',
+                      ),
                     ),
+                    Expanded(
+                      child: Text(
+                        style: AppTextStyles.bodyMedium(),
+                        textAlign: TextAlign.start,
+                        '${l10n.riskScoreResultCycleEndDateLabel}:\n${DateUtil.formatDate(DateTime.now().add(Duration(days: 365)))}',
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: AppSpacing.sm),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        style: AppTextStyles.bodyMedium(),
+                        textAlign: TextAlign.start,
+                        '${l10n.riskScoreResultManagementLabel}: ${riskProvider.selectedTechnologyLevel?.name ?? ''}',
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        style: AppTextStyles.bodyMedium(),
+                        textAlign: TextAlign.start,
+                        '${l10n.riskScoreResultIrrigationLabel}: ${riskProvider.selectedIrrigationWaterSource?.name ?? ''}',
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: AppSpacing.sm),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        style: AppTextStyles.bodyMedium(),
+                        textAlign: TextAlign.start,
+                        '${l10n.riskScoreResultSeedLabel}:\n${riskProvider.selectedSeedCategory?.name ?? ''}',
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        style: AppTextStyles.bodyMedium(),
+                        textAlign: TextAlign.start,
+                        '${l10n.riskScoreResultControlMeasuresLabel}: ${riskProvider.hasPestControlManagementPlan == true ? l10n.riskScoreYes : l10n.riskScoreNo}',
+                      ),
+                    ),
+                  ],
+                ),
+
+                TabGroupWidget(
+                  labelSpacing: 0,
+                  onSelectionChange: (value) {},
+                  children: [
+                    TabGroupButtonWidget(
+                      label: l10n.riskScoreResultAgroclimaticRiskTitle,
+                      value: 'value1',
+                    ),
+                    TabGroupButtonWidget(
+                      label: l10n.riskScoreResultHarvestProjectionTitle,
+                      value: 'value2',
+                    ),
+                    TabGroupButtonWidget(
+                      label: l10n.riskScoreResultCarbonFootprintTitle,
+                      value: 'valu3',
+                    ),
+                    TabGroupButtonWidget(
+                      label: l10n.riskScoreResultResilientCropTitle,
+                      value: 'value4',
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: AppSpacing.sm),
+
+                Text(
+                  textAlign: TextAlign.center,
+                  _getAgroclimaticRiskInfoMessage(provider.riskLevel, l10n),
+                  style: AppTextStyles.bodyMedium(),
+                ),
+
+                SizedBox(height: AppSpacing.sm),
+
+                FilledCardWidget(
+                  child: Column(
+                    children: [
+                      Text(
+                        textAlign: TextAlign.center,
+                        _getAgroclimaticRiskTitle(provider.riskLevel, l10n),
+                        style: AppTextStyles.bodyMediumBold(),
+                      ),
+                      SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        textAlign: TextAlign.center,
+                        _getAgroclimaticRiskMessage(provider.riskLevel, l10n),
+                        style: AppTextStyles.bodyMedium(),
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: AppSpacing.sm),
+
+                if (_getHasHarvestProjection(
+                  provider.riskScoreResult?.data,
+                )) ...[
+                  Text(
+                    l10n.riskScoreHarvestMessage(
+                      riskProvider.selectedCropModel?.name ?? '',
+                      riskProvider.selectedCropVarietyModel?.name ?? '',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodyMedium(),
+                  ),
+
+                  SizedBox(height: AppSpacing.sm),
+
+                  FilledCardWidget(
+                    child: Text(
+                      textAlign: TextAlign.center,
+                      _getHarvestProjectionValue(
+                        provider.riskScoreResult?.data,
+                      ),
+                      style: AppTextStyles.bodyMediumBold(),
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    l10n.riskScoreNoHarvestMessage,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodyMedium(),
+                  ),
+                ],
+
+                SizedBox(height: AppSpacing.sm),
+
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: AppSpacing.sm,
+                  children: [
+                    SvgPicture.asset(
+                      _getCo2ClassificationImage(
+                        provider.riskScoreResult?.data,
+                      ),
+                      width: AppSpacing.xxl,
+                    ),
+                    Text(
+                      textAlign: TextAlign.center,
+                      _getCo2ClassificationTitle(
+                        provider.riskScoreResult?.data,
+                        l10n,
+                      ),
+                      style: AppTextStyles.bodyMediumBold(),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: AppSpacing.sm),
+
+                FilledCardWidget(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: AppSpacing.xxs,
+                          children: [
+                            Text(l10n.riskScoreCO2OrganicEmissionLabel),
+                            Text(
+                              '${provider.riskScoreResult?.data?.dataCO2.cosRangeValueText ?? ''}\n(Ton/ha)',
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Expanded(
+                        child: SvgPicture.asset(
+                          AppSvg.co2Plant,
+                          width: AppSpacing.xxl + AppSpacing.md,
+                        ),
+                      ),
+
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: AppSpacing.xxs,
+                          children: [
+                            Text(
+                              textAlign: TextAlign.start,
+                              l10n.riskScoreEmissionRate,
+                            ),
+                            Text(
+                              textAlign: TextAlign.start,
+                              '${provider.riskScoreResult?.data?.dataCO2.cO2RangeValueText ?? ''}\n(Ton/ha)',
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Expanded(
+                        child: SvgPicture.asset(
+                          AppSvg.co2Crawler,
+                          width: AppSpacing.xxl + AppSpacing.md,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: AppSpacing.sm),
+
+                if (_getHasAlternativeCrops(
+                  provider.riskScoreResult?.data,
+                )) ...[
+                  Text(
+                    l10n.riskScoreHarvestAlternativeMessage(
+                      provider
+                              .riskScoreResult
+                              ?.data
+                              ?.riskAnalysisSmartCropAlternatives
+                              .first
+                              .cropName ??
+                          '',
+                      provider
+                              .riskScoreResult
+                              ?.data
+                              ?.riskAnalysisSmartCropAlternatives
+                              .first
+                              .cropVarietyName ??
+                          '',
+                    ),
+                  ),
+
+                  SizedBox(height: AppSpacing.sm),
+
+                  FilledCardWidget(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const SizedBox(height: AppSpacing.md),
-                        _buildSummaryCard(l10n),
-                        const SizedBox(height: AppSpacing.lg),
-
-                        // Sections
-                        _buildSectionTitle(
-                          l10n.riskScoreResultAgroclimaticRiskTitle,
-                          _agroclimaticRiskKey,
+                        Text(
+                          l10n.riskScoreHarvestAlternativeCardTitle,
+                          style: AppTextStyles.bodyMediumBold(),
                         ),
-                        const FilledCardWidget(
-                          child: Padding(
-                            padding: EdgeInsets.all(AppSpacing.md),
-                            child: Text('Content for Agroclimatic Risk...'),
-                          ),
+                        SizedBox(height: AppSpacing.sm),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            CachedImageWidget(
+                              path:
+                                  riskProvider.selectedCropModel?.iconUrl ?? '',
+                              width: AppSpacing.xxl,
+                              height: AppSpacing.xxl,
+                            ),
+                            Column(
+                              children: [
+                              Text(
+                                style: AppTextStyles.bodyMedium(),
+                              '${provider.riskScoreResult?.data?.riskAnalysisSmartCropAlternatives.first.cropName ?? ''}, ${provider.riskScoreResult?.data?.riskAnalysisSmartCropAlternatives.first.cropVarietyName ?? ''}',
+                            ),
+                            Text(l10n.riskScoreMediumRiskLabel, style: AppTextStyles.bodyMedium(),),
+                            ],)
+                          ],
                         ),
-                        const SizedBox(height: AppSpacing.lg),
-
-                        _buildSectionTitle(
-                          l10n.riskScoreResultHarvestProjectionTitle,
-                          _harvestProjectionKey,
-                        ),
-                        const FilledCardWidget(
-                          child: Padding(
-                            padding: EdgeInsets.all(AppSpacing.md),
-                            child: Text('Content for Harvest Projection...'),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-
-                        _buildSectionTitle(
-                          l10n.riskScoreResultCarbonFootprintTitle,
-                          _carbonFootprintKey,
-                        ),
-                        const FilledCardWidget(
-                          child: Padding(
-                            padding: EdgeInsets.all(AppSpacing.md),
-                            child: Text('Content for Carbon Footprint...'),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-
-                        _buildSectionTitle(
-                          l10n.riskScoreResultResilientCropTitle,
-                          _resilientCropKey,
-                        ),
-                        const FilledCardWidget(
-                          child: Padding(
-                            padding: EdgeInsets.all(AppSpacing.md),
-                            child: Text('Content for Resilient Crop...'),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxl),
                       ],
                     ),
                   ),
-                ),
-              ),
-            ],
+                ]else ...[
+                  Text(l10n.riskScoreNoAlternativeCropsMessage),
+                ],
+
+                SizedBox(height: AppSpacing.xxl),
+              ],
+            ),
           );
         },
       ),
     );
   }
+}
 
-  Rect? _getRect(GlobalKey key) {
-    final renderBox = key.currentContext?.findRenderObject() as RenderBox?;
-    if (renderBox == null) return null;
-    final position = renderBox.localToGlobal(Offset.zero);
-    return position & renderBox.size;
+bool _getHasAlternativeCrops(RiskScoreData? riskScoreData) {
+  return riskScoreData?.riskAnalysisSmartCropAlternatives != null &&
+      riskScoreData!.riskAnalysisSmartCropAlternatives.isNotEmpty;
+}
+
+String _getAgroclimaticRiskInfoMessage(
+  RiskScoreRiskLevelsEnum riskLevel,
+  AppLocalizations l10n,
+) {
+  switch (riskLevel) {
+    case RiskScoreRiskLevelsEnum.low:
+      return l10n.riskScoreLowRisk;
+    case RiskScoreRiskLevelsEnum.medium:
+      return l10n.riskScoreMiddleRisk;
+    case RiskScoreRiskLevelsEnum.high:
+      return l10n.riskScoreHighRisk;
+  }
+}
+
+String _getAgroclimaticRiskTitle(
+  RiskScoreRiskLevelsEnum riskLevel,
+  AppLocalizations l10n,
+) {
+  switch (riskLevel) {
+    case RiskScoreRiskLevelsEnum.low:
+      return l10n.riskScoreResultLowRiskTitle;
+    case RiskScoreRiskLevelsEnum.medium:
+      return l10n.riskScoreResultMiddleRiskTitle;
+    case RiskScoreRiskLevelsEnum.high:
+      return l10n.riskScoreResultHighRiskTitle;
+  }
+}
+
+bool _getHasHarvestProjection(RiskScoreData? riskScoreData) {
+  return riskScoreData?.riskAnalysisHarvestProjectionMessages != null &&
+      riskScoreData!.riskAnalysisHarvestProjectionMessages.isNotEmpty;
+}
+
+String _getAgroclimaticRiskMessage(
+  RiskScoreRiskLevelsEnum riskLevel,
+  AppLocalizations l10n,
+) {
+  switch (riskLevel) {
+    case RiskScoreRiskLevelsEnum.low:
+      return l10n.riskScoreResultLowRiskMessage;
+    case RiskScoreRiskLevelsEnum.medium:
+      return l10n.riskScoreResultMiddleRiskMessage;
+    case RiskScoreRiskLevelsEnum.high:
+      return l10n.riskScoreResultHighRiskMessage;
+  }
+}
+
+String _getHarvestProjectionValue(RiskScoreData? riskScoreData) {
+  final message =
+      riskScoreData?.riskAnalysisHarvestProjectionMessages.first.message;
+  if (message == null) return '';
+  final parts = message.split(':');
+  if (parts.length < 2) return '';
+  return parts[1].trim().replaceAll('.', '');
+}
+
+String _getCo2ClassificationImage(RiskScoreData? riskScoreData) {
+  if (riskScoreData == null) return AppSvg.co2Neutral;
+  RiskScoreCo2ClassificationEnum cO2classification =
+      RiskScoreCo2ClassificationEnum.fromValue(
+        riskScoreData.dataCO2.classificationCO2,
+      );
+
+  switch (cO2classification) {
+    case RiskScoreCo2ClassificationEnum.error:
+      return AppSvg.co2Neutral;
+    case RiskScoreCo2ClassificationEnum.neutral:
+      return AppSvg.co2Neutral;
+    case RiskScoreCo2ClassificationEnum.capture:
+      return AppSvg.co2Capture;
+    case RiskScoreCo2ClassificationEnum.emission:
+      return AppSvg.co2Emission;
+  }
+}
+
+String _getCo2ClassificationTitle(RiskScoreData? riskScoreData, l10n) {
+  if (riskScoreData == null) return '';
+  RiskScoreCo2ClassificationEnum cO2classification =
+      RiskScoreCo2ClassificationEnum.fromValue(
+        riskScoreData.dataCO2.classificationCO2,
+      );
+
+  switch (cO2classification) {
+    case RiskScoreCo2ClassificationEnum.error:
+      return l10n.riskScoreCO2Neutral;
+    case RiskScoreCo2ClassificationEnum.neutral:
+      return l10n.riskScoreCO2Neutral;
+    case RiskScoreCo2ClassificationEnum.capture:
+      return l10n.riskScoreCO2Capture;
+    case RiskScoreCo2ClassificationEnum.emission:
+      return l10n.riskScoreCO2Emission;
+  }
+}
+
+class _LoadingWidget extends StatefulWidget {
+  final VoidCallback onCancel;
+
+  const _LoadingWidget({required this.onCancel});
+
+  @override
+  State<_LoadingWidget> createState() => _LoadingWidgetState();
+}
+
+class _LoadingWidgetState extends State<_LoadingWidget>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    )..repeat(reverse: true);
+    _animation = Tween<double>(begin: 0.3, end: 1.0).animate(_controller);
   }
 
-  double get agroclimaticRiskRectTop => _getRect(_agroclimaticRiskKey)?.top ?? double.infinity;
-
-  Widget _buildSectionTitle(String title, GlobalKey key) {
-    return Padding(
-      key: key,
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Text(
-        title,
-        style: AppTextStyles.bodyLargeBold().copyWith(color: AppColors.orange),
-      ),
-    );
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
-  Widget _buildSummaryCard(AppLocalizations l10n) {
-    return FilledCardWidget(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.riskScoreResultSummaryTitle,
-              style: AppTextStyles.bodyLargeBold(),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SelectedCropInfoWidget(
-              cropName: widget.cropName,
-              varietyName: widget.varietyName,
-              cropIconUrl: widget.cropIconUrl,
-              technologyLevelName: widget.technologyLevelName,
-              showTechnologyLevelName: widget.technologyLevelName != null,
-            ),
-            const Divider(height: AppSpacing.lg),
-            _buildSummaryRow(
-              l10n.riskScoreResultManagementLabel,
-              widget.technologyLevelName ?? '-',
-            ),
-            if (widget.years != null || widget.months != null)
-              _buildSummaryRow(
-                l10n.riskScoreCropAgeLabel,
-                '${widget.years ?? 0} ${l10n.riskScoreYearsLabel}, ${widget.months ?? 0} ${l10n.riskScoreMonthsLabel}',
-              ),
-            _buildSummaryRow(
-              l10n.riskScoreCultivatedBeforeQuestion,
-              widget.cultivatedBefore == true ? l10n.riskScoreYes : l10n.riskScoreNo,
-            ),
-            _buildSummaryRow(
-              l10n.riskScorePreviousExperienceLabel,
-              widget.previousExperienceName ?? '-',
-            ),
-            _buildSummaryRow(
-              l10n.riskScoreSeedOriginLabel,
-              widget.seedOriginName ?? '-',
-            ),
-            _buildSummaryRow(
-              l10n.riskScoreResultIrrigationLabel,
-              widget.hasIrrigationSystem == true
-                  ? widget.irrigationSourceName ?? l10n.riskScoreYes
-                  : l10n.riskScoreNo,
-            ),
-            _buildSummaryRow(
-              l10n.riskScoreResultControlMeasuresLabel,
-              widget.appliesPestControl == true ? l10n.riskScoreYes : l10n.riskScoreNo,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSummaryRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Expanded(
-            flex: 2,
+          FadeTransition(
+            opacity: _animation,
             child: Text(
-              '$label:',
-              style: AppTextStyles.bodySmallBold(),
+              "Consultando el score de riesgo",
+              style: AppTextStyles.bodyLargeBold().copyWith(
+                color: AppColors.primary,
+              ),
             ),
           ),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            flex: 3,
+          const SizedBox(height: AppSpacing.md),
+          const Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppDimens.paddingBody * 2,
+            ),
+            child: LinearProgressIndicator(
+              backgroundColor: AppColors.lightGray,
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          TextButton(
+            onPressed: widget.onCancel,
             child: Text(
-              value,
-              style: AppTextStyles.bodySmall(),
+              l10n.btnCancel,
+              style: AppTextStyles.bodyMediumBold(color: AppColors.error),
             ),
           ),
         ],
