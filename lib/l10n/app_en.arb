@@ -652,6 +652,8 @@
   "riskScoreCO2Neutral": "CO2 Neutral",
   "riskScoreCO2Capture": "CO2 Capture",
   "riskScoreCO2Emission": "CO2 Emission",
+  "riskScoreNoAlternativeCropsMessage": "It was not possible to estimate the resilient crops.",
+  "riskScoreConsultingRiskScore": "Consulting the risk score",
 
   "notificationSettingsTitle": "Notification settings",
 
