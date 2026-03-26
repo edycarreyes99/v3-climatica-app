@@ -68,4 +68,7 @@ class AppSvg {
   static const co2Tree = 'assets/svg/co2_tree.svg';
   static const co2Crawler = 'assets/svg/co2_crawler.svg';
   static const co2Plant = 'assets/svg/co2_plant.svg';
+  static const riskScoreLowRiskLevel = 'assets/svg/risk_score_low_risk_level.svg';
+  static const riskScoreMediumRiskLevel = 'assets/svg/risk_score_medium_risk_level.svg';
+  static const riskScoreHighRiskLevel = 'assets/svg/risk_score_high_risk_level.svg';
 }

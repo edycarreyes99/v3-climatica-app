@@ -115,10 +115,6 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
       footer: SizedBox(
         width: double.infinity,
         child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.orange,
-            foregroundColor: Colors.white,
-          ),
           onPressed: _getRiskScore,
           child: Text(l10n.riskScoreCalculateResultBtn),
         ),
@@ -139,7 +135,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 SelectedCropInfoWidget(
                   cropName: selectedCrop.name,
                   varietyName: selectedVariety.name,
@@ -148,7 +144,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                   showTechnologyLevelName: selectedTechnologyLevel != null,
                 ),
                 if (isPerennial) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.riskScoreCropAgeLabel,
                     style: AppTextStyles.bodyMediumBold(),
@@ -183,7 +179,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                           },
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.xs),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: DropdownFieldWidget<int>(
                           labelText: l10n.riskScoreMonthsLabel,
@@ -214,7 +210,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                     ],
                   ),
                 ],
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 TabGroupWidget<bool>(
                   label: l10n.riskScoreCultivatedBeforeQuestion,
                   initialSelectedValue: riskProvider.hasPreviousExperience,
@@ -226,7 +222,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                 ),
                 if (_showErrors && riskProvider.hasPreviousExperience == null)
                   Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
                     child: Text(
                       l10n.requiredField,
                       style: AppTextStyles.bodySmall().copyWith(
@@ -235,7 +231,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                     ),
                   ),
 
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 DropdownFieldWidget<int>(
                   labelText: l10n.riskScorePreviousExperienceLabel,
                   hintText: l10n.selectAnOption,
@@ -257,7 +253,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                   onChanged: (val) => riskProvider.setProducerExperienceId(val),
                 ),
 
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 DropdownFieldWidget<int>(
                   labelText: l10n.riskScoreSeedOriginLabel,
                   hintText: l10n.selectAnOption,
@@ -279,7 +275,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                   onChanged: (val) => riskProvider.setSeedCategoryId(val),
                 ),
 
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 TabGroupWidget<bool>(
                   label: l10n.riskScoreHasIrrigationSystemQuestion,
                   initialSelectedValue: riskProvider.hasIrrigationSystem,
@@ -291,7 +287,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                 ),
                 if (_showErrors && riskProvider.hasIrrigationSystem == null)
                   Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
                     child: Text(
                       l10n.requiredField,
                       style: AppTextStyles.bodySmall().copyWith(
@@ -301,7 +297,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                   ),
 
                 if (riskProvider.hasIrrigationSystem == true) ...[
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.sm),
                   DropdownFieldWidget<int>(
                     labelText: l10n.riskScoreIrrigationSourceLabel,
                     hintText: l10n.selectAnOption,
@@ -327,7 +323,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                   ),
                 ],
 
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 TabGroupWidget<bool>(
                   label: l10n.riskScoreAppliesPestControlQuestion,
                   initialSelectedValue: riskProvider.hasPestControlManagementPlan,
@@ -339,7 +335,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                 ),
                 if (_showErrors && riskProvider.hasPestControlManagementPlan == null)
                   Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
                     child: Text(
                       l10n.requiredField,
                       style: AppTextStyles.bodySmall().copyWith(
@@ -347,7 +343,7 @@ class _SowingQuestionsScreenState extends State<SowingQuestionsScreen> {
                       ),
                     ),
                   ),
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.sm),
               ],
             ),
           );

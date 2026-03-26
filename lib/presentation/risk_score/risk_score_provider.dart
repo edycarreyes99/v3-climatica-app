@@ -280,6 +280,22 @@ class RiskScoreProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void resetQuestions() {
+    _cropAgeYear = null;
+    _cropAgeMonth = null;
+    _producerExperienceId = null;
+    _selectedProducerExperience = null;
+    _irrigationWaterSourceId = null;
+    _selectedIrrigationWaterSource = null;
+    _seedCategoryId = null;
+    _selectedSeedCategory = null;
+    _hasIrrigationSystem = null;
+    _hasPestControlManagementPlan = null;
+    _hasPreviousExperience = null;
+    _exactPlantingAge = 0;
+    notifyListeners();
+  }
+
   RiskScoreRequestDto toRequestDto() {
     return RiskScoreRequestDto(
       cropId: _selectedCropId ?? 0,

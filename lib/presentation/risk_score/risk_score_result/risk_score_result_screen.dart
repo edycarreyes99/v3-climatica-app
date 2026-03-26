@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
@@ -92,23 +93,31 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
           }
 
           if (provider.status == RiskScoreResultStatusEnum.error) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    l10n.unexpectedErrorOccurredTryAgainLater,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.bodyLarge(),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ElevatedButton(
-                    onPressed: () {
-                      provider.calculateRiskScore();
-                    },
-                    child: Text(l10n.retry),
-                  ),
-                ],
+            return Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimens.paddingBody,
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      l10n.unexpectedErrorOccurredTryAgainLater,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.bodyLarge(),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          provider.calculateRiskScore();
+                        },
+                        child: Text(l10n.retry),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           }
@@ -136,13 +145,30 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  style: AppTextStyles.bodyMedium(),
-                                  '${l10n.riskScoreCropLabel}: ${riskProvider.selectedCropModel?.name ?? ''}',
+                                RichText(
+                                  text: TextSpan(
+                                    text: '${l10n.riskScoreCropLabel}: ',
+                                    style: AppTextStyles.bodyMediumBold(),
+                                    children: [
+                                      TextSpan(
+                                        text: riskProvider.selectedCropModel?.name ?? '',
+                                        style: AppTextStyles.bodyMedium(),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                Text(
-                                  style: AppTextStyles.bodyMedium(),
-                                  '${l10n.riskScoreVarietyLabel}: ${riskProvider.selectedCropVarietyModel?.name ?? ''}',
+                                const SizedBox(height: AppSpacing.xs),
+                                RichText(
+                                  text: TextSpan(
+                                    text: '${l10n.riskScoreVarietyLabel}: ',
+                                    style: AppTextStyles.bodyMediumBold(),
+                                    children: [
+                                      TextSpan(
+                                        text: riskProvider.selectedCropVarietyModel?.name ?? '',
+                                        style: AppTextStyles.bodyMedium(),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
@@ -165,40 +191,31 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Text(
-                              style: AppTextStyles.bodyMedium(),
-                              textAlign: TextAlign.start,
-                              '${l10n.riskScoreResultBaseDateLabel}:\n${DateUtil.formatDate(DateTime.now())}',
+                            child: RichText(
+                              text: TextSpan(
+                                text: '${l10n.riskScoreResultBaseDateLabel}: ',
+                                style: AppTextStyles.bodyMediumBold(),
+                                children: [
+                                  TextSpan(
+                                    text: '\n${DateUtil.formatDate(DateTime.now())}',
+                                    style: AppTextStyles.bodyMedium(),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           Expanded(
-                            child: Text(
-                              style: AppTextStyles.bodyMedium(),
-                              textAlign: TextAlign.start,
-                              '${l10n.riskScoreResultCycleEndDateLabel}:\n${DateUtil.formatDate(DateTime.now().add(const Duration(days: 365)))}',
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: AppSpacing.sm),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              style: AppTextStyles.bodyMedium(),
-                              textAlign: TextAlign.start,
-                              '${l10n.riskScoreResultManagementLabel}: ${riskProvider.selectedTechnologyLevel?.name ?? ''}',
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              style: AppTextStyles.bodyMedium(),
-                              textAlign: TextAlign.start,
-                              '${l10n.riskScoreResultIrrigationLabel}: ${riskProvider.selectedIrrigationWaterSource?.name ?? ''}',
+                            child: RichText(
+                              text: TextSpan(
+                                text: '${l10n.riskScoreResultCycleEndDateLabel}:',
+                                style: AppTextStyles.bodyMediumBold(),
+                                children: [
+                                  TextSpan(
+                                    text: '\n${DateUtil.formatDate(DateTime.now().add(const Duration(days: 365)))}',
+                                    style: AppTextStyles.bodyMedium(),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -211,17 +228,68 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Text(
-                              style: AppTextStyles.bodyMedium(),
-                              textAlign: TextAlign.start,
-                              '${l10n.riskScoreResultSeedLabel}:\n${riskProvider.selectedSeedCategory?.name ?? ''}',
+                            child: RichText(
+                              text: TextSpan(
+                                text: '${l10n.riskScoreResultManagementLabel}: ',
+                                style: AppTextStyles.bodyMediumBold(),
+                                children: [
+                                  TextSpan(
+                                    text: riskProvider.selectedTechnologyLevel?.name ?? '',
+                                    style: AppTextStyles.bodyMedium(),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           Expanded(
-                            child: Text(
-                              style: AppTextStyles.bodyMedium(),
-                              textAlign: TextAlign.start,
-                              '${l10n.riskScoreResultControlMeasuresLabel}: ${riskProvider.hasPestControlManagementPlan == true ? l10n.riskScoreYes : l10n.riskScoreNo}',
+                            child: RichText(
+                              text: TextSpan(
+                                text: '${l10n.riskScoreResultIrrigationLabel}: ',
+                                style: AppTextStyles.bodyMediumBold(),
+                                children: [
+                                  TextSpan(
+                                    text: riskProvider.selectedIrrigationWaterSource?.name ?? '',
+                                    style: AppTextStyles.bodyMedium(),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: AppSpacing.sm),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: RichText(
+                              text: TextSpan(
+                                text: '${l10n.riskScoreResultSeedLabel}: ',
+                                style: AppTextStyles.bodyMediumBold(),
+                                children: [
+                                  TextSpan(
+                                    text: '\n${riskProvider.selectedSeedCategory?.name ?? ''}',
+                                    style: AppTextStyles.bodyMedium(),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: RichText(
+                              text: TextSpan(
+                                text: '${l10n.riskScoreResultControlMeasuresLabel}: ',
+                                style: AppTextStyles.bodyMediumBold(),
+                                children: [
+                                  TextSpan(
+                                    text: riskProvider.hasPestControlManagementPlan == true ? l10n.riskScoreYes : l10n.riskScoreNo,
+                                    style: AppTextStyles.bodyMedium(),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -275,8 +343,6 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: AppSpacing.sm),
-
                       SizedBox(
                         key: _agroclimaticKey,
                         child: Text(
@@ -291,12 +357,23 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
                       FilledCardWidget(
                         child: Column(
                           children: [
+                            SvgPicture.asset(
+                              provider.getAgroclimaticRiskImage(),
+                              width: AppSpacing.xxl + AppSpacing.sm,
+                            ),
+                            const SizedBox(height: AppSpacing.xxs),
+                            Text(
+                              textAlign: TextAlign.center,
+                              provider.getAgroclimaticRiskLabel(l10n),
+                              style: AppTextStyles.bodyMedium(),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
                             Text(
                               textAlign: TextAlign.center,
                               provider.getAgroclimaticRiskTitle(l10n),
                               style: AppTextStyles.bodyMediumBold(),
                             ),
-                            const SizedBox(height: AppSpacing.xxs),
+                            const SizedBox(height: AppSpacing.sm),
                             Text(
                               textAlign: TextAlign.center,
                               provider.getAgroclimaticRiskMessage(l10n),
@@ -369,7 +446,7 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: AppSpacing.xxs,
+                                spacing: AppSpacing.sm,
                                 children: [
                                   Text(l10n.riskScoreCO2OrganicEmissionLabel),
                                   Text(
@@ -388,7 +465,7 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: AppSpacing.xxs,
+                                spacing: AppSpacing.sm,
                                 children: [
                                   Text(
                                     textAlign: TextAlign.start,
@@ -480,7 +557,7 @@ class _RiskScoreResultScreenState extends State<RiskScoreResultScreen> {
                         Text(l10n.riskScoreNoAlternativeCropsMessage),
                       ],
 
-                      const SizedBox(height: AppSpacing.xxl),
+                      const SizedBox(height: AppSpacing.lg),
                     ],
                   ),
                 ),
@@ -547,6 +624,8 @@ class _LoadingWidgetState extends State<_LoadingWidget>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
+  late Timer _timer;
+  int _textIndex = 0;
 
   @override
   void initState() {
@@ -556,11 +635,20 @@ class _LoadingWidgetState extends State<_LoadingWidget>
       duration: const Duration(milliseconds: 1000),
     )..repeat(reverse: true);
     _animation = Tween<double>(begin: 0.3, end: 1.0).animate(_controller);
+
+    _timer = Timer.periodic(const Duration(seconds: 10), (timer) {
+      if (mounted) {
+        setState(() {
+          _textIndex = (_textIndex + 1) % 2;
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _timer.cancel();
     super.dispose();
   }
 
@@ -573,9 +661,15 @@ class _LoadingWidgetState extends State<_LoadingWidget>
         children: [
           FadeTransition(
             opacity: _animation,
-            child: Text(
-              l10n.riskScoreConsultingRiskScore,
-              style: AppTextStyles.bodyMediumBold(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Text(
+                _textIndex == 0
+                    ? l10n.riskScoreLoadingResultText1
+                    : l10n.riskScoreLoadingResultText2,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMediumBold(),
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

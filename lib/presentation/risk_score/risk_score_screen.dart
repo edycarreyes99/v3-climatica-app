@@ -160,7 +160,7 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
 
               final selectedFarm = farmProvider.selectedFarm;
               if (selectedFarm == null) {
-                return const SizedBox(height: AppSpacing.lg * 2);
+                return const SizedBox(height: AppSpacing.sm);
               }
 
               return Padding(
@@ -176,7 +176,7 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
               );
             },
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           Expanded(
             child: AnimatedBuilder(
               animation: Listenable.merge([provider, farmProvider]),
@@ -204,7 +204,7 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
                           provider.filterCrops(value);
                         },
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.sm),
 
                       if (provider.filteredCrops.isNotEmpty)
                         ListHorizontalWidget(
@@ -233,7 +233,7 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
                       else
                         Padding(
                           padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.lg,
+                            vertical: AppSpacing.sm,
                           ),
                           child: Center(child: Text(l10n.itemsNotFound)),
                         ),
@@ -247,7 +247,7 @@ class _RiskScoreScreenState extends State<RiskScoreScreen> {
                           ),
                         ),
 
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.sm),
 
                       if (provider.selectedCropId != null) ...[
                         if (provider.status ==

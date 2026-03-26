@@ -74,6 +74,17 @@ class RiskScoreResultProvider extends ChangeNotifier {
     }
   }
 
+  String getAgroclimaticRiskLabel(AppLocalizations l10n) {
+    switch (_riskLevel) {
+      case RiskScoreRiskLevelsEnum.low:
+        return l10n.riskScoreLowRiskLabelImage;
+      case RiskScoreRiskLevelsEnum.medium:
+        return l10n.riskScoreMediumRiskLabelImage;
+      case RiskScoreRiskLevelsEnum.high:
+        return l10n.riskScoreHighRiskLabelImage;
+    }
+  }
+
   String getAgroclimaticRiskTitle(AppLocalizations l10n) {
     switch (_riskLevel) {
       case RiskScoreRiskLevelsEnum.low:
@@ -167,15 +178,24 @@ class RiskScoreResultProvider extends ChangeNotifier {
       if (e.type == DioExceptionType.cancel) {
         _status = RiskScoreResultStatusEnum.idle;
       } else {
-        debugPrint('Error calculating risk score: $e');
         _status = RiskScoreResultStatusEnum.error;
       }
     } catch (e) {
-      debugPrint('Error calculating risk score: $e');
       _status = RiskScoreResultStatusEnum.error;
     } finally {
       _cancelToken = null;
       notifyListeners();
+    }
+  }
+
+  String getAgroclimaticRiskImage() {
+    switch (_riskLevel) {
+      case RiskScoreRiskLevelsEnum.low:
+        return AppSvg.riskScoreLowRiskLevel;
+      case RiskScoreRiskLevelsEnum.medium:
+        return AppSvg.riskScoreMediumRiskLevel;
+      case RiskScoreRiskLevelsEnum.high:
+        return AppSvg.riskScoreHighRiskLevel;
     }
   }
 }

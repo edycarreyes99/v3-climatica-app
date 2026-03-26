@@ -66,6 +66,8 @@ class _ChooseCropTechnologyLevelScreenState
       return;
     }
 
+    riskProvider.resetQuestions();
+
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => const SowingQuestionsScreen(),
@@ -112,7 +114,7 @@ class _ChooseCropTechnologyLevelScreenState
           if (riskProvider.status == RiskScoreStateEnum.loadingInitialData) {
             return const Center(
               child: Padding(
-                padding: EdgeInsets.only(top: AppSpacing.xxl),
+                padding: EdgeInsets.only(top: AppSpacing.sm),
                 child: CircularProgressIndicator(),
               ),
             );
@@ -137,7 +139,7 @@ class _ChooseCropTechnologyLevelScreenState
                   technologyLevelName: selectedTechnologyLevel?.name,
                   showTechnologyLevelName: true,
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 DropdownFieldWidget<int>(
                   labelText: l10n.riskScoreSelectTechnologyLevelLabel,
                   hintText: l10n.selectAnOption,
@@ -159,7 +161,7 @@ class _ChooseCropTechnologyLevelScreenState
                     riskProvider.setTechnologyLevelId(val);
                   },
                 ),
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.sm),
               ],
             ),
           );
