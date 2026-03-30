@@ -18,6 +18,7 @@ import 'package:v3_climatica_app/data/api/controllers/openweather_controller.dar
 import 'package:v3_climatica_app/data/api/controllers/sowing_calendar_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/submission_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/sync_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/risk_score_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
@@ -97,6 +98,9 @@ import 'package:v3_climatica_app/data/db/dao/user_pest_favorite_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/user_type_dao.dart';
 import 'package:v3_climatica_app/data/db/repositories/achievement_event_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/achievement_repository.dart';
+import 'package:v3_climatica_app/data/db/dao/producer_experience_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/seed_category_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/irrigation_water_source_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/assessment_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/question_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/question_dao.dart';
@@ -134,6 +138,9 @@ import 'package:v3_climatica_app/data/db/repositories/livestock_productivity_rep
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/onboarding_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/producer_experience_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/seed_category_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/irrigation_water_source_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/management_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_classification_repository.dart';
@@ -232,9 +239,13 @@ import 'package:v3_climatica_app/domain/services/purpose_service.dart';
 import 'package:v3_climatica_app/domain/services/service_service.dart';
 import 'package:v3_climatica_app/domain/services/stage_service.dart';
 import 'package:v3_climatica_app/domain/services/sowing_calendar_service.dart';
+import 'package:v3_climatica_app/domain/services/risk_score_service.dart';
 import 'package:v3_climatica_app/domain/services/sync_service.dart';
 import 'package:v3_climatica_app/domain/services/technology_level_service.dart';
 import 'package:v3_climatica_app/domain/services/user_achievement_event_service.dart';
+import 'package:v3_climatica_app/domain/services/producer_experience_service.dart';
+import 'package:v3_climatica_app/domain/services/seed_category_service.dart';
+import 'package:v3_climatica_app/domain/services/irrigation_water_source_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
 import 'package:v3_climatica_app/domain/services/user_disease_crop_favorite_service.dart';
@@ -285,6 +296,8 @@ import 'package:v3_climatica_app/presentation/user-update-phone-number/user_upda
 import 'package:v3_climatica_app/presentation/user-update-phone-number/user_update_phone_number_verify_otp_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/add_sowing_calendar_provider.dart';
+import 'package:v3_climatica_app/presentation/risk_score/risk_score_provider.dart';
+import 'package:v3_climatica_app/presentation/risk_score/risk_score_result/risk_score_result_provider.dart';
 import 'package:v3_climatica_app/presentation/splash/splash_provider.dart';
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
 import 'package:v3_climatica_app/presentation/resilience/resilience_provider.dart';
@@ -334,6 +347,13 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<CountryDao>(() => database.countryDao);
   locator.registerLazySingleton<OnboardingDao>(() => database.onboardingDao);
   locator.registerLazySingleton<UserTypeDao>(() => database.userTypeDao);
+  locator.registerLazySingleton<ProducerExperienceDao>(
+    () => database.producerExperienceDao,
+  );
+  locator.registerLazySingleton<SeedCategoryDao>(() => database.seedCategoryDao);
+  locator.registerLazySingleton<IrrigationWaterSourceDao>(
+    () => database.irrigationWaterSourceDao,
+  );
   locator.registerLazySingleton<UserDao>(() => database.userDao);
   locator.registerLazySingleton<CropDao>(() => database.cropDao);
   locator.registerLazySingleton<LivestockDao>(() => database.livestockDao);
@@ -632,6 +652,9 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => UserAchievementEventRepository(locator()),
   );
+  locator.registerLazySingleton(() => ProducerExperienceRepository(locator()));
+  locator.registerLazySingleton(() => SeedCategoryRepository(locator()));
+  locator.registerLazySingleton(() => IrrigationWaterSourceRepository(locator()));
 
   // ******************************************************************
   // ************************* CONTROLLERS ****************************
@@ -648,6 +671,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => ForecastController(dio: locator()));
   locator.registerLazySingleton(() => SowingCalendarController(dio: locator()));
   locator.registerLazySingleton(() => AchievementController(dio: locator()));
+  locator.registerLazySingleton(() => RiskScoreController(authPreferences: locator()));
   locator.registerLazySingleton(() => SubmissionController(dio: locator()));
 
   // ******************************************************************
@@ -671,6 +695,9 @@ Future<void> setupLocator() async {
       pastureUseRepository: locator(),
       onboardingRepository: locator(),
       userTypeRepository: locator(),
+      producerExperienceRepository: locator(),
+      seedCategoryRepository: locator(),
+      irrigationWaterSourceRepository: locator(),
       userCropRepository: locator(),
       userLivestockRepository: locator(),
       userPastureRepository: locator(),
@@ -746,6 +773,9 @@ Future<void> setupLocator() async {
       userRepository: locator(),
       countryServiceRepository: locator(),
     ),
+  );
+  locator.registerLazySingleton(
+    () => RiskScoreService(riskScoreController: locator()),
   );
 
   locator.registerLazySingleton(
@@ -862,6 +892,13 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => PurposeService(purposeRepository: locator()),
   );
+
+  locator.registerLazySingleton(() => RiskScoreProvider());
+
+  locator.registerFactory<RiskScoreResultProvider>(
+    () => RiskScoreResultProvider(),
+  );
+
   locator.registerLazySingleton(
     () => UserLivestockFavoriteService(
       userLivestockFavoriteRepository: locator(),
@@ -991,6 +1028,15 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<TechnologyLevelService>(
     () => TechnologyLevelService(technologyLevelRepository: locator()),
+  );
+  locator.registerLazySingleton<ProducerExperienceService>(
+    () => ProducerExperienceService(repository: locator()),
+  );
+  locator.registerLazySingleton<SeedCategoryService>(
+    () => SeedCategoryService(repository: locator()),
+  );
+  locator.registerLazySingleton<IrrigationWaterSourceService>(
+    () => IrrigationWaterSourceService(repository: locator()),
   );
 
   locator.registerLazySingleton<ParasiteLivestockService>(

@@ -62,4 +62,13 @@ class AppSvg {
   static const updateUserPhoneNumber = 'assets/svg/update_user_phone_number.svg';
   static const trophy = 'assets/svg/trophy.svg';
   static const resilience = 'assets/svg/resilience.svg';
+  static const co2Emission = 'assets/svg/co2_emission.svg';
+  static const co2Capture = 'assets/svg/co2_capture.svg';
+  static const co2Neutral = 'assets/svg/co2_neutral.svg';
+  static const co2Tree = 'assets/svg/co2_tree.svg';
+  static const co2Crawler = 'assets/svg/co2_crawler.svg';
+  static const co2Plant = 'assets/svg/co2_plant.svg';
+  static const riskScoreLowRiskLevel = 'assets/svg/risk_score_low_risk_level.svg';
+  static const riskScoreMediumRiskLevel = 'assets/svg/risk_score_medium_risk_level.svg';
+  static const riskScoreHighRiskLevel = 'assets/svg/risk_score_high_risk_level.svg';
 }

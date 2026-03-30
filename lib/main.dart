@@ -32,12 +32,12 @@ void main() async {
   locator<LocaleProvider>().loadlocale();
 
   // First launch initialization
-  final uuid = await UniqueDeviceIdentifier.getUniqueIdentifier() ?? '';
+  /*final uuid = await UniqueDeviceIdentifier.getUniqueIdentifier() ?? '';
   final adId = await AdvertisingId.id(true) ?? "";
   if (prefs.getIsFirstLaunch() && prefs.getDeviceUUID() == null) {
     prefs.setDeviceUUID(uuid);
     prefs.setAdId(adId);
-  }
+  }*/
 
   // // TikTok initialization
   // await locator<TikTokService>().init();

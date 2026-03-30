@@ -9,6 +9,9 @@ abstract class TechnologyLevelDao {
   @Query('SELECT * FROM TechnologyLevel')
   Future<List<TechnologyLevelEntity>> getAll();
 
+  @Query('SELECT * FROM TechnologyLevel WHERE technologyLevelId = :id')
+  Future<TechnologyLevelEntity?> getById(int id);
+
   @Query('DELETE FROM TechnologyLevel')
   Future<void> clear();
 
