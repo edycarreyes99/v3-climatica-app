@@ -1,11 +1,7 @@
-import 'package:advertising_id/advertising_id.dart';
 import 'package:flutter/material.dart';
-import 'package:unique_device_identifier/unique_device_identifier.dart';
 import 'package:v3_climatica_app/app_initializer.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/providers/locale_provider.dart';
-import 'package:v3_climatica_app/core/services/tiktok_service.dart';
-import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/database_viewer/database_viewer_screen.dart';
 
 import 'package:v3_climatica_app/presentation/choose_user_type/choose_user_type_screen.dart';
@@ -26,21 +22,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupLocator();
   await AppInitializer.initializeAppSettings();
-  final prefs = locator<AuthPreferences>();
 
   //Language configuration
   locator<LocaleProvider>().loadlocale();
-
-  // First launch initialization
-  /*final uuid = await UniqueDeviceIdentifier.getUniqueIdentifier() ?? '';
-  final adId = await AdvertisingId.id(true) ?? "";
-  if (prefs.getIsFirstLaunch() && prefs.getDeviceUUID() == null) {
-    prefs.setDeviceUUID(uuid);
-    prefs.setAdId(adId);
-  }*/
-
-  // // TikTok initialization
-  // await locator<TikTokService>().init();
 
   runApp(const MyApp());
 }
