@@ -18,4 +18,14 @@ class TechnologyLevelService {
         )
         .toList();
   }
+
+  Future<TechnologyLevelModel?> loadTechnologyLevelById(int id) async {
+    final e = await technologyLevelRepository.getById(id);
+    if (e == null) return null;
+    return TechnologyLevelModel(
+      technologyLevelId: e.technologyLevelId,
+      name: e.name,
+      status: e.status,
+    );
+  }
 }

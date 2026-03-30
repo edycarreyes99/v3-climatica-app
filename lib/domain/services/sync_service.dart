@@ -80,6 +80,9 @@ import 'package:v3_climatica_app/data/db/entities/user_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/user_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/achievement_event_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/achievement_repository.dart';
+import 'package:v3_climatica_app/data/db/entities/producer_experience_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/seed_category_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/irrigation_water_source_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/assessment_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/question_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/question_entity.dart';
@@ -153,6 +156,9 @@ import 'package:v3_climatica_app/data/db/repositories/sowing_calendar_repository
 import 'package:v3_climatica_app/data/db/repositories/user_crop_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/user_pasture_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/producer_experience_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/seed_category_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/irrigation_water_source_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/assessment_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/question_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/question_repository.dart';
@@ -181,6 +187,9 @@ class SyncService {
   final CultivationFrequencyRepository cultivationFrequencyRepository;
   final SowingCalendarRepository sowingCalendarRepository;
   final UserTypeRepository userTypeRepository;
+  final ProducerExperienceRepository producerExperienceRepository;
+  final SeedCategoryRepository seedCategoryRepository;
+  final IrrigationWaterSourceRepository irrigationWaterSourceRepository;
 
   final UserCropRepository userCropRepository;
   final UserLivestockRepository userLivestockRepository;
@@ -284,6 +293,9 @@ class SyncService {
     required this.cultivationFrequencyRepository,
     required this.sowingCalendarRepository,
     required this.userTypeRepository,
+    required this.producerExperienceRepository,
+    required this.seedCategoryRepository,
+    required this.irrigationWaterSourceRepository,
     required this.userCropRepository,
     required this.userLivestockRepository,
     required this.userPastureRepository,
@@ -1196,6 +1208,49 @@ class SyncService {
 
     // Persist
     await eventRepository.syncEvent(events);
+
+    // ---------------- PRODUCER EXPERIENCES ----------------
+    final producerExperienceEntities = response.data.producerExperiences.map((
+      dto,
+    ) {
+      return ProducerExperienceEntity(
+        producerExperienceId: dto.producerExperienceId,
+        name: dto.name,
+        description: dto.description,
+        status: dto.status,
+        sortOrder: dto.sortOrder,
+      );
+    }).toList();
+    await producerExperienceRepository.syncProducerExperience(
+      producerExperienceEntities,
+    );
+
+    // ---------------- SEED CATEGORIES ----------------
+    final seedCategoryEntities = response.data.seedCategories.map((dto) {
+      return SeedCategoryEntity(
+        seedCategoryId: dto.seedCategoryId,
+        name: dto.name,
+        description: dto.description,
+        status: dto.status,
+        sortOrder: dto.sortOrder,
+      );
+    }).toList();
+    await seedCategoryRepository.syncSeedCategory(seedCategoryEntities);
+
+    // ---------------- IRRIGATION WATER SOURCES ----------------
+    final irrigationWaterSourceEntities = response.data.irrigationWaterSources
+        .map((dto) {
+          return IrrigationWaterSourceEntity(
+            irrigationWaterSourceId: dto.irrigationWaterSourceId,
+            name: dto.name,
+            description: dto.description,
+            status: dto.status,
+          );
+        })
+        .toList();
+    await irrigationWaterSourceRepository.syncIrrigationWaterSource(
+      irrigationWaterSourceEntities,
+    );
 
     // ---------------- ASSESSMENT ----------------
     final assessmentList = response.data.assessments;

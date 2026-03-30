@@ -271,4 +271,29 @@ class CropService {
       );
     }).toList();
   }
+
+  Future<CropModel?> getCropById(int id) async {
+    final e = await cropRepository.getById(id);
+    if (e == null) return null;
+    return CropModel(
+      cropId: e.cropId,
+      name: e.name,
+      homologation: e.homologation,
+      iconUrl: e.iconUrl,
+      status: e.status,
+      scientificallyName: e.scientificallyName,
+      minTemp: e.minTemp,
+      maxTemp: e.maxTemp,
+      minRh: e.minRh,
+      maxRh: e.maxRh,
+      minPrecipitation: e.minPrecipitation,
+      maxPrecipitation: e.maxPrecipitation,
+      minElevation: e.minElevation,
+      maxElevation: e.maxElevation,
+      minSlope: e.minSlope,
+      maxSlope: e.maxSlope,
+      minSoilDepth: e.minSoilDepth,
+      cultivationFrequencyId: e.cultivationFrequencyId,
+    );
+  }
 }

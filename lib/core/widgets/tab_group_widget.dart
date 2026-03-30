@@ -71,7 +71,7 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
     final availableWidth = constraints.maxWidth;
     const safety = 24.0;
 
-    final textStyle = AppTextStyles.bodyMedium();
+    final textStyle = AppTextStyles.bodyMediumBold();
     double totalNeeded = 0;
 
     for (final child in widget.children) {
@@ -118,7 +118,7 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
                     padding: EdgeInsets.only(bottom: widget.labelSpacing),
                     child: Text(
                       widget.label,
-                      style: widget.labelStyle ?? AppTextStyles.bodyMedium(),
+                      style: widget.labelStyle ?? AppTextStyles.bodyMediumBold(),
                     ),
                   ),
                 SingleChildScrollView(
@@ -152,7 +152,7 @@ class _TabGroupWidgetState<T> extends State<TabGroupWidget<T>> {
               if (widget.showLabel) ...[
                 Text(
                   widget.label,
-                  style: widget.labelStyle ?? AppTextStyles.bodyMedium(),
+                  style: widget.labelStyle ?? AppTextStyles.bodyMediumBold(),
                 ),
                 SizedBox(height: widget.labelSpacing),
               ],

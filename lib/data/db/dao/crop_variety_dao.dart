@@ -20,4 +20,7 @@ abstract class CropVarietyDao {
 
   @Query('SELECT * FROM CropVariety WHERE cropId = :cropId')
   Future<List<CropVarietyEntity>> getAllByCropId(int cropId);
+
+  @Query('SELECT * FROM CropVariety WHERE cropVarietyId = :id')
+  Future<CropVarietyEntity?> getById(int id);
 }
