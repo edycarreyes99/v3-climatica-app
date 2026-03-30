@@ -174,7 +174,7 @@ import 'queries/farm_pasture_performance_query.dart';
 part 'app_database.g.dart'; // It's not an import, it's a 'part'
 
 @Database(
-  version: 2,
+  version: 1,
   entities: [
     CountryEntity,
     OnboardingEntity,

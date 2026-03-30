@@ -9,13 +9,6 @@ class RiskScoreService extends ChangeNotifier {
 
   RiskScoreService({required this.riskScoreController});
 
-  Future<GetRiskScoreItemResponse> fetchInitialData(
-    RiskScoreRequestDto request, {
-    CancelToken? cancelToken,
-  }) async {
-    return await riskScoreController.getRiskScore(request, cancelToken: cancelToken);
-  }
-
   Future<GetRiskScoreItemResponse> getRiskScore(
     RiskScoreRequestDto request, {
     CancelToken? cancelToken,
