@@ -581,6 +581,21 @@
 
 
   "soilDescriptorScreenTitle": "Descriptor de suelo",
+  "soilDescriptorChooseFarmMessage": "Selecciona una de tus parcelas para conocer las características de suelo.",
+  "soilDescriptorCropsLabel": "Cultivos",
+  "soilDescriptorAreaLabel": "Área",
+  "soilDescriptorLandTenureLabel": "Tenencia",
+  "soilDescriptorLandTenureOwnLabel": "Popia",
+  "soilDescriptorCoordinatesLabel": "Coordenadas",
+  "soilDescriptorAddFarmButton": "Agregar nueva parcela",
+  "soilDescriptorAdvisorCurrentLocation": "Ubicación actual",
+  "soilDescriptorAdvisorMarkOnMap": "Marcar en el mapa",
+  "soilDescriptorAdvisorSelectLocation": "Selecciona tu ubicación",
+  "soilDescriptorTabLocations": "Ubicaciones",
+  "soilDescriptorTabRecentQueries": "Consultas recientes",
+  "soilDescriptorTabPlots": "Parcelas",
+
+
   "riskScoreScreenTitle": "Score de riesgo",
   "riskScoreSearchCropLabel": "Busca tu cultivo",
   "riskScoreSearchCropHint": "Buscar cultivos por su nombre",

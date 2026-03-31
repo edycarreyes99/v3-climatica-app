@@ -1,25 +1,257 @@
 import 'package:flutter/material.dart';
+import 'package:v3_climatica_app/core/enums/soil_descriptor_tab_enum.dart';
+import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
+import 'package:v3_climatica_app/core/providers/farm_provider.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
+import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
-import 'package:v3_climatica_app/presentation/shared/widgets/work_in_progress_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/farm_selector_list_widget.dart';
+import 'package:v3_climatica_app/presentation/soil_descriptor/soil_descriptor_provider.dart';
+import 'package:v3_climatica_app/presentation/soil_descriptor/soil_detail/soil_detail_screen.dart';
+import 'package:v3_climatica_app/theme/app_dimens.dart';
+import 'package:v3_climatica_app/theme/app_spacing.dart';
+import 'package:v3_climatica_app/theme/app_text_styles.dart';
 
-class SoilDescriptorScreen extends StatelessWidget {
+class SoilDescriptorScreen extends StatefulWidget {
   const SoilDescriptorScreen({super.key});
+
+  @override
+  State<SoilDescriptorScreen> createState() => _SoilDescriptorScreenState();
+}
+
+class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
+  late final FarmProvider _farmProvider;
+  late final SoilDescriptorProvider _provider;
+
+  @override
+  void initState() {
+    super.initState();
+    _farmProvider = locator<FarmProvider>();
+    _provider = locator<SoilDescriptorProvider>();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    return AnimatedBuilder(
+      animation: _provider,
+      builder: (context, _) {
+        final userType = UserTypeEnum.fromValue(_provider.userTypeId);
+
+        if (userType == UserTypeEnum.producer) {
+          return _buildAdvisorView(l10n);
+        }
+
+        return _buildProducerView(l10n);
+      },
+    );
+  }
+
+  Widget _buildProducerView(AppLocalizations l10n) {
     return AppPageWidget(
       showAppBar: true,
       appBarTitle: l10n.soilDescriptorScreenTitle,
       scroll: false,
-      child: Center(
-        child: WorkInProgressWidget(
-          title: l10n.workInProgressTitle,
-          description: l10n.workInProgressMessage,
+      footerHeight: AppDimens.footerHeight,
+      footerPadding: AppDimens.footerPadding,
+      footer: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: () async {
+            final result = await Navigator.push<bool?>(
+              context,
+              MaterialPageRoute(builder: (_) => const FarmFormScreen()),
+            );
+
+            if (result == true) {
+              await _farmProvider.reloadFarms();
+              if (_farmProvider.farms.isNotEmpty) {
+                final newFarm = _farmProvider.farms.reduce(
+                  (a, b) => a.farmId > b.farmId ? a : b,
+                );
+                _farmProvider.setSelectedFarmId(newFarm.farmId);
+              }
+            }
+          },
+          child: Text(l10n.soilDescriptorAddFarmButton),
         ),
       ),
+      child: AnimatedBuilder(
+        animation: _farmProvider,
+        builder: (context, _) {
+          return ListView(
+            children: [
+              Text(
+                l10n.soilDescriptorChooseFarmMessage,
+                style: AppTextStyles.bodyMedium(),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              FarmSelectorListWidget(
+                onSelected: (farmId) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SoilDetailScreen(farmId: farmId),
+                    ),
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      ),
     );
+  }
+
+  Widget _buildAdvisorView(AppLocalizations l10n) {
+    return AppPageWidget(
+      showAppBar: true,
+      appBarTitle: l10n.soilDescriptorScreenTitle,
+      padding: EdgeInsets.zero,
+      scroll: false,
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimens.paddingBody,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  Text(
+                    l10n.soilDescriptorChooseFarmMessage,
+                    style: AppTextStyles.bodyMedium(),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {},
+                          child: Text(l10n.soilDescriptorAdvisorCurrentLocation),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {},
+                          child: Text(l10n.soilDescriptorAdvisorMarkOnMap),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.soilDescriptorAdvisorSelectLocation,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodyMediumBold(),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+              ),
+            ),
+          ),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _SliverTabGroupDelegate(
+              height: 55,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimens.paddingBody,
+                ),
+                child: TabGroupWidget<SoilDescriptorTabEnum>(
+                  showLabel: false,
+                  labelSpacing: 0,
+                  initialSelectedValue: _provider.selectedTab,
+                  onSelectionChange: (value) {
+                    _provider.selectTab(value);
+                  },
+                  children: [
+                    TabGroupButtonWidget<SoilDescriptorTabEnum>(
+                      label: l10n.soilDescriptorTabLocations,
+                      value: SoilDescriptorTabEnum.locations,
+                    ),
+                    TabGroupButtonWidget<SoilDescriptorTabEnum>(
+                      label: l10n.soilDescriptorTabPlots,
+                      value: SoilDescriptorTabEnum.plots,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimens.paddingBody,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: _buildAdvisorContent(l10n),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAdvisorContent(AppLocalizations l10n) {
+    switch (_provider.selectedTab) {
+      case SoilDescriptorTabEnum.locations:
+        return Center(
+          child: Text(
+            l10n.soilDescriptorTabLocations,
+            style: AppTextStyles.bodyMedium(),
+          ),
+        );
+      case SoilDescriptorTabEnum.plots:
+        return FarmSelectorListWidget(
+          onSelected: (farmId) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => SoilDetailScreen(farmId: farmId),
+              ),
+            );
+          },
+        );
+    }
+  }
+}
+
+class _SliverTabGroupDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+  final double height;
+
+  _SliverTabGroupDelegate({required this.child, required this.height});
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return Container(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _SliverTabGroupDelegate oldDelegate) {
+    return oldDelegate.child != child || oldDelegate.height != height;
   }
 }

@@ -37,4 +37,19 @@ class MeasurementUnitService {
     )).toList();
   }
 
+  Future<MeasurementUnitModel?> getMeasurementUnitById(int id) async {
+    final measurementUnit = await measurementUnitRepository.getById(id);
+    if(measurementUnit == null) return null;
+    return MeasurementUnitModel(
+      measurementUnitId: measurementUnit.measurementUnitId,
+      name: measurementUnit.name,
+      description: measurementUnit.description,
+      abbreviation: measurementUnit.abbreviation,
+      area: measurementUnit.area,
+      weight: measurementUnit.weight,
+      weather: measurementUnit.weather
+    );
+  }
+
+
 }
