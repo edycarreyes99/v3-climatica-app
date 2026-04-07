@@ -26,6 +26,7 @@ class LocationInsertData {
   final double plantingArea;
   final int measurementUnit;
   final int countryId;
+  final int? departmentId;
   final bool status;
 
   LocationInsertData({
@@ -34,6 +35,7 @@ class LocationInsertData {
     required this.plantingArea,
     required this.measurementUnit,
     required this.countryId,
+    this.departmentId,
     required this.status,
   });
 
@@ -44,6 +46,7 @@ class LocationInsertData {
       plantingArea: (json['plantingArea'] as num).toDouble(),
       measurementUnit: json['measurementUnit'] as int,
       countryId: json['countryId'] as int,
+      departmentId: json['departmentId'] as int?,
       status: json['status'] as bool,
     );
   }

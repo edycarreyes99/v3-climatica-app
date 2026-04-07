@@ -19,4 +19,12 @@ class LocationController {
       throw Exception(e.message);
     }
   }
+
+  Future<void> delete(int locationId) async {
+    try {
+      await _dio.delete('/location/delete/$locationId');
+    } on DioException catch (e) {
+      throw Exception(e.message);
+    }
+  }
 }

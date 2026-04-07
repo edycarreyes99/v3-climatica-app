@@ -16,7 +16,10 @@ class LocationScreen extends StatefulWidget {
   /// Initial point to center the map and mark
   final LatLng? initialPoint;
 
-  const LocationScreen({super.key, this.initialPoint});
+  /// Callback to execute when the user accepts the selected location
+  final void Function(LocationResultModel)? onAccept;
+
+  const LocationScreen({super.key, this.initialPoint, this.onAccept});
 
   @override
   State<LocationScreen> createState() => _LocationScreenState();
@@ -104,7 +107,11 @@ class _LocationScreenState extends State<LocationScreen> {
       department: provider.selectedDepartment,
     );
 
-    Navigator.of(context).pop<LocationResultModel>(result);
+    if (widget.onAccept != null) {
+      widget.onAccept!(result);
+    } else {
+      Navigator.of(context).pop<LocationResultModel>(result);
+    }
   }
 
   @override

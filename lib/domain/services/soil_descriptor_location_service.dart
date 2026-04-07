@@ -70,6 +70,11 @@ class SoilDescriptorLocationService extends ChangeNotifier {
     );
   }
 
+  Future<void> delete(int locationId) async {
+    await _repository.delete(locationId);
+    notifyListeners();
+  }
+
   LocationEntity _mapToEntity(LocationModel model) {
     return LocationEntity(
       locationId: model.locationId,

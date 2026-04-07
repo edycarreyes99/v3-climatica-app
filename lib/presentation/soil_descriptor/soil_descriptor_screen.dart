@@ -7,7 +7,6 @@ import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
-import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_selector_list_widget.dart';
@@ -18,6 +17,8 @@ import 'package:v3_climatica_app/presentation/location/location_screen.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
+import 'package:v3_climatica_app/presentation/location/location_provider.dart';
+import 'package:latlong2/latlong.dart';
 
 class SoilDescriptorScreen extends StatefulWidget {
   const SoilDescriptorScreen({super.key});
@@ -56,6 +57,13 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
       final notif = locator<NotificationService>();
       final l10n = AppLocalizations.of(context)!;
       notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+    }
+
+    if (_provider.status == SoilDescriptorStateEnum.loaded) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final notif = locator<NotificationService>();
+        notif.hideLoading();
+      });
     }
 
     setState(() {});
@@ -161,7 +169,60 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () async {
+                            final notif = locator<NotificationService>();
+                            await notif.showLoading();
+                            try {
+                              final locationProvider =
+                                  locator<LocationProvider>();
+                              final LatLng? position =
+                                  await locationProvider.getUserLocation();
+
+                              notif.hideLoading();
+
+                              if (mounted) {
+                                WidgetsBinding.instance
+                                    .addPostFrameCallback((_) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => LocationScreen(
+                                        initialPoint: position,
+                                        onAccept: (result) async {
+                                          await notif.showLoading();
+                                          final locationId = await _provider
+                                              .handleLocationResult(result);
+                                          notif.hideLoading();
+
+                                          if (locationId != null && mounted) {
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                              Navigator.pushReplacement(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      SoilDetailScreen(
+                                                    locationId: locationId,
+                                                  ),
+                                                ),
+                                              );
+                                            });
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                });
+                              }
+                            } catch (_) {
+                              notif.hideLoading();
+                              if (mounted) {
+                                notif.showSystemError(
+                                  l10n.unexpectedErrorOccurredTryAgainLater,
+                                );
+                              }
+                            }
+                          },
                           child: Text(
                             l10n.soilDescriptorAdvisorCurrentLocation,
                           ),
@@ -171,24 +232,35 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () async {
-                            final result = await Navigator.push<LocationResultModel>(
+                            final notif = locator<NotificationService>();
+
+                            Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => const LocationScreen(),
+                                builder: (_) => LocationScreen(
+                                  onAccept: (result) async {
+                                    await notif.showLoading();
+                                    final locationId = await _provider
+                                        .handleLocationResult(result);
+                                    notif.hideLoading();
+
+                                    if (locationId != null && mounted) {
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback((_) {
+                                        Navigator.pushReplacement(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => SoilDetailScreen(
+                                              locationId: locationId,
+                                            ),
+                                          ),
+                                        );
+                                      });
+                                    }
+                                  },
+                                ),
                               ),
                             );
-
-                            if (result != null) {
-                              final locationId = await _provider.handleLocationResult(result);
-                              if (locationId != null && mounted) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => SoilDetailScreen(locationId: locationId),
-                                  ),
-                                );
-                              }
-                            }
                           },
                           child: Text(l10n.soilDescriptorAdvisorMarkOnMap),
                         ),
@@ -241,7 +313,7 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
             ),
             sliver: SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.sm),
                 child: _buildAdvisorContent(l10n),
               ),
             ),

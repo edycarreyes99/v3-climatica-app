@@ -1,11 +1,6 @@
 import 'package:floor/floor.dart';
 
-@Entity(
-  tableName: 'Location',
-  indices: [
-    Index(value: ['uuid'], unique: true),
-  ],
-)
+@Entity(tableName: 'Location')
 class LocationEntity {
   @primaryKey
   final int locationId;
@@ -18,7 +13,7 @@ class LocationEntity {
   final int countryId;
   final int userId;
   final String uuid;
-  final int status;
+  final bool status;
 
   LocationEntity({
     required this.locationId,

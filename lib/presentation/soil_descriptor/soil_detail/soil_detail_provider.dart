@@ -6,13 +6,17 @@ import 'package:v3_climatica_app/domain/services/soil_descriptor_service.dart';
 import 'package:v3_climatica_app/domain/services/map_classification_service.dart';
 import 'package:v3_climatica_app/domain/models/map_classification_model.dart';
 import 'package:v3_climatica_app/data/api/dtos/soil_descriptor/soil_descriptor_get_soil_description_response.dart';
+import 'package:v3_climatica_app/data/api/controllers/location_controller.dart';
+import 'package:v3_climatica_app/domain/services/soil_descriptor_location_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum SoilDetailStateEnum { idle, loading, loaded, error }
+enum SoilDetailStateEnum { idle, loading, loaded, processing, success, error }
 
 class SoilDetailProvider extends ChangeNotifier {
   final _soilDescriptorService = locator<SoilDescriptorService>();
   final _mapClassificationService = locator<MapClassificationService>();
+  final _locationController = locator<LocationController>();
+  final _locationService = locator<SoilDescriptorLocationService>();
 
   SoilDetailStateEnum _status = SoilDetailStateEnum.idle;
   SoilDetailStateEnum get status => _status;
@@ -65,7 +69,6 @@ class SoilDetailProvider extends ChangeNotifier {
 
       _status = SoilDetailStateEnum.loaded;
     } catch (e) {
-      debugPrint('Error fetching soil descriptor data: $e');
       _status = SoilDetailStateEnum.error;
     } finally {
       _isFetching = false;
@@ -107,13 +110,31 @@ class SoilDetailProvider extends ChangeNotifier {
       (e) => e.mapTypeId == mapTypeValue,
     );
 
-    if (result == null) return l10n.itemsNotFound;
+    if (result == null) return "N/A";
 
     final classification = _classifications.firstWhereOrNull(
       (e) =>
           e.homologation == result.classificationMapId &&
           e.mapTypeId == mapTypeValue,
     );
-    return classification?.description ?? l10n.itemsNotFound;
+    return classification?.description ?? "N/A";
+  }
+
+  Future<bool> deleteLocation(int locationId) async {
+    try {
+      _status = SoilDetailStateEnum.processing;
+      notifyListeners();
+
+      await _locationController.delete(locationId);
+      await _locationService.delete(locationId);
+
+      _status = SoilDetailStateEnum.success;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _status = SoilDetailStateEnum.error;
+      notifyListeners();
+      return false;
+    }
   }
 }

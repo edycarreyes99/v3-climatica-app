@@ -16,6 +16,16 @@ class SoilDescriptorProvider extends ChangeNotifier {
   final _locationController = locator<LocationController>();
   final _userProvider = locator<UserProvider>();
 
+  SoilDescriptorProvider() {
+    _locationService.addListener(_onLocationServiceChanged);
+  }
+
+  @override
+  void dispose() {
+    _locationService.removeListener(_onLocationServiceChanged);
+    super.dispose();
+  }
+
   SoilDescriptorTabEnum _selectedTab = SoilDescriptorTabEnum.locations;
   SoilDescriptorTabEnum get selectedTab => _selectedTab;
 
@@ -45,6 +55,18 @@ class SoilDescriptorProvider extends ChangeNotifier {
     } catch (_) {
       _status = SoilDescriptorStateEnum.error;
     } finally {
+      notifyListeners();
+    }
+  }
+
+  Future<void> _onLocationServiceChanged() async {
+    final userId = _userProvider.userId;
+    if (userId == null) return;
+
+    try {
+      _locations = await _locationService.getByUserId(userId);
+      notifyListeners();
+    } catch (_) {
       notifyListeners();
     }
   }
@@ -90,7 +112,7 @@ class SoilDescriptorProvider extends ChangeNotifier {
           countryId: response.data!.countryId,
           userId: userId,
           uuid: uuid,
-          status: response.data!.status ? 1 : 0,
+          status: response.data!.status,
         );
 
         await _locationService.insert(newLocation);
@@ -100,11 +122,11 @@ class SoilDescriptorProvider extends ChangeNotifier {
 
       _status = SoilDescriptorStateEnum.error;
       return null;
-    } catch (e) {
-      debugPrint('Error en handleLocationResult: $e');
+    } catch (_) {
       _status = SoilDescriptorStateEnum.error;
       return null;
     } finally {
+      _status = SoilDescriptorStateEnum.loaded;
       notifyListeners();
     }
   }

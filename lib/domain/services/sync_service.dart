@@ -60,6 +60,7 @@ import 'package:v3_climatica_app/data/db/entities/pest_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/location_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/stage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
@@ -118,6 +119,7 @@ import 'package:v3_climatica_app/data/db/repositories/livestock_management_repos
 import 'package:v3_climatica_app/data/db/repositories/livestock_productivity_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/location_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/management_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_classification_repository.dart';
@@ -200,6 +202,7 @@ class SyncService {
   final DepartmentRepository departmentRepository;
 
   final FarmRepository farmRepository;
+  final LocationRepository locationRepository;
 
   final MeasurementUnitRepository measurementUnitRepository;
 
@@ -304,6 +307,7 @@ class SyncService {
     required this.userPastureRepository,
     required this.departmentRepository,
     required this.farmRepository,
+    required this.locationRepository,
     required this.measurementUnitRepository,
     required this.purposeRepository,
     required this.userLivestockFavoriteRepository,
@@ -1387,6 +1391,28 @@ class SyncService {
 
     // Persist
     await farmRepository.syncFarm(farmsEntities);
+
+    // -------------------- LOCATIONS --------------------
+    final locationsEntities = response.data.locations
+        .map(
+          (e) => LocationEntity(
+            locationId: e.locationId,
+            name: e.name,
+            latitude: e.latitude,
+            longitude: e.longitude,
+            plantingArea: e.plantingArea,
+            measurementUnitId: e.measurementUnitId,
+            departmentId: e.departmentId,
+            countryId: e.countryId,
+            userId: e.userId,
+            uuid: e.uuid,
+            status: e.status,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await locationRepository.syncLocation(locationsEntities);
 
     // -------------------- Farm Crops --------------------
     final farmCrops = response.data.farmCrops

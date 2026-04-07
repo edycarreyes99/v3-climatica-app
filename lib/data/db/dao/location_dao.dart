@@ -15,12 +15,21 @@ abstract class LocationDao {
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertLocation(LocationEntity location);
 
-  @insert
+  @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertLocations(List<LocationEntity> locations);
 
   @delete
   Future<void> deleteLocation(LocationEntity location);
 
+  @Query('DELETE FROM Location WHERE locationId = :locationId')
+  Future<void> deleteById(int locationId);
+
   @Query('DELETE FROM Location')
   Future<void> deleteAll();
+
+  @transaction
+  Future<void> syncLocations(List<LocationEntity> locations) async {
+    await deleteAll();
+    await insertLocations(locations);
+  }
 }

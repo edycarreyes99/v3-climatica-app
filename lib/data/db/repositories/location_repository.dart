@@ -21,4 +21,12 @@ class LocationRepository {
   Future<void> insert(LocationEntity location) {
     return _locationDao.insertLocation(location);
   }
+
+  Future<void> syncLocation(List<LocationEntity> locations) {
+    return _locationDao.syncLocations(locations);
+  }
+
+  Future<void> delete(int locationId) {
+    return _locationDao.deleteById(locationId);
+  }
 }

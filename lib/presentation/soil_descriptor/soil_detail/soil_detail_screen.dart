@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/map_type_enum.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/domain/services/soil_descriptor_location_service.dart';
@@ -41,6 +42,8 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
     provider = locator<SoilDetailProvider>();
     _farmProvider = locator<FarmProvider>();
 
+    provider.addListener(_providerListener);
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.farmId != null) {
         final farm = _farmProvider.farms.firstWhere(
@@ -70,6 +73,56 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
   }
 
   @override
+  void dispose() {
+    provider.removeListener(_providerListener);
+    super.dispose();
+  }
+
+  void _providerListener() {
+    if (!mounted) return;
+
+    final notif = locator<NotificationService>();
+
+    switch (provider.status) {
+      case SoilDetailStateEnum.processing:
+        notif.showLoading();
+        break;
+      case SoilDetailStateEnum.loaded:
+        notif.hideLoading();
+        break;
+      case SoilDetailStateEnum.success:
+        notif.hideLoading();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) Navigator.of(context).pop();
+        });
+        break;
+      case SoilDetailStateEnum.error:
+        notif.hideLoading();
+        break;
+      default:
+        break;
+    }
+  }
+
+  Future<void> _deleteLocationAction() async {
+    if (widget.locationId == null) return;
+
+    final l10n = AppLocalizations.of(context)!;
+    final notif = locator<NotificationService>();
+
+    final confirmed = await notif.showConfirmDialog(
+      title: l10n.confirm,
+      message: l10n.farmScreenConfirmDeleteFarmMessage,
+      cancelText: l10n.btnCancel,
+      confirmText: l10n.accept,
+    );
+
+    if (confirmed == true) {
+      await provider.deleteLocation(widget.locationId!);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
@@ -78,6 +131,13 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
       appBarTitle: l10n.soilDescriptorScreenTitle,
       scroll: false,
       padding: EdgeInsets.zero,
+      appBarActions: [
+        if (widget.locationId != null)
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            onPressed: _deleteLocationAction,
+          ),
+      ],
       child: AnimatedBuilder(
         animation: provider,
         builder: (context, _) {

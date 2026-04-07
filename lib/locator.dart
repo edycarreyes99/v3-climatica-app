@@ -720,6 +720,7 @@ Future<void> setupLocator() async {
       userPastureRepository: locator(),
       departmentRepository: locator(),
       farmRepository: locator(),
+      locationRepository: locator(),
       measurementUnitRepository: locator(),
       purposeRepository: locator(),
       userLivestockFavoriteRepository: locator(),

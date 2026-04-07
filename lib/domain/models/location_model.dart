@@ -9,7 +9,7 @@ class LocationModel {
   final int countryId;
   final int userId;
   final String uuid;
-  final int status;
+  final bool status;
 
   LocationModel({
     required this.locationId,
@@ -36,9 +36,7 @@ class LocationModel {
         countryId: json["countryId"] ?? 0,
         userId: json["userId"] ?? 1,
         uuid: json["uuid"] ?? "",
-        status: json["status"] is bool
-            ? (json["status"] as bool ? 1 : 0)
-            : (json["status"] ?? 1),
+        status: json["status"] ?? true,
       );
 
   Map<String, dynamic> toJson() => {
