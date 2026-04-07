@@ -18,9 +18,6 @@ abstract class LocationDao {
   @Insert(onConflict: OnConflictStrategy.replace)
   Future<void> insertLocations(List<LocationEntity> locations);
 
-  @delete
-  Future<void> deleteLocation(LocationEntity location);
-
   @Query('DELETE FROM Location WHERE locationId = :locationId')
   Future<void> deleteById(int locationId);
 

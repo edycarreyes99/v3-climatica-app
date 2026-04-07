@@ -3,22 +3,18 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
-import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 enum LocationScreenStateEnum {
   idle,
   loadingLocation,
   loadingInitialData,
-  loading,
   loaded,
-  noInternet,
   validateError,
   error,
 }
 
 class LocationProvider extends ChangeNotifier {
-  final usersService = locator<UserService>();
   final departmentService = locator<DepartmentService>();
 
   List<DepartmentModel> _allDepartments = [];
@@ -33,8 +29,6 @@ class LocationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  int? measurementUnit;
-  int? farmTenure;
 
   DepartmentModel? _selectedDepartment;
   DepartmentModel? get selectedDepartment => _selectedDepartment;

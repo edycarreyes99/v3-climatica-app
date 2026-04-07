@@ -12,6 +12,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dar
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_detail/soil_detail_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/theme/app_colors.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -238,10 +239,7 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                       : '${l10n.soilDescriptorLocationLabel}: ',
                   style: AppTextStyles.bodyMediumBold(),
                 ),
-                TextSpan(
-                  text: _name ?? '',
-                  style: AppTextStyles.bodyMedium(),
-                ),
+                TextSpan(text: _name ?? '', style: AppTextStyles.bodyMedium()),
               ],
             ),
           ),
@@ -286,78 +284,109 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            provider.getMapTypeName(MapTypeEnum.depth, l10n),
-                            style: AppTextStyles.bodyMediumBold(),
-                          ),
-                          Text(
-                            provider.getMapTypeValueText(
-                              MapTypeEnum.depth.value,
-                              l10n,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    provider.getMapTypeName(
+                                      MapTypeEnum.depth,
+                                      l10n,
+                                    ),
+                                    style: AppTextStyles.bodyMediumBold(),
+                                  ),
+                                  Text(
+                                    provider.getMapTypeValueText(
+                                      MapTypeEnum.depth.value,
+                                      l10n,
+                                    ),
+                                    style: AppTextStyles.bodyMedium(),
+                                  ),
+                                ],
+                              ),
                             ),
-                            style: AppTextStyles.bodyMedium(),
-                          ),
-                        ],
+                  
+                            Expanded(child: SvgPicture.asset(AppSvg.soilDepth)),
+                          ],
+                        ),
                       ),
-                    ),
-
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                provider.getMapTypeName(
-                                  MapTypeEnum.drainage,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMediumBold(),
-                              ),
-                              Text(
-                                provider.getMapTypeValueText(
-                                  MapTypeEnum.drainage.value,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                            ],
-                          ),
-
-                          SizedBox(height: AppSpacing.sm),
-
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                provider.getMapTypeName(
-                                  MapTypeEnum.erosion,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMediumBold(),
-                              ),
-                              Text(
-                                provider.getMapTypeValueText(
-                                  MapTypeEnum.erosion.value,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                            ],
-                          ),
-                        ],
+                  
+                      VerticalDivider(
+                        color: AppColors.primary,
+                        width: 1,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: AppSpacing.md),
+                  
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        provider.getMapTypeName(
+                                          MapTypeEnum.drainage,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMediumBold(),
+                                      ),
+                                      Text(
+                                        provider.getMapTypeValueText(
+                                          MapTypeEnum.drainage.value,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMedium(),
+                                      ),
+                                    ],
+                                  ),
+                                              
+                                  SizedBox(height: AppSpacing.sm),
+                                              
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        provider.getMapTypeName(
+                                          MapTypeEnum.erosion,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMediumBold(),
+                                      ),
+                                      Text(
+                                        provider.getMapTypeValueText(
+                                          MapTypeEnum.erosion.value,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMedium(),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                
+                            Expanded(child: SvgPicture.asset(AppSvg.erosion)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -369,108 +398,132 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                provider.getMapTypeName(
-                                  MapTypeEnum.slope,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMediumBold(),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        provider.getMapTypeName(
+                                          MapTypeEnum.slope,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMediumBold(),
+                                      ),
+                                      Text(
+                                        '${provider.getMapTypeValueText(MapTypeEnum.slope.value, l10n)}%',
+                                        style: AppTextStyles.bodyMedium(),
+                                      ),
+                                    ],
+                                  ),
+                              
+                                  SizedBox(height: AppSpacing.sm),
+                              
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        provider.getMapTypeName(
+                                          MapTypeEnum.stoniness,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMediumBold(),
+                                      ),
+                                      Text(
+                                        provider.getMapTypeValueText(
+                                          MapTypeEnum.stoniness.value,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMedium(),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                              Text(
-                                '${provider.getMapTypeValueText(
-                                  MapTypeEnum.slope.value,
-                                  l10n,
-                                )}%',
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                            ],
-                          ),
-
-                          SizedBox(height: AppSpacing.sm),
-
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                provider.getMapTypeName(
-                                  MapTypeEnum.stoniness,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMediumBold(),
-                              ),
-                              Text(
-                                provider.getMapTypeValueText(
-                                  MapTypeEnum.stoniness.value,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                  
+                            Expanded(child: SvgPicture.asset(AppSvg.slope)),
+                          ],
+                        ),
                       ),
-                    ),
-
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                provider.getMapTypeName(
-                                  MapTypeEnum.soilTexture,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMediumBold(),
-                              ),
-                              Text(
-                                provider.getMapTypeValueText(
-                                  MapTypeEnum.soilTexture.value,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                            ],
-                          ),
-
-                          SizedBox(height: AppSpacing.sm),
-
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                provider.getMapTypeName(
-                                  MapTypeEnum.agriculturalVocation,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMediumBold(),
-                              ),
-                              Text(
-                                provider.getMapTypeValueText(
-                                  MapTypeEnum.agriculturalVocation.value,
-                                  l10n,
-                                ),
-                                style: AppTextStyles.bodyMedium(),
-                              ),
-                            ],
-                          ),
-                        ],
+                  
+                      VerticalDivider(
+                        color: AppColors.primary,
+                        width: 1,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: AppSpacing.md),
+                  
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        provider.getMapTypeName(
+                                          MapTypeEnum.soilTexture,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMediumBold(),
+                                      ),
+                                      Text(
+                                        provider.getMapTypeValueText(
+                                          MapTypeEnum.soilTexture.value,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMedium(),
+                                      ),
+                                    ],
+                                  ),
+                              
+                                  SizedBox(height: AppSpacing.sm),
+                              
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        provider.getMapTypeName(
+                                          MapTypeEnum.agriculturalVocation,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMediumBold(),
+                                      ),
+                                      Text(
+                                        provider.getMapTypeValueText(
+                                          MapTypeEnum.agriculturalVocation.value,
+                                          l10n,
+                                        ),
+                                        style: AppTextStyles.bodyMedium(),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                
+                            Expanded(child: SvgPicture.asset(AppSvg.texture)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
