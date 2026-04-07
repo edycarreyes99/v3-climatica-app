@@ -223,8 +223,16 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                               }
                             }
                           },
-                          child: Text(
-                            l10n.soilDescriptorAdvisorCurrentLocation,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            spacing: AppSpacing.xs,
+                            children: [
+                              Icon(Icons.location_on),
+                              Text(
+                                l10n.soilDescriptorAdvisorCurrentLocation,
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -262,7 +270,15 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                               ),
                             );
                           },
-                          child: Text(l10n.soilDescriptorAdvisorMarkOnMap),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            spacing: AppSpacing.xs,
+                            children: [
+                              Icon(Icons.my_location),
+                              Text(l10n.soilDescriptorAdvisorMarkOnMap),
+                            ],
+                          ),
                         ),
                       ),
                     ],
