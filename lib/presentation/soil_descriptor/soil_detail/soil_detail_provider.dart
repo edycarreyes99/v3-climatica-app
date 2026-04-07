@@ -1,30 +1,42 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/domain/models/crop_model.dart';
-import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
-import 'package:v3_climatica_app/domain/services/crop_service.dart';
-import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
+import 'package:v3_climatica_app/core/enums/map_type_enum.dart';
+import 'package:v3_climatica_app/l10n/app_localizations.dart';
+import 'package:v3_climatica_app/domain/services/soil_descriptor_service.dart';
+import 'package:v3_climatica_app/domain/services/map_classification_service.dart';
+import 'package:v3_climatica_app/domain/models/map_classification_model.dart';
+import 'package:v3_climatica_app/data/api/dtos/soil_descriptor/soil_descriptor_get_soil_description_response.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 enum SoilDetailStateEnum { idle, loading, loaded, error }
 
 class SoilDetailProvider extends ChangeNotifier {
-  final _cropService = locator<CropService>();
-  final _measurementUnitService = locator<MeasurementUnitService>();
+  final _soilDescriptorService = locator<SoilDescriptorService>();
+  final _mapClassificationService = locator<MapClassificationService>();
 
   SoilDetailStateEnum _status = SoilDetailStateEnum.idle;
   SoilDetailStateEnum get status => _status;
 
-  List<CropModel> _crops = [];
-  List<CropModel> get crops => _crops;
-
-  MeasurementUnitModel? _measurementUnit;
-  MeasurementUnitModel? get measurementUnit => _measurementUnit;
-
   bool _isFetching = false;
   int? _farmId;
+  int? _locationId;
 
-  Future<void> fetchInitialData(int farmId, int measurementUnitId, {bool showLoading = true}) async {
-    if (_farmId == farmId) return;
+  List<SoilDescriptorResult> _soilResults = [];
+  List<SoilDescriptorResult> get soilResults => _soilResults;
+
+  List<MapClassificationModel> _classifications = [];
+  List<MapClassificationModel> get classifications => _classifications;
+
+  Future<void> fetchInitialData({
+    int? farmId,
+    int? locationId,
+    bool showLoading = true,
+  }) async {
+    if (_farmId == farmId &&
+        _locationId == locationId &&
+        (farmId != null || locationId != null)) {
+      return;
+    }
     if (_isFetching) return;
     _isFetching = true;
 
@@ -32,20 +44,28 @@ class SoilDetailProvider extends ChangeNotifier {
       _status = SoilDetailStateEnum.loading;
       notifyListeners();
     }
-    
+
     _farmId = farmId;
+    _locationId = locationId;
+    _soilResults = [];
 
     try {
       final futures = await Future.wait([
-        _cropService.loadPlantedCropsByFarm(farmId),
-        _measurementUnitService.getMeasurementUnitById(measurementUnitId),
+        _soilDescriptorService.getSoilDescription(
+          farmId: farmId,
+          locationId: locationId,
+        ),
+        _mapClassificationService.getAll(),
       ]);
 
-      _crops = futures[0] as List<CropModel>;
-      _measurementUnit = futures[1] as MeasurementUnitModel?;
-      
+      final response = futures[0] as SoilDescriptorGetSoilDescriptionResponse;
+      _classifications = futures[1] as List<MapClassificationModel>;
+
+      _soilResults = response.data ?? [];
+
       _status = SoilDetailStateEnum.loaded;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Error fetching soil descriptor data: $e');
       _status = SoilDetailStateEnum.error;
     } finally {
       _isFetching = false;
@@ -54,11 +74,46 @@ class SoilDetailProvider extends ChangeNotifier {
   }
 
   void reset() {
-    _crops = [];
-    _measurementUnit = null;
+    _soilResults = [];
+    _classifications = [];
     _farmId = null;
     _isFetching = false;
     _status = SoilDetailStateEnum.idle;
     notifyListeners();
+  }
+
+  String getMapTypeName(MapTypeEnum mapType, AppLocalizations l10n) {
+    if (mapType.value == MapTypeEnum.depth.value) {
+      return l10n.soilDescriptorMapTypeDepthLabel;
+    } else if (mapType.value == MapTypeEnum.drainage.value) {
+      return l10n.soilDescriptorMapTypeDrainageLabel;
+    } else if (mapType.value == MapTypeEnum.erosion.value) {
+      return l10n.soilDescriptorMapTypeErosionLabel;
+    } else if (mapType.value == MapTypeEnum.stoniness.value) {
+      return l10n.soilDescriptorMapTypeStoninessLabel;
+    } else if (mapType.value == MapTypeEnum.soilTexture.value) {
+      return l10n.soilDescriptorMapTypeSoilTextureLabel;
+    } else if (mapType.value == MapTypeEnum.slope.value) {
+      return l10n.soilDescriptorMapTypeSlopeLabel;
+    } else if (mapType.value == MapTypeEnum.agriculturalVocation.value) {
+      return l10n.soilDescriptorMapTypeAgriculturalVocationLabel;
+    } else {
+      return l10n.soilDescriptorMapTypeDepthLabel;
+    }
+  }
+
+  String getMapTypeValueText(int mapTypeValue, AppLocalizations l10n) {
+    final result = _soilResults.firstWhereOrNull(
+      (e) => e.mapTypeId == mapTypeValue,
+    );
+
+    if (result == null) return l10n.itemsNotFound;
+
+    final classification = _classifications.firstWhereOrNull(
+      (e) =>
+          e.homologation == result.classificationMapId &&
+          e.mapTypeId == mapTypeValue,
+    );
+    return classification?.description ?? l10n.itemsNotFound;
   }
 }

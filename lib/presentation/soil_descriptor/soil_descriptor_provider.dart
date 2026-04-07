@@ -1,19 +1,111 @@
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 import 'package:v3_climatica_app/core/enums/soil_descriptor_tab_enum.dart';
 import 'package:v3_climatica_app/core/providers/user_provider.dart';
+import 'package:v3_climatica_app/data/api/controllers/location_controller.dart';
+import 'package:v3_climatica_app/data/api/dtos/location/location_insert_dto.dart';
+import 'package:v3_climatica_app/domain/models/location_model.dart';
+import 'package:v3_climatica_app/domain/services/soil_descriptor_location_service.dart';
 import 'package:v3_climatica_app/locator.dart';
+import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
+
+enum SoilDescriptorStateEnum { idle, loading, loaded, processing, error }
 
 class SoilDescriptorProvider extends ChangeNotifier {
+  final _locationService = locator<SoilDescriptorLocationService>();
+  final _locationController = locator<LocationController>();
   final _userProvider = locator<UserProvider>();
 
   SoilDescriptorTabEnum _selectedTab = SoilDescriptorTabEnum.locations;
   SoilDescriptorTabEnum get selectedTab => _selectedTab;
 
-  int get userTypeId => _userProvider.currentUser?.userTypeId ?? 0;
+  SoilDescriptorStateEnum _status = SoilDescriptorStateEnum.idle;
+  SoilDescriptorStateEnum get status => _status;
+
+  List<LocationModel> _locations = [];
+  List<LocationModel> get locations => _locations;
+
+  int get userTypeId => _userProvider.currentUser?.userTypeId ?? 1;
 
   void selectTab(SoilDescriptorTabEnum tab) {
-    if (_selectedTab == tab) return;
     _selectedTab = tab;
     notifyListeners();
+  }
+
+  Future<void> fetchInitialData() async {
+    final userId = _userProvider.userId;
+    if (userId == null) return;
+
+    _status = SoilDescriptorStateEnum.loading;
+    notifyListeners();
+
+    try {
+      _locations = await _locationService.getByUserId(userId);
+      _status = SoilDescriptorStateEnum.loaded;
+    } catch (_) {
+      _status = SoilDescriptorStateEnum.error;
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  Future<int?> handleLocationResult(LocationResultModel result) async {
+    final userId = _userProvider.userId;
+    if (userId == null) return null;
+
+    _status = SoilDescriptorStateEnum.processing;
+    notifyListeners();
+
+    try {
+      final existingLocation = await _locationService.getByLatLang(
+        result.position.latitude,
+        result.position.longitude,
+      );
+
+      if (existingLocation != null) {
+        _status = SoilDescriptorStateEnum.loaded;
+        notifyListeners();
+        return existingLocation.locationId;
+      }
+
+      final uuid = const Uuid().v4();
+      final dto = LocationInsertDto(
+        latitude: result.position.latitude,
+        longitude: result.position.longitude,
+        departmentId: result.department?.departmentId,
+        uuid: uuid,
+      );
+
+      final response = await _locationController.insert(dto);
+
+      if (response.success && response.data != null) {
+        final newLocation = LocationModel(
+          locationId: response.data!.locationId,
+          name: response.data!.name,
+          latitude: result.position.latitude,
+          longitude: result.position.longitude,
+          plantingArea: response.data!.plantingArea,
+          measurementUnitId: response.data!.measurementUnit,
+          departmentId: result.department?.departmentId ?? 0,
+          countryId: response.data!.countryId,
+          userId: userId,
+          uuid: uuid,
+          status: response.data!.status ? 1 : 0,
+        );
+
+        await _locationService.insert(newLocation);
+        await fetchInitialData();
+        return newLocation.locationId;
+      }
+
+      _status = SoilDescriptorStateEnum.error;
+      return null;
+    } catch (e) {
+      debugPrint('Error en handleLocationResult: $e');
+      _status = SoilDescriptorStateEnum.error;
+      return null;
+    } finally {
+      notifyListeners();
+    }
   }
 }

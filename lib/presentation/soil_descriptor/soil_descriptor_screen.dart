@@ -7,10 +7,14 @@ import 'package:v3_climatica_app/core/widgets/tab_group_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm_form/farm_form_screen.dart';
+import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
+import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_selector_list_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/location_selector_list_widget.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_descriptor_provider.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_detail/soil_detail_screen.dart';
+import 'package:v3_climatica_app/presentation/location/location_screen.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -31,6 +35,30 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
     super.initState();
     _farmProvider = locator<FarmProvider>();
     _provider = locator<SoilDescriptorProvider>();
+
+    _provider.addListener(_providerListener);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _provider.fetchInitialData();
+    });
+  }
+
+  @override
+  void dispose() {
+    _provider.removeListener(_providerListener);
+    super.dispose();
+  }
+
+  void _providerListener() {
+    if (!mounted) return;
+
+    if (_provider.status == SoilDescriptorStateEnum.error) {
+      final notif = locator<NotificationService>();
+      final l10n = AppLocalizations.of(context)!;
+      notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
+    }
+
+    setState(() {});
   }
 
   @override
@@ -134,13 +162,34 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () {},
-                          child: Text(l10n.soilDescriptorAdvisorCurrentLocation),
+                          child: Text(
+                            l10n.soilDescriptorAdvisorCurrentLocation,
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () async {
+                            final result = await Navigator.push<LocationResultModel>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const LocationScreen(),
+                              ),
+                            );
+
+                            if (result != null) {
+                              final locationId = await _provider.handleLocationResult(result);
+                              if (locationId != null && mounted) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => SoilDetailScreen(locationId: locationId),
+                                  ),
+                                );
+                              }
+                            }
+                          },
                           child: Text(l10n.soilDescriptorAdvisorMarkOnMap),
                         ),
                       ),
@@ -205,11 +254,15 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
   Widget _buildAdvisorContent(AppLocalizations l10n) {
     switch (_provider.selectedTab) {
       case SoilDescriptorTabEnum.locations:
-        return Center(
-          child: Text(
-            l10n.soilDescriptorTabLocations,
-            style: AppTextStyles.bodyMedium(),
-          ),
+        return LocationSelectorListWidget(
+          onSelected: (locationId) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => SoilDetailScreen(locationId: locationId),
+              ),
+            );
+          },
         );
       case SoilDescriptorTabEnum.plots:
         return FarmSelectorListWidget(
