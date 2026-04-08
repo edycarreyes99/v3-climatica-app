@@ -8,8 +8,8 @@ class SoilDescriptorLocationService extends ChangeNotifier {
 
   SoilDescriptorLocationService(this._repository);
 
-  Future<List<LocationModel>> getByUserId(int userId) async {
-    final entities = await _repository.getByUserId(userId);
+  Future<List<LocationModel>> getAllByUserId(int userId) async {
+    final entities = await _repository.getAllByUserId(userId);
     return entities
         .map(
           (e) => LocationModel(

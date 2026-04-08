@@ -50,7 +50,7 @@ class SoilDescriptorProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _locations = await _locationService.getByUserId(userId);
+      _locations = await _locationService.getAllByUserId(userId);
       _status = SoilDescriptorStateEnum.loaded;
     } catch (_) {
       _status = SoilDescriptorStateEnum.error;
@@ -64,7 +64,7 @@ class SoilDescriptorProvider extends ChangeNotifier {
     if (userId == null) return;
 
     try {
-      _locations = await _locationService.getByUserId(userId);
+      _locations = await _locationService.getAllByUserId(userId);
       notifyListeners();
     } catch (_) {
       notifyListeners();

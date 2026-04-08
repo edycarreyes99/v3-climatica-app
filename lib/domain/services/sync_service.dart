@@ -1320,7 +1320,6 @@ class SyncService {
     await resilienceLevelRepository.syncResilienceLevel(resilienceLevelEntities);
 
     // -------------------- MAP CLASSIFICATION --------------------
-    // DTO → Entity
     final mapClassificationEntities = response.data.mapClassifications.map((dto) {
       return MapClassificationEntity(
         mapClassificationId: dto.mapClassificationId,

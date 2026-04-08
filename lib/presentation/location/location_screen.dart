@@ -16,7 +16,6 @@ class LocationScreen extends StatefulWidget {
   /// Initial point to center the map and mark
   final LatLng? initialPoint;
 
-  /// Callback to execute when the user accepts the selected location
   final void Function(LocationResultModel)? onAccept;
 
   const LocationScreen({super.key, this.initialPoint, this.onAccept});

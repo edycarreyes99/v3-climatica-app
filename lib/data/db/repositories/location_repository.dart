@@ -6,8 +6,8 @@ class LocationRepository {
 
   LocationRepository(this._locationDao);
 
-  Future<List<LocationEntity>> getByUserId(int userId) {
-    return _locationDao.getByUserId(userId);
+  Future<List<LocationEntity>> getAllByUserId(int userId) {
+    return _locationDao.getAllByUserId(userId);
   }
 
   Future<LocationEntity?> getByLatLang(double latitude, double longitude) {
@@ -19,7 +19,7 @@ class LocationRepository {
   }
 
   Future<void> insert(LocationEntity location) {
-    return _locationDao.insertLocation(location);
+    return _locationDao.insert(location);
   }
 
   Future<void> syncLocation(List<LocationEntity> locations) {

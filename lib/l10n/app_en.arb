@@ -585,7 +585,7 @@
   "sowingCalendarPlanningHintText": "Select the date for the sowing planning.",
   "sowingCalendarCropAgeHintText": "Select the crop age.",
 
-  "soilDescriptorScreenTitle": "Soil descriptor",
+  "soilDescriptorScreenTitle": "Soil description",
   "soilDescriptorChooseFarmMessage": "Select a plot to view the soil descriptor.",
   "soilDescriptorCropsLabel": "Crops",
   "soilDescriptorAreaLabel": "Area",
