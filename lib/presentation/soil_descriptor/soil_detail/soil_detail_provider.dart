@@ -26,6 +26,16 @@ class SoilDetailProvider extends ChangeNotifier {
   int? _farmId;
   int? _locationId;
 
+  String? _name;
+  double? _latitude;
+  double? _longitude;
+  bool _isFarm = false;
+
+  String? get name => _name;
+  double? get latitude => _latitude;
+  double? get longitude => _longitude;
+  bool get isFarm => _isFarm;
+
   List<SoilDescriptorResult> _soilResults = [];
   List<SoilDescriptorResult> get soilResults => _soilResults;
 
@@ -54,6 +64,35 @@ class SoilDetailProvider extends ChangeNotifier {
     _locationId = locationId;
     _soilResults = [];
 
+    if (farmId != null) {
+      final farm = locator<FarmProvider>().farms.firstWhereOrNull(
+        (f) => f.farmId == farmId,
+      );
+      if (farm != null) {
+        _name = farm.name;
+        _latitude = farm.latitude;
+        _longitude = farm.longitude;
+        _isFarm = true;
+      }
+    } else if (locationId != null) {
+      final location = locator<FarmProvider>().selectorLocations
+          .firstWhereOrNull((l) => l.locationId == locationId);
+
+      if (location == null) {
+        final entity = await _locationService.getById(locationId);
+        if (entity != null) {
+          _name = entity.name;
+          _latitude = entity.latitude;
+          _longitude = entity.longitude;
+        }
+      } else {
+        _name = location.name;
+        _latitude = location.latitude;
+        _longitude = location.longitude;
+      }
+      _isFarm = false;
+    }
+
     try {
       final futures = await Future.wait([
         _soilDescriptorService.getSoilDescription(
@@ -81,6 +120,11 @@ class SoilDetailProvider extends ChangeNotifier {
     _soilResults = [];
     _classifications = [];
     _farmId = null;
+    _locationId = null;
+    _name = null;
+    _latitude = null;
+    _longitude = null;
+    _isFarm = false;
     _isFetching = false;
     _status = SoilDetailStateEnum.idle;
     notifyListeners();

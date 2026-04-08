@@ -267,6 +267,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     AchievementEntity,
     UserAchievementEntity,
     EventEntity,
+    AchievementEventEntity,
     UserAchievementEventEntity,
     AchievementEventQuery,
     FarmSelectorQuery,

@@ -17,8 +17,6 @@ import 'package:v3_climatica_app/presentation/location/location_screen.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
-import 'package:v3_climatica_app/presentation/location/location_provider.dart';
-import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:latlong2/latlong.dart';
 
 class SoilDescriptorScreen extends StatefulWidget {
@@ -68,20 +66,6 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
     }
 
     setState(() {});
-  }
-
-  Future<bool> _checkInternetConnection() async {
-    final hasConnection = await NetworkUtil.hasConnection();
-    if (!hasConnection && mounted) {
-      final notif = locator<NotificationService>();
-      final l10n = AppLocalizations.of(context)!;
-      notif.showValidationError(
-        title: l10n.noInternet,
-        message: l10n.noInternetMessage,
-        button: l10n.accept,
-      );
-    }
-    return hasConnection;
   }
 
   @override
@@ -138,7 +122,7 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
               const SizedBox(height: AppSpacing.sm),
               FarmSelectorListWidget(
                 onSelected: (farmId) async {
-                  if (await _checkInternetConnection()) {
+                  if (await _provider.checkInternetConnection(l10n)) {
                     if (!mounted) return;
                     Navigator.push(
                       context,
@@ -182,21 +166,24 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () async {
-                            if (!await _checkInternetConnection()) return;
+                            if (!await _provider.checkInternetConnection(
+                              l10n,
+                            )) {
+                              return;
+                            }
 
                             final notif = locator<NotificationService>();
                             await notif.showLoading();
                             try {
-                              final locationProvider =
-                                  locator<LocationProvider>();
-                              final LatLng? position =
-                                  await locationProvider.getUserLocation();
+                              final LatLng? position = await _provider
+                                  .handleCurrentLocation();
 
                               notif.hideLoading();
 
                               if (mounted) {
-                                WidgetsBinding.instance
-                                    .addPostFrameCallback((_) {
+                                WidgetsBinding.instance.addPostFrameCallback((
+                                  _,
+                                ) {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
@@ -211,16 +198,17 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                                           if (locationId != null && mounted) {
                                             WidgetsBinding.instance
                                                 .addPostFrameCallback((_) {
-                                              Navigator.pushReplacement(
-                                                context,
-                                                MaterialPageRoute(
-                                                  builder: (_) =>
-                                                      SoilDetailScreen(
-                                                    locationId: locationId,
-                                                  ),
-                                                ),
-                                              );
-                                            });
+                                                  Navigator.pushReplacement(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          SoilDetailScreen(
+                                                            locationId:
+                                                                locationId,
+                                                          ),
+                                                    ),
+                                                  );
+                                                });
                                           }
                                         },
                                       ),
@@ -243,9 +231,7 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                             spacing: AppSpacing.xs,
                             children: [
                               Icon(Icons.location_on),
-                              Text(
-                                l10n.soilDescriptorAdvisorCurrentLocation,
-                              ),
+                              Text(l10n.soilDescriptorAdvisorCurrentLocation),
                             ],
                           ),
                         ),
@@ -254,37 +240,44 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () async {
-                            if (!await _checkInternetConnection()) return;
+                            if (!await _provider.checkInternetConnection(
+                              l10n,
+                            )) {
+                              return;
+                            }
 
                             final notif = locator<NotificationService>();
 
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => LocationScreen(
-                                  onAccept: (result) async {
-                                    await notif.showLoading();
-                                    final locationId = await _provider
-                                        .handleLocationResult(result);
-                                    notif.hideLoading();
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => LocationScreen(
+                                    onAccept: (result) async {
+                                      await notif.showLoading();
+                                      final locationId = await _provider
+                                          .handleLocationResult(result);
+                                      notif.hideLoading();
 
-                                    if (locationId != null && mounted) {
-                                      WidgetsBinding.instance
-                                          .addPostFrameCallback((_) {
-                                        Navigator.pushReplacement(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) => SoilDetailScreen(
-                                              locationId: locationId,
-                                            ),
-                                          ),
-                                        );
-                                      });
-                                    }
-                                  },
+                                      if (locationId != null && mounted) {
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                              Navigator.pushReplacement(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      SoilDetailScreen(
+                                                        locationId: locationId,
+                                                      ),
+                                                ),
+                                              );
+                                            });
+                                      }
+                                    },
+                                  ),
                                 ),
-                              ),
-                            );
+                              );
+                            });
                           },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -345,7 +338,10 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
             ),
             sliver: SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.sm),
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.xs,
+                  bottom: AppSpacing.sm,
+                ),
                 child: _buildAdvisorContent(l10n),
               ),
             ),
@@ -360,7 +356,7 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
       case SoilDescriptorTabEnum.locations:
         return LocationSelectorListWidget(
           onSelected: (locationId) async {
-            if (await _checkInternetConnection()) {
+            if (await _provider.checkInternetConnection(l10n)) {
               if (!mounted) return;
               Navigator.push(
                 context,
@@ -374,7 +370,7 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
       case SoilDescriptorTabEnum.plots:
         return FarmSelectorListWidget(
           onSelected: (farmId) async {
-            if (await _checkInternetConnection()) {
+            if (await _provider.checkInternetConnection(l10n)) {
               if (!mounted) return;
               Navigator.push(
                 context,

@@ -5,7 +5,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/domain/enum/map_type_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
@@ -29,45 +28,19 @@ class SoilDetailScreen extends StatefulWidget {
 
 class _SoilDetailScreenState extends State<SoilDetailScreen> {
   late final SoilDetailProvider provider;
-  late final FarmProvider _farmProvider;
-
-  String? _name;
-  double? _latitude;
-  double? _longitude;
-  bool _isFarm = false;
 
   @override
   void initState() {
     super.initState();
     provider = locator<SoilDetailProvider>();
-    _farmProvider = locator<FarmProvider>();
 
     provider.addListener(_providerListener);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (widget.farmId != null) {
-        final farm = _farmProvider.farms.firstWhere(
-          (f) => f.farmId == widget.farmId,
-        );
-        setState(() {
-          _name = farm.name;
-          _latitude = farm.latitude;
-          _longitude = farm.longitude;
-          _isFarm = true;
-        });
-        await provider.fetchInitialData(farmId: widget.farmId);
-      } else if (widget.locationId != null) {
-        final location = _farmProvider.selectorLocations.firstWhere(
-          (l) => l.locationId == widget.locationId,
-        );
-        setState(() {
-          _name = location.name;
-          _latitude = location.latitude;
-          _longitude = location.longitude;
-          _isFarm = false;
-        });
-        await provider.fetchInitialData(locationId: widget.locationId);
-      }
+      await provider.fetchInitialData(
+        farmId: widget.farmId,
+        locationId: widget.locationId,
+      );
     });
   }
 
@@ -141,7 +114,7 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
         animation: provider,
         builder: (context, _) {
           if (provider.status == SoilDetailStateEnum.loading ||
-              _latitude == null) {
+              provider.latitude == null) {
             return const Center(child: CircularProgressIndicator());
           }
 
@@ -183,9 +156,10 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
   }
 
   Widget _buildMapPreview() {
-    if (_latitude == null || _longitude == null) return const SizedBox();
+    if (provider.latitude == null || provider.longitude == null)
+      return const SizedBox();
 
-    final center = LatLng(_latitude!, _longitude!);
+    final center = LatLng(provider.latitude!, provider.longitude!);
 
     return SizedBox(
       height: 300,
@@ -219,10 +193,12 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
   }
 
   Widget _buildFarmInfoCard(AppLocalizations l10n) {
-    if (_latitude == null || _longitude == null) return const SizedBox();
+    if (provider.latitude == null || provider.longitude == null) {
+      return const SizedBox();
+    }
 
     final coordinates =
-        '${_latitude!.toStringAsFixed(5)} , ${_longitude!.toStringAsFixed(5)}';
+        '${provider.latitude!.toStringAsFixed(5)} , ${provider.longitude!.toStringAsFixed(5)}';
 
     return FilledCardWidget(
       child: Column(
@@ -232,12 +208,15 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
             text: TextSpan(
               children: [
                 TextSpan(
-                  text: _isFarm
+                  text: provider.isFarm
                       ? '${l10n.forecastScreenNameFarm}: '
                       : '${l10n.soilDescriptorLocationLabel}: ',
                   style: AppTextStyles.bodyMediumBold(),
                 ),
-                TextSpan(text: _name ?? '', style: AppTextStyles.bodyMedium()),
+                TextSpan(
+                  text: provider.name ?? '',
+                  style: AppTextStyles.bodyMedium(),
+                ),
               ],
             ),
           ),
@@ -313,18 +292,15 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                 ],
                               ),
                             ),
-                  
+
                             Expanded(child: SvgPicture.asset(AppSvg.soilDepth)),
                           ],
                         ),
                       ),
-                  
-                      VerticalDivider(
-                        color: AppColors.primary,
-                        width: 1,
-                      ),
+
+                      VerticalDivider(color: AppColors.primary, width: 1),
                       const SizedBox(width: AppSpacing.md),
-                  
+
                       Expanded(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -335,7 +311,8 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         provider.getMapTypeName(
@@ -353,11 +330,12 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                       ),
                                     ],
                                   ),
-                                              
+
                                   SizedBox(height: AppSpacing.sm),
-                                              
+
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         provider.getMapTypeName(
@@ -378,7 +356,7 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                 ],
                               ),
                             ),
-                
+
                             Expanded(child: SvgPicture.asset(AppSvg.erosion)),
                           ],
                         ),
@@ -410,7 +388,8 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         provider.getMapTypeName(
@@ -425,11 +404,12 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                       ),
                                     ],
                                   ),
-                              
+
                                   SizedBox(height: AppSpacing.sm),
-                              
+
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         provider.getMapTypeName(
@@ -450,18 +430,15 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                 ],
                               ),
                             ),
-                  
+
                             Expanded(child: SvgPicture.asset(AppSvg.slope)),
                           ],
                         ),
                       ),
-                  
-                      VerticalDivider(
-                        color: AppColors.primary,
-                        width: 1,
-                      ),
+
+                      VerticalDivider(color: AppColors.primary, width: 1),
                       const SizedBox(width: AppSpacing.md),
-                  
+
                       Expanded(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -472,7 +449,8 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         provider.getMapTypeName(
@@ -490,11 +468,12 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                       ),
                                     ],
                                   ),
-                              
+
                                   SizedBox(height: AppSpacing.sm),
-                              
+
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         provider.getMapTypeName(
@@ -505,7 +484,9 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                       ),
                                       Text(
                                         provider.getMapTypeValueText(
-                                          MapTypeEnum.agriculturalVocation.value,
+                                          MapTypeEnum
+                                              .agriculturalVocation
+                                              .value,
                                           l10n,
                                         ),
                                         style: AppTextStyles.bodyMedium(),
@@ -515,7 +496,7 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
                                 ],
                               ),
                             ),
-                
+
                             Expanded(child: SvgPicture.asset(AppSvg.texture)),
                           ],
                         ),
