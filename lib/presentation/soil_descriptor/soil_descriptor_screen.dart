@@ -79,10 +79,10 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
         final userType = UserTypeEnum.fromValue(_provider.userTypeId);
 
         if (userType == UserTypeEnum.producer) {
-          return _buildAdvisorView(l10n);
+          return _buildProducerView(l10n);
         }
 
-        return _buildProducerView(l10n);
+        return _buildAdvisorView(l10n);
       },
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:v3_climatica_app/core/enums/soil_descriptor_tab_enum.dart';
-import 'package:v3_climatica_app/core/providers/user_provider.dart';
+import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/location_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/location/location_insert_dto.dart';
 import 'package:v3_climatica_app/domain/models/location_model.dart';
@@ -14,7 +14,10 @@ enum SoilDescriptorStateEnum { idle, loading, loaded, processing, error }
 class SoilDescriptorProvider extends ChangeNotifier {
   final _locationService = locator<SoilDescriptorLocationService>();
   final _locationController = locator<LocationController>();
-  final _userProvider = locator<UserProvider>();
+  final _userService = locator<UserService>();
+
+  int? _userId;
+  int _userTypeId = 1;
 
   SoilDescriptorProvider() {
     _locationService.addListener(_onLocationServiceChanged);
@@ -35,7 +38,8 @@ class SoilDescriptorProvider extends ChangeNotifier {
   List<LocationModel> _locations = [];
   List<LocationModel> get locations => _locations;
 
-  int get userTypeId => _userProvider.currentUser?.userTypeId ?? 1;
+  int get userTypeId => _userTypeId;
+  int? get userId => _userId;
 
   void selectTab(SoilDescriptorTabEnum tab) {
     _selectedTab = tab;
@@ -43,14 +47,23 @@ class SoilDescriptorProvider extends ChangeNotifier {
   }
 
   Future<void> fetchInitialData() async {
-    final userId = _userProvider.userId;
-    if (userId == null) return;
+    try {
+      final user = await _userService.getUser();
+      _userId = user.userId;
+      _userTypeId = user.userTypeId;
+    } catch (_) {
+      _status = SoilDescriptorStateEnum.error;
+      notifyListeners();
+      return;
+    }
+
+    if (_userId == null) return;
 
     _status = SoilDescriptorStateEnum.loading;
     notifyListeners();
 
     try {
-      _locations = await _locationService.getAllByUserId(userId);
+      _locations = await _locationService.getAllByUserId(_userId!);
       _status = SoilDescriptorStateEnum.loaded;
     } catch (_) {
       _status = SoilDescriptorStateEnum.error;
@@ -60,11 +73,10 @@ class SoilDescriptorProvider extends ChangeNotifier {
   }
 
   Future<void> _onLocationServiceChanged() async {
-    final userId = _userProvider.userId;
-    if (userId == null) return;
+    if (_userId == null) return;
 
     try {
-      _locations = await _locationService.getAllByUserId(userId);
+      _locations = await _locationService.getAllByUserId(_userId!);
       notifyListeners();
     } catch (_) {
       notifyListeners();
@@ -72,8 +84,7 @@ class SoilDescriptorProvider extends ChangeNotifier {
   }
 
   Future<int?> handleLocationResult(LocationResultModel result) async {
-    final userId = _userProvider.userId;
-    if (userId == null) return null;
+    if (_userId == null) return null;
 
     _status = SoilDescriptorStateEnum.processing;
     notifyListeners();
@@ -110,7 +121,7 @@ class SoilDescriptorProvider extends ChangeNotifier {
           measurementUnitId: response.data!.measurementUnit,
           departmentId: result.department?.departmentId ?? 0,
           countryId: response.data!.countryId,
-          userId: userId,
+          userId: _userId!,
           uuid: uuid,
           status: response.data!.status,
         );
