@@ -7,26 +7,26 @@ import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/presentation/location/location_provider.dart';
-import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
+import 'package:v3_climatica_app/presentation/map/map_provider.dart';
+import 'package:v3_climatica_app/presentation/map/models/map_result_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 
-class LocationScreen extends StatefulWidget {
+class MapScreen extends StatefulWidget {
   /// Initial point to center the map and mark
   final LatLng? initialPoint;
 
-  const LocationScreen({super.key, this.initialPoint});
+  const MapScreen({super.key, this.initialPoint});
 
   @override
-  State<LocationScreen> createState() => _LocationScreenState();
+  State<MapScreen> createState() => _MapScreenState();
 }
 
-class _LocationScreenState extends State<LocationScreen> {
+class _MapScreenState extends State<MapScreen> {
   final MapController _mapController = MapController();
   LatLng? _selectedPosition;
 
-  final provider = locator<LocationProvider>();
+  final provider = locator<MapProvider>();
   final notif = locator<NotificationService>();
 
   late final TextEditingController _searchController;
@@ -99,12 +99,12 @@ class _LocationScreenState extends State<LocationScreen> {
       return;
     }
 
-    final result = LocationResultModel(
+    final result = MapResultModel(
       position: _selectedPosition!,
       department: provider.selectedDepartment,
     );
 
-    Navigator.of(context).pop<LocationResultModel>(result);
+    Navigator.of(context).pop<MapResultModel>(result);
   }
 
   @override

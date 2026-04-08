@@ -7,13 +7,13 @@ import 'package:v3_climatica_app/data/api/dtos/location/location_insert_dto.dart
 import 'package:v3_climatica_app/domain/models/location_model.dart';
 import 'package:v3_climatica_app/domain/services/location_service.dart';
 import 'package:v3_climatica_app/locator.dart';
-import 'package:v3_climatica_app/core/providers/farm_provider.dart';
-import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
+import 'package:v3_climatica_app/core/providers/location_provider.dart';
+import 'package:v3_climatica_app/presentation/map/models/map_result_model.dart';
 import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:v3_climatica_app/presentation/location/location_provider.dart';
+import 'package:v3_climatica_app/presentation/map/map_provider.dart';
 
 enum SoilDescriptorStateEnum { idle, loading, loaded, processing, error }
 
@@ -89,7 +89,7 @@ class SoilDescriptorProvider extends ChangeNotifier {
     }
   }
 
-  Future<int?> handleLocationResult(LocationResultModel result) async {
+  Future<int?> handleLocationResult(MapResultModel result) async {
     if (_userId == null) return null;
 
     _status = SoilDescriptorStateEnum.processing;
@@ -133,7 +133,7 @@ class SoilDescriptorProvider extends ChangeNotifier {
         );
 
         await _locationService.insert(newLocation);
-        await locator<FarmProvider>().reloadLocations();
+        await locator<LocationProvider>().reloadLocations();
         await fetchInitialData();
         return newLocation.locationId;
       }
@@ -163,7 +163,7 @@ class SoilDescriptorProvider extends ChangeNotifier {
   }
 
   Future<LatLng?> handleCurrentLocation() async {
-    final locationProvider = locator<LocationProvider>();
+    final locationProvider = locator<MapProvider>();
     return await locationProvider.getUserLocation();
   }
 }

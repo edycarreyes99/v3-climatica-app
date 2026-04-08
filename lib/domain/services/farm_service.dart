@@ -49,12 +49,12 @@ class FarmService extends ChangeNotifier {
         .toList();
   }
 
-  Future<List<FarmSelectorModel>> loadSelectorFarms(int userId) async {
+  Future<List<FarmListModel>> loadSelectorFarms(int userId) async {
     final selectorEntities = await farmRepository.getSelectorFarms(userId);
 
     return selectorEntities
         .map(
-          (e) => FarmSelectorModel(
+          (e) => FarmListModel(
             farmId: e.farmId,
             name: e.name,
             latitude: e.latitude,

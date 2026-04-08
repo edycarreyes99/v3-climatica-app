@@ -171,22 +171,27 @@ abstract class FarmDao {
   Future<List<FarmPasturePerformanceQuery>> getFarmPasturePerformance();
 
   @Query('''
-  SELECT DISTINCT 
-    f.farmId,
+ SELECT f.farmId,
     f.name,
     f.latitude,
     f.longitude,
     f.plantingArea,
     d.name AS departmentName,
     mu.name AS measurementUnitName,
-    (SELECT GROUP_CONCAT(c.name, ', ') 
-     FROM FarmCrop fc 
-     INNER JOIN Crop c ON fc.cropId = c.cropId 
-     WHERE fc.farmId = f.farmId) AS cropsNames
+    GROUP_CONCAT(c.name, ', ') AS cropsNames
   FROM Farm f
   LEFT JOIN Department d ON f.departmentId = d.departmentId
   LEFT JOIN MeasurementUnit mu ON f.measurementUnitId = mu.measurementUnitId
+  LEFT JOIN FarmCrop fc ON fc.farmId = f.farmId
+  LEFT JOIN Crop c ON c.cropId = fc.cropId
   WHERE f.userId = :userId
-  ''')
-  Future<List<FarmSelectorQuery>> getSelectorFarms(int userId);
+  GROUP BY f.farmId,
+           f.name,
+           f.latitude,
+           f.longitude,
+           f.plantingArea,
+           d.name,
+           mu.name
+''')
+  Future<List<FarmEntityQuery>> getSelectorFarms(int userId);
 }

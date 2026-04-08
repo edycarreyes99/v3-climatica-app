@@ -1,7 +1,7 @@
 import 'package:floor/floor.dart';
 
 @Entity(tableName: 'FarmSelectorQuery')
-class FarmSelectorQuery {
+class FarmEntityQuery {
   @primaryKey
   final int farmId;
   final String name;
@@ -12,7 +12,7 @@ class FarmSelectorQuery {
   final String? measurementUnitName;
   final String? cropsNames;
 
-  FarmSelectorQuery({
+  FarmEntityQuery({
     required this.farmId,
     required this.name,
     required this.latitude,

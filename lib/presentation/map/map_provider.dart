@@ -5,7 +5,7 @@ import 'package:v3_climatica_app/domain/models/department_model.dart';
 import 'package:v3_climatica_app/domain/services/department_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum LocationScreenStateEnum {
+enum MapScreenStateEnum {
   idle,
   loadingLocation,
   loadingInitialData,
@@ -14,7 +14,7 @@ enum LocationScreenStateEnum {
   error,
 }
 
-class LocationProvider extends ChangeNotifier {
+class MapProvider extends ChangeNotifier {
   final departmentService = locator<DepartmentService>();
 
   List<DepartmentModel> _allDepartments = [];
@@ -37,26 +37,26 @@ class LocationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  LocationScreenStateEnum _status = LocationScreenStateEnum.idle;
+  MapScreenStateEnum _status = MapScreenStateEnum.idle;
 
-  LocationScreenStateEnum get status => _status;
+  MapScreenStateEnum get status => _status;
 
   bool get isLoading =>
-      _status == LocationScreenStateEnum.loadingLocation ||
-      _status == LocationScreenStateEnum.loadingInitialData;
+      _status == MapScreenStateEnum.loadingLocation ||
+      _status == MapScreenStateEnum.loadingInitialData;
 
   List<DepartmentModel> get filteredDepartments => _filteredDepartments;
 
   LatLng? get currentLocation => _currentLocation;
 
   Future<LatLng?> getUserLocation() async {
-    _status = LocationScreenStateEnum.loadingLocation;
+    _status = MapScreenStateEnum.loadingLocation;
     notifyListeners();
 
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        _status = LocationScreenStateEnum.validateError;
+        _status = MapScreenStateEnum.validateError;
         notifyListeners();
         return null;
       }
@@ -65,14 +65,14 @@ class LocationProvider extends ChangeNotifier {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          _status = LocationScreenStateEnum.validateError;
+          _status = MapScreenStateEnum.validateError;
           notifyListeners();
           return null;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        _status = LocationScreenStateEnum.validateError;
+        _status = MapScreenStateEnum.validateError;
         notifyListeners();
         return null;
       }
@@ -80,19 +80,19 @@ class LocationProvider extends ChangeNotifier {
       Position position = await Geolocator.getCurrentPosition();
 
       _currentLocation = LatLng(position.latitude, position.longitude);
-      _status = LocationScreenStateEnum.loaded;
+      _status = MapScreenStateEnum.loaded;
       notifyListeners();
 
       return _currentLocation;
     } catch (error) {
-      _status = LocationScreenStateEnum.error;
+      _status = MapScreenStateEnum.error;
       notifyListeners();
       rethrow;
     }
   }
 
   Future<void> fetchInitialData() async {
-    _status = LocationScreenStateEnum.loadingInitialData;
+    _status = MapScreenStateEnum.loadingInitialData;
     notifyListeners();
 
     try {
@@ -100,9 +100,9 @@ class LocationProvider extends ChangeNotifier {
       _filteredDepartments = List.from(_allDepartments);
       _selectedDepartment = null;
       selectedLocation = null;
-      _status = LocationScreenStateEnum.loaded;
+      _status = MapScreenStateEnum.loaded;
     } catch (error) {
-      _status = LocationScreenStateEnum.error;
+      _status = MapScreenStateEnum.error;
       rethrow;
     } finally {
       notifyListeners();

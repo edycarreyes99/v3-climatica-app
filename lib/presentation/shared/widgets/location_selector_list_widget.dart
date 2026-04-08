@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/providers/farm_provider.dart';
+import 'package:v3_climatica_app/core/providers/location_provider.dart';
 import 'package:v3_climatica_app/domain/models/location_selector_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -17,12 +17,12 @@ class LocationSelectorListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final farmProvider = locator<FarmProvider>();
+    final locationProvider = locator<LocationProvider>();
 
     return AnimatedBuilder(
-      animation: farmProvider,
+      animation: locationProvider,
       builder: (context, _) {
-        final locations = farmProvider.selectorLocations;
+        final locations = locationProvider.locations;
 
         if (locations.isEmpty) {
           final l10n = AppLocalizations.of(context)!;

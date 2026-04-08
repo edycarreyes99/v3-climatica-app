@@ -45,7 +45,7 @@ class FarmRepository {
     return _dao.getFarmPasturePerformance();
   }
 
-  Future<List<FarmSelectorQuery>> getSelectorFarms(int userId) async {
+  Future<List<FarmEntityQuery>> getSelectorFarms(int userId) async {
     return _dao.getSelectorFarms(userId);
   }
 }

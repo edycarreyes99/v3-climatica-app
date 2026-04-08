@@ -9,6 +9,7 @@ import 'package:v3_climatica_app/data/api/dtos/soil_descriptor/soil_descriptor_g
 import 'package:v3_climatica_app/data/api/controllers/location_controller.dart';
 import 'package:v3_climatica_app/domain/services/location_service.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
+import 'package:v3_climatica_app/core/providers/location_provider.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 enum SoilDetailStateEnum { idle, loading, loaded, processing, success, error }
@@ -75,7 +76,7 @@ class SoilDetailProvider extends ChangeNotifier {
         _isFarm = true;
       }
     } else if (locationId != null) {
-      final location = locator<FarmProvider>().selectorLocations
+      final location = locator<LocationProvider>().locations
           .firstWhereOrNull((l) => l.locationId == locationId);
 
       if (location == null) {
@@ -173,7 +174,7 @@ class SoilDetailProvider extends ChangeNotifier {
 
       await _locationController.delete(locationId);
       await _locationService.delete(locationId);
-      await locator<FarmProvider>().reloadLocations();
+      await locator<LocationProvider>().reloadLocations();
 
       _status = SoilDetailStateEnum.success;
       notifyListeners();

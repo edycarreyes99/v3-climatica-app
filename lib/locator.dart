@@ -283,7 +283,8 @@ import 'package:v3_climatica_app/core/providers/favorite_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_livestock_disease/library_livestock_disease_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_pasture/library_pasture_provider.dart';
 import 'package:v3_climatica_app/presentation/library_search/library_search_provider.dart';
-import 'package:v3_climatica_app/presentation/location/location_provider.dart';
+import 'package:v3_climatica_app/presentation/map/map_provider.dart';
+import 'package:v3_climatica_app/core/providers/location_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_provider.dart';
 import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_provider.dart';
@@ -1188,7 +1189,8 @@ Future<void> setupLocator() async {
     () => AchievementProvider(),
   );
 
-  locator.registerFactory<LocationProvider>(() => LocationProvider());
+  locator.registerFactory<MapProvider>(() => MapProvider());
+  locator.registerLazySingleton<LocationProvider>(() => LocationProvider());
   locator.registerFactory<FarmFormProvider>(() => FarmFormProvider());
   locator.registerFactory<FarmOnboardingProvider>(
     () => FarmOnboardingProvider(),
@@ -1254,8 +1256,9 @@ Future<void> setupLocator() async {
     () => AppBootstrapper(
       userProvider: locator<UserProvider>(),
       mainProvider: locator<MainProvider>(),
-      favoriteProvider: locator<FavoriteProvider>(),
       farmProvider: locator<FarmProvider>(),
+      locationProvider: locator<LocationProvider>(),
+      favoriteProvider: locator<FavoriteProvider>(),
       achievementProvider: locator<AchievementProvider>(),
     ),
   );

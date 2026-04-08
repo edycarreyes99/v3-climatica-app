@@ -58,7 +58,7 @@ class FarmSelectorListWidget extends StatelessWidget {
 
 class _FarmSelectorListItem extends StatelessWidget {
   final int farmId;
-  final FarmSelectorModel farm;
+  final FarmListModel farm;
   final VoidCallback onTap;
 
   const _FarmSelectorListItem({

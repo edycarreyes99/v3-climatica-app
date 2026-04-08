@@ -1,4 +1,4 @@
-class FarmSelectorModel {
+class FarmListModel {
   final int farmId;
   final String name;
   final double latitude;
@@ -8,7 +8,7 @@ class FarmSelectorModel {
   final String? measurementUnitName;
   final String? cropsNames;
 
-  FarmSelectorModel({
+  FarmListModel({
     required this.farmId,
     required this.name,
     required this.latitude,

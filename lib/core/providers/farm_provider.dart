@@ -4,21 +4,17 @@ import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_weather_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_selector_model.dart';
-import 'package:v3_climatica_app/domain/models/location_selector_model.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
-import 'package:v3_climatica_app/domain/services/location_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
 class FarmProvider extends ChangeNotifier {
   final authPreferences = locator<AuthPreferences>();
   final farmService = locator<FarmService>();
-  final locationService = locator<LocationService>();
   final openWeatherService = locator<OpenweatherService>();
 
   List<FarmModel> farms = [];
-  List<FarmSelectorModel> selectorFarms = [];
-  List<LocationSelectorModel> selectorLocations = [];
+  List<FarmListModel> selectorFarms = [];
   FarmModel? selectedFarm;
 
   final Map<int, FarmWeatherModel> farmWeatherById = {};
@@ -37,21 +33,9 @@ class FarmProvider extends ChangeNotifier {
       ]);
 
       farms = results[0] as List<FarmModel>;
-      selectorFarms = results[1] as List<FarmSelectorModel>;
+      selectorFarms = results[1] as List<FarmListModel>;
 
       selectedFarm = farms.isNotEmpty ? farms.first : null;
-    } finally {
-      _loading = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> loadLocations({required int userId}) async {
-    _loading = true;
-    notifyListeners();
-
-    try {
-      selectorLocations = await locationService.loadSelectorLocations(userId);
     } finally {
       _loading = false;
       notifyListeners();
@@ -77,11 +61,7 @@ class FarmProvider extends ChangeNotifier {
     await loadFarms(userId: userId);
   }
 
-  Future<void> reloadLocations() async {
-    final userId = authPreferences.getUserId();
-    if (userId == null) return;
-    await loadLocations(userId: userId);
-  }
+
 
   Future<void> loadWeatherForFarms() async {
     if (farms.isEmpty) return;
@@ -119,7 +99,6 @@ class FarmProvider extends ChangeNotifier {
   void reset() {
     farms = [];
     selectorFarms = [];
-    selectorLocations = [];
     selectedFarm = null;
     farmWeatherById.clear();
     _loading = false;

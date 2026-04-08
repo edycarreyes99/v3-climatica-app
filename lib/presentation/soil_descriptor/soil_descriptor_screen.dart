@@ -14,8 +14,8 @@ import 'package:v3_climatica_app/presentation/shared/widgets/location_selector_l
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_descriptor_provider.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_detail/soil_detail_provider.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_detail/soil_detail_screen.dart';
-import 'package:v3_climatica_app/presentation/location/location_screen.dart';
-import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
+import 'package:v3_climatica_app/presentation/map/map_screen.dart';
+import 'package:v3_climatica_app/presentation/map/models/map_result_model.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
@@ -180,11 +180,11 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                                 ) async {
                                   final result =
                                       await Navigator.push<
-                                        LocationResultModel?
+                                        MapResultModel?
                                       >(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (_) => LocationScreen(
+                                          builder: (_) => MapScreen(
                                             initialPoint: position,
                                           ),
                                         ),
@@ -255,10 +255,10 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                             final notif = locator<NotificationService>();
 
                             final result =
-                                await Navigator.push<LocationResultModel?>(
+                                await Navigator.push<MapResultModel?>(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => const LocationScreen(),
+                                    builder: (_) => const MapScreen(),
                                   ),
                                 );
 
