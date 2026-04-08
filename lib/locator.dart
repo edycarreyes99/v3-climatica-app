@@ -262,7 +262,7 @@ import 'package:v3_climatica_app/domain/services/user_parasite_livestock_favorit
 import 'package:v3_climatica_app/domain/services/user_pasture_favorite_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pasture_service.dart';
 import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart';
-import 'package:v3_climatica_app/domain/services/soil_descriptor_location_service.dart';
+import 'package:v3_climatica_app/domain/services/location_service.dart';
 import 'package:v3_climatica_app/domain/services/soil_descriptor_service.dart';
 import 'package:v3_climatica_app/domain/services/map_classification_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
@@ -797,7 +797,7 @@ Future<void> setupLocator() async {
     () => RiskScoreService(riskScoreController: locator()),
   );
   locator.registerLazySingleton(
-    () => SoilDescriptorLocationService(locator()),
+    () => LocationService(locator()),
   );
   locator.registerLazySingleton(() => MapClassificationService(locator()));
   locator.registerLazySingleton(() => SoilDescriptorService(locator()));
@@ -917,7 +917,7 @@ Future<void> setupLocator() async {
     () => PurposeService(purposeRepository: locator()),
   );
 
-  locator.registerLazySingleton(() => SoilDescriptorProvider());
+  locator.registerFactory<SoilDescriptorProvider>(() => SoilDescriptorProvider());
 
   locator.registerLazySingleton(() => RiskScoreProvider());
 

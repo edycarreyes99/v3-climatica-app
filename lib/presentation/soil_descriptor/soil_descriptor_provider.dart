@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
-import 'package:v3_climatica_app/core/enums/soil_descriptor_tab_enum.dart';
+import 'package:v3_climatica_app/domain/enum/soil_descriptor_tab_enum.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/data/api/controllers/location_controller.dart';
 import 'package:v3_climatica_app/data/api/dtos/location/location_insert_dto.dart';
 import 'package:v3_climatica_app/domain/models/location_model.dart';
-import 'package:v3_climatica_app/domain/services/soil_descriptor_location_service.dart';
+import 'package:v3_climatica_app/domain/services/location_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
 
 enum SoilDescriptorStateEnum { idle, loading, loaded, processing, error }
 
 class SoilDescriptorProvider extends ChangeNotifier {
-  final _locationService = locator<SoilDescriptorLocationService>();
+  final _locationService = locator<LocationService>();
   final _locationController = locator<LocationController>();
   final _userService = locator<UserService>();
 

@@ -3,11 +3,10 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:v3_climatica_app/core/constants/app_assets.dart';
-import 'package:v3_climatica_app/core/enums/map_type_enum.dart';
+import 'package:v3_climatica_app/domain/enum/map_type_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
-import 'package:v3_climatica_app/domain/services/soil_descriptor_location_service.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_detail/soil_detail_provider.dart';
@@ -58,17 +57,16 @@ class _SoilDetailScreenState extends State<SoilDetailScreen> {
         });
         await provider.fetchInitialData(farmId: widget.farmId);
       } else if (widget.locationId != null) {
-        final locationService = locator<SoilDescriptorLocationService>();
-        final location = await locationService.getById(widget.locationId!);
-        if (location != null) {
-          setState(() {
-            _name = location.name;
-            _latitude = location.latitude;
-            _longitude = location.longitude;
-            _isFarm = false;
-          });
-          await provider.fetchInitialData(locationId: widget.locationId);
-        }
+        final location = _farmProvider.selectorLocations.firstWhere(
+          (l) => l.locationId == widget.locationId,
+        );
+        setState(() {
+          _name = location.name;
+          _latitude = location.latitude;
+          _longitude = location.longitude;
+          _isFarm = false;
+        });
+        await provider.fetchInitialData(locationId: widget.locationId);
       }
     });
   }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:v3_climatica_app/core/enums/soil_descriptor_tab_enum.dart';
+import 'package:v3_climatica_app/domain/enum/soil_descriptor_tab_enum.dart';
 import 'package:v3_climatica_app/core/enums/user_type_enum.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/core/widgets/tab_group_button_widget.dart';
@@ -18,6 +18,7 @@ import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 import 'package:v3_climatica_app/theme/app_text_styles.dart';
 import 'package:v3_climatica_app/presentation/location/location_provider.dart';
+import 'package:v3_climatica_app/core/utils/network_util.dart';
 import 'package:latlong2/latlong.dart';
 
 class SoilDescriptorScreen extends StatefulWidget {
@@ -69,6 +70,20 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
     setState(() {});
   }
 
+  Future<bool> _checkInternetConnection() async {
+    final hasConnection = await NetworkUtil.hasConnection();
+    if (!hasConnection && mounted) {
+      final notif = locator<NotificationService>();
+      final l10n = AppLocalizations.of(context)!;
+      notif.showValidationError(
+        title: l10n.noInternet,
+        message: l10n.noInternetMessage,
+        button: l10n.accept,
+      );
+    }
+    return hasConnection;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -78,11 +93,11 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
       builder: (context, _) {
         final userType = UserTypeEnum.fromValue(_provider.userTypeId);
 
-        if (userType == UserTypeEnum.producer) {
-          return _buildProducerView(l10n);
+        if (userType == UserTypeEnum.advisorOrPromoter) {
+          return _buildAdvisorOrPromoterView(l10n);
         }
 
-        return _buildAdvisorView(l10n);
+        return _buildProducerView(l10n);
       },
     );
   }
@@ -105,12 +120,6 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
 
             if (result == true) {
               await _farmProvider.reloadFarms();
-              if (_farmProvider.farms.isNotEmpty) {
-                final newFarm = _farmProvider.farms.reduce(
-                  (a, b) => a.farmId > b.farmId ? a : b,
-                );
-                _farmProvider.setSelectedFarmId(newFarm.farmId);
-              }
             }
           },
           child: Text(l10n.soilDescriptorAddFarmButton),
@@ -128,13 +137,16 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               FarmSelectorListWidget(
-                onSelected: (farmId) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => SoilDetailScreen(farmId: farmId),
-                    ),
-                  );
+                onSelected: (farmId) async {
+                  if (await _checkInternetConnection()) {
+                    if (!mounted) return;
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => SoilDetailScreen(farmId: farmId),
+                      ),
+                    );
+                  }
                 },
               ),
             ],
@@ -144,7 +156,7 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
     );
   }
 
-  Widget _buildAdvisorView(AppLocalizations l10n) {
+  Widget _buildAdvisorOrPromoterView(AppLocalizations l10n) {
     return AppPageWidget(
       showAppBar: true,
       appBarTitle: l10n.soilDescriptorScreenTitle,
@@ -170,6 +182,8 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () async {
+                            if (!await _checkInternetConnection()) return;
+
                             final notif = locator<NotificationService>();
                             await notif.showLoading();
                             try {
@@ -240,6 +254,8 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () async {
+                            if (!await _checkInternetConnection()) return;
+
                             final notif = locator<NotificationService>();
 
                             Navigator.push(
@@ -343,24 +359,30 @@ class _SoilDescriptorScreenState extends State<SoilDescriptorScreen> {
     switch (_provider.selectedTab) {
       case SoilDescriptorTabEnum.locations:
         return LocationSelectorListWidget(
-          onSelected: (locationId) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => SoilDetailScreen(locationId: locationId),
-              ),
-            );
+          onSelected: (locationId) async {
+            if (await _checkInternetConnection()) {
+              if (!mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SoilDetailScreen(locationId: locationId),
+                ),
+              );
+            }
           },
         );
       case SoilDescriptorTabEnum.plots:
         return FarmSelectorListWidget(
-          onSelected: (farmId) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => SoilDetailScreen(farmId: farmId),
-              ),
-            );
+          onSelected: (farmId) async {
+            if (await _checkInternetConnection()) {
+              if (!mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SoilDetailScreen(farmId: farmId),
+                ),
+              );
+            }
           },
         );
     }

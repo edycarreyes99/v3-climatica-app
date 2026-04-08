@@ -1,18 +1,21 @@
 class SoilDescriptorGetSoilDescriptionResponse {
+  final bool success;
   final List<SoilDescriptorResult>? data;
-  final String? message;
+  final int? errorCode;
 
   SoilDescriptorGetSoilDescriptionResponse({
+    required this.success,
     this.data,
-    this.message,
+    this.errorCode,
   });
 
   factory SoilDescriptorGetSoilDescriptionResponse.fromJson(Map<String, dynamic> json) {
     return SoilDescriptorGetSoilDescriptionResponse(
+      success: json['success'] ?? false,
       data: (json['data'] as List?)
           ?.map((e) => SoilDescriptorResult.fromJson(e as Map<String, dynamic>))
           .toList(),
-      message: json['message'] as String?,
+      errorCode: json['errorCode'] as int?,
     );
   }
 }

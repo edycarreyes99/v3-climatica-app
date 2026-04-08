@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
-import 'package:v3_climatica_app/domain/models/crop_model.dart';
-import 'package:v3_climatica_app/domain/models/farm_model.dart';
-import 'package:v3_climatica_app/domain/models/measurement_unit_model.dart';
-import 'package:v3_climatica_app/domain/services/crop_service.dart';
-import 'package:v3_climatica_app/domain/services/measurement_unit_service.dart';
+import 'package:v3_climatica_app/domain/models/farm_selector_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
@@ -26,7 +22,7 @@ class FarmSelectorListWidget extends StatelessWidget {
     return AnimatedBuilder(
       animation: farmProvider,
       builder: (context, _) {
-        final farms = farmProvider.farms;
+        final farms = farmProvider.selectorFarms;
 
         if (farms.isEmpty) {
           final l10n = AppLocalizations.of(context)!;
@@ -60,9 +56,9 @@ class FarmSelectorListWidget extends StatelessWidget {
   }
 }
 
-class _FarmSelectorListItem extends StatefulWidget {
+class _FarmSelectorListItem extends StatelessWidget {
   final int farmId;
-  final FarmModel farm;
+  final FarmSelectorModel farm;
   final VoidCallback onTap;
 
   const _FarmSelectorListItem({
@@ -72,64 +68,15 @@ class _FarmSelectorListItem extends StatefulWidget {
   });
 
   @override
-  State<_FarmSelectorListItem> createState() => _FarmSelectorListItemState();
-}
-
-class _FarmSelectorListItemState extends State<_FarmSelectorListItem> {
-  final _cropService = locator<CropService>();
-  final _measurementUnitService = locator<MeasurementUnitService>();
-
-  List<CropModel>? _crops;
-  MeasurementUnitModel? _measurementUnit;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadMetadata();
-  }
-
-  @override
-  void didUpdateWidget(covariant _FarmSelectorListItem oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.farmId != widget.farmId) {
-      _loadMetadata();
-    }
-  }
-
-  Future<void> _loadMetadata() async {
-    setState(() => _loading = true);
-    try {
-      final results = await Future.wait([
-        _cropService.loadPlantedCropsByFarm(widget.farmId),
-        _measurementUnitService.getMeasurementUnitById(widget.farm.measurementUnitId),
-      ]);
-
-      if (mounted) {
-        setState(() {
-          _crops = results[0] as List<CropModel>;
-          _measurementUnit = results[1] as MeasurementUnitModel?;
-          _loading = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _loading = false);
-      }
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final farm = widget.farm;
     
-    final cropsNames = _crops?.map((c) => c.name).join(', ') ?? '';
-    final unitName = _measurementUnit?.name ?? '';
+    final cropsNames = farm.cropsNames ?? '';
+    final unitName = farm.measurementUnitName ?? '';
     final coordinates = '${farm.latitude.toStringAsFixed(5)} , ${farm.longitude.toStringAsFixed(5)}';
 
     return GestureDetector(
-      onTap: widget.onTap,
+      onTap: onTap,
       child: FilledCardWidget(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,13 +94,11 @@ class _FarmSelectorListItemState extends State<_FarmSelectorListItem> {
               ),
             ],
             const SizedBox(height: AppSpacing.xs),
-            _loading
-                ? const LinearProgressIndicator(minHeight: 2)
-                : Text(
-                    '${l10n.soilDescriptorCropsLabel}: $cropsNames',
-                    textAlign: TextAlign.start,
-                    style: AppTextStyles.bodyMedium(),
-                  ),
+            Text(
+              '${l10n.soilDescriptorCropsLabel}: $cropsNames',
+              textAlign: TextAlign.start,
+              style: AppTextStyles.bodyMedium(),
+            ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               '${l10n.soilDescriptorAreaLabel}: ${farm.plantingArea} $unitName',

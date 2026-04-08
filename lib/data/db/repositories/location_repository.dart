@@ -1,5 +1,6 @@
 import 'package:v3_climatica_app/data/db/dao/location_dao.dart';
 import 'package:v3_climatica_app/data/db/entities/location_entity.dart';
+import 'package:v3_climatica_app/data/db/queries/location_selector_query.dart';
 
 class LocationRepository {
   final LocationDao _locationDao;
@@ -28,5 +29,9 @@ class LocationRepository {
 
   Future<void> delete(int locationId) {
     return _locationDao.deleteById(locationId);
+  }
+
+  Future<List<LocationSelectorQuery>> getSelectorLocations(int userId) {
+    return _locationDao.getSelectorLocations(userId);
   }
 }

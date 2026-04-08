@@ -5,6 +5,7 @@ import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_livestock_productivity_query.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_pasture_performance_query.dart';
+import 'package:v3_climatica_app/data/db/queries/farm_selector_query.dart';
 
 @dao
 abstract class FarmDao {
@@ -168,4 +169,24 @@ abstract class FarmDao {
     INNER JOIN Pasture P ON FP.pastureId = P.pastureId
   ''')
   Future<List<FarmPasturePerformanceQuery>> getFarmPasturePerformance();
+
+  @Query('''
+  SELECT DISTINCT 
+    f.farmId,
+    f.name,
+    f.latitude,
+    f.longitude,
+    f.plantingArea,
+    d.name AS departmentName,
+    mu.name AS measurementUnitName,
+    (SELECT GROUP_CONCAT(c.name, ', ') 
+     FROM FarmCrop fc 
+     INNER JOIN Crop c ON fc.cropId = c.cropId 
+     WHERE fc.farmId = f.farmId) AS cropsNames
+  FROM Farm f
+  LEFT JOIN Department d ON f.departmentId = d.departmentId
+  LEFT JOIN MeasurementUnit mu ON f.measurementUnitId = mu.measurementUnitId
+  WHERE f.userId = :userId
+  ''')
+  Future<List<FarmSelectorQuery>> getSelectorFarms(int userId);
 }

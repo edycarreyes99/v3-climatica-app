@@ -28,6 +28,7 @@ class AppBootstrapper {
       await Future.wait([
         mainProvider.loadInitialData(userId: uid),
         farmProvider.loadFarms(userId: uid),
+        farmProvider.loadLocations(userId: uid),
         achievementProvider.loadAchievement(userId: uid),
         favoriteProvider.loadAllFavorites(),
       ]);
@@ -60,6 +61,7 @@ class AppBootstrapper {
     await Future.wait([
       mainProvider.loadInitialData(userId: uid),
       farmProvider.loadFarms(userId: uid),
+      farmProvider.loadLocations(userId: uid),
       achievementProvider.loadAchievement(userId: uid),
     ]);
 

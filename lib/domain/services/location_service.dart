@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/data/db/entities/location_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/location_repository.dart';
 import 'package:v3_climatica_app/domain/models/location_model.dart';
+import 'package:v3_climatica_app/domain/models/location_selector_model.dart';
 
-class SoilDescriptorLocationService extends ChangeNotifier {
+class LocationService extends ChangeNotifier {
   final LocationRepository _repository;
 
-  SoilDescriptorLocationService(this._repository);
+  LocationService(this._repository);
 
   Future<List<LocationModel>> getAllByUserId(int userId) async {
     final entities = await _repository.getAllByUserId(userId);
@@ -24,6 +25,23 @@ class SoilDescriptorLocationService extends ChangeNotifier {
             userId: e.userId,
             uuid: e.uuid,
             status: e.status,
+          ),
+        )
+        .toList();
+  }
+
+  Future<List<LocationSelectorModel>> loadSelectorLocations(int userId) async {
+    final entities = await _repository.getSelectorLocations(userId);
+    return entities
+        .map(
+          (e) => LocationSelectorModel(
+            locationId: e.locationId,
+            name: e.name,
+            latitude: e.latitude,
+            longitude: e.longitude,
+            plantingArea: e.plantingArea,
+            departmentName: e.departmentName,
+            measurementUnitName: e.measurementUnitName,
           ),
         )
         .toList();
