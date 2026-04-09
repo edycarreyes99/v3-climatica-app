@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/domain/models/farm_weather_model.dart';
-import 'package:v3_climatica_app/domain/models/farm_selector_model.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/openweather_service.dart';
 import 'package:v3_climatica_app/locator.dart';
@@ -14,7 +13,6 @@ class FarmProvider extends ChangeNotifier {
   final openWeatherService = locator<OpenweatherService>();
 
   List<FarmModel> farms = [];
-  List<FarmListModel> selectorFarms = [];
   FarmModel? selectedFarm;
 
   final Map<int, FarmWeatherModel> farmWeatherById = {};
@@ -27,13 +25,7 @@ class FarmProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final results = await Future.wait([
-        farmService.loadFarm(userId),
-        farmService.loadSelectorFarms(userId),
-      ]);
-
-      farms = results[0] as List<FarmModel>;
-      selectorFarms = results[1] as List<FarmListModel>;
+      farms = await farmService.loadFarm(userId);
 
       selectedFarm = farms.isNotEmpty ? farms.first : null;
     } finally {
@@ -98,7 +90,6 @@ class FarmProvider extends ChangeNotifier {
 
   void reset() {
     farms = [];
-    selectorFarms = [];
     selectedFarm = null;
     farmWeatherById.clear();
     _loading = false;

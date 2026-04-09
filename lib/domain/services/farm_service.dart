@@ -12,7 +12,6 @@ import 'package:v3_climatica_app/data/db/repositories/farm_repository.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/helpers/register_event_helper.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
-import 'package:v3_climatica_app/domain/models/farm_selector_model.dart';
 import 'package:v3_climatica_app/domain/models/register_event_model.dart';
 
 class FarmService extends ChangeNotifier {
@@ -44,23 +43,6 @@ class FarmService extends ChangeNotifier {
             departmentName: e.departmentName,
             userId: e.userId,
             uuid: e.uuid,
-          ),
-        )
-        .toList();
-  }
-
-  Future<List<FarmListModel>> loadSelectorFarms(int userId) async {
-    final selectorEntities = await farmRepository.getSelectorFarms(userId);
-
-    return selectorEntities
-        .map(
-          (e) => FarmListModel(
-            farmId: e.farmId,
-            name: e.name,
-            latitude: e.latitude,
-            longitude: e.longitude,
-            plantingArea: e.plantingArea,
-            departmentName: e.departmentName,
             measurementUnitName: e.measurementUnitName,
             cropsNames: e.cropsNames,
           ),

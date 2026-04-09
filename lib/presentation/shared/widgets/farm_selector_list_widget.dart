@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/providers/farm_provider.dart';
-import 'package:v3_climatica_app/domain/models/farm_selector_model.dart';
+import 'package:v3_climatica_app/domain/models/farm_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
@@ -22,7 +22,7 @@ class FarmSelectorListWidget extends StatelessWidget {
     return AnimatedBuilder(
       animation: farmProvider,
       builder: (context, _) {
-        final farms = farmProvider.selectorFarms;
+        final farms = farmProvider.farms;
 
         if (farms.isEmpty) {
           final l10n = AppLocalizations.of(context)!;
@@ -58,7 +58,7 @@ class FarmSelectorListWidget extends StatelessWidget {
 
 class _FarmSelectorListItem extends StatelessWidget {
   final int farmId;
-  final FarmListModel farm;
+  final FarmModel farm;
   final VoidCallback onTap;
 
   const _FarmSelectorListItem({

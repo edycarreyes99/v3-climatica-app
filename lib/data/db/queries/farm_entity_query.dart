@@ -8,6 +8,10 @@ class FarmEntityQuery {
   final double latitude;
   final double longitude;
   final double plantingArea;
+  final int measurementUnitId;
+  final int? departmentId;
+  final int userId;
+  final String uuid;
   final String? departmentName;
   final String? measurementUnitName;
   final String? cropsNames;
@@ -18,6 +22,10 @@ class FarmEntityQuery {
     required this.latitude,
     required this.longitude,
     required this.plantingArea,
+    required this.measurementUnitId,
+    this.departmentId,
+    required this.userId,
+    required this.uuid,
     this.departmentName,
     this.measurementUnitName,
     this.cropsNames,

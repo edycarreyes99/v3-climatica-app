@@ -9,6 +9,8 @@ class FarmModel {
   final String? departmentName;
   final int userId;
   final String uuid;
+  final String? measurementUnitName;
+  final String? cropsNames;
 
   FarmModel({
     required this.farmId,
@@ -21,6 +23,8 @@ class FarmModel {
     required this.departmentName,
     required this.userId,
     required this.uuid,
+    this.measurementUnitName,
+    this.cropsNames,
   });
 
   factory FarmModel.fromJson(Map<String, dynamic> json) => FarmModel(
@@ -34,6 +38,8 @@ class FarmModel {
     departmentName: json["departmentName"] ?? '',
     userId: json["userId"] ?? 1,
     uuid: json["uuid"] ?? "",
+    measurementUnitName: json["measurementUnitName"],
+    cropsNames: json["cropsNames"],
   );
 
   Map<String, dynamic> toJson() => {
@@ -47,5 +53,7 @@ class FarmModel {
     "departmentName": departmentName,
     "userId": userId,
     "uuid": uuid,
+    "measurementUnitName": measurementUnitName,
+    "cropsNames": cropsNames,
   };
 }

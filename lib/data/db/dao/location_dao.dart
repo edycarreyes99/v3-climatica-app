@@ -1,6 +1,6 @@
 import 'package:floor/floor.dart';
 import 'package:v3_climatica_app/data/db/entities/location_entity.dart';
-import 'package:v3_climatica_app/data/db/queries/location_selector_query.dart';
+import 'package:v3_climatica_app/data/db/queries/location_entity_query.dart';
 
 @dao
 abstract class LocationDao {
@@ -45,5 +45,5 @@ abstract class LocationDao {
   LEFT JOIN MeasurementUnit mu ON l.measurementUnitId = mu.measurementUnitId
   WHERE l.userId = :userId
   ''')
-  Future<List<LocationSelectorQuery>> getSelectorLocations(int userId);
+  Future<List<LocationEntityQuery>> getSelectorLocations(int userId);
 }

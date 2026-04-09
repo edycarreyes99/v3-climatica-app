@@ -173,8 +173,8 @@ import 'package:v3_climatica_app/data/db/entities/map_classification_entity.dart
 import 'entities/farm_entity.dart';
 import 'queries/farm_livestock_productivity_query.dart';
 import 'queries/farm_pasture_performance_query.dart';
-import 'queries/farm_selector_query.dart';
-import 'queries/location_selector_query.dart';
+import 'queries/farm_entity_query.dart';
+import 'queries/location_entity_query.dart';
 
 // Import the generated part (without the .dart extension)
 part 'app_database.g.dart'; // It's not an import, it's a 'part'
@@ -271,7 +271,7 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     UserAchievementEventEntity,
     AchievementEventQuery,
     FarmEntityQuery,
-    LocationSelectorQuery,
+    LocationEntityQuery,
   ],
   views: [],
 )
