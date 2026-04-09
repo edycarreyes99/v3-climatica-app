@@ -71,4 +71,6 @@ class AppSvg {
   static const riskScoreLowRiskLevel = 'assets/svg/risk_score_low_risk_level.svg';
   static const riskScoreMediumRiskLevel = 'assets/svg/risk_score_medium_risk_level.svg';
   static const riskScoreHighRiskLevel = 'assets/svg/risk_score_high_risk_level.svg';
+  static const erosion = 'assets/svg/erosion.svg';
+  static const texture = 'assets/svg/texture.svg';
 }

@@ -43,6 +43,8 @@ class FarmService extends ChangeNotifier {
             departmentName: e.departmentName,
             userId: e.userId,
             uuid: e.uuid,
+            measurementUnitName: e.measurementUnitName,
+            cropsNames: e.cropsNames,
           ),
         )
         .toList();

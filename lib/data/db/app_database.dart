@@ -10,6 +10,8 @@ import 'package:v3_climatica_app/data/db/dao/crop_practice_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_variety_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/department_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/crop_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/location_dao.dart';
+import 'package:v3_climatica_app/data/db/dao/map_classification_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/assessment_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/question_type_dao.dart';
 import 'package:v3_climatica_app/data/db/dao/question_dao.dart';
@@ -165,10 +167,14 @@ import 'package:v3_climatica_app/data/db/entities/seed_category_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/irrigation_water_source_entity.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_disease_query.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_livestock_health_parasite_query.dart';
+import 'package:v3_climatica_app/data/db/entities/location_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/map_classification_entity.dart';
 
 import 'entities/farm_entity.dart';
 import 'queries/farm_livestock_productivity_query.dart';
 import 'queries/farm_pasture_performance_query.dart';
+import 'queries/farm_entity_query.dart';
+import 'queries/location_entity_query.dart';
 
 // Import the generated part (without the .dart extension)
 part 'app_database.g.dart'; // It's not an import, it's a 'part'
@@ -204,6 +210,8 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     CountryServiceEntity,
     DepartmentEntity,
     FarmEntity,
+    LocationEntity,
+    MapClassificationEntity,
     MeasurementUnitEntity,
     FarmHighlightEntity,
     PurposeEntity,
@@ -262,6 +270,8 @@ part 'app_database.g.dart'; // It's not an import, it's a 'part'
     AchievementEventEntity,
     UserAchievementEventEntity,
     AchievementEventQuery,
+    FarmEntityQuery,
+    LocationEntityQuery,
   ],
   views: [],
 )
@@ -347,4 +357,6 @@ abstract class AppDatabase extends FloorDatabase {
   ProducerExperienceDao get producerExperienceDao;
   SeedCategoryDao get seedCategoryDao;
   IrrigationWaterSourceDao get irrigationWaterSourceDao;
+  LocationDao get locationDao;
+  MapClassificationDao get mapClassificationDao;
 }

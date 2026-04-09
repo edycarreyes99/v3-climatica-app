@@ -5,6 +5,7 @@ import 'package:v3_climatica_app/data/db/entities/farm_livestock_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_pasture_entity.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_livestock_productivity_query.dart';
 import 'package:v3_climatica_app/data/db/queries/farm_pasture_performance_query.dart';
+import 'package:v3_climatica_app/data/db/queries/farm_entity_query.dart';
 
 class FarmRepository {
   final FarmDao _dao;
@@ -15,7 +16,7 @@ class FarmRepository {
     return _dao.syncFarm(farms);
   }
 
-  Future<List<FarmEntity>> getAllByUserId(int userId) {
+  Future<List<FarmEntityQuery>> getAllByUserId(int userId) {
     return _dao.getAllByUserId(userId);
   }
 
@@ -43,4 +44,5 @@ class FarmRepository {
   Future<List<FarmPasturePerformanceQuery>> getFarmPasturePerformance() async {
     return _dao.getFarmPasturePerformance();
   }
+
 }

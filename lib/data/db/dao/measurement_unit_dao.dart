@@ -24,6 +24,9 @@ abstract class MeasurementUnitDao {
   @Query('SELECT * FROM MeasurementUnit WHERE area = 1')
   Future<List<MeasurementUnitEntity>> getAllArea();
 
+  @Query('SELECT * FROM MeasurementUnit WHERE measurementUnitId = :id')
+  Future<MeasurementUnitEntity?> getById(int id);
+
   @Query('SELECT * FROM MeasurementUnit WHERE weight = 1')
   Future<List<MeasurementUnitEntity>> getAllWeight();
   
