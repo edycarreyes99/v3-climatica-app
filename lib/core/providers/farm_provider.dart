@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/farm_model.dart';
@@ -38,8 +37,7 @@ class FarmProvider extends ChangeNotifier {
     if (farmId == null) return;
     if (farms.isEmpty) return;
 
-    final farmModel = farms.firstWhereOrNull((f) => f.farmId == farmId);
-    if (farmModel == null) return;
+    final farmModel = farms.firstWhere((f) => f.farmId == farmId);
     if (selectedFarm?.farmId == farmModel.farmId) return;
 
     selectedFarm = farmModel;
@@ -52,8 +50,6 @@ class FarmProvider extends ChangeNotifier {
     if (userId == null) return;
     await loadFarms(userId: userId);
   }
-
-
 
   Future<void> loadWeatherForFarms() async {
     if (farms.isEmpty) return;

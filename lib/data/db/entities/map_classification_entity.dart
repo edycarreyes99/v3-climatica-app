@@ -1,6 +1,6 @@
 import 'package:floor/floor.dart';
 
-@Entity(tableName: 'MapClassification')
+@Entity(tableName: 'MapClassificationEntity')
 class MapClassificationEntity {
   @primaryKey
   final int mapClassificationId;

@@ -1,6 +1,6 @@
 import 'package:floor/floor.dart';
 
-@Entity(tableName: 'LocationSelectorQuery')
+@Entity(tableName: 'LocationEntityQuery')
 class LocationEntityQuery {
   @primaryKey
   final int locationId;

@@ -1,6 +1,6 @@
 import 'package:floor/floor.dart';
 
-@Entity(tableName: 'FarmSelectorQuery')
+@Entity(tableName: 'FarmEntityQuery')
 class FarmEntityQuery {
   @primaryKey
   final int farmId;
