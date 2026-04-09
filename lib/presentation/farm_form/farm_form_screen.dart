@@ -16,8 +16,8 @@ import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/farm_form/farm_form_provider.dart';
 import 'package:v3_climatica_app/presentation/farm_production/farm_production_screen.dart';
-import 'package:v3_climatica_app/presentation/location/location_screen.dart';
-import 'package:v3_climatica_app/presentation/location/models/location_result_model.dart';
+import 'package:v3_climatica_app/presentation/map/map_screen.dart';
+import 'package:v3_climatica_app/presentation/map/models/map_result_model.dart';
 import 'package:v3_climatica_app/presentation/main/main_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_chip_grid_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
@@ -361,10 +361,10 @@ class _FarmFormScreenState extends State<FarmFormScreen> {
                 onPickLocation: () async {
                   FocusManager.instance.primaryFocus?.unfocus();
 
-                  final result = await Navigator.push<LocationResultModel>(
+                  final result = await Navigator.push<MapResultModel>(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => LocationScreen(
+                      builder: (_) => MapScreen(
                         initialPoint: provider.selectedLocation,
                       ),
                     ),

@@ -60,6 +60,7 @@ import 'package:v3_climatica_app/data/db/entities/pest_crop_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/pest_file_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/onboarding_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/farm_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/location_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/purpose_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/stage_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/technology_level_entity.dart';
@@ -88,6 +89,7 @@ import 'package:v3_climatica_app/data/db/entities/question_type_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/question_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/resilience_level_entity.dart';
 import 'package:v3_climatica_app/data/db/entities/submission_entity.dart';
+import 'package:v3_climatica_app/data/db/entities/map_classification_entity.dart';
 import 'package:v3_climatica_app/data/db/repositories/country_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/crop_practice_repository.dart';
@@ -117,6 +119,7 @@ import 'package:v3_climatica_app/data/db/repositories/livestock_management_repos
 import 'package:v3_climatica_app/data/db/repositories/livestock_productivity_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/livestock_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/measurement_unit_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/location_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/management_type_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_file_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/parasite_livestock_classification_repository.dart';
@@ -164,6 +167,7 @@ import 'package:v3_climatica_app/data/db/repositories/question_type_repository.d
 import 'package:v3_climatica_app/data/db/repositories/question_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/resilience_level_repository.dart';
 import 'package:v3_climatica_app/data/db/repositories/submission_repository.dart';
+import 'package:v3_climatica_app/data/db/repositories/map_classification_repository.dart';
 import 'package:v3_climatica_app/domain/helpers/translation_helper.dart';
 
 class SyncService {
@@ -198,6 +202,7 @@ class SyncService {
   final DepartmentRepository departmentRepository;
 
   final FarmRepository farmRepository;
+  final LocationRepository locationRepository;
 
   final MeasurementUnitRepository measurementUnitRepository;
 
@@ -273,6 +278,7 @@ class SyncService {
   final QuestionRepository questionRepository;
   final ResilienceLevelRepository resilienceLevelRepository;
   final SubmissionRepository submissionRepository;
+  final MapClassificationRepository mapClassificationRepository;
 
   SyncService({
     required this.syncController,
@@ -301,6 +307,7 @@ class SyncService {
     required this.userPastureRepository,
     required this.departmentRepository,
     required this.farmRepository,
+    required this.locationRepository,
     required this.measurementUnitRepository,
     required this.purposeRepository,
     required this.userLivestockFavoriteRepository,
@@ -354,7 +361,8 @@ class SyncService {
     required this.achievementRepository,
     required this.eventRepository,
     required this.achievementEventRepository,
-    required this.userAchievementEventRepository
+    required this.userAchievementEventRepository,
+    required this.mapClassificationRepository,
   });
 
   Future<bool> syncInitCatalogs() async {
@@ -1311,6 +1319,21 @@ class SyncService {
     }).toList();
     await resilienceLevelRepository.syncResilienceLevel(resilienceLevelEntities);
 
+    // -------------------- MAP CLASSIFICATION --------------------
+    final mapClassificationEntities = response.data.mapClassifications.map((dto) {
+      return MapClassificationEntity(
+        mapClassificationId: dto.mapClassificationId,
+        mapTypeId: dto.mapTypeId,
+        name: dto.name,
+        description: dto.description,
+        homologation: dto.homologation,
+        status: dto.status,
+      );
+    }).toList();
+
+    // Persist
+    await mapClassificationRepository.syncMapClassifications(mapClassificationEntities);
+
   }
 
   Future<void> syncUserInformation() async {
@@ -1367,6 +1390,28 @@ class SyncService {
 
     // Persist
     await farmRepository.syncFarm(farmsEntities);
+
+    // -------------------- LOCATIONS --------------------
+    final locationsEntities = response.data.locations
+        .map(
+          (e) => LocationEntity(
+            locationId: e.locationId,
+            name: e.name,
+            latitude: e.latitude,
+            longitude: e.longitude,
+            plantingArea: e.plantingArea,
+            measurementUnitId: e.measurementUnitId,
+            departmentId: e.departmentId,
+            countryId: e.countryId,
+            userId: e.userId,
+            uuid: e.uuid,
+            status: e.status,
+          ),
+        )
+        .toList();
+
+    // Persist
+    await locationRepository.syncLocation(locationsEntities);
 
     // -------------------- Farm Crops --------------------
     final farmCrops = response.data.farmCrops

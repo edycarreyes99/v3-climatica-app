@@ -16,6 +16,10 @@ class MeasurementUnitRepository {
     return data;
   }
 
+  Future<MeasurementUnitEntity?> getById(int id) {
+    return _dao.getById(id);
+  }
+
 
   Future<void> syncMeasurementUnit(
     List<MeasurementUnitEntity> measurementUnitsEntities,

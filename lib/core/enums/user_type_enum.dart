@@ -1,6 +1,6 @@
 enum UserTypeEnum {
-  producer(1),
-  advisorOrPromoter(2),
+  advisorOrPromoter(1),
+  producer(2),
   unassigned(3);
 
   final int value;

@@ -14,6 +14,7 @@ import 'package:v3_climatica_app/data/api/dtos/sync/user_pasture_favorite_sync_i
 import 'package:v3_climatica_app/data/api/dtos/sync/user_pasture_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/submission_sync_item_response.dart';
 import 'package:v3_climatica_app/data/api/dtos/sync/user_pest_favorite_sync_item_response.dart';
+import 'package:v3_climatica_app/data/api/dtos/sync/location_sync_item_response.dart';
 
 import 'farm_sync_item_response.dart';
 
@@ -49,6 +50,7 @@ class UserSyncData {
   final List<UserAchievementSyncItemResponse> userAchievements;
   final List<UserAchievementEventSyncItemResponse> userAchievementEvents;
   final List<SubmissionSyncItemResponse> submissions;
+  final List<LocationSyncItemResponse> locations;
 
   UserSyncData({
     required this.userCropList,
@@ -68,6 +70,7 @@ class UserSyncData {
     required this.userAchievements,
     required this.userAchievementEvents,
     required this.submissions,
+    required this.locations,
   });
 
   factory UserSyncData.fromJson(Map<String, dynamic> json) {
@@ -122,6 +125,9 @@ class UserSyncData {
           .toList(),       
       submissions: (json['submissions'] as List? ?? [])
           .map((e) => SubmissionSyncItemResponse.fromJson(e))
+          .toList(),
+      locations: (json['locations'] as List? ?? [])
+          .map((e) => LocationSyncItemResponse.fromJson(e))
           .toList(),
     );
   }
