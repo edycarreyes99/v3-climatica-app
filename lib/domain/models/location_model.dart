@@ -10,6 +10,8 @@ class LocationModel {
   final int userId;
   final String uuid;
   final bool status;
+  final String? departmentName;
+  final String? measurementUnitName;
 
   LocationModel({
     required this.locationId,
@@ -23,6 +25,8 @@ class LocationModel {
     required this.userId,
     required this.uuid,
     required this.status,
+    this.departmentName,
+    this.measurementUnitName,
   });
 
   factory LocationModel.fromJson(Map<String, dynamic> json) => LocationModel(
@@ -37,6 +41,8 @@ class LocationModel {
         userId: json["userId"] ?? 1,
         uuid: json["uuid"] ?? "",
         status: json["status"] ?? true,
+        departmentName: json["departmentName"],
+        measurementUnitName: json["measurementUnitName"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -51,5 +57,7 @@ class LocationModel {
         "userId": userId,
         "uuid": uuid,
         "status": status,
+        "departmentName": departmentName,
+        "measurementUnitName": measurementUnitName,
       };
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v3_climatica_app/core/providers/location_provider.dart';
-import 'package:v3_climatica_app/domain/models/location_selector_model.dart';
+import 'package:v3_climatica_app/domain/models/location_model.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
@@ -56,7 +56,7 @@ class LocationSelectorListWidget extends StatelessWidget {
 }
 
 class _LocationSelectorListItem extends StatelessWidget {
-  final LocationSelectorModel location;
+  final LocationModel location;
   final VoidCallback onTap;
 
   const _LocationSelectorListItem({

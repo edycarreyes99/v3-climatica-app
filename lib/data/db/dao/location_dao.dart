@@ -4,8 +4,27 @@ import 'package:v3_climatica_app/data/db/queries/location_entity_query.dart';
 
 @dao
 abstract class LocationDao {
-  @Query('SELECT * FROM Location WHERE userId = :userId')
-  Future<List<LocationEntity>> getAllByUserId(int userId);
+  @Query('''
+  SELECT 
+    l.locationId,
+    l.name,
+    l.latitude,
+    l.longitude,
+    l.plantingArea,
+    l.measurementUnitId,
+    l.departmentId,
+    l.countryId,
+    l.userId,
+    l.uuid,
+    l.status,
+    d.name AS departmentName,
+    mu.name AS measurementUnitName
+  FROM Location l
+  LEFT JOIN Department d ON l.departmentId = d.departmentId
+  LEFT JOIN MeasurementUnit mu ON l.measurementUnitId = mu.measurementUnitId
+  WHERE l.userId = :userId
+  ''')
+  Future<List<LocationEntityQuery>> getAllByUserId(int userId);
 
   @Query('SELECT * FROM Location WHERE latitude = :latitude AND longitude = :longitude LIMIT 1')
   Future<LocationEntity?> getByLatLang(double latitude, double longitude);
@@ -31,19 +50,4 @@ abstract class LocationDao {
     await insertAll(locations);
   }
 
-  @Query('''
-  SELECT 
-    l.locationId,
-    l.name,
-    l.latitude,
-    l.longitude,
-    l.plantingArea,
-    d.name AS departmentName,
-    mu.name AS measurementUnitName
-  FROM Location l
-  LEFT JOIN Department d ON l.departmentId = d.departmentId
-  LEFT JOIN MeasurementUnit mu ON l.measurementUnitId = mu.measurementUnitId
-  WHERE l.userId = :userId
-  ''')
-  Future<List<LocationEntityQuery>> getSelectorLocations(int userId);
 }

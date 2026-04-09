@@ -7,7 +7,7 @@ class LocationRepository {
 
   LocationRepository(this._locationDao);
 
-  Future<List<LocationEntity>> getAllByUserId(int userId) {
+  Future<List<LocationEntityQuery>> getAllByUserId(int userId) {
     return _locationDao.getAllByUserId(userId);
   }
 
@@ -31,7 +31,4 @@ class LocationRepository {
     return _locationDao.deleteById(locationId);
   }
 
-  Future<List<LocationEntityQuery>> getSelectorLocations(int userId) {
-    return _locationDao.getSelectorLocations(userId);
-  }
 }
