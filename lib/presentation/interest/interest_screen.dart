@@ -26,11 +26,13 @@ enum InterestTab { crops, livestock, pastures }
 class InterestScreen extends StatefulWidget {
   final InterestFlow flow;
   final InterestTab initialTab;
+  final int? farmId;
 
   const InterestScreen({
     super.key,
     this.flow = InterestFlow.onboarding,
     this.initialTab = InterestTab.crops,
+    this.farmId,
   });
 
   @override
@@ -58,7 +60,12 @@ class _InterestScreenState extends State<InterestScreen>
 
     provider = locator<InterestProvider>();
     provider.addListener(_providerListener);
-    provider.loadData();
+
+    if (widget.flow == InterestFlow.sowingDate && widget.farmId != null) {
+      provider.loadDataForFarm(widget.farmId!);
+    } else {
+      provider.loadData();
+    }
 
     _tabController = TabController(
       length: 3,
@@ -149,7 +156,8 @@ class _InterestScreenState extends State<InterestScreen>
       return;
     }
 
-    if (widget.flow == InterestFlow.editProfile || widget.flow == InterestFlow.sowingDate) {
+    if (widget.flow == InterestFlow.editProfile ||
+        widget.flow == InterestFlow.sowingDate) {
       final okCrops = await provider.updateSelectedCrops(selectedCrops);
       final okLive = await provider.updateSelectedLivestock(selectedBreeds);
       final okPast = await provider.updateSelectedPastures(selectedPastures);
@@ -197,7 +205,8 @@ class _InterestScreenState extends State<InterestScreen>
         return AppPageWidget(
           scroll: false,
           padding: EdgeInsets.zero,
-          showBackButton: widget.flow == InterestFlow.editProfile || widget.flow == InterestFlow.sowingDate,
+          showBackButton: widget.flow == InterestFlow.editProfile ||
+              widget.flow == InterestFlow.sowingDate,
           appBarTitle: l10n.interestScreenTitle,
           enableSearch: false,
           footerHeight: null,
@@ -227,7 +236,8 @@ class _InterestScreenState extends State<InterestScreen>
                   child: ElevatedButton(
                     onPressed: _onContinuePressed,
                     child: Text(
-                      widget.flow == InterestFlow.editProfile || widget.flow == InterestFlow.sowingDate
+                      widget.flow == InterestFlow.editProfile ||
+                              widget.flow == InterestFlow.sowingDate
                           ? l10n.acceptText
                           : l10n.btnContinue,
                     ),

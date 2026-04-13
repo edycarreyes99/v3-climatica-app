@@ -92,6 +92,23 @@ class InterestProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> loadDataForFarm(int farmId) async {
+    _status = InterestStatus.loading;
+    notifyListeners();
+
+    try {
+      await loadData();
+      final farmCrops = await cropService.loadPlantedCropsByFarm(farmId);
+      final farmCropIds = farmCrops.map((e) => e.cropId).toList();
+      selectedCrops = crops.where((c) => farmCropIds.contains(c.cropId)).toList();
+      _status = InterestStatus.loaded;
+    } catch (_) {
+      _status = InterestStatus.error;
+    }
+
+    notifyListeners();
+  }
+
   Future<bool> updateSelectedPastures(List<PastureModel> selected) async {
     try {
       final ids = selected.map((e) => e.pastureId).toList();

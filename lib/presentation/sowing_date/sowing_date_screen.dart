@@ -106,9 +106,10 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
   Future<void> _onAddCropPressed() async {
     final updated = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => const InterestScreen(
+        builder: (_) => InterestScreen(
           flow: InterestFlow.sowingDate,
           initialTab: InterestTab.crops,
+          farmId: provider.selectedFarmId,
         ),
       ),
     );
@@ -149,7 +150,6 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: AppSpacing.sm),
           AnimatedBuilder(
             animation: farmProvider,
             builder: (_, __) {
@@ -171,16 +171,11 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                 return const SizedBox(height: AppSpacing.sm);
               }
 
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimens.paddingBody,
-                ),
-                child: FarmSliderSelectorWidget(
-                  onSelected: (farmId) {
-                    _lastFarmIdLoaded = farmId;
-                    provider.setFarmId(farmId);
-                  },
-                ),
+              return FarmSliderSelectorWidget(
+                onSelected: (farmId) {
+                  _lastFarmIdLoaded = farmId;
+                  provider.setFarmId(farmId);
+                },
               );
             },
           ),
@@ -214,14 +209,13 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.xs),
                       CropSectionHeader(
                         title: l10n.sowingDateCropsTitle,
                         count: provider.farmCrops.length,
                         actionText: l10n.sowingDateAddCrop,
                         onAction: _onAddCropPressed,
                       ),
-                      const SizedBox(height: AppSpacing.xs),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -245,7 +239,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: AppDimens.paddingBody,
-                              ).copyWith(top: AppSpacing.xs),
+                              ).copyWith(top: AppSpacing.sm),
                               child: Text(
                                 l10n.requiredField,
                                 style: AppTextStyles.bodySmall(
@@ -255,7 +249,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.sm),
                       if (provider.selectedCropId != null)
                         Padding(
                           padding: const EdgeInsets.symmetric(
