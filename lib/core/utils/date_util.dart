@@ -50,4 +50,26 @@ class DateUtil {
   static String formatShortDate(DateTime date) {
     return DateFormat('dd/MM/yyyy').format(date);
   }
+
+  static String getMonthName(DateTime date, String locale) {
+    return DateFormat.MMMM(locale).format(date);
+  }
+
+  static List<String> getWeekdayLabels(String locale) {
+    final weekdays = DateFormat.E(locale).dateSymbols.SHORTWEEKDAYS;
+    return [
+      weekdays[1],
+      weekdays[2],
+      weekdays[3],
+      weekdays[4],
+      weekdays[5],
+      weekdays[6],
+      weekdays[0],
+    ];
+  }
+
+  static bool isSameDay(DateTime? a, DateTime? b) {
+    if (a == null || b == null) return false;
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
 }

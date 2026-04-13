@@ -317,6 +317,7 @@ import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_descriptor_provider.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_detail/soil_detail_provider.dart';
+import 'package:v3_climatica_app/presentation/sowing_date/sowing_date_provider.dart';
 
 import 'data/db/repositories/sowing_calendar_repository.dart';
 
@@ -1286,6 +1287,7 @@ Future<void> setupLocator() async {
 
   locator.registerFactory(() => SowingCalendarProvider());
   locator.registerFactory(() => AddSowingCalendarProvider());
+  locator.registerFactory(() => SowingDateProvider());
   locator.registerFactory(() => AchievementEventProvider(achievementId: 0));
   locator.registerFactory(() => SoilDetailProvider());
 

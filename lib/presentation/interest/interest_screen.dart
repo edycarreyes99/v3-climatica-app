@@ -19,7 +19,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dar
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
 
-enum InterestFlow { onboarding, editProfile }
+enum InterestFlow { onboarding, editProfile, sowingDate }
 
 enum InterestTab { crops, livestock, pastures }
 
@@ -149,7 +149,7 @@ class _InterestScreenState extends State<InterestScreen>
       return;
     }
 
-    if (widget.flow == InterestFlow.editProfile) {
+    if (widget.flow == InterestFlow.editProfile || widget.flow == InterestFlow.sowingDate) {
       final okCrops = await provider.updateSelectedCrops(selectedCrops);
       final okLive = await provider.updateSelectedLivestock(selectedBreeds);
       final okPast = await provider.updateSelectedPastures(selectedPastures);
@@ -197,7 +197,7 @@ class _InterestScreenState extends State<InterestScreen>
         return AppPageWidget(
           scroll: false,
           padding: EdgeInsets.zero,
-          showBackButton: widget.flow == InterestFlow.editProfile,
+          showBackButton: widget.flow == InterestFlow.editProfile || widget.flow == InterestFlow.sowingDate,
           appBarTitle: l10n.interestScreenTitle,
           enableSearch: false,
           footerHeight: null,
@@ -227,7 +227,7 @@ class _InterestScreenState extends State<InterestScreen>
                   child: ElevatedButton(
                     onPressed: _onContinuePressed,
                     child: Text(
-                      widget.flow == InterestFlow.editProfile
+                      widget.flow == InterestFlow.editProfile || widget.flow == InterestFlow.sowingDate
                           ? l10n.acceptText
                           : l10n.btnContinue,
                     ),
