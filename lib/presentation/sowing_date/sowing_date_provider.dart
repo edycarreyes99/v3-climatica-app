@@ -8,11 +8,12 @@ import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_variety_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
 import 'package:v3_climatica_app/domain/services/user_crop_service.dart';
+import 'package:v3_climatica_app/domain/services/sowing_date_service.dart';
 import 'package:v3_climatica_app/locator.dart';
 
-enum SowingDateState {
+enum SowingDateStateEnum {
   idle,
-  loading,
+  loadingInitialData,
   loadingVarieties,
   loaded,
   error,
@@ -26,9 +27,10 @@ class SowingDateProvider extends ChangeNotifier {
   final _cropVarietyService = locator<CropVarietyService>();
   final _userCropService = locator<UserCropService>();
   final _bootstrapper = locator<AppBootstrapper>();
+  final _sowingDateService = locator<SowingDateService>();
 
-  SowingDateState _status = SowingDateState.idle;
-  SowingDateState get status => _status;
+  SowingDateStateEnum _status = SowingDateStateEnum.idle;
+  SowingDateStateEnum get status => _status;
 
   int? _selectedFarmId;
   int? get selectedFarmId => _selectedFarmId;
@@ -45,11 +47,20 @@ class SowingDateProvider extends ChangeNotifier {
   int? _selectedVarietyId;
   int? get selectedVarietyId => _selectedVarietyId;
 
+  CropModel? _selectedCropModel;
+  CropModel? get selectedCropModel => _selectedCropModel;
+
+  CropVarietyModel? _selectedCropVarietyModel;
+  CropVarietyModel? get selectedCropVarietyModel => _selectedCropVarietyModel;
+
   DateTimeRange? _dateRange;
   DateTimeRange? get dateRange => _dateRange;
 
-  Future<void> loadInitialData() async {
-    _status = SowingDateState.loading;
+  String? _message;
+  String? get message => _message;
+
+  Future<void> fetchInitialData() async {
+    _status = SowingDateStateEnum.loadingInitialData;
     notifyListeners();
 
     try {
@@ -58,9 +69,9 @@ class SowingDateProvider extends ChangeNotifier {
         await _loadCropsForFarm(_selectedFarmId!);
       }
 
-      _status = SowingDateState.loaded;
+      _status = SowingDateStateEnum.loaded;
     } catch (e) {
-      _status = SowingDateState.error;
+      _status = SowingDateStateEnum.error;
     } finally {
       notifyListeners();
     }
@@ -71,17 +82,19 @@ class SowingDateProvider extends ChangeNotifier {
 
     _selectedFarmId = farmId;
     _selectedCropId = null;
+    _selectedCropModel = null;
     _selectedVarietyId = null;
+    _selectedCropVarietyModel = null;
     _cropVarieties = [];
 
-    _status = SowingDateState.loading;
+    _status = SowingDateStateEnum.loadingInitialData;
     notifyListeners();
 
     try {
       await _loadCropsForFarm(farmId);
-      _status = SowingDateState.loaded;
+      _status = SowingDateStateEnum.loaded;
     } catch (e) {
-      _status = SowingDateState.error;
+      _status = SowingDateStateEnum.error;
     } finally {
       notifyListeners();
     }
@@ -96,22 +109,30 @@ class SowingDateProvider extends ChangeNotifier {
 
     _selectedCropId = cropId;
     _selectedVarietyId = null;
+    _selectedCropVarietyModel = null;
     _cropVarieties = [];
-    _status = SowingDateState.loadingVarieties;
+    _status = SowingDateStateEnum.loadingVarieties;
     notifyListeners();
 
     try {
+      _selectedCropModel = await _cropService.getCropById(cropId);
       _cropVarieties = await _cropVarietyService.getByCropId(cropId);
-      _status = SowingDateState.loaded;
+      _status = SowingDateStateEnum.loaded;
     } catch (e) {
-      _status = SowingDateState.error;
+      _status = SowingDateStateEnum.error;
     } finally {
       notifyListeners();
     }
   }
 
-  void selectVariety(int? varietyId) {
+  Future<void> selectVariety(int? varietyId) async {
     _selectedVarietyId = varietyId;
+    if (varietyId != null) {
+      _selectedCropVarietyModel =
+          await _cropVarietyService.getCropVarietyById(varietyId);
+    } else {
+      _selectedCropVarietyModel = null;
+    }
     notifyListeners();
   }
 
@@ -123,7 +144,7 @@ class SowingDateProvider extends ChangeNotifier {
   Future<void> linkNewCropsToFarm() async {
     if (_selectedFarmId == null) return;
 
-    _status = SowingDateState.loading;
+    _status = SowingDateStateEnum.loadingInitialData;
     notifyListeners();
 
     try {
@@ -159,22 +180,58 @@ class SowingDateProvider extends ChangeNotifier {
       }
 
       await _loadCropsForFarm(_selectedFarmId!);
-      _status = SowingDateState.loaded;
+      _status = SowingDateStateEnum.loaded;
     } catch (e) {
-      _status = SowingDateState.error;
+      _status = SowingDateStateEnum.error;
     } finally {
       notifyListeners();
     }
   }
 
-  void reset() {
+  void resetSelection() {
     _selectedFarmId = null;
     _selectedCropId = null;
+    _selectedCropModel = null;
     _selectedVarietyId = null;
+    _selectedCropVarietyModel = null;
     _farmCrops = [];
     _cropVarieties = [];
     _dateRange = null;
-    _status = SowingDateState.idle;
+    _status = SowingDateStateEnum.idle;
     notifyListeners();
+  }
+
+  bool isValid() {
+    return _selectedCropId != null && _selectedVarietyId != null;
+  }
+
+  Future<void> getSowingDates() async {
+    if (!isValid() || _selectedFarmId == null) return;
+
+    _status = SowingDateStateEnum.loadingInitialData;
+    notifyListeners();
+
+    try {
+      final response = await _sowingDateService.getSowingDates(
+        farmId: _selectedFarmId!,
+        cropId: _selectedCropId!,
+        cropVarietyId: _selectedVarietyId!,
+      );
+
+      if (response.success && response.data != null) {
+        _dateRange = DateTimeRange(
+          start: response.data!.start,
+          end: response.data!.end,
+        );
+        _message = response.data!.message;
+        _status = SowingDateStateEnum.loaded;
+      } else {
+        _status = SowingDateStateEnum.error;
+      }
+    } catch (e) {
+      _status = SowingDateStateEnum.error;
+    } finally {
+      notifyListeners();
+    }
   }
 }

@@ -6,11 +6,13 @@ import 'package:v3_climatica_app/core/widgets/searchable_dropdown_field_widget.d
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
+import 'package:v3_climatica_app/presentation/library/library_crop/library_crop_screen.dart';
 import 'package:v3_climatica_app/presentation/shared/models/item_horizontal_model.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/app_page_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/date_range_calendar_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/empty_farms_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/farm_slider_selector_widget.dart';
+import 'package:v3_climatica_app/presentation/shared/widgets/filled_card_widget.dart';
 import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_widget.dart';
 import 'package:v3_climatica_app/presentation/sowing_date/sowing_date_provider.dart';
 import 'package:v3_climatica_app/presentation/sowing_date/widgets/crop_section_header_widget.dart';
@@ -33,7 +35,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
   final farmProvider = locator<FarmProvider>();
 
   final _formKey = GlobalKey<FormState>();
-  bool _hasTriedSubmission = false;
+  bool _showCropError = false;
 
   int? _lastFarmIdLoaded;
 
@@ -47,6 +49,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      provider.resetSelection();
       await _loadFromSelectedFarm(force: true);
     });
   }
@@ -61,7 +64,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
   void _providerListener() {
     if (!mounted) return;
 
-    if (provider.status == SowingDateState.error) {
+    if (provider.status == SowingDateStateEnum.error) {
       final l10n = AppLocalizations.of(context)!;
       locator<NotificationService>().showSystemError(
         l10n.unexpectedErrorOccurredTryAgainLater,
@@ -89,7 +92,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
     _lastFarmIdLoaded = farmId;
     provider.setFarmId(farmId);
 
-    await provider.loadInitialData();
+    await provider.fetchInitialData();
   }
 
   Future<void> _goToFarmScreen() async {
@@ -119,6 +122,26 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
     }
   }
 
+  Future<void> _validateSelection() async {
+    setState(() {
+      _showCropError = provider.selectedCropId == null;
+    });
+
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+
+    if (_showCropError || !isFormValid) {
+      return;
+    }
+
+    final notif = locator<NotificationService>();
+    await notif.showLoading();
+    try {
+      await provider.getSowingDates();
+    } finally {
+      notif.hideLoading();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -135,13 +158,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
           return SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                setState(() => _hasTriedSubmission = true);
-                if (_formKey.currentState?.validate() == true &&
-                    provider.selectedCropId != null) {
-                  Navigator.of(context).pop();
-                }
-              },
+              onPressed: _validateSelection,
               child: Text(l10n.sowingDateConsultButton),
             ),
           );
@@ -150,19 +167,15 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: AppSpacing.sm),
           AnimatedBuilder(
             animation: farmProvider,
             builder: (_, __) {
               if (farmProvider.farms.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.paddingBody,
-                  ),
-                  child: EmptyFarmsWidget(
-                    title: l10n.sowingCalendarEmptyFarmsTitle,
-                    description: l10n.sowingCalendarEmptyFarmsDescription,
-                    onAction: _goToFarmScreen,
-                  ),
+                return EmptyFarmsWidget(
+                  title: l10n.sowingCalendarEmptyFarmsTitle,
+                  description: l10n.sowingCalendarEmptyFarmsDescription,
+                  onAction: _goToFarmScreen,
                 );
               }
 
@@ -170,7 +183,6 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
               if (selectedFarm == null) {
                 return const SizedBox(height: AppSpacing.sm);
               }
-
               return FarmSliderSelectorWidget(
                 onSelected: (farmId) {
                   _lastFarmIdLoaded = farmId;
@@ -192,22 +204,13 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                 return Form(
                   key: _formKey,
                   child: ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 0),
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppDimens.paddingBody,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            DateRangeCalendarWidget(
-                              initialRange: provider.dateRange,
-                              onRangeChanged: (range) =>
-                                  provider.setDateRange(range),
-                            ),
-                          ],
-                        ),
+                      const SizedBox(height: AppSpacing.sm),
+                      DateRangeCalendarWidget(
+                        key: ValueKey(provider.dateRange?.start),
+                        initialRange: provider.dateRange,
+                        readOnly: provider.dateRange != null,
+                        onRangeChanged: (range) => provider.setDateRange(range),
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       CropSectionHeader(
@@ -216,72 +219,99 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                         actionText: l10n.sowingDateAddCrop,
                         onAction: _onAddCropPressed,
                       ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ListHorizontalWidget(
-                            items: provider.farmCrops
-                                .map(
-                                  (c) => ItemHorizontalModel(
-                                    id: c.cropId,
-                                    name: c.name,
-                                    imageUrl: c.iconUrl,
-                                    typeId: ItemHorizontalTypeEnum.crop.value,
-                                  ),
-                                )
-                                .toList(),
-                            selectedId: provider.selectedCropId,
-                            selectedColor: AppColors.primary,
-                            onTap: (item) => provider.selectCrop(item.id!),
-                          ),
-                          if (_hasTriedSubmission &&
-                              provider.selectedCropId == null)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppDimens.paddingBody,
-                              ).copyWith(top: AppSpacing.sm),
-                              child: Text(
-                                l10n.requiredField,
-                                style: AppTextStyles.bodySmall(
-                                  color: AppColors.error,
+                      ListHorizontalWidget(
+                        items: provider.farmCrops
+                            .map(
+                              (c) => ItemHorizontalModel(
+                                id: c.cropId,
+                                name: c.name,
+                                imageUrl: c.iconUrl,
+                                typeId: ItemHorizontalTypeEnum.crop.value,
+                              ),
+                            )
+                            .toList(),
+                        selectedId: provider.selectedCropId,
+                        selectedColor: AppColors.primary,
+                        onTap: (item) {
+                          provider.selectCrop(item.id!);
+                          setState(() {
+                            _showCropError = false;
+                          });
+                        },
+                      ),
+                      if (provider.selectedCropId != null &&
+                          provider.selectedCropModel != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        FilledCardWidget(
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  provider.selectedCropModel!.name,
+                                  style: AppTextStyles.bodyMediumBold(),
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      if (provider.selectedCropId != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppDimens.paddingBody,
-                          ),
-                          child: Column(
-                            children: [
-                              if (provider.status ==
-                                  SowingDateState.loadingVarieties)
-                                const Center(child: CircularProgressIndicator())
-                              else
-                                SearchableDropdownFieldWidget<int>(
-                                  key: ValueKey(provider.selectedCropId),
-                                  label: l10n.riskScoreSelectVarietyLabel,
-                                  entries: provider.cropVarieties
-                                      .map(
-                                        (v) => DropdownMenuEntry(
-                                          value: v.cropVarietyId,
-                                          label: v.name,
-                                        ),
-                                      )
-                                      .toList(),
-                                  validator: (value) =>
-                                      value == null ? l10n.requiredField : null,
-                                  onSelected: (varietyId) =>
-                                      provider.selectVariety(varietyId),
-                                  initialValue: provider.selectedVarietyId,
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => LibraryCropScreen(
+                                        cropId: provider.selectedCropId!,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 0,
+                                  ),
+                                  minimumSize: Size.zero,
                                 ),
+                                child: Text(
+                                  l10n.learnMore,
+                                  style: AppTextStyles.bodyMedium(
+                                    color: AppColors.orange,
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                      const SizedBox(height: AppSpacing.xl),
+                      ],
+                      if (_showCropError && provider.selectedCropId == null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: Text(
+                            l10n.requiredField,
+                            style: AppTextStyles.bodySmall(
+                              color: AppColors.error,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: AppSpacing.sm),
+                      if (provider.selectedCropId != null) ...[
+                        if (provider.status ==
+                            SowingDateStateEnum.loadingVarieties)
+                          const Center(child: CircularProgressIndicator())
+                        else
+                          SearchableDropdownFieldWidget<int>(
+                            key: ValueKey(provider.selectedCropId),
+                            label: l10n.riskScoreSelectVarietyLabel,
+                            entries: provider.cropVarieties
+                                .map(
+                                  (v) => DropdownMenuEntry(
+                                    value: v.cropVarietyId,
+                                    label: v.name,
+                                  ),
+                                )
+                                .toList(),
+                            validator: (value) =>
+                                value == null ? l10n.requiredField : null,
+                            onSelected: (varietyId) =>
+                                provider.selectVariety(varietyId),
+                            initialValue: provider.selectedVarietyId,
+                          ),
+                      ],
                     ],
                   ),
                 );
