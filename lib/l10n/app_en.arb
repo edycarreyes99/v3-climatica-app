@@ -732,5 +732,7 @@
   "sowingDateCropsTitle": "Select my crop",
   "sowingDateAddCrop": "Add crop",
   "sowingDateConsultButton": "Consult sowing dates",
-  "sowingDateSelectYear": "Select year"
+  "sowingDateSelectYear": "Select year",
+  "sowingDateNeedMoreInfo": "Do you need more information or tips for your crops?",
+  "sowingDateContactPromoter": "Contact a free promoter here {phoneNumber}"
 }

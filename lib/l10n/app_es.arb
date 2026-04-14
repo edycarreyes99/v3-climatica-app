@@ -729,5 +729,7 @@
   "sowingDateCropsTitle": "Seleccionar mi cultivo",
   "sowingDateAddCrop": "Agregar cultivo",
   "sowingDateConsultButton": "Consultar fechas de siembra",
-  "sowingDateSelectYear": "Seleccionar año"
+  "sowingDateSelectYear": "Seleccionar año",
+  "sowingDateNeedMoreInfo": "¿Necesitas más información o consejos de tus cultivos?",
+  "sowingDateContactPromoter": "Contacta aquí un promotor gratis {phoneNumber}"
 }

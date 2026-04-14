@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:v3_climatica_app/core/bootstrap/app_bootstrapper.dart';
+import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
+import 'package:v3_climatica_app/core/enums/sowing_date_priority_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
 import 'package:v3_climatica_app/core/widgets/searchable_dropdown_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
@@ -95,6 +100,32 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
     await provider.fetchInitialData();
   }
 
+  Color _getPriorityColor(SowingDatePriorityEnum priority) {
+    switch (priority) {
+      case SowingDatePriorityEnum.firstPriority:
+      case SowingDatePriorityEnum.secondPriority:
+      case SowingDatePriorityEnum.thirdPriority:
+        return AppColors.success;
+      case SowingDatePriorityEnum.priority4:
+      case SowingDatePriorityEnum.priority5:
+        return AppColors.orange;
+      case SowingDatePriorityEnum.noRain:
+      case SowingDatePriorityEnum.noResultsFound:
+        return AppColors.error;
+    }
+  }
+
+  String _getPriorityIcon(SowingDatePriorityEnum priority) {
+    switch (priority) {
+      case SowingDatePriorityEnum.firstPriority:
+      case SowingDatePriorityEnum.secondPriority:
+      case SowingDatePriorityEnum.thirdPriority:
+        return AppIcons.forecast;
+      default:
+        return AppIcons.alert;
+    }
+  }
+
   Future<void> _goToFarmScreen() async {
     final updated = await Navigator.of(
       context,
@@ -165,9 +196,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
         },
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: AppSpacing.sm),
           AnimatedBuilder(
             animation: farmProvider,
             builder: (_, __) {
@@ -191,7 +220,6 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
               );
             },
           ),
-          const SizedBox(height: AppSpacing.sm),
           Expanded(
             child: AnimatedBuilder(
               animation: Listenable.merge([provider, farmProvider]),
@@ -209,36 +237,79 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                       DateRangeCalendarWidget(
                         key: ValueKey(provider.dateRange?.start),
                         initialRange: provider.dateRange,
-                        readOnly: provider.dateRange != null,
+                        readOnly: true,
                         onRangeChanged: (range) => provider.setDateRange(range),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      CropSectionHeader(
-                        title: l10n.sowingDateCropsTitle,
-                        count: provider.farmCrops.length,
-                        actionText: l10n.sowingDateAddCrop,
-                        onAction: _onAddCropPressed,
-                      ),
-                      ListHorizontalWidget(
-                        items: provider.farmCrops
-                            .map(
-                              (c) => ItemHorizontalModel(
-                                id: c.cropId,
-                                name: c.name,
-                                imageUrl: c.iconUrl,
-                                typeId: ItemHorizontalTypeEnum.crop.value,
+                      if (provider.message != null &&
+                          provider.priority != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        FilledCardWidget(
+                          fillColor: _getPriorityColor(provider.priority!)
+                              .withValues(alpha: 0.1),
+                          child: Row(
+                            children: [
+                              SvgPicture.asset(
+                                _getPriorityIcon(provider.priority!),
+                                colorFilter: ColorFilter.mode(
+                                  _getPriorityColor(provider.priority!),
+                                  BlendMode.srcIn,
+                                ),
+                                height: 24,
                               ),
-                            )
-                            .toList(),
-                        selectedId: provider.selectedCropId,
-                        selectedColor: AppColors.primary,
-                        onTap: (item) {
-                          provider.selectCrop(item.id!);
-                          setState(() {
-                            _showCropError = false;
-                          });
-                        },
-                      ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  provider.message!,
+                                  style: AppTextStyles.bodyMedium().copyWith(
+                                    color:
+                                        _getPriorityColor(provider.priority!),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      
+                      if (provider.message != null &&
+                          provider.priority != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          l10n.sowingDateNeedMoreInfo,
+                          style: AppTextStyles.bodyMedium(),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Builder(
+                          builder: (context) {
+                            final phoneNumber = dotenv.env['PROMOTER_PHONE_NUMBER'] ?? '18010027337';
+                            final displayPhone = '${phoneNumber.substring(0, 3)}-${phoneNumber.substring(3, 6)}-${phoneNumber.substring(6)}';
+                            return TextButton.icon(
+                              onPressed: () async {
+                                final uri = Uri.parse('tel:$phoneNumber');
+                                if (await canLaunchUrl(uri)) {
+                                  await launchUrl(uri);
+                                }
+                              },
+                              icon: const Icon(
+                                Icons.headset_mic,
+                                color: AppColors.orange,
+                              ),
+                              label: Text(
+                                l10n.sowingDateContactPromoter(displayPhone),
+                                style: AppTextStyles.bodyMedium(
+                                  color: AppColors.orange,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                alignment: Alignment.centerLeft,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+
                       if (provider.selectedCropId != null &&
                           provider.selectedCropModel != null) ...[
                         const SizedBox(height: AppSpacing.sm),
@@ -278,6 +349,33 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                           ),
                         ),
                       ],
+                      const SizedBox(height: AppSpacing.xs),
+                      CropSectionHeader(
+                        title: l10n.sowingDateCropsTitle,
+                        count: provider.farmCrops.length,
+                        actionText: l10n.sowingDateAddCrop,
+                        onAction: _onAddCropPressed,
+                      ),
+                      ListHorizontalWidget(
+                        items: provider.farmCrops
+                            .map(
+                              (c) => ItemHorizontalModel(
+                                id: c.cropId,
+                                name: c.name,
+                                imageUrl: c.iconUrl,
+                                typeId: ItemHorizontalTypeEnum.crop.value,
+                              ),
+                            )
+                            .toList(),
+                        selectedId: provider.selectedCropId,
+                        selectedColor: AppColors.primary,
+                        onTap: (item) {
+                          provider.selectCrop(item.id!);
+                          setState(() {
+                            _showCropError = false;
+                          });
+                        },
+                      ),
                       if (_showCropError && provider.selectedCropId == null)
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.sm),

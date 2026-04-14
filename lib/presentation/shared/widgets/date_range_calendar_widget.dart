@@ -54,38 +54,36 @@ class _DateRangeCalendarWidgetState extends State<DateRangeCalendarWidget> {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppDimens.radius),
       ),
-      child: IgnorePointer(
-        ignoring: widget.readOnly,
-        child: CalendarDatePicker2(
-          config: CalendarDatePicker2Config(
-            calendarType: CalendarDatePicker2Type.range,
-            selectedDayHighlightColor: AppColors.primary,
-            weekdayLabelTextStyle: AppTextStyles.bodyMediumBold(),
-            controlsTextStyle: AppTextStyles.bodyMediumBold(),
-            dayTextStyle: AppTextStyles.bodyMedium(),
-            selectedDayTextStyle:
-                AppTextStyles.bodyMediumBold(color: AppColors.background),
-            dayBorderRadius: BorderRadius.circular(AppDimens.radius),
-          ),
-          value: _value,
-          displayedMonthDate: _displayedMonth,
-          onDisplayedMonthChanged: (month) {
-            setState(() {
-              _displayedMonth = month;
-            });
-          },
-          onValueChanged: (dates) {
-            setState(() {
-              _value = dates;
-            });
-            if (dates.length == 2) {
-              widget.onRangeChanged(
-                  DateTimeRange(start: dates[0], end: dates[1]));
-            } else {
-              widget.onRangeChanged(null);
-            }
-          },
+      child: CalendarDatePicker2(
+        config: CalendarDatePicker2Config(
+          calendarType: CalendarDatePicker2Type.range,
+          selectableDayPredicate: (date) => !widget.readOnly,
+          selectedDayHighlightColor: AppColors.primary,
+          weekdayLabelTextStyle: AppTextStyles.bodyMediumBold(),
+          controlsTextStyle: AppTextStyles.bodyMediumBold(),
+          dayTextStyle: AppTextStyles.bodyMedium(),
+          selectedDayTextStyle:
+              AppTextStyles.bodyMediumBold(color: AppColors.background),
+          dayBorderRadius: BorderRadius.circular(AppDimens.radius),
         ),
+        value: _value,
+        displayedMonthDate: _displayedMonth,
+        onDisplayedMonthChanged: (month) {
+          setState(() {
+            _displayedMonth = month;
+          });
+        },
+        onValueChanged: (dates) {
+          setState(() {
+            _value = dates;
+          });
+          if (dates.length == 2) {
+            widget.onRangeChanged(
+                DateTimeRange(start: dates[0], end: dates[1]));
+          } else {
+            widget.onRangeChanged(null);
+          }
+        },
       ),
     );
   }

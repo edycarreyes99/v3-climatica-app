@@ -4,6 +4,7 @@ import 'package:v3_climatica_app/core/providers/farm_provider.dart';
 import 'package:v3_climatica_app/data/preferences/auth_preferences.dart';
 import 'package:v3_climatica_app/domain/models/crop_model.dart';
 import 'package:v3_climatica_app/domain/models/crop_variety_model.dart';
+import 'package:v3_climatica_app/core/enums/sowing_date_priority_enum.dart';
 import 'package:v3_climatica_app/domain/services/crop_service.dart';
 import 'package:v3_climatica_app/domain/services/crop_variety_service.dart';
 import 'package:v3_climatica_app/domain/services/farm_service.dart';
@@ -59,6 +60,9 @@ class SowingDateProvider extends ChangeNotifier {
   String? _message;
   String? get message => _message;
 
+  SowingDatePriorityEnum? _priority;
+  SowingDatePriorityEnum? get priority => _priority;
+
   Future<void> fetchInitialData() async {
     _status = SowingDateStateEnum.loadingInitialData;
     notifyListeners();
@@ -111,6 +115,9 @@ class SowingDateProvider extends ChangeNotifier {
     _selectedVarietyId = null;
     _selectedCropVarietyModel = null;
     _cropVarieties = [];
+    _dateRange = null;
+    _priority = null;
+    _message = null;
     _status = SowingDateStateEnum.loadingVarieties;
     notifyListeners();
 
@@ -126,7 +133,13 @@ class SowingDateProvider extends ChangeNotifier {
   }
 
   Future<void> selectVariety(int? varietyId) async {
+    if (_selectedVarietyId == varietyId) return;
+
     _selectedVarietyId = varietyId;
+    _dateRange = null;
+    _priority = null;
+    _message = null;
+
     if (varietyId != null) {
       _selectedCropVarietyModel =
           await _cropVarietyService.getCropVarietyById(varietyId);
@@ -197,6 +210,8 @@ class SowingDateProvider extends ChangeNotifier {
     _farmCrops = [];
     _cropVarieties = [];
     _dateRange = null;
+    _priority = null;
+    _message = null;
     _status = SowingDateStateEnum.idle;
     notifyListeners();
   }
@@ -224,6 +239,7 @@ class SowingDateProvider extends ChangeNotifier {
           end: response.data!.end,
         );
         _message = response.data!.message;
+        _priority = SowingDatePriorityEnum.fromValue(response.data!.priority);
         _status = SowingDateStateEnum.loaded;
       } else {
         _status = SowingDateStateEnum.error;

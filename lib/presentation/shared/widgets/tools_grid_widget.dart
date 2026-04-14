@@ -37,7 +37,7 @@ class ToolsGridWidget extends StatelessWidget {
     ),
     _ToolConfig(
       key: AppServiceKey.sowingDate,
-      iconPath: AppSvg.sowingCalendar,
+      iconPath: AppSvg.sowingDate,
       disabled: false,
     ),
     _ToolConfig(

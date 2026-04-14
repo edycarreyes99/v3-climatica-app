@@ -22,11 +22,13 @@ class SowingDateData {
   final DateTime start;
   final DateTime end;
   final String message;
+  final int priority;
 
   SowingDateData({
     required this.start,
     required this.end,
     required this.message,
+    required this.priority,
   });
 
   factory SowingDateData.fromJson(Map<String, dynamic> json) {
@@ -34,6 +36,7 @@ class SowingDateData {
       start: DateTime.parse(json['start']),
       end: DateTime.parse(json['end']),
       message: json['message'] as String,
+      priority: json['priority'] as int,
     );
   }
 }
