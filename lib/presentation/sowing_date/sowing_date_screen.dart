@@ -277,9 +277,9 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           l10n.sowingDateNeedMoreInfo,
+                          textAlign: TextAlign.center,
                           style: AppTextStyles.bodyMedium(),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
                         Builder(
                           builder: (context) {
                             final phoneNumber = dotenv.env['PROMOTER_PHONE_NUMBER'] ?? '18010027337';
@@ -297,13 +297,14 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                               ),
                               label: Text(
                                 l10n.sowingDateContactPromoter(displayPhone),
+                                textAlign: TextAlign.center,
                                 style: AppTextStyles.bodyMedium(
                                   color: AppColors.orange,
                                 ),
                               ),
                               style: TextButton.styleFrom(
                                 padding: EdgeInsets.zero,
-                                alignment: Alignment.centerLeft,
+                                alignment: Alignment.center,
                               ),
                             );
                           },
@@ -312,7 +313,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
 
                       if (provider.selectedCropId != null &&
                           provider.selectedCropModel != null) ...[
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.xxs),
                         FilledCardWidget(
                           child: Row(
                             children: [
