@@ -27,12 +27,14 @@ class InterestScreen extends StatefulWidget {
   final InterestFlow flow;
   final InterestTab initialTab;
   final int? farmId;
+  final bool showOnlyCrops;
 
   const InterestScreen({
     super.key,
     this.flow = InterestFlow.onboarding,
     this.initialTab = InterestTab.crops,
     this.farmId,
+    this.showOnlyCrops = false,
   });
 
   @override
@@ -68,12 +70,12 @@ class _InterestScreenState extends State<InterestScreen>
     }
 
     _tabController = TabController(
-      length: 3,
+      length: widget.showOnlyCrops ? 1 : 3,
       vsync: this,
-      initialIndex: widget.initialTab.index,
+      initialIndex: widget.showOnlyCrops ? 0 : widget.initialTab.index,
     );
 
-    currentIndex = widget.initialTab.index;
+    currentIndex = widget.showOnlyCrops ? 0 : widget.initialTab.index;
 
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
@@ -117,6 +119,7 @@ class _InterestScreenState extends State<InterestScreen>
         break;
 
       case InterestStatus.error:
+      case InterestStatus.validateError:
         notif.hideLoading();
         notif.showSystemError(l10n.unexpectedErrorOccurredTryAgainLater);
         break;
@@ -237,7 +240,7 @@ class _InterestScreenState extends State<InterestScreen>
                     onPressed: _onContinuePressed,
                     child: Text(
                       widget.flow == InterestFlow.editProfile ||
-                              widget.flow == InterestFlow.sowingDate
+                                  widget.flow == InterestFlow.sowingDate
                           ? l10n.acceptText
                           : l10n.btnContinue,
                     ),
@@ -268,18 +271,20 @@ class _InterestScreenState extends State<InterestScreen>
                           : l10n.interestScreenCrops,
                       value: 0,
                     ),
-                    TabGroupButtonWidget<int>(
-                      label: selectedBreeds.isNotEmpty
-                          ? '${l10n.interestScreenCattleBreed} (${selectedBreeds.length})'
-                          : l10n.interestScreenCattleBreed,
-                      value: 1,
-                    ),
-                    TabGroupButtonWidget<int>(
-                      label: selectedPastures.isNotEmpty
-                          ? '${l10n.interestScreenPasture} (${selectedPastures.length})'
-                          : l10n.interestScreenPasture,
-                      value: 2,
-                    ),
+                    if (!widget.showOnlyCrops) ...[
+                      TabGroupButtonWidget<int>(
+                        label: selectedBreeds.isNotEmpty
+                            ? '${l10n.interestScreenCattleBreed} (${selectedBreeds.length})'
+                            : l10n.interestScreenCattleBreed,
+                        value: 1,
+                      ),
+                      TabGroupButtonWidget<int>(
+                        label: selectedPastures.isNotEmpty
+                            ? '${l10n.interestScreenPasture} (${selectedPastures.length})'
+                            : l10n.interestScreenPasture,
+                        value: 2,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -309,44 +314,46 @@ class _InterestScreenState extends State<InterestScreen>
                         }
                       },
                     ),
-                    _buildTab<LivestockModel>(
-                      key: const ValueKey("breeds"),
-                      query: query,
-                      list: provider.livestock,
-                      selected: selectedBreeds,
-                      emptyMessage: l10n.interestScreenNoLivestockFound,
-                      onChanged: (v) async {
-                        setState(() => selectedBreeds = v);
+                    if (!widget.showOnlyCrops) ...[
+                      _buildTab<LivestockModel>(
+                        key: const ValueKey("breeds"),
+                        query: query,
+                        list: provider.livestock,
+                        selected: selectedBreeds,
+                        emptyMessage: l10n.interestScreenNoLivestockFound,
+                        onChanged: (v) async {
+                          setState(() => selectedBreeds = v);
 
-                        if (widget.flow == InterestFlow.onboarding) {
-                          final ok = await provider.updateSelectedLivestock(v);
-                          if (!ok && mounted) {
-                            locator<NotificationService>().showSystemError(
-                              l10n.unexpectedErrorOccurredTryAgainLater,
-                            );
+                          if (widget.flow == InterestFlow.onboarding) {
+                            final ok = await provider.updateSelectedLivestock(v);
+                            if (!ok && mounted) {
+                              locator<NotificationService>().showSystemError(
+                                l10n.unexpectedErrorOccurredTryAgainLater,
+                              );
+                            }
                           }
-                        }
-                      },
-                    ),
-                    _buildTab<PastureModel>(
-                      key: const ValueKey("pastures"),
-                      query: query,
-                      list: provider.pastures,
-                      selected: selectedPastures,
-                      emptyMessage: l10n.interestScreenNoPastureFound,
-                      onChanged: (v) async {
-                        setState(() => selectedPastures = v);
+                        },
+                      ),
+                      _buildTab<PastureModel>(
+                        key: const ValueKey("pastures"),
+                        query: query,
+                        list: provider.pastures,
+                        selected: selectedPastures,
+                        emptyMessage: l10n.interestScreenNoPastureFound,
+                        onChanged: (v) async {
+                          setState(() => selectedPastures = v);
 
-                        if (widget.flow == InterestFlow.onboarding) {
-                          final ok = await provider.updateSelectedPastures(v);
-                          if (!ok && mounted) {
-                            locator<NotificationService>().showSystemError(
-                              l10n.unexpectedErrorOccurredTryAgainLater,
-                            );
+                          if (widget.flow == InterestFlow.onboarding) {
+                            final ok = await provider.updateSelectedPastures(v);
+                            if (!ok && mounted) {
+                              locator<NotificationService>().showSystemError(
+                                l10n.unexpectedErrorOccurredTryAgainLater,
+                              );
+                            }
                           }
-                        }
-                      },
-                    ),
+                        },
+                      ),
+                    ],
                   ],
                 ),
               ),

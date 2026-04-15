@@ -7,7 +7,7 @@ import 'package:v3_climatica_app/core/constants/app_assets.dart';
 import 'package:v3_climatica_app/core/enums/item_horizontal_type_enum.dart';
 import 'package:v3_climatica_app/core/enums/sowing_date_priority_enum.dart';
 import 'package:v3_climatica_app/core/services/notification_service.dart';
-import 'package:v3_climatica_app/core/widgets/searchable_dropdown_field_widget.dart';
+import 'package:v3_climatica_app/core/widgets/dropdown_field_widget.dart';
 import 'package:v3_climatica_app/l10n/app_localizations.dart';
 import 'package:v3_climatica_app/locator.dart';
 import 'package:v3_climatica_app/presentation/interest/interest_screen.dart';
@@ -144,6 +144,7 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
           flow: InterestFlow.sowingDate,
           initialTab: InterestTab.crops,
           farmId: provider.selectedFarmId,
+          showOnlyCrops: true,
         ),
       ),
     );
@@ -233,124 +234,6 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                   key: _formKey,
                   child: ListView(
                     children: [
-                      const SizedBox(height: AppSpacing.sm),
-                      DateRangeCalendarWidget(
-                        key: ValueKey(provider.dateRange?.start),
-                        initialRange: provider.dateRange,
-                        readOnly: true,
-                        onRangeChanged: (range) => provider.setDateRange(range),
-                      ),
-                      if (provider.message != null &&
-                          provider.priority != null) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        FilledCardWidget(
-                          fillColor: _getPriorityColor(provider.priority!)
-                              .withValues(alpha: 0.1),
-                          child: Row(
-                            children: [
-                              SvgPicture.asset(
-                                _getPriorityIcon(provider.priority!),
-                                colorFilter: ColorFilter.mode(
-                                  _getPriorityColor(provider.priority!),
-                                  BlendMode.srcIn,
-                                ),
-                                height: 24,
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Expanded(
-                                child: Text(
-                                  provider.message!,
-                                  style: AppTextStyles.bodyMedium().copyWith(
-                                    color:
-                                        _getPriorityColor(provider.priority!),
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      
-                      if (provider.message != null &&
-                          provider.priority != null) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          l10n.sowingDateNeedMoreInfo,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.bodyMedium(),
-                        ),
-                        Builder(
-                          builder: (context) {
-                            final phoneNumber = dotenv.env['PROMOTER_PHONE_NUMBER'] ?? '18010027337';
-                            final displayPhone = '${phoneNumber.substring(0, 3)}-${phoneNumber.substring(3, 6)}-${phoneNumber.substring(6)}';
-                            return TextButton.icon(
-                              onPressed: () async {
-                                final uri = Uri.parse('tel:$phoneNumber');
-                                if (await canLaunchUrl(uri)) {
-                                  await launchUrl(uri);
-                                }
-                              },
-                              icon: const Icon(
-                                Icons.headset_mic,
-                                color: AppColors.orange,
-                              ),
-                              label: Text(
-                                l10n.sowingDateContactPromoter(displayPhone),
-                                textAlign: TextAlign.center,
-                                style: AppTextStyles.bodyMedium(
-                                  color: AppColors.orange,
-                                ),
-                              ),
-                              style: TextButton.styleFrom(
-                                padding: EdgeInsets.zero,
-                                alignment: Alignment.center,
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-
-                      if (provider.selectedCropId != null &&
-                          provider.selectedCropModel != null) ...[
-                        const SizedBox(height: AppSpacing.xxs),
-                        FilledCardWidget(
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  provider.selectedCropModel!.name,
-                                  style: AppTextStyles.bodyMediumBold(),
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => LibraryCropScreen(
-                                        cropId: provider.selectedCropId!,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 0,
-                                  ),
-                                  minimumSize: Size.zero,
-                                ),
-                                child: Text(
-                                  l10n.learnMore,
-                                  style: AppTextStyles.bodyMedium(
-                                    color: AppColors.orange,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: AppSpacing.xs),
                       CropSectionHeader(
                         title: l10n.sowingDateCropsTitle,
                         count: provider.farmCrops.length,
@@ -393,23 +276,157 @@ class _SowingDateScreenState extends State<SowingDateScreen> {
                             SowingDateStateEnum.loadingVarieties)
                           const Center(child: CircularProgressIndicator())
                         else
-                          SearchableDropdownFieldWidget<int>(
+                          DropdownFieldWidget<int>(
                             key: ValueKey(provider.selectedCropId),
-                            label: l10n.riskScoreSelectVarietyLabel,
-                            entries: provider.cropVarieties
+                            labelText: l10n.riskScoreSelectVarietyLabel,
+                            hintText: l10n.selectAnOption,
+                            items: provider.cropVarieties
                                 .map(
-                                  (v) => DropdownMenuEntry(
+                                  (v) => DropdownMenuItem(
                                     value: v.cropVarietyId,
-                                    label: v.name,
+                                    child: Text(v.name),
                                   ),
                                 )
                                 .toList(),
                             validator: (value) =>
                                 value == null ? l10n.requiredField : null,
-                            onSelected: (varietyId) =>
+                            onChanged: (varietyId) =>
                                 provider.selectVariety(varietyId),
                             initialValue: provider.selectedVarietyId,
                           ),
+                      ],
+                      if (provider.selectedCropId != null &&
+                          provider.selectedCropModel != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        FilledCardWidget(
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  provider.selectedCropModel!.name,
+                                  style: AppTextStyles.bodyMediumBold(),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => LibraryCropScreen(
+                                        cropId: provider.selectedCropId!,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 0,
+                                  ),
+                                  alignment: Alignment.centerRight,
+                                  minimumSize: Size.zero,
+                                ),
+                                child: Text(
+                                  l10n.learnMore,
+                                  style: AppTextStyles.bodyMedium(
+                                    color: AppColors.orange,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      if (provider.message != null &&
+                          provider.priority != null &&
+                          provider.priority != SowingDatePriorityEnum.priority5 &&
+                          provider.priority != SowingDatePriorityEnum.noRain &&
+                          provider.priority !=
+                              SowingDatePriorityEnum.noResultsFound) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        DateRangeCalendarWidget(
+                          key: ValueKey(provider.dateRange?.start),
+                          initialRange: provider.dateRange,
+                          readOnly: true,
+                          onRangeChanged: (range) => provider.setDateRange(range),
+                        ),
+                      ],
+                      if (provider.message != null &&
+                          provider.priority != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        FilledCardWidget(
+                          fillColor: _getPriorityColor(provider.priority!)
+                              .withValues(alpha: 0.1),
+                          child: Row(
+                            children: [
+                              SvgPicture.asset(
+                                _getPriorityIcon(provider.priority!),
+                                colorFilter: ColorFilter.mode(
+                                  _getPriorityColor(provider.priority!),
+                                  BlendMode.srcIn,
+                                ),
+                                height: 24,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  provider.message!,
+                                  style: AppTextStyles.bodyMedium().copyWith(
+                                    color:
+                                        _getPriorityColor(provider.priority!),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          l10n.sowingDateNeedMoreInfo,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodyMedium(),
+                        ),
+                        Builder(
+                          builder: (context) {
+                            final phoneNumber =
+                                dotenv.env['PROMOTER_PHONE_NUMBER'] ??
+                                    '180-100-27337';
+                            
+                            return TextButton.icon(
+                              onPressed: () async {
+                                final cleanPhone = phoneNumber.replaceAll(RegExp(r'[^0-9+]'), '');
+                                String finalPhone = cleanPhone;
+                                if (finalPhone.contains('+')) {
+                                  final firstPlus = finalPhone.indexOf('+');
+                                  if (firstPlus == 0) {
+                                    finalPhone = '+${finalPhone.substring(1).replaceAll('+', '')}';
+                                  } else {
+                                    finalPhone = finalPhone.replaceAll('+', '');
+                                  }
+                                }
+
+                                final uri = Uri.parse('tel:$finalPhone');
+                                if (await canLaunchUrl(uri)) {
+                                  await launchUrl(uri);
+                                }
+                              },
+                              icon: const Icon(
+                                Icons.headset_mic,
+                                color: AppColors.orange,
+                              ),
+                              label: Text(
+                                l10n.sowingDateContactPromoter(phoneNumber),
+                                textAlign: TextAlign.center,
+                                style: AppTextStyles.bodyMedium(
+                                  color: AppColors.orange,
+                                ),
+                              ),
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                alignment: Alignment.center,
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ],
                   ),

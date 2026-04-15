@@ -90,6 +90,9 @@ class SowingDateProvider extends ChangeNotifier {
     _selectedVarietyId = null;
     _selectedCropVarietyModel = null;
     _cropVarieties = [];
+    _dateRange = null;
+    _priority = null;
+    _message = null;
 
     _status = SowingDateStateEnum.loadingInitialData;
     notifyListeners();
@@ -177,13 +180,21 @@ class SowingDateProvider extends ChangeNotifier {
       );
       final currentCropIds = currentCrops.map((e) => e.cropId).toList();
 
-      final newCropIds = userCropIds
-          .where((id) => !currentCropIds.contains(id))
-          .toList();
+      final updatedCropIds = userCropIds;
+      
+      bool needsUpdate = false;
+      if (updatedCropIds.length != currentCropIds.length) {
+        needsUpdate = true;
+      } else {
+        for (var id in updatedCropIds) {
+          if (!currentCropIds.contains(id)) {
+            needsUpdate = true;
+            break;
+          }
+        }
+      }
 
-      if (newCropIds.isNotEmpty) {
-        final updatedCropIds = [...currentCropIds, ...newCropIds];
-
+      if (needsUpdate) {
         await _farmService.updateFarm(
           farm,
           updatedCropIds,

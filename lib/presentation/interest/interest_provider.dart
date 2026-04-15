@@ -99,8 +99,13 @@ class InterestProvider extends ChangeNotifier {
     try {
       await loadData();
       final farmCrops = await cropService.loadPlantedCropsByFarm(farmId);
-      final farmCropIds = farmCrops.map((e) => e.cropId).toList();
-      selectedCrops = crops.where((c) => farmCropIds.contains(c.cropId)).toList();
+      
+      for (var fCrop in farmCrops) {
+        if (!selectedCrops.any((c) => c.cropId == fCrop.cropId)) {
+          selectedCrops.add(fCrop);
+        }
+      }
+      
       _status = InterestStatus.loaded;
     } catch (_) {
       _status = InterestStatus.error;
