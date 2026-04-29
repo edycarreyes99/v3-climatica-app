@@ -36,6 +36,11 @@ class ToolsGridWidget extends StatelessWidget {
       disabled: false,
     ),
     _ToolConfig(
+      key: AppServiceKey.sowingDate,
+      iconPath: AppSvg.sowingDate,
+      disabled: false,
+    ),
+    _ToolConfig(
       key: AppServiceKey.library,
       iconPath: AppSvg.library,
       disabled: false,
@@ -113,6 +118,11 @@ class ToolsGridWidget extends StatelessWidget {
       case AppServiceKey.resilience:
         return Text(
           l10n.toolsResilienceWidget,
+          style: AppTextStyles.bodyMedium(),
+        );
+      case AppServiceKey.sowingDate:
+        return Text(
+          l10n.toolsSowingDateWidget,
           style: AppTextStyles.bodyMedium(),
         );
     }

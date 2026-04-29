@@ -13,6 +13,7 @@
   
   "accept" : "Ok",
   "btnContinue" : "Continuar",
+  "learnMore": "Aprender más",
   "btnEdit" : "Editar", 
   "btnCancel" : "Cancelar",
   "close": "Cerrar",
@@ -376,6 +377,7 @@
   "toolsMarketPriceWidget": "Precio del mercado",
   "toolsResilienceWidget": "Resiliencia",
   "toolsDefaultWidget": "Herramienta",
+  "toolsSowingDateWidget": "Fecha de siembra",
 
   "meteoblueScreenTitle": "Mapa de clima",
   "meteoblueScreenNoFarmTitle": "No hay parcelas añadidas",
@@ -720,5 +722,14 @@
   "resilienceAssessmentScoreLabel": "Tu puntaje en esta categoría es:",
   "resilienceFillAnotherAssessmentButtonText": "Llenar otra encuesta",
   "resilienceLevelMessageSeeMore": "Ver más",
-  "resilienceLevelMessageSeeLess": "Ver menos"
+  "resilienceLevelMessageSeeLess": "Ver menos",
+
+
+  "sowingDate": "Fecha de siembra",
+  "sowingDateCropsTitle": "Seleccionar mi cultivo",
+  "sowingDateAddCrop": "Agregar cultivo",
+  "sowingDateConsultButton": "Consultar fechas de siembra",
+  "sowingDateSelectYear": "Seleccionar año",
+  "sowingDateNeedMoreInfo": "¿Necesitas más información o consejos de tus cultivos?",
+  "sowingDateContactPromoter": "Contacta aquí un promotor gratis {phoneNumber}"
 }
