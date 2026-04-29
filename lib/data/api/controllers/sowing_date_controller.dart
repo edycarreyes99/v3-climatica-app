@@ -8,7 +8,6 @@ class SowingDateController {
 
   Future<SowingDateGetSowingDatesResponse> getSowingDates({
     required int farmId,
-    required int cropId,
     required int cropVarietyId,
   }) async {
     try {
@@ -16,10 +15,10 @@ class SowingDateController {
         '/sowingDate/getSowingDates/',
         data: {
           'farmId': farmId,
-          'cropId': cropId,
           'cropVarietyId': cropVarietyId,
         },
       );
+
 
       return SowingDateGetSowingDatesResponse.fromJson(response.data);
     } on DioException catch (e) {
