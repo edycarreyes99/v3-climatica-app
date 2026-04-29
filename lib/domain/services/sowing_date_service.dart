@@ -8,12 +8,10 @@ class SowingDateService {
 
   Future<SowingDateGetSowingDatesResponse> getSowingDates({
     required int farmId,
-    required int cropId,
     required int cropVarietyId,
   }) async {
     return await _controller.getSowingDates(
       farmId: farmId,
-      cropId: cropId,
       cropVarietyId: cropVarietyId,
     );
   }

@@ -240,7 +240,6 @@ class SowingDateProvider extends ChangeNotifier {
     try {
       final response = await _sowingDateService.getSowingDates(
         farmId: _selectedFarmId!,
-        cropId: _selectedCropId!,
         cropVarietyId: _selectedVarietyId!,
       );
 
