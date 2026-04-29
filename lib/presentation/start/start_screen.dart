@@ -37,6 +37,7 @@ import 'package:v3_climatica_app/presentation/shared/widgets/list_horizontal_wid
 import 'package:v3_climatica_app/presentation/shared/widgets/tools_grid_widget.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_descriptor_screen.dart';
 import 'package:v3_climatica_app/presentation/sowing_calendar/sowing_calendar_screen.dart';
+import 'package:v3_climatica_app/presentation/sowing_date/sowing_date_screen.dart';
 import 'package:v3_climatica_app/presentation/start/start_provider.dart';
 import 'package:v3_climatica_app/theme/app_dimens.dart';
 import 'package:v3_climatica_app/theme/app_spacing.dart';
@@ -394,6 +395,16 @@ class StartScreenState extends State<StartScreen> {
                           builder: (_) => SowingCalendarScreen(
                             farmId: farmProvider.selectedFarm?.farmId,
                           ),
+                        ),
+                      );
+                      return;
+                    }
+
+                    if (service.nameKey == AppServiceKey.sowingDate.value) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SowingDateScreen(),
                         ),
                       );
                       return;

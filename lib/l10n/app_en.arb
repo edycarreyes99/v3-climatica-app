@@ -10,6 +10,7 @@
 
   "accept" : "Ok",
   "btnContinue" : "Continue",
+  "learnMore": "Learn more",
   "btnEdit" : "Editar",
   "btnCancel" : "Cancel",
   "close": "Close",
@@ -378,6 +379,7 @@
   "toolsMarketPriceWidget": "Market price",
   "toolsResilienceWidget": "Resilience",
   "toolsDefaultWidget": "Tool",
+  "toolsSowingDateWidget": "Sowing date",
 
   "meteoblueScreenTitle": "Climate map",
   "meteoblueScreenNoFarmTitle": "No plots added",
@@ -723,5 +725,14 @@
   "resilienceAssessmentScoreLabel": "Your score in this category is:",
   "resilienceFillAnotherAssessmentButtonText": "Fill another assessment",
   "resilienceLevelMessageSeeMore": "See more",
-  "resilienceLevelMessageSeeLess": "See less"
+  "resilienceLevelMessageSeeLess": "See less",
+
+  
+  "sowingDate": "Sowing date",
+  "sowingDateCropsTitle": "Select my crop",
+  "sowingDateAddCrop": "Add crop",
+  "sowingDateConsultButton": "Consult sowing dates",
+  "sowingDateSelectYear": "Select year",
+  "sowingDateNeedMoreInfo": "Do you need more information or tips for your crops?",
+  "sowingDateContactPromoter": "Contact a free promoter here {phoneNumber}"
 }

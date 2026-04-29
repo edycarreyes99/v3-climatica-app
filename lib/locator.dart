@@ -22,6 +22,7 @@ import 'package:v3_climatica_app/data/api/controllers/location_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/soil_descriptor_controller.dart';
 import 'package:v3_climatica_app/data/db/dao/map_classification_dao.dart';
 import 'package:v3_climatica_app/data/api/controllers/risk_score_controller.dart';
+import 'package:v3_climatica_app/data/api/controllers/sowing_date_controller.dart';
 import 'package:v3_climatica_app/data/api/controllers/user_controller.dart';
 import 'package:v3_climatica_app/data/api/dio_client.dart';
 import 'package:v3_climatica_app/data/db/app_database.dart';
@@ -265,6 +266,7 @@ import 'package:v3_climatica_app/domain/services/user_pest_favorite_service.dart
 import 'package:v3_climatica_app/domain/services/location_service.dart';
 import 'package:v3_climatica_app/domain/services/soil_descriptor_service.dart';
 import 'package:v3_climatica_app/domain/services/map_classification_service.dart';
+import 'package:v3_climatica_app/domain/services/sowing_date_service.dart';
 import 'package:v3_climatica_app/domain/services/user_service.dart';
 import 'package:v3_climatica_app/domain/services/user_type_service.dart';
 import 'package:v3_climatica_app/domain/services/assessment_service.dart';
@@ -317,6 +319,7 @@ import 'package:v3_climatica_app/presentation/sycn/sync_provider.dart';
 import 'package:v3_climatica_app/presentation/user/update_user_info_provider.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_descriptor_provider.dart';
 import 'package:v3_climatica_app/presentation/soil_descriptor/soil_detail/soil_detail_provider.dart';
+import 'package:v3_climatica_app/presentation/sowing_date/sowing_date_provider.dart';
 
 import 'data/db/repositories/sowing_calendar_repository.dart';
 
@@ -690,6 +693,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(() => SowingCalendarController(dio: locator()));
   locator.registerLazySingleton(() => AchievementController(dio: locator()));
   locator.registerLazySingleton(() => RiskScoreController(authPreferences: locator()));
+  locator.registerLazySingleton(() => SowingDateController(dio: locator()));
   locator.registerLazySingleton(() => SubmissionController(dio: locator()));
 
   // ******************************************************************
@@ -802,6 +806,7 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton(() => MapClassificationService(locator()));
   locator.registerLazySingleton(() => SoilDescriptorService(locator()));
+  locator.registerLazySingleton(() => SowingDateService(locator()));
 
   locator.registerLazySingleton(
     () => OnboardingService(onboardingRepository: locator()),
@@ -1286,6 +1291,7 @@ Future<void> setupLocator() async {
 
   locator.registerFactory(() => SowingCalendarProvider());
   locator.registerFactory(() => AddSowingCalendarProvider());
+  locator.registerFactory(() => SowingDateProvider());
   locator.registerFactory(() => AchievementEventProvider(achievementId: 0));
   locator.registerFactory(() => SoilDetailProvider());
 
